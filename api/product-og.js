@@ -28,7 +28,7 @@ module.exports = async (req, res) => {
             title = `${clean(caption?.title || p.name)} — ${priceText} | فكرة خشبة`;
             desc = clean(caption?.description || p.desc || p.description || String(p.material || '').replace(/[\r\n]+/g, '، ')).slice(0, 200) || desc;
             const first = designImage || images.find(src => CFG.marketDesignKey(src)) || images[0];
-            if (first) image = isHttps(first) ? first : `${CFG.siteUrl}/api/product-image?id=${encodeURIComponent(id)}&n=0`;
+            if (first) image = isHttps(first) ? CFG.productPhoto(first) : `${CFG.siteUrl}/api/product-image?id=${encodeURIComponent(id)}&n=0`;
             if (price.kind === 'fixed' && !unit) priceTags = `<meta property="product:price:amount" content="${price.final}"><meta property="product:price:currency" content="EGP">`;
         }
     } catch (e) { /* بنرجع المعاينة العامة */ }

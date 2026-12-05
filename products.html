@@ -157,7 +157,7 @@
                 $('categoryDetail').textContent = cat?.detail || collectionDetails[state.collection];
                 const photo = $('categoryPhoto');
                 const entries = collectionEntries();
-                const photoSrc = cat ? FK.catalogCategoryPhoto(cat.id, entries) : entries[0]?.marketPhoto;
+                const photoSrc = cat ? FK.catalogCategoryPhoto(cat.id, entries) : FK_CONFIG.productPhoto(entries[0]?.marketPhoto);
                 photo.hidden = !photoSrc;
                 if (photoSrc && photo.getAttribute('src') !== photoSrc) photo.src = photoSrc;
                 $('catalogHeading').classList.toggle('has-photo', !!photoSrc);

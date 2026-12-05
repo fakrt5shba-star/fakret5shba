@@ -78,7 +78,10 @@
                 const captions = new Map(p.imageCaptions.map(caption => [caption.src, caption]));
                 const gallery = selectedDesign ? p.images.filter(src => FK_CONFIG.marketDesignKey(src)) : p.images;
                 const media = [...(!selectedDesign && p.video ? [{ src: p.video, video: true }] : []),
-                    ...gallery.map(src => ({ src, caption: captions.get(src) }))];
+                    ...gallery.flatMap(src => {
+                        const photo = { src, caption: captions.get(src) };
+                        return FK_CONFIG.productPhoto(src) === src ? [photo] : [photo, { ...photo, original: true }];
+                    })];
                 if (!media.length) media.push({ src: '' });
                 const preferredPhoto = selectedDesign?.marketPhoto || (p.raw.marketCollection ? p.cover : '');
                 const marketPhoto = media.findIndex(item => item.src === preferredPhoto);
@@ -89,12 +92,14 @@
                 // الصور التوضيحية (موكاب) بيظهر عليها كده عشان العميل يفرق بينها وبين صور الشغل الحقيقي
                 const mockTag = src => FK.isIllustration(p, src) ? '<span class="mockup-label">صورة توضيحية</span>' : '';
                 const mediaHTML = (item, eager = false) => item.src
-                    ? FK.mediaHTML(item.src, item.caption?.title || name, { eager, autoplay: true, controls: true, loop: p.mediaLoop !== false }) + mockTag(item.src)
+                    ? FK.mediaHTML(item.src, item.caption?.title || name, { eager, original: item.original, autoplay: true, controls: true, loop: p.mediaLoop !== false }) + mockTag(item.src)
                     : `<span class="product-no-photo">${FK.icon('layers', 28)} الصورة قريبًا</span>`;
-                const hasCaption = item => item.caption && item.src !== selectedDesign?.marketPhoto;
-                const captionHTML = item => hasCaption(item)
-                    ? `<strong>${FK.esc(item.caption.title)}</strong><span>${FK.esc(item.caption.description)}</span>`
-                    : '';
+                const captionHTML = item => {
+                    if (item.original) return '<strong>الصورة الأصلية</strong>';
+                    return item.caption && item.src !== selectedDesign?.marketPhoto
+                        ? `<strong>${FK.esc(item.caption.title)}</strong><span>${FK.esc(item.caption.description)}</span>` : '';
+                };
+                const firstCaption = captionHTML(first);
                 const canonical = FK_CONFIG.siteUrl + FK.productHref(p);
                 const shareUrl = FK_CONFIG.siteUrl + FK.productHref(selectedDesign || p);
                 const waText = `السلام عليكم، عايز أستفسر عن: ${name}\n${shareUrl}`;
@@ -105,9 +110,14 @@
                     <div class="pd-gallery">
                         <figure class="pd-figure">
                             <div class="pd-main" id="pdMain">${mediaHTML(first, true)}</div>
-                            <figcaption class="pd-caption" id="pdCaption" aria-live="polite" ${hasCaption(first) ? '' : 'hidden'}>${captionHTML(first)}</figcaption>
+                            <figcaption class="pd-caption" id="pdCaption" aria-live="polite" ${firstCaption ? '' : 'hidden'}>${firstCaption}</figcaption>
                         </figure>
-                        ${media.length > 1 ? `<div class="pd-thumbs" role="group" aria-label="صور المنتج">${media.map((m, i) => `<button type="button" data-i="${i}" aria-pressed="${i === primary}" aria-label="${FK.esc(m.caption?.title || (m.video ? 'فيديو المنتج' : 'صورة ' + (i + 1)))}">${m.video ? '<i class="fa-solid fa-play" aria-hidden="true"></i>' : `<img src="${FK.esc(m.src)}" alt="" loading="lazy">`}</button>`).join('')}</div>` : ''}
+                        ${media.length > 1 ? `<div class="pd-thumbs" role="group" aria-label="صور المنتج">${media.map((m, i) => {
+                            const label = m.original ? 'الصورة الأصلية' : m.caption?.title || (m.video ? 'فيديو المنتج' : 'صورة ' + (i + 1));
+                            const thumbSrc = m.original ? m.src : FK_CONFIG.productPhoto(m.src);
+                            const thumb = m.video ? '<i class="fa-solid fa-play" aria-hidden="true"></i>' : `<img src="${FK.esc(thumbSrc)}" alt="" loading="lazy">`;
+                            return `<button type="button" data-i="${i}" aria-pressed="${i === primary}" aria-label="${FK.esc(label)}">${thumb}${m.original ? '<span class="pd-original-tag" aria-hidden="true">الأصلية</span>' : ''}</button>`;
+                        }).join('')}</div>` : ''}
                     </div>
                     <div class="pd-info">
                         <span class="kicker"><i aria-hidden="true"></i>${FK.esc(cat?.name || 'منتجات فكرة خشبة')}</span>
@@ -165,7 +175,7 @@
                     document.getElementById('pdMain').innerHTML = mediaHTML(m);
                     const caption = document.getElementById('pdCaption');
                     caption.innerHTML = captionHTML(m);
-                    caption.hidden = !hasCaption(m);
+                    caption.hidden = !caption.textContent;
                     box.querySelectorAll('.pd-thumbs button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
                 }));
                 if (!isQuote) {

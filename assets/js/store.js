@@ -85,7 +85,7 @@
         filter: 'M4 7h16M4 17h16M8 4v6m8 4v6'
     };
     const icon = FK.icon = (name, size = 20) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[name]}"/></svg>`;
-    FK.catalogCategoryPhoto = (id, entries) => entries.find(p => p.marketPhoto && p.categories.includes(id))?.marketPhoto || '';
+    FK.catalogCategoryPhoto = (id, entries) => CFG.productPhoto(entries.find(p => p.marketPhoto && p.categories.includes(id))?.marketPhoto || '');
     FK.categoryGridHTML = entries => FK.CATEGORIES.filter(c => entries.some(p => p.categories.includes(c.id))).map(c => `
         <a class="category-card" href="/products?cat=${c.id}">
             <img src="${esc(FK.catalogCategoryPhoto(c.id, entries) || c.img)}" alt="" width="600" height="450" loading="lazy">
@@ -137,6 +137,16 @@
     const isGoodSrc = s => typeof s === 'string' && ((s.startsWith('data:') && s.includes(',') && s.length > 100) || /^https?:\/\//.test(s));
     const isVideo = s => s.startsWith('data:video') || /\.(mp4|webm|ogg)(\?|$)/i.test(s);
     FK.PLACEHOLDER = "data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='400' height='300'><rect width='400' height='300' fill='#16161A'/><text x='200' y='158' font-size='26' text-anchor='middle' fill='#D4AF37' font-family='Cairo,Arial' font-weight='700'>فكرة خشبة</text></svg>");
+    FK.photoFailed = img => {
+        const original = img.dataset.originalSrc;
+        if (original) {
+            delete img.dataset.originalSrc;
+            img.src = original;
+            return;
+        }
+        img.onerror = null;
+        img.src = FK.PLACEHOLDER;
+    };
     FK.mediaHTML = (src, alt, opts = {}) => {
         if (!isGoodSrc(src)) return `<img src="${FK.PLACEHOLDER}" alt="${esc(alt)}">`;
         if (src.includes('drive.google.com')) {
@@ -144,7 +154,9 @@
             if (m) return `<iframe src="https://drive.google.com/file/d/${esc(m[1])}/preview" title="${esc(alt)}" allow="autoplay" loading="lazy"></iframe>`;
         }
         if (isVideo(src)) return `<video src="${esc(src)}" muted playsinline ${opts.loop === false ? '' : 'loop'} ${opts.autoplay ? 'autoplay' : ''} ${opts.controls ? 'controls' : ''} aria-label="${esc(alt)}"></video>`;
-        return `<img src="${esc(src)}" alt="${esc(alt)}" ${opts.eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" onerror="this.onerror=null;this.src=FK.PLACEHOLDER">`;
+        const display = opts.original ? src : CFG.productPhoto(src);
+        const source = opts.original ? 'data-original-photo' : display === src ? '' : `data-original-src="${esc(src)}"`;
+        return `<img src="${esc(display)}" alt="${esc(alt)}" ${opts.eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" ${source} onerror="FK.photoFailed(this)">`;
     };
 
     // ---------- المنتجات ----------
@@ -564,7 +576,7 @@
             const t = totals();
             body.innerHTML = t.lines.map(l => !l.p ? `<div class="cart-item"><img src="${FK.PLACEHOLDER}" alt=""><div><div class="ci-name">منتج لم يعد متاحًا</div></div><button class="icon-btn" type="button" data-remove="${l.index}" aria-label="حذف"><i class="fa-solid fa-trash"></i></button></div>` : `
                 <div class="cart-item">
-                    <img src="${esc(l.p.cover || FK.PLACEHOLDER)}" alt="">
+                    <img src="${esc(CFG.productPhoto(l.p.cover) || FK.PLACEHOLDER)}" alt="">
                     <div>
                         <div class="ci-name">${esc(l.displayName)}</div>
                         ${l.item.vip ? '<div class="ci-note"><i class="fa-solid fa-bolt"></i> VIP مستعجل</div>' : ''}

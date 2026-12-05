@@ -1,8 +1,18 @@
 // إعدادات الموقع في مكان واحد — لما ننقل Firebase نغيّر firebase بس
 // الملف ده بيشتغل في المتصفح (window.FK_CONFIG) وفي دوال Vercel (require)
 (function (root) {
+    const studioPhotos = new Set([
+        '1781871087017-0.jpg', '1781887973111-0.jpg', '1782048641943-0.jpg', '1782224559851-0.jpg',
+        '1782226118675-0.jpg', '1782232265328-0.jpg', '1782662905556-0.jpg', '1782732696015-0.jpg', '1782735828998-0.jpg',
+        'market-20261205/b3-04-1.webp', 'market-20261205/b3-08-1.webp', 'market-20261205/b3-22-1.webp'
+    ]);
     const CFG = {
         siteUrl: 'https://fakret5shba.com',
+        productPhoto(src) {
+            const directory = this.siteUrl + '/media/products/';
+            const key = typeof src === 'string' && src.startsWith(directory) ? src.slice(directory.length) : '';
+            return studioPhotos.has(key) ? `${directory}studio-v1/${key.replace(/\.[^.]+$/, '.webp')}` : src;
+        },
         marketDesignKey(src) {
             const directory = this.siteUrl + '/media/products/market-20261127/';
             if (typeof src !== 'string' || !src.startsWith(directory)) return '';
