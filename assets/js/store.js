@@ -83,9 +83,10 @@
         filter: 'M4 7h16M4 17h16M8 4v6m8 4v6'
     };
     const icon = FK.icon = (name, size = 20) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[name]}"/></svg>`;
-    FK.categoryGridHTML = () => FK.CATEGORIES.map(c => `
+    FK.catalogCategoryPhoto = (id, entries) => entries.find(p => p.marketPhoto && p.categories.includes(id))?.marketPhoto || '';
+    FK.categoryGridHTML = entries => FK.CATEGORIES.filter(c => entries.some(p => p.categories.includes(c.id))).map(c => `
         <a class="category-card" href="/products?cat=${c.id}">
-            <img src="${c.img}" alt="" width="600" height="450" loading="lazy">
+            <img src="${esc(FK.catalogCategoryPhoto(c.id, entries) || c.img)}" alt="" width="600" height="450" loading="lazy">
             <div class="category-caption"><h3>${esc(c.short)}</h3><span>${icon('arrow', 18)}</span></div>
         </a>`).join('') + `
         <a class="category-card category-custom" href="/quote">
@@ -169,17 +170,36 @@
             created: Number(p.id) || 0
         };
     }
-    // «أحسن منتجاتنا»: المنتجات المميزة بالترتيب
-    FK.featuredProducts = (list) => (list || (FK.store ? FK.store.products : [])).filter(p => p.featured).sort((a, b) => a.featuredRank - b.featuredRank || b.created - a.created);
+    function marketEntries(product) {
+        if (product.raw.marketCollection === true) {
+            return [{ ...product, marketPhoto: product.cover, marketOrder: Number(product.raw.marketOrder) || 99 }];
+        }
+        const captions = new Map(product.imageCaptions.map(caption => [caption.src, caption]));
+        return product.images.flatMap(src => {
+            const marketDesign = CFG.marketDesignKey(src);
+            if (!marketDesign) return [];
+            const [batch, position] = marketDesign.split('-').map(Number);
+            const caption = captions.get(src);
+            return [{
+                ...product, marketDesign, marketPhoto: src, marketOrder: 100 + batch * 10 + position,
+                name: caption?.title || product.name, desc: caption?.description || product.desc
+            }];
+        });
+    }
+    FK.catalogByProduct = (id, design) => {
+        const cards = FK.store.catalog.filter(entry => entry.id === String(id));
+        return cards.find(entry => design && entry.marketDesign === design) || cards[0];
+    };
+    FK.productHref = p => `/product?id=${encodeURIComponent(p.id)}${p.marketDesign ? '&design=' + encodeURIComponent(p.marketDesign) : ''}`;
     FK.cardHTML = (p) => {
         const category = FK.categoryById(p.categories[0]);
-        const photo = p.images.find(src => !p.mockupImages.includes(src)) || p.cover;
+        const photo = p.marketPhoto;
         const price = p.price.kind === 'quote'
             ? FK.quotePriceHTML(p.price)
             : `<span class="price">${FK.priceHTML(p.price)}</span>`;
-        return `<a class="product-card" href="/product?id=${encodeURIComponent(p.id)}">
+        return `<a class="product-card" href="${esc(FK.productHref(p))}">
             <div class="product-image">
-                ${photo ? FK.mediaHTML(photo, '') : icon('layers', 32)}
+                ${photo ? FK.mediaHTML(photo, '') : `<span class="product-no-photo">${icon('layers', 28)} الصورة قريبًا</span>`}
                 ${p.price.discount ? `<span class="product-badge">خصم ${p.price.discount}٪</span>` : ''}
                 ${p.designMockup || p.mockupImages.includes(photo) ? '<span class="mockup-label">صورة توضيحية</span>' : ''}
             </div>
@@ -241,7 +261,8 @@
                 clearTimeout(timer);
                 const data = snap.val() || {};
                 const products = toArr(data.products).map(normalizeProduct);
-                FK.store = { products, design: toArr(data.design), promoCodes: toArr(data.promoCodes) };
+                const catalog = products.flatMap(marketEntries).sort((a, b) => a.marketOrder - b.marketOrder);
+                FK.store = { products, catalog, promoCodes: toArr(data.promoCodes) };
                 const sizeQuoteIds = new Set(products.filter(p => p.price.bySize).map(p => p.id));
                 const purchasableCart = cart.filter(item => !sizeQuoteIds.has(String(item.id)));
                 if (purchasableCart.length !== cart.length) {

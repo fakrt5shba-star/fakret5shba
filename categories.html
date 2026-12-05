@@ -35,7 +35,9 @@
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             FK.renderChrome('categories');
-            document.getElementById('catGrid').innerHTML = FK.categoryGridHTML();
+            const grid = document.getElementById('catGrid');
+            FK.loadStore().then(({ catalog }) => { grid.innerHTML = FK.categoryGridHTML(catalog); })
+                .catch(() => { grid.innerHTML = FK.errorHTML(); });
         });
     </script>
 </body>

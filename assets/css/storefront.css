@@ -107,7 +107,9 @@
 .product-card { min-width: 0; display: flex; flex-direction: column; background: var(--white); border: 1px solid var(--line-light); border-radius: var(--radius); overflow: hidden; transition: border-color .18s ease; }
 .product-card:hover { border-color: #b39971; }
 .product-image { position: relative; display: grid; place-items: center; aspect-ratio: 1.04; background: #e9e2d6; overflow: hidden; color: var(--brass); }
-.product-image img { width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease; }
+.product-image img { width: 100%; height: 100%; object-fit: contain; transition: transform .35s ease; }
+.product-no-photo { display: grid; place-items: center; gap: 8px; color: var(--ink-2); font-size: .875rem; }
+.pd-main:has(.product-no-photo) { display: grid; place-items: center; }
 .product-card-content { padding: 14px 15px 15px; display: flex; flex: 1; flex-direction: column; }
 .product-category { color: var(--brass); font-size: 11px; font-weight: 800; }
 .product-card h3 { margin-block: 6px 10px; font-size: clamp(14px, 1.45vw, 18px); overflow-wrap: anywhere; }

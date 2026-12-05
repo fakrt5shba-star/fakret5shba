@@ -3,6 +3,11 @@
 (function (root) {
     const CFG = {
         siteUrl: 'https://fakret5shba.com',
+        marketDesignKey(src) {
+            const directory = this.siteUrl + '/media/products/market-20261127/';
+            if (typeof src !== 'string' || !src.startsWith(directory)) return '';
+            return src.slice(directory.length).match(/^([12]-\d{2}-[a-z0-9-]+)\.jpg$/)?.[1] || '';
+        },
         // مشروع fekra-store على حساب صاحب المتجر (قاعدة البيانات في بلجيكا europe-west1)
         firebase: {
             apiKey: "AIzaSyC8dRXkbwqXO1rTZpnv9aNccGlfc9QQ2QM",

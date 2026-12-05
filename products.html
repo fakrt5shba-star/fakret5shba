@@ -30,13 +30,13 @@
 
     <main id="main" class="page-shell wrap" tabindex="-1">
         <nav class="crumbs" id="catalogCrumbs" aria-label="مسار التصفح">
-            <a href="/">الرئيسية</a><span aria-current="page">كل المنتجات</span>
+            <a href="/">الرئيسية</a><span aria-current="page">مجموعة ماركت</span>
         </nav>
         <div class="catalog-heading" id="catalogHeading">
             <div class="page-heading">
                 <span class="kicker"><i aria-hidden="true"></i>متجر فكرة خشبة</span>
-                <h1 id="pageTitle">كل المنتجات</h1>
-                <p id="categoryDetail">اكتشف لوحات وإضاءة وقطع مخصّصة لكل مكان.</p>
+                <h1 id="pageTitle">مجموعة ماركت</h1>
+                <p id="categoryDetail">منتجات من شغل الورشة وتصميمات للتنفيذ حسب الطلب.</p>
             </div>
             <img id="categoryPhoto" alt="" width="600" height="450" hidden>
         </div>
@@ -50,7 +50,7 @@
                 </div>
                 <label class="sort-field"><span class="sr-only">ترتيب المنتجات</span>
                     <select id="sort">
-                        <option value="featured">المختارة أولًا</option>
+                        <option value="featured">ترتيب المجموعة</option>
                         <option value="new">الأحدث</option>
                         <option value="price-asc">السعر من الأقل</option>
                         <option value="price-desc">السعر من الأعلى</option>
@@ -98,8 +98,11 @@
             $('catalogSearchIcon').innerHTML = FK.icon('search');
             $('filtersIcon').innerHTML = FK.icon('filter');
 
-            const chips = [{ id: 'all', short: 'الكل' }, ...FK.CATEGORIES];
-            $('cats').innerHTML = chips.map(c => `<button type="button" class="catalog-chip" data-cat="${c.id}" aria-pressed="false">${FK.esc(c.short)}</button>`).join('');
+            function renderChips(entries) {
+                const categories = FK.CATEGORIES.filter(c => c.id === state.cat || entries.some(p => p.categories.includes(c.id)));
+                const chips = [{ id: 'all', short: 'الكل' }, ...categories];
+                $('cats').innerHTML = chips.map(c => `<button type="button" class="catalog-chip" data-cat="${c.id}" aria-pressed="false">${FK.esc(c.short)}</button>`).join('');
+            }
 
             grid.innerHTML = FK.skeletonCards(8);
 
@@ -116,17 +119,18 @@
             function renderCategory() {
                 $('cats').querySelectorAll('button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.cat === state.cat)));
                 const cat = FK.categoryById(state.cat);
-                $('pageTitle').textContent = cat ? cat.name : 'كل المنتجات';
-                document.title = (cat ? cat.name : 'المنتجات') + ' | فكرة خشبة';
-                $('categoryDetail').textContent = cat?.detail || 'اكتشف لوحات وإضاءة وقطع مخصّصة لكل مكان.';
+                $('pageTitle').textContent = cat ? cat.name : 'مجموعة ماركت';
+                document.title = (cat ? cat.name : 'مجموعة ماركت') + ' | فكرة خشبة';
+                $('categoryDetail').textContent = cat?.detail || 'منتجات من شغل الورشة وتصميمات للتنفيذ حسب الطلب.';
                 const photo = $('categoryPhoto');
-                photo.hidden = !cat;
-                if (cat && photo.getAttribute('src') !== cat.img) photo.src = cat.img;
-                $('catalogHeading').classList.toggle('has-photo', !!cat);
+                const photoSrc = cat && FK.store ? FK.catalogCategoryPhoto(cat.id, FK.store.catalog) : '';
+                photo.hidden = !photoSrc;
+                if (photoSrc && photo.getAttribute('src') !== photoSrc) photo.src = photoSrc;
+                $('catalogHeading').classList.toggle('has-photo', !!photoSrc);
                 const arrow = FK.icon('chevron', 13);
                 $('catalogCrumbs').innerHTML = '<a href="/">الرئيسية</a>' +
                     (cat ? `<span>${arrow}<a href="/products">المنتجات</a></span>` : '') +
-                    `<span>${arrow}<span aria-current="page">${FK.esc(cat?.short || 'كل المنتجات')}</span></span>`;
+                    `<span>${arrow}<span aria-current="page">${FK.esc(cat?.short || 'مجموعة ماركت')}</span></span>`;
             }
 
             function render() {
@@ -137,7 +141,7 @@
                 if (!FK.store) return;
                 const q = normalize(state.q);
                 const min = parseFloat(state.min), max = parseFloat(state.max);
-                let list = FK.store.products.filter(p =>
+                const list = FK.store.catalog.filter(p =>
                     (state.cat === 'all' || p.categories.includes(state.cat)) &&
                     (!q || normalize([p.name, ...p.labels, ...p.materials, p.desc].join(' ')).includes(q)) &&
                     (!state.offers || (p.price.kind === 'fixed' && p.price.discount > 0)) &&
@@ -147,13 +151,12 @@
                     (isNaN(max) || (p.price.kind !== 'quote' && p.price.value <= max))
                 );
                 const val = p => p.price.kind === 'quote' ? Infinity : p.price.value;
-                if (state.sort === 'featured') list.sort((a, b) => (b.featured - a.featured) || (a.featuredRank - b.featuredRank) || (b.created - a.created));
                 if (state.sort === 'new') list.sort((a, b) => b.created - a.created);
                 if (state.sort === 'price-asc') list.sort((a, b) => val(a) - val(b));
                 if (state.sort === 'price-desc') list.sort((a, b) => (val(b) === Infinity ? -1 : val(b)) - (val(a) === Infinity ? -1 : val(a)));
                 if (state.sort === 'name') list.sort((a, b) => a.name.localeCompare(b.name, 'ar'));
 
-                $('resultCount').textContent = list.length + ' منتج';
+                $('resultCount').textContent = list.length + ' تصميم ومنتج';
                 grid.innerHTML = list.length ? list.map(FK.cardHTML).join('')
                     : `<div class="empty catalog-empty">${FK.icon('search', 32)}<h2>مفيش منتجات مطابقة</h2><p>جرّب كلمة تانية أو امسح الفلاتر.</p><button type="button" class="action action--dark" data-reset>عرض كل المنتجات</button></div>`;
                 if (q) FK.track('search', { search_term: q });
@@ -205,7 +208,11 @@
             render();
             if (location.hash === '#search') $('q').focus();
 
-            FK.loadStore().then(render).catch(() => { grid.innerHTML = FK.errorHTML(); });
+            FK.loadStore().then(({ catalog }) => {
+                renderChips(catalog);
+                renderCategory();
+                render();
+            }).catch(() => { grid.innerHTML = FK.errorHTML(); });
         });
     </script>
 </body>

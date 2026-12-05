@@ -60,45 +60,59 @@
             }).catch(() => { box.innerHTML = FK.errorHTML('حصلت مشكلة في تحميل المنتج.'); });
 
             function render(p) {
+                const design = FK.qs('design');
+                const marketEntry = FK.catalogByProduct(p.id, design);
+                const selectedDesign = design && marketEntry?.marketDesign === design ? marketEntry : null;
+                const name = selectedDesign?.name || p.name;
+                const description = selectedDesign?.desc || p.desc;
                 const cat = p.categories[0] ? FK.categoryById(p.categories[0]) : null;
                 // منتجات بتتكتب باسم العميل (زي «اسم نيون» و«نيون أسماء العروسين») — الاسم بقى خانة مطلوبة لوحده
                 const needsName = /اسم|أسماء|اسماء/.test(p.name) && !/مكتب|ڤيلا|فيلا|فلل|فندق/.test(p.name);
                 const isLightbox = p.categories.includes('lightbox');
                 const photoText = `السلام عليكم، مهتم بـ ${p.name}\nهبعتلكم صورة الحيطة أو المنيو والمقاس والمحافظة:\n${location.origin}/product?id=${p.id}`;
-                document.title = `${p.name} | فكرة خشبة`;
+                document.title = `${name} | فكرة خشبة`;
                 const metaDesc = document.querySelector('meta[name=description]');
                 metaDesc.content = `${p.name} من فكرة خشبة${p.materials.length ? ' — ' + p.materials.join('، ') : ''}. ${p.price.text}`;
                 if (cat) crumbs.insertAdjacentHTML('beforeend', `<span>${chevron}<a href="/products?cat=${cat.id}">${FK.esc(cat.short)}</a></span>`);
-                crumbs.insertAdjacentHTML('beforeend', `<span>${chevron}<bdi aria-current="page">${FK.esc(p.name)}</bdi></span>`);
+                crumbs.insertAdjacentHTML('beforeend', `<span>${chevron}<bdi aria-current="page">${FK.esc(name)}</bdi></span>`);
 
                 const captions = new Map(p.imageCaptions.map(caption => [caption.src, caption]));
-                const media = [...(p.video ? [{ src: p.video, video: true }] : []), ...p.images.map(src => ({ src, caption: captions.get(src) }))];
+                const gallery = marketEntry?.marketDesign ? p.images.filter(src => FK_CONFIG.marketDesignKey(src)) : p.images;
+                const media = [...(!marketEntry?.marketDesign && p.video ? [{ src: p.video, video: true }] : []),
+                    ...gallery.map(src => ({ src, caption: captions.get(src) }))];
                 if (!media.length) media.push({ src: '' });
-                const primary = Math.max(0, media.findIndex(m => m.video || !p.mockupImages.includes(m.src)));
+                const marketPhoto = media.findIndex(item => item.src === marketEntry?.marketPhoto);
+                const primary = marketPhoto >= 0 ? marketPhoto
+                    : Math.max(0, media.findIndex(m => m.video || !p.mockupImages.includes(m.src)));
                 const first = media[primary];
                 const isQuote = p.price.kind === 'quote';
                 // الصور التوضيحية (موكاب) بيظهر عليها كده عشان العميل يفرق بينها وبين صور الشغل الحقيقي
                 const mockTag = src => p.designMockup || p.mockupImages.includes(src) ? '<span class="mockup-label">صورة توضيحية</span>' : '';
-                const mediaHTML = (item, eager = false) => FK.mediaHTML(item.src, item.caption?.title || p.name, { eager, autoplay: true, controls: true, loop: p.mediaLoop !== false }) + mockTag(item.src);
-                const captionHTML = item => item.caption
+                const mediaHTML = (item, eager = false) => item.src
+                    ? FK.mediaHTML(item.src, item.caption?.title || p.name, { eager, autoplay: true, controls: true, loop: p.mediaLoop !== false }) + mockTag(item.src)
+                    : `<span class="product-no-photo">${FK.icon('layers', 28)} الصورة قريبًا</span>`;
+                const hasCaption = item => item.caption && item.src !== selectedDesign?.marketPhoto;
+                const captionHTML = item => hasCaption(item)
                     ? `<strong>${FK.esc(item.caption.title)}</strong><span>${FK.esc(item.caption.description)}</span>`
                     : '';
-                const shareUrl = `${FK_CONFIG.siteUrl}/product?id=${encodeURIComponent(p.id)}`;
-                const waText = `السلام عليكم، عايز أستفسر عن: ${p.name}\n${shareUrl}`;
-                const quoteUrl = `/quote?product=${encodeURIComponent(p.id)}`;
+                const canonical = FK_CONFIG.siteUrl + FK.productHref(p);
+                const shareUrl = FK_CONFIG.siteUrl + FK.productHref(selectedDesign || p);
+                const waText = `السلام عليكم، عايز أستفسر عن: ${name}\n${shareUrl}`;
+                const quoteUrl = `/quote?product=${encodeURIComponent(p.id)}${selectedDesign ? '&design=' + encodeURIComponent(design) : ''}`;
 
                 box.innerHTML = `
                 <div class="pd-grid">
                     <div class="pd-gallery">
                         <div class="pd-main" id="pdMain">${mediaHTML(first, true)}</div>
                         ${media.length > 1 ? `<div class="pd-thumbs" role="group" aria-label="صور المنتج">${media.map((m, i) => `<button type="button" data-i="${i}" aria-pressed="${i === primary}" aria-label="${FK.esc(m.caption?.title || (m.video ? 'فيديو المنتج' : 'صورة ' + (i + 1)))}">${m.video ? '<i class="fa-solid fa-play" aria-hidden="true"></i>' : `<img src="${FK.esc(m.src)}" alt="" loading="lazy">`}</button>`).join('')}</div>` : ''}
-                        <div class="pd-caption" id="pdCaption" aria-live="polite" ${first.caption ? '' : 'hidden'}>${captionHTML(first)}</div>
+                        <div class="pd-caption" id="pdCaption" aria-live="polite" ${hasCaption(first) ? '' : 'hidden'}>${captionHTML(first)}</div>
                     </div>
                     <div class="pd-info">
                         <span class="kicker"><i aria-hidden="true"></i>${FK.esc(cat?.name || 'منتجات فكرة خشبة')}</span>
-                        <h1><bdi>${FK.esc(p.name)}</bdi></h1>
+                        <h1><bdi>${FK.esc(name)}</bdi></h1>
+                        ${name !== p.name ? `<p class="small muted">الموديل: ${FK.esc(p.name)}</p>` : ''}
                         <div class="pd-price">${isQuote ? FK.quotePriceHTML(p.price) : FK.priceHTML(p.price, true)}</div>
-                        ${p.desc ? `<p class="pd-desc">${FK.esc(p.desc)}</p>` : ''}
+                        ${description ? `<p class="pd-desc">${FK.esc(description)}</p>` : ''}
                         ${p.price.kind === 'range' ? `<p class="small muted">السعر حسب المقاس: ${p.price.options.map(FK.money).join(' / ')}. اكتب المقاس اللي محتاجه في الملاحظات.</p>` : ''}
                         ${p.price.kind === 'options' ? `<fieldset class="opt-group"><legend>اختار النوع</legend>${p.price.options.map((o, i) => `<label class="opt"><input type="radio" name="opt" value="${i}" ${i === 0 ? 'checked' : ''}><span>${FK.esc(o.label)}</span><strong>${FK.money(o.price)}</strong></label>`).join('')}</fieldset>` : ''}
                         ${p.price.unit ? `<div class="size-calc" id="sizeCalc">
@@ -142,14 +156,14 @@
                     </div>
                 </div>`;
                 document.body.classList.add('has-sticky-buy');
-                const canon = document.createElement('link'); canon.rel = 'canonical'; canon.href = shareUrl; document.head.appendChild(canon);
+                const canon = document.createElement('link'); canon.rel = 'canonical'; canon.href = canonical; document.head.appendChild(canon);
 
                 box.querySelectorAll('.pd-thumbs button').forEach(b => b.addEventListener('click', () => {
                     const m = media[+b.dataset.i];
                     document.getElementById('pdMain').innerHTML = mediaHTML(m);
                     const caption = document.getElementById('pdCaption');
                     caption.innerHTML = captionHTML(m);
-                    caption.hidden = !m.caption;
+                    caption.hidden = !hasCaption(m);
                     box.querySelectorAll('.pd-thumbs button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
                 }));
                 if (!isQuote) {
@@ -199,6 +213,9 @@
                             document.getElementById('nameError').style.display = 'none';
                             note = `الاسم: ${nv}` + (note ? ' — ' + note : '');
                         }
+                        if (selectedDesign && name !== p.name) {
+                            note = [`التصميم: ${name}`, note].filter(Boolean).join(' — ');
+                        }
                         const vipBox = document.getElementById('vipChk');
                         FK.addToCart(p.id, qty, note, choice(), dims, vipBox && vipBox.checked);
                     };
@@ -214,20 +231,20 @@
                     box.querySelectorAll('a[href^="/quote"]').forEach(a => { a.href = a.getAttribute('href').replace(/&vip=1$/, '') + (vipChk.checked ? '&vip=1' : ''); });
                 });
                 document.getElementById('shareBtn').onclick = async () => {
-                    try { if (navigator.share) { await navigator.share({ title: p.name, url: shareUrl }); return; } } catch (e) { return; }
+                    try { if (navigator.share) { await navigator.share({ title: name, url: shareUrl }); return; } } catch (e) { return; }
                     try { await navigator.clipboard.writeText(shareUrl); FK.toast('اتنسخ رابط المنتج'); } catch (e) { prompt('انسخ الرابط:', shareUrl); }
                 };
 
                 // بيانات منظمة لجوجل — فقط للمنتجات اللي سعرها معروف
                 if (p.price.kind !== 'quote' && !p.price.unit) {
-                    const ld = { '@context': 'https://schema.org', '@type': 'Product', name: p.name, url: shareUrl, brand: { '@type': 'Brand', name: 'فكرة خشبة' },
-                        offers: { '@type': 'Offer', priceCurrency: 'EGP', price: p.price.value, url: shareUrl } };
+                    const ld = { '@context': 'https://schema.org', '@type': 'Product', name: p.name, url: canonical, brand: { '@type': 'Brand', name: 'فكرة خشبة' },
+                        offers: { '@type': 'Offer', priceCurrency: 'EGP', price: p.price.value, url: canonical } };
                     if (p.desc) ld.description = p.desc.slice(0, 300);
                     const s = document.createElement('script'); s.type = 'application/ld+json'; s.textContent = JSON.stringify(ld); document.head.appendChild(s);
                 }
                 FK.track('view_item', { item_id: p.id });
 
-                const related = FK.store.products.filter(x => x.id !== p.id && x.categories.some(c => p.categories.includes(c))).slice(0, 4);
+                const related = FK.store.catalog.filter(x => x.id !== p.id && x.categories.some(c => p.categories.includes(c))).slice(0, 4);
                 if (related.length) { document.getElementById('related').innerHTML = related.map(FK.cardHTML).join(''); document.getElementById('relatedSection').hidden = false; }
             }
         });

@@ -88,7 +88,9 @@
             $('qGov').innerHTML = FK.govOptions();
 
             const productId = FK.qs('product');
+            const design = FK.qs('design');
             let productOption = '';
+            let illustration = '';
             $('qVipWrap').innerHTML = FK.vipHTML('qVip', FK.qs('vip') === '1');
             if (productId) {
                 $('qSubmit').disabled = true;
@@ -97,7 +99,9 @@
                     if (!product) return;
                     productOption = `منتج: ${product.name}`;
                     buildTypes(product.name);
-                    $('quoteProduct').innerHTML = `${FK.icon('layers')}<bdi>${FK.esc(product.name)}</bdi>`;
+                    const card = FK.catalogByProduct(productId, design);
+                    if (design && card?.marketDesign === design && card.name !== product.name) illustration = card.name;
+                    $('quoteProduct').innerHTML = `${FK.icon('layers')}<bdi>${FK.esc(illustration || product.name)}</bdi>`;
                     $('quoteProduct').hidden = false;
                 }).catch(() => { }).finally(() => { $('qSubmit').disabled = false; });
             }
@@ -129,6 +133,7 @@
                 const size = ($('qW').value || $('qH').value) ? `${$('qW').value || '?'} × ${$('qH').value || '?'} سم` : 'غير محدد';
                 const type = $('qType').value, hasLogo = $('qLogo').value === 'yes';
                 const details = [
+                    illustration && type === productOption ? `التصميم: ${illustration}` : '',
                     `المقاس: ${size}`, `الكمية: ${$('qQty').value}`,
                     $('qCompany').value.trim() ? `الشركة/المحل: ${$('qCompany').value.trim()}` : '',
                     hasLogo ? 'العميل عنده لوجو/صورة هيبعتها واتساب' : '',
