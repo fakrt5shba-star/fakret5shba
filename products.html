@@ -42,6 +42,11 @@
         </div>
 
         <div class="catalog-controls">
+            <div class="catalog-collections" id="collections" role="group" aria-label="مجموعات ماركت">
+                <button type="button" class="catalog-chip" data-collection="all" aria-pressed="true">كل المجموعات</button>
+                <button type="button" class="catalog-chip" data-collection="designs" aria-pressed="false">أول دفعتين</button>
+                <button type="button" class="catalog-chip" data-collection="workshop" aria-pressed="false">شغل الورشة</button>
+            </div>
             <div class="catalog-tools">
                 <div class="search-field" id="search">
                     <label class="sr-only" for="q">ابحث عن منتج</label>
@@ -82,8 +87,11 @@
             const grid = $('grid');
             const category = FK.categoryById(FK.qs('cat'));
             const sortOptions = [...$('sort').options].map(option => option.value);
+            const collectionNames = { designs: 'تصميمات أول دفعتين', workshop: 'شغل الورشة' };
+            const requestedCollection = FK.qs('collection');
             const state = {
                 cat: category?.id || 'all', q: FK.qs('q') || '',
+                collection: Object.hasOwn(collectionNames, requestedCollection) ? requestedCollection : 'all',
                 sort: sortOptions.includes(FK.qs('sort')) ? FK.qs('sort') : 'featured',
                 offers: FK.qs('offers') === '1', featured: FK.qs('featured') === '1',
                 sizeQuote: FK.qs('sizeQuote') === '1', min: FK.qs('min') || '', max: FK.qs('max') || ''
@@ -105,6 +113,13 @@
             $('catalogSearchIcon').innerHTML = FK.icon('search');
             $('filtersIcon').innerHTML = FK.icon('filter');
 
+            function collectionEntries() {
+                const entries = FK.store?.catalog || [];
+                if (state.collection === 'designs') return entries.filter(p => p.marketDesign);
+                if (state.collection === 'workshop') return entries.filter(p => p.raw.marketCollection === true);
+                return entries;
+            }
+
             function renderChips(entries) {
                 const categories = FK.CATEGORIES.filter(c => c.id === state.cat || entries.some(p => p.categories.includes(c.id)));
                 const chips = [{ id: 'all', short: 'الكل' }, ...categories];
@@ -116,6 +131,7 @@
             function syncUrl() {
                 const u = new URLSearchParams();
                 if (state.cat !== 'all') u.set('cat', state.cat);
+                if (state.collection !== 'all') u.set('collection', state.collection);
                 if (state.q) u.set('q', state.q);
                 if (state.offers) u.set('offers', '1');
                 if (state.featured) u.set('featured', '1');
@@ -128,30 +144,32 @@
 
             function renderCategory() {
                 $('cats').querySelectorAll('button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.cat === state.cat)));
+                $('collections').querySelectorAll('button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.collection === state.collection)));
                 const cat = FK.categoryById(state.cat);
-                $('pageTitle').textContent = cat ? cat.name : 'مجموعة ماركت';
-                document.title = (cat ? cat.name : 'مجموعة ماركت') + ' | فكرة خشبة';
+                const collectionName = collectionNames[state.collection] || 'مجموعة ماركت';
+                $('pageTitle').textContent = cat?.name || collectionName;
+                document.title = (cat?.name || collectionName) + ' | فكرة خشبة';
                 $('categoryDetail').textContent = cat?.detail || 'منتجات من شغل الورشة وتصميمات للتنفيذ حسب الطلب.';
                 const photo = $('categoryPhoto');
-                const photoSrc = cat && FK.store ? FK.catalogCategoryPhoto(cat.id, FK.store.catalog) : '';
+                const photoSrc = cat && FK.store ? FK.catalogCategoryPhoto(cat.id, collectionEntries()) : '';
                 photo.hidden = !photoSrc;
                 if (photoSrc && photo.getAttribute('src') !== photoSrc) photo.src = photoSrc;
                 $('catalogHeading').classList.toggle('has-photo', !!photoSrc);
                 const arrow = FK.icon('chevron', 13);
                 $('catalogCrumbs').innerHTML = '<a href="/">الرئيسية</a>' +
                     (cat ? `<span>${arrow}<a href="/products">المنتجات</a></span>` : '') +
-                    `<span>${arrow}<span aria-current="page">${FK.esc(cat?.short || 'مجموعة ماركت')}</span></span>`;
+                    `<span>${arrow}<span aria-current="page">${FK.esc(cat?.short || collectionName)}</span></span>`;
             }
 
             function render() {
                 const count = [state.featured, state.offers, state.sizeQuote, state.min !== '', state.max !== ''].filter(Boolean).length;
                 $('filtersCount').hidden = !count;
                 $('filtersCount').textContent = `(${count})`;
-                $('resetFilters').hidden = !count && !state.q && state.cat === 'all' && state.sort === 'featured';
+                $('resetFilters').hidden = !count && !state.q && state.cat === 'all' && state.collection === 'all' && state.sort === 'featured';
                 if (!FK.store) return;
                 const q = normalize(state.q);
                 const min = parseFloat(state.min), max = parseFloat(state.max);
-                const list = FK.store.catalog.filter(p =>
+                const list = collectionEntries().filter(p =>
                     (state.cat === 'all' || p.categories.includes(state.cat)) &&
                     (!q || normalize([p.name, ...p.labels, ...p.materials, p.desc].join(' ')).includes(q)) &&
                     (!state.offers || (p.price.kind === 'fixed' && p.price.discount > 0)) &&
@@ -180,6 +198,17 @@
                 renderCategory();
                 render();
             });
+            $('collections').addEventListener('click', event => {
+                const button = event.target.closest('[data-collection]');
+                if (!button || button.dataset.collection === state.collection) return;
+                state.collection = button.dataset.collection;
+                const entries = collectionEntries();
+                if (!entries.some(p => p.categories.includes(state.cat))) state.cat = 'all';
+                if (FK.store) renderChips(entries);
+                syncUrl();
+                renderCategory();
+                render();
+            });
             let searchTimer;
             $('q').addEventListener('input', event => {
                 state.q = event.target.value;
@@ -202,10 +231,11 @@
             $('filtersToggle').addEventListener('click', () => showFilters($('moreFilters').hidden));
             const reset = () => {
                 clearTimeout(searchTimer);
-                Object.assign(state, { cat: 'all', q: '', sort: 'featured', offers: false, featured: false, sizeQuote: false, min: '', max: '' });
+                Object.assign(state, { cat: 'all', collection: 'all', q: '', sort: 'featured', offers: false, featured: false, sizeQuote: false, min: '', max: '' });
                 $('q').value = $('minP').value = $('maxP').value = '';
                 $('offersOnly').checked = $('featuredOnly').checked = $('sizeQuoteOnly').checked = false;
                 $('sort').value = state.sort;
+                if (FK.store) renderChips(collectionEntries());
                 syncUrl();
                 renderCategory();
                 render();
@@ -218,8 +248,8 @@
             render();
             if (location.hash === '#search') $('q').focus();
 
-            FK.loadStore().then(({ catalog }) => {
-                renderChips(catalog);
+            FK.loadStore().then(() => {
+                renderChips(collectionEntries());
                 renderCategory();
                 render();
             }).catch(() => { grid.innerHTML = FK.errorHTML(); });
