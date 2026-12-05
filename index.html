@@ -63,8 +63,8 @@
             <div><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c5-2 8-6 8-10V6l-8-4-8 4v6c0 4 3 8 8 10Zm-3-10 2 2 4-4"/></svg><span><strong>تأكيد قبل التنفيذ</strong><small>بنراجع التفاصيل والسعر معاك</small></span></div>
         </div></div>
         <section class="store-section feature-section" id="marketSection" aria-labelledby="bestTitle"><div class="wrap">
-            <div class="section-title"><div><h2 id="bestTitle">مجموعة ماركت</h2><p>منتجات من شغل الورشة وتصميمات جديدة حسب الطلب.</p></div><a class="action action--link" href="/products"><span>عرض كل المنتجات</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"/></svg></a></div>
-            <div class="product-grid" id="marketGrid"></div>
+            <div class="section-title"><div><h2 id="bestTitle">أساسيات ماركت</h2><p>هدايا بالاسم وإضاءة خشب ولوحات من شغل الورشة.</p></div><a class="action action--link" href="/products"><span>عرض كل المنتجات</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"/></svg></a></div>
+            <div class="product-grid market-highlights" id="marketGrid"></div>
         </div></section>
         <section class="store-section categories-section" aria-labelledby="catsTitle"><div class="wrap">
             <div class="section-title"><div><span class="kicker"><i aria-hidden="true"></i>تسوّق حسب النوع</span><h2 id="catsTitle">أقسام المنتجات</h2><p>اختار بداية تناسب مشروعك، من أول قطعة لحد واجهة كاملة.</p></div><a class="action action--link" href="/categories"><span>كل الأقسام</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"/></svg></a></div>
@@ -113,10 +113,10 @@
         document.addEventListener('DOMContentLoaded', function () {
             FK.renderChrome('home');
             const marketGrid = document.getElementById('marketGrid');
-            marketGrid.innerHTML = FK.skeletonCards(8);
+            marketGrid.innerHTML = FK.skeletonCards(10);
             FK.loadStore().then(({ catalog }) => {
-                const featured = catalog.filter(item => item.featured);
-                const cards = (featured.length >= 8 ? featured : catalog).slice(0, 8);
+                const featured = catalog.filter(FK.isMarketHighlight);
+                const cards = featured.length ? featured : catalog.slice(0, 10);
                 marketGrid.innerHTML = cards.length ? cards.map(FK.cardHTML).join('') : '<div class="state-empty">لا توجد منتجات حاليًا.</div>';
                 document.getElementById('catGrid').innerHTML = FK.categoryGridHTML(catalog);
             }).catch(() => { marketGrid.innerHTML = FK.errorHTML(); });

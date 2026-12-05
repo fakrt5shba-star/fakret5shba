@@ -87,7 +87,7 @@
                 const first = media[primary];
                 const isQuote = p.price.kind === 'quote';
                 // الصور التوضيحية (موكاب) بيظهر عليها كده عشان العميل يفرق بينها وبين صور الشغل الحقيقي
-                const mockTag = src => p.designMockup || p.mockupImages.includes(src) ? '<span class="mockup-label">صورة توضيحية</span>' : '';
+                const mockTag = src => FK.isIllustration(p, src) ? '<span class="mockup-label">صورة توضيحية</span>' : '';
                 const mediaHTML = (item, eager = false) => item.src
                     ? FK.mediaHTML(item.src, item.caption?.title || p.name, { eager, autoplay: true, controls: true, loop: p.mediaLoop !== false }) + mockTag(item.src)
                     : `<span class="product-no-photo">${FK.icon('layers', 28)} الصورة قريبًا</span>`;

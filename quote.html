@@ -32,7 +32,7 @@
                 <span class="kicker"><i aria-hidden="true"></i>تصميم وتنفيذ مخصّص</span>
                 <h1 id="quoteTitle">قولنا محتاج إيه… ونرجعلك بالسعر.</h1>
                 <p>مش لازم تكون عارف كل التفاصيل. نوع اللوحة والفكرة والكمية بداية كفاية، وتقدر تضيف لوجو أو صورة على واتساب بعد تسجيل الطلب.</p>
-                <p class="notice" id="quoteProduct" hidden></p>
+                <div class="quote-selection" id="quoteProduct" hidden></div>
                 <a class="action action--dark" href="#quoteForm" id="quoteStart">ابدأ طلب عرض السعر</a>
             </div>
 
@@ -101,7 +101,11 @@
                     buildTypes(product.name);
                     const card = FK.catalogByProduct(productId, design);
                     if (design && card?.marketDesign === design && card.name !== product.name) illustration = card.name;
-                    $('quoteProduct').innerHTML = `${FK.icon('layers')}<bdi>${FK.esc(illustration || product.name)}</bdi>`;
+                    const cover = card?.marketPhoto || product.cover;
+                    const preview = cover ? FK.mediaHTML(cover, '') : FK.icon('layers', 24);
+                    $('quoteProduct').innerHTML = `<div class="quote-selection-photo">${preview}</div>
+                        <div><bdi>${FK.esc(illustration || product.name)}</bdi>
+                        ${cover && FK.isIllustration(product, cover) ? '<small>صورة توضيحية</small>' : ''}</div>`;
                     $('quoteProduct').hidden = false;
                 }).catch(() => { }).finally(() => { $('qSubmit').disabled = false; });
             }

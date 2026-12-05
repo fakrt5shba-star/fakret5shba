@@ -61,7 +61,7 @@
             </div>
             <div class="catalog-filters" id="moreFilters" hidden>
                 <label><input type="checkbox" id="sizeQuoteOnly"> السعر حسب المقاس</label>
-                <label><input type="checkbox" id="featuredOnly"> مختاراتنا</label>
+                <label><input type="checkbox" id="featuredOnly"> أساسيات ماركت</label>
                 <label><input type="checkbox" id="offersOnly"> العروض فقط</label>
                 <label class="number-filter">من <input id="minP" type="number" inputmode="numeric" min="0" aria-label="الحد الأدنى للسعر"></label>
                 <label class="number-filter">إلى <input id="maxP" type="number" inputmode="numeric" min="0" aria-label="الحد الأقصى للسعر"></label>
@@ -81,10 +81,12 @@
             const $ = id => document.getElementById(id);
             const grid = $('grid');
             const category = FK.categoryById(FK.qs('cat'));
+            const sortOptions = [...$('sort').options].map(option => option.value);
             const state = {
-                cat: category?.id || 'all', q: FK.qs('q') || '', sort: 'featured',
+                cat: category?.id || 'all', q: FK.qs('q') || '',
+                sort: sortOptions.includes(FK.qs('sort')) ? FK.qs('sort') : 'featured',
                 offers: FK.qs('offers') === '1', featured: FK.qs('featured') === '1',
-                sizeQuote: FK.qs('sizeQuote') === '1', min: '', max: ''
+                sizeQuote: FK.qs('sizeQuote') === '1', min: FK.qs('min') || '', max: FK.qs('max') || ''
             };
             const filterFields = {
                 featuredOnly: 'featured', offersOnly: 'offers', sizeQuoteOnly: 'sizeQuote', minP: 'min', maxP: 'max'
@@ -92,6 +94,11 @@
             const normalize = value => value.toLowerCase().normalize('NFKC')
                 .replace(/[\u064B-\u065F\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').trim();
             $('q').value = state.q;
+            $('sort').value = state.sort;
+            for (const [id, key] of [['minP', 'min'], ['maxP', 'max']]) {
+                $(id).value = state[key];
+                state[key] = $(id).value;
+            }
             $('offersOnly').checked = state.offers;
             $('featuredOnly').checked = state.featured;
             $('sizeQuoteOnly').checked = state.sizeQuote;
@@ -113,6 +120,9 @@
                 if (state.offers) u.set('offers', '1');
                 if (state.featured) u.set('featured', '1');
                 if (state.sizeQuote) u.set('sizeQuote', '1');
+                if (state.sort !== 'featured') u.set('sort', state.sort);
+                if (state.min !== '') u.set('min', state.min);
+                if (state.max !== '') u.set('max', state.max);
                 history.replaceState(null, '', location.pathname + (u.toString() ? '?' + u : '') + location.hash);
             }
 
@@ -145,7 +155,7 @@
                     (state.cat === 'all' || p.categories.includes(state.cat)) &&
                     (!q || normalize([p.name, ...p.labels, ...p.materials, p.desc].join(' ')).includes(q)) &&
                     (!state.offers || (p.price.kind === 'fixed' && p.price.discount > 0)) &&
-                    (!state.featured || p.featured) &&
+                    (!state.featured || FK.isMarketHighlight(p)) &&
                     (!state.sizeQuote || p.price.bySize) &&
                     (isNaN(min) || (p.price.kind !== 'quote' && p.price.value >= min)) &&
                     (isNaN(max) || (p.price.kind !== 'quote' && p.price.value <= max))
@@ -176,7 +186,7 @@
                 clearTimeout(searchTimer);
                 searchTimer = setTimeout(() => { syncUrl(); render(); }, 160);
             });
-            $('sort').addEventListener('change', event => { state.sort = event.target.value; render(); });
+            $('sort').addEventListener('change', event => { state.sort = event.target.value; syncUrl(); render(); });
             for (const [id, key] of Object.entries(filterFields)) {
                 const input = $(id);
                 input.addEventListener('input', () => {
@@ -203,7 +213,7 @@
             };
             $('resetFilters').addEventListener('click', reset);
             grid.addEventListener('click', event => { if (event.target.closest('[data-reset]')) reset(); });
-            showFilters(state.featured || state.offers || state.sizeQuote);
+            showFilters(state.featured || state.offers || state.sizeQuote || state.min !== '' || state.max !== '');
             renderCategory();
             render();
             if (location.hash === '#search') $('q').focus();

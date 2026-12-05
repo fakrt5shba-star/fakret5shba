@@ -55,6 +55,8 @@
 
     // ---------- التصنيفات الموحدة (راجع PRODUCT_AUDIT.md) ----------
     FK.CATEGORIES = [
+        { id: 'gifts', short: 'هدايا مخصّصة', detail: 'اختار هديتك وضيف الاسم أو الجملة اللي تحبها.', name: 'هدايا مخصّصة', img: '/assets/img/cat-decor.jpeg', match: ['هدية', 'هدايا', 'توزيعات'] },
+        { id: 'ramadan', short: 'ديكور رمضان', detail: 'فوانيس وهلال وإضاءة خشب للبيت والمحلات.', name: 'ديكور رمضان', img: '/assets/img/cat-decor.jpeg', match: ['رمضان'] },
         { id: 'lightbox', short: 'لايت بوكس', detail: 'إضاءة تبرز إعلانك، من الكاونتر لحد الواجهة.', name: 'لايت بوكس وستاندات مضيئة', img: '/assets/img/cat-lightbox.jpeg', match: ['لايت بوكس', 'lightbox', 'ستاند مضيء', 'ستاندات مضيئة', 'ستاند إعلان مضيء'], wide: true },
         { id: 'neon', short: 'لوحات نيون', detail: 'أسماء وشعارات مضيئة بألوان تناسب مساحتك.', name: 'لوحات نيون', img: '/assets/img/cat-neon.jpeg', match: ['نيون', 'neon'] },
         { id: 'business', short: 'لوحات الشركات', detail: 'لوحات لواجهات المحلات والاستقبال والمساحات التجارية.', name: 'لوحات الشركات والدعاية', img: '/assets/img/cat-business.jpeg', match: ['دعاية', 'شركة', 'لوجو', 'logo', 'لايت بوكس'] },
@@ -186,11 +188,16 @@
             }];
         });
     }
+    const highlightOrder = [1, 2, 3, 4, 5, 10, 12, 22, 17, 16];
+    const highlightRanks = new Map(highlightOrder.map((order, rank) => [order, rank]));
+    FK.isMarketHighlight = p => p.raw.marketCollection === true && highlightRanks.has(p.marketOrder);
+    const catalogRank = entry => FK.isMarketHighlight(entry) ? highlightRanks.get(entry.marketOrder) : entry.marketOrder + highlightOrder.length;
     FK.catalogByProduct = (id, design) => {
         const cards = FK.store.catalog.filter(entry => entry.id === String(id));
         return cards.find(entry => design && entry.marketDesign === design) || cards[0];
     };
     FK.productHref = p => `/product?id=${encodeURIComponent(p.id)}${p.marketDesign ? '&design=' + encodeURIComponent(p.marketDesign) : ''}`;
+    FK.isIllustration = (product, src) => product.designMockup || product.mockupImages.includes(src);
     FK.cardHTML = (p) => {
         const category = FK.categoryById(p.categories[0]);
         const photo = p.marketPhoto;
@@ -201,12 +208,12 @@
             <div class="product-image">
                 ${photo ? FK.mediaHTML(photo, '') : `<span class="product-no-photo">${icon('layers', 28)} الصورة قريبًا</span>`}
                 ${p.price.discount ? `<span class="product-badge">خصم ${p.price.discount}٪</span>` : ''}
-                ${p.designMockup || p.mockupImages.includes(photo) ? '<span class="mockup-label">صورة توضيحية</span>' : ''}
+                ${photo && FK.isIllustration(p, photo) ? '<span class="mockup-label">صورة توضيحية</span>' : ''}
             </div>
             <div class="product-card-content">
                 <span class="product-category">${esc(category?.short || 'فكرة خشبة')}</span>
                 <h3><bdi>${esc(p.name)}</bdi></h3>
-                <div class="price-row">${price}<span class="card-arrow">${icon('arrow', 17)}</span></div>
+                <div class="price-row">${price}<span class="card-details">التفاصيل ${icon('arrow', 15)}</span></div>
             </div>
         </a>`;
     };
@@ -261,7 +268,7 @@
                 clearTimeout(timer);
                 const data = snap.val() || {};
                 const products = toArr(data.products).map(normalizeProduct);
-                const catalog = products.flatMap(marketEntries).sort((a, b) => a.marketOrder - b.marketOrder);
+                const catalog = products.flatMap(marketEntries).sort((a, b) => catalogRank(a) - catalogRank(b));
                 FK.store = { products, catalog, promoCodes: toArr(data.promoCodes) };
                 const sizeQuoteIds = new Set(products.filter(p => p.price.bySize).map(p => p.id));
                 const purchasableCart = cart.filter(item => !sizeQuoteIds.has(String(item.id)));
