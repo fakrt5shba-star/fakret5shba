@@ -36,7 +36,7 @@
             <div class="page-heading">
                 <span class="kicker"><i aria-hidden="true"></i>متجر فكرة خشبة</span>
                 <h1 id="pageTitle">مجموعة ماركت</h1>
-                <p id="categoryDetail">منتجات من شغل الورشة وتصميمات للتنفيذ حسب الطلب.</p>
+                <p id="categoryDetail">لايت بوكس، لوحات نيون، وتشكيلة من شغل الورشة للتنفيذ حسب الطلب.</p>
             </div>
             <img id="categoryPhoto" alt="" width="600" height="450" hidden>
         </div>
@@ -55,7 +55,7 @@
                 </div>
                 <label class="sort-field"><span class="sr-only">ترتيب المنتجات</span>
                     <select id="sort">
-                        <option value="featured">ترتيب المجموعة</option>
+                        <option value="featured">مختارات ماركت أولًا</option>
                         <option value="new">الأحدث</option>
                         <option value="price-asc">السعر من الأقل</option>
                         <option value="price-desc">السعر من الأعلى</option>
@@ -88,6 +88,11 @@
             const category = FK.categoryById(FK.qs('cat'));
             const sortOptions = [...$('sort').options].map(option => option.value);
             const collectionNames = { designs: 'تصميمات أول دفعتين', workshop: 'شغل الورشة' };
+            const collectionDetails = {
+                all: 'لايت بوكس، لوحات نيون، وتشكيلة من شغل الورشة للتنفيذ حسب الطلب.',
+                designs: 'أفكار للافتات المضيئة والستاندات، تقدر تنفّذها بتصميمك ومقاسك.',
+                workshop: 'لوحات وهدايا وقطع ديكور من شغل الورشة.'
+            };
             const requestedCollection = FK.qs('collection');
             const state = {
                 cat: category?.id || 'all', q: FK.qs('q') || '',
@@ -149,9 +154,10 @@
                 const collectionName = collectionNames[state.collection] || 'مجموعة ماركت';
                 $('pageTitle').textContent = cat?.name || collectionName;
                 document.title = (cat?.name || collectionName) + ' | فكرة خشبة';
-                $('categoryDetail').textContent = cat?.detail || 'منتجات من شغل الورشة وتصميمات للتنفيذ حسب الطلب.';
+                $('categoryDetail').textContent = cat?.detail || collectionDetails[state.collection];
                 const photo = $('categoryPhoto');
-                const photoSrc = cat && FK.store ? FK.catalogCategoryPhoto(cat.id, collectionEntries()) : '';
+                const entries = collectionEntries();
+                const photoSrc = cat ? FK.catalogCategoryPhoto(cat.id, entries) : entries[0]?.marketPhoto;
                 photo.hidden = !photoSrc;
                 if (photoSrc && photo.getAttribute('src') !== photoSrc) photo.src = photoSrc;
                 $('catalogHeading').classList.toggle('has-photo', !!photoSrc);

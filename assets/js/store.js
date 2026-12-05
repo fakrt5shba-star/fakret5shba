@@ -191,16 +191,27 @@
     const highlightOrder = [1, 2, 3, 4, 5, 10, 12, 22, 17, 16];
     const highlightRanks = new Map(highlightOrder.map((order, rank) => [order, rank]));
     FK.isMarketHighlight = p => p.raw.marketCollection === true && highlightRanks.has(p.marketOrder);
-    const catalogRank = entry => FK.isMarketHighlight(entry) ? highlightRanks.get(entry.marketOrder) : entry.marketOrder + highlightOrder.length;
-    FK.catalogByProduct = (id, design) => {
-        const cards = FK.store.catalog.filter(entry => entry.id === String(id));
-        return cards.find(entry => design && entry.marketDesign === design) || cards[0];
+    const spotlightDesigns = [
+        '1-02-fashion-lightbox', '2-01-earbuds-wall-lightbox', '1-03-juice-lightbox', '2-06-smartphone-floor-display',
+        '1-07-pyramids-neon', '2-03-pouring-coffee-neon', '2-07-countertop-brand-sign', '1-08-acrylic-perfume-stand'
+    ];
+    const spotlightRanks = new Map(spotlightDesigns.map((key, rank) => [key, rank]));
+    FK.marketSpotlights = catalog => spotlightDesigns.map(key => catalog.find(entry => entry.marketDesign === key)).filter(Boolean);
+    const catalogGroup = entry => {
+        if (!entry.marketDesign) return 2;
+        return entry.categories.includes('lightbox') ? 0 : 1;
     };
+    const catalogRank = entry => {
+        if (entry.marketDesign) return spotlightRanks.get(entry.marketDesign) ?? entry.marketOrder;
+        return highlightRanks.get(entry.marketOrder) ?? entry.marketOrder + highlightOrder.length;
+    };
+    FK.catalogByProduct = (id, design) => design && FK.store.catalog.find(entry => entry.id === String(id) && entry.marketDesign === design);
     FK.productHref = p => `/product?id=${encodeURIComponent(p.id)}${p.marketDesign ? '&design=' + encodeURIComponent(p.marketDesign) : ''}`;
     FK.isIllustration = (product, src) => product.designMockup || product.mockupImages.includes(src);
     FK.cardHTML = (p) => {
         const category = FK.categoryById(p.categories[0]);
-        const photo = p.marketPhoto;
+        const photo = p.marketPhoto || p.cover;
+        const summary = p.desc.split(/\r?\n/, 1)[0] || p.materials[0];
         const price = p.price.kind === 'quote'
             ? FK.quotePriceHTML(p.price)
             : `<span class="price">${FK.priceHTML(p.price)}</span>`;
@@ -213,6 +224,7 @@
             <div class="product-card-content">
                 <span class="product-category">${esc(category?.short || 'فكرة خشبة')}</span>
                 <h3><bdi>${esc(p.name)}</bdi></h3>
+                ${summary ? `<p class="product-summary" dir="auto">${esc(summary)}</p>` : ''}
                 <div class="price-row">${price}<span class="card-details">التفاصيل ${icon('arrow', 15)}</span></div>
             </div>
         </a>`;
@@ -268,7 +280,8 @@
                 clearTimeout(timer);
                 const data = snap.val() || {};
                 const products = toArr(data.products).map(normalizeProduct);
-                const catalog = products.flatMap(marketEntries).sort((a, b) => catalogRank(a) - catalogRank(b));
+                const catalog = products.flatMap(marketEntries).sort((a, b) =>
+                    catalogGroup(a) - catalogGroup(b) || catalogRank(a) - catalogRank(b));
                 FK.store = { products, catalog, promoCodes: toArr(data.promoCodes) };
                 const sizeQuoteIds = new Set(products.filter(p => p.price.bySize).map(p => p.id));
                 const purchasableCart = cart.filter(item => !sizeQuoteIds.has(String(item.id)));

@@ -100,7 +100,7 @@
                     productOption = `منتج: ${product.name}`;
                     buildTypes(product.name);
                     const card = FK.catalogByProduct(productId, design);
-                    if (design && card?.marketDesign === design && card.name !== product.name) illustration = card.name;
+                    if (card && card.name !== product.name) illustration = card.name;
                     const cover = card?.marketPhoto || product.cover;
                     const preview = cover ? FK.mediaHTML(cover, '') : FK.icon('layers', 24);
                     $('quoteProduct').innerHTML = `<div class="quote-selection-photo">${preview}</div>

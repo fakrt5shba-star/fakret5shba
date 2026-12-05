@@ -61,8 +61,7 @@
 
             function render(p) {
                 const design = FK.qs('design');
-                const marketEntry = FK.catalogByProduct(p.id, design);
-                const selectedDesign = design && marketEntry?.marketDesign === design ? marketEntry : null;
+                const selectedDesign = FK.catalogByProduct(p.id, design);
                 const name = selectedDesign?.name || p.name;
                 const description = selectedDesign?.desc || p.desc;
                 const cat = p.categories[0] ? FK.categoryById(p.categories[0]) : null;
@@ -77,11 +76,12 @@
                 crumbs.insertAdjacentHTML('beforeend', `<span>${chevron}<bdi aria-current="page">${FK.esc(name)}</bdi></span>`);
 
                 const captions = new Map(p.imageCaptions.map(caption => [caption.src, caption]));
-                const gallery = marketEntry?.marketDesign ? p.images.filter(src => FK_CONFIG.marketDesignKey(src)) : p.images;
-                const media = [...(!marketEntry?.marketDesign && p.video ? [{ src: p.video, video: true }] : []),
+                const gallery = selectedDesign ? p.images.filter(src => FK_CONFIG.marketDesignKey(src)) : p.images;
+                const media = [...(!selectedDesign && p.video ? [{ src: p.video, video: true }] : []),
                     ...gallery.map(src => ({ src, caption: captions.get(src) }))];
                 if (!media.length) media.push({ src: '' });
-                const marketPhoto = media.findIndex(item => item.src === marketEntry?.marketPhoto);
+                const preferredPhoto = selectedDesign?.marketPhoto || (p.raw.marketCollection ? p.cover : '');
+                const marketPhoto = media.findIndex(item => item.src === preferredPhoto);
                 const primary = marketPhoto >= 0 ? marketPhoto
                     : Math.max(0, media.findIndex(m => m.video || !p.mockupImages.includes(m.src)));
                 const first = media[primary];
@@ -89,7 +89,7 @@
                 // الصور التوضيحية (موكاب) بيظهر عليها كده عشان العميل يفرق بينها وبين صور الشغل الحقيقي
                 const mockTag = src => FK.isIllustration(p, src) ? '<span class="mockup-label">صورة توضيحية</span>' : '';
                 const mediaHTML = (item, eager = false) => item.src
-                    ? FK.mediaHTML(item.src, item.caption?.title || p.name, { eager, autoplay: true, controls: true, loop: p.mediaLoop !== false }) + mockTag(item.src)
+                    ? FK.mediaHTML(item.src, item.caption?.title || name, { eager, autoplay: true, controls: true, loop: p.mediaLoop !== false }) + mockTag(item.src)
                     : `<span class="product-no-photo">${FK.icon('layers', 28)} الصورة قريبًا</span>`;
                 const hasCaption = item => item.caption && item.src !== selectedDesign?.marketPhoto;
                 const captionHTML = item => hasCaption(item)
@@ -103,9 +103,11 @@
                 box.innerHTML = `
                 <div class="pd-grid">
                     <div class="pd-gallery">
-                        <div class="pd-main" id="pdMain">${mediaHTML(first, true)}</div>
+                        <figure class="pd-figure">
+                            <div class="pd-main" id="pdMain">${mediaHTML(first, true)}</div>
+                            <figcaption class="pd-caption" id="pdCaption" aria-live="polite" ${hasCaption(first) ? '' : 'hidden'}>${captionHTML(first)}</figcaption>
+                        </figure>
                         ${media.length > 1 ? `<div class="pd-thumbs" role="group" aria-label="صور المنتج">${media.map((m, i) => `<button type="button" data-i="${i}" aria-pressed="${i === primary}" aria-label="${FK.esc(m.caption?.title || (m.video ? 'فيديو المنتج' : 'صورة ' + (i + 1)))}">${m.video ? '<i class="fa-solid fa-play" aria-hidden="true"></i>' : `<img src="${FK.esc(m.src)}" alt="" loading="lazy">`}</button>`).join('')}</div>` : ''}
-                        <div class="pd-caption" id="pdCaption" aria-live="polite" ${hasCaption(first) ? '' : 'hidden'}>${captionHTML(first)}</div>
                     </div>
                     <div class="pd-info">
                         <span class="kicker"><i aria-hidden="true"></i>${FK.esc(cat?.name || 'منتجات فكرة خشبة')}</span>

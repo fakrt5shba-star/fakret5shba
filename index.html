@@ -177,17 +177,12 @@
                     document.body.classList.toggle('hero-in-view', entry.isIntersecting);
                 }).observe(hero);
             }
-            const designOrder = [
-                '1-02-fashion-lightbox', '2-01-earbuds-wall-lightbox', '1-03-juice-lightbox', '2-06-smartphone-floor-display',
-                '1-07-pyramids-neon', '2-03-pouring-coffee-neon', '2-07-countertop-brand-sign', '1-08-acrylic-perfume-stand'
-            ];
             const designsGrid = document.getElementById('designsGrid');
             const marketGrid = document.getElementById('marketGrid');
-            designsGrid.innerHTML = FK.skeletonCards(designOrder.length);
+            designsGrid.innerHTML = FK.skeletonCards(8);
             marketGrid.innerHTML = FK.skeletonCards(10);
             FK.loadStore().then(({ catalog }) => {
-                const designByKey = new Map(catalog.filter(item => item.marketDesign).map(item => [item.marketDesign, item]));
-                const designs = designOrder.map(key => designByKey.get(key)).filter(Boolean);
+                const designs = FK.marketSpotlights(catalog);
                 designsGrid.innerHTML = designs.length ? designs.map(FK.cardHTML).join('') : '<div class="state-empty">لا توجد تصميمات حاليًا.</div>';
                 const featured = catalog.filter(FK.isMarketHighlight);
                 const cards = featured.length ? featured : catalog.slice(0, 10);

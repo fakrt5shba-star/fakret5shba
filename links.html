@@ -19,8 +19,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/assets/css/site.css">
+    <link rel="stylesheet" href="/assets/css/storefront.css">
     <style>
-        .links-wrap { max-width: 520px; margin: 0 auto; padding: var(--s6) var(--s4) var(--s7); display: grid; gap: var(--s4); }
+        .links-wrap { width: min(100%, 520px); margin: 0 auto; padding: var(--s6) var(--s4) var(--s7); display: grid; gap: var(--s4); }
         .links-head { text-align: center; display: grid; justify-items: center; gap: var(--s2); }
         .links-head .links-logo { width: 96px; height: 96px; box-shadow: 0 0 40px rgba(212, 175, 55, 0.35); }
         .links-head h1 { font-size: 1.6rem; font-weight: 800; }
@@ -36,7 +37,7 @@
         .social-big { display: flex; justify-content: center; gap: var(--s3); }
         .social-big a { width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; font-size: 1.3rem; color: var(--gold); transition: all .2s; }
         .social-big a:hover { background: var(--gold); color: #0B0B0D; }
-        .mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); }
+        .mini-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); }
     </style>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js" defer></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js" defer></script>
@@ -44,7 +45,7 @@
     <script src="/assets/js/orders.js" defer></script>
     <script src="/assets/js/store.js" defer></script>
 </head>
-<body class="surface-dark">
+<body class="surface-dark storefront">
     <main class="links-wrap">
         <div class="links-head">
             <img class="brand-logo links-logo" src="/assets/img/brand/logo-192.png" width="96" height="96" alt="فكرة خشبة">
