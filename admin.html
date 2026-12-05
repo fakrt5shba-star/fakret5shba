@@ -492,6 +492,9 @@
                 <div><label style="color:var(--gold); font-size:12px;">التخفيض (%)</label><input type="number" id="prodDiscount" placeholder="نسبة الخصم (للأرقام فقط)"></div>
             </div>
             <label style="color:var(--gold); font-size:14px; margin-top:10px; display:flex; align-items:center; gap:8px; cursor:pointer;">
+                <input type="checkbox" id="prodPriceBySize" style="width:auto; margin:0;" onchange="syncProductPriceFields()"> السعر حسب المقاس (عرض سعر)
+            </label>
+            <label style="color:var(--gold); font-size:14px; margin-top:10px; display:flex; align-items:center; gap:8px; cursor:pointer;">
                 <input type="checkbox" id="prodFeatured" style="width:auto; margin:0;"> <i class="fa-solid fa-star"></i> ضمن «أحسن منتجاتنا» (بيظهر أول الصفحة الرئيسية وعليه علامة مميز)
             </label>
 
@@ -537,7 +540,10 @@
 
         let db = { design: [], products: [], promoCodes: [] };
         
-        function formatPrice(priceStr, discount) {
+        function formatPrice({ price: priceStr, discount, priceBySize }) {
+            if (priceBySize === true) {
+                return { isLink: false, html: 'السعر حسب المقاس', val: 0, textVal: 'السعر حسب المقاس' };
+            }
             let str = String(priceStr || '').trim();
             if(str.startsWith('http') || str.startsWith('wa.me')) {
                 let link = str.startsWith('wa.me') ? 'https://' + str : str;
@@ -672,7 +678,7 @@
                 else if(el.type === 'product_widget') { 
                     let prod = db.products.find(p => p.id == el.productId); 
                     if(prod) { 
-                        let pData = formatPrice(prod.price, prod.discount);
+                        let pData = formatPrice(prod);
                         let displayMedia = prod.video || prod.image || 'https://via.placeholder.com/200x150';
                         simDiv.className = 'sim-product';
                         simDiv.innerHTML = `${createMediaElementHTML(displayMedia, 'width:100%; height:120px; object-fit:cover;', prod.mediaLoop)}
@@ -793,14 +799,22 @@
         }
 
         // --- Products ---
+        function syncProductPriceFields() {
+            const bySize = document.getElementById('prodPriceBySize').checked;
+            document.getElementById('prodPrice').disabled = bySize;
+            document.getElementById('prodDiscount').disabled = bySize;
+        }
+
         function openProductModal(id = null) {
             document.getElementById('productModal').style.display = 'flex';
-            if(id) {
-                let p = db.products.find(x => x.id == id);
+            const p = id == null ? null : db.products.find(x => x.id == id);
+            if (p) {
                 document.getElementById('modalTitle').innerText = 'تعديل منتج'; document.getElementById('prodId').value = p.id; document.getElementById('prodName').value = p.name || ''; document.getElementById('prodLabel').value = p.label || ''; document.getElementById('prodDesc').value = p.desc || ''; document.getElementById('prodMaterial').value = p.material || ''; document.getElementById('prodPrice').value = p.price || ''; document.getElementById('prodDiscount').value = p.discount || ''; document.getElementById('prodMediaUrl').value = p.video || ''; document.getElementById('prodMediaLoop').checked = p.mediaLoop !== false; document.getElementById('prodFeatured').checked = !!p.featured;
             } else {
                 document.getElementById('modalTitle').innerText = 'إضافة منتج'; document.getElementById('prodId').value = ''; document.getElementById('prodName').value = ''; document.getElementById('prodLabel').value = ''; document.getElementById('prodDesc').value = ''; document.getElementById('prodMaterial').value = ''; document.getElementById('prodPrice').value = ''; document.getElementById('prodDiscount').value = ''; document.getElementById('prodMediaUrl').value = ''; document.getElementById('prodMediaLoop').checked = true; document.getElementById('prodFeatured').checked = false;
             }
+            document.getElementById('prodPriceBySize').checked = p?.priceBySize === true;
+            syncProductPriceFields();
             document.getElementById('prodFile').value = ''; document.getElementById('prodExtraFiles').value = ''; document.getElementById('prodVideoFile').value = '';
         }
 
@@ -817,6 +831,7 @@
                 let extraFilesInput = document.getElementById('prodExtraFiles'); 
                 let videoFile = document.getElementById('prodVideoFile');
                 let mediaLoopCheck = document.getElementById('prodMediaLoop');
+                const priceBySize = document.getElementById('prodPriceBySize').checked;
                 
                 let p = { 
                     id: idStr ? parseInt(idStr) : Date.now(), 
@@ -824,8 +839,9 @@
                     label: document.getElementById('prodLabel').value || '', 
                     desc: document.getElementById('prodDesc').value || '', 
                     material: document.getElementById('prodMaterial').value || '', 
-                    price: document.getElementById('prodPrice').value || '', 
-                    discount: parseFloat(document.getElementById('prodDiscount').value) || 0,
+                    priceBySize,
+                    price: priceBySize ? '' : document.getElementById('prodPrice').value,
+                    discount: priceBySize ? 0 : parseFloat(document.getElementById('prodDiscount').value) || 0,
                     featured: document.getElementById('prodFeatured').checked, 
                     video: mediaUrl, 
                     mediaLoop: mediaLoopCheck ? mediaLoopCheck.checked : true, 
@@ -914,7 +930,7 @@
             let pHtml = '';
             db.products.forEach(p => {
                 let img = p.image ? `<img src="${p.image}" style="width:50px; border-radius:5px;">` : (p.video ? `<div style="background:#333; width:50px; height:50px; border-radius:5px; color:white; display:flex; justify-content:center; align-items:center;"><i class="fa-solid fa-video"></i></div>` : 'بدون');
-                let pData = formatPrice(p.price, p.discount);
+                let pData = formatPrice(p);
                 pHtml += `<tr><td>${img}</td><td>${p.name}</td><td>${getTagsHtml(p.label)}</td><td>${pData.html}</td>
                           <td><i class="fa-solid fa-pen" onclick="openProductModal(${p.id})" style="cursor:pointer; color:var(--gold); margin-left:15px;"></i><i class="fa-solid fa-trash btn-red" onclick="deleteElement(${p.id}, 'prod')" style="cursor:pointer;"></i></td></tr>`;
             });

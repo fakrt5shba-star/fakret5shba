@@ -6,33 +6,39 @@
     <title>اطلب عرض سعر | فكرة خشبة</title>
     <meta name="description" content="ابعت تفاصيل اللوحة أو المشروع اللي محتاجه: النوع والمقاس والكمية، وفكرة خشبة هترجعلك بعرض سعر.">
     <link rel="canonical" href="https://fakret5shba.com/quote">
-    <meta name="theme-color" content="#0B0B0D">
+    <meta name="theme-color" content="#141312">
     <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/brand/favicon-32.png">
     <link rel="icon" type="image/png" sizes="192x192" href="/assets/img/brand/logo-192.png">
     <link rel="apple-touch-icon" href="/assets/img/brand/apple-touch-icon.png">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/assets/css/site.css">
+    <link rel="stylesheet" href="/assets/css/storefront.css">
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js" defer></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js" defer></script>
     <script src="/assets/js/config.js" defer></script>
     <script src="/assets/js/orders.js" defer></script>
     <script src="/assets/js/store.js" defer></script>
 </head>
-<body class="surface-light">
+<body class="surface-light storefront">
     <a class="skip-link" href="#main">تخطي للمحتوى</a>
     <header id="site-header"></header>
 
-    <main id="main" class="section-tight">
-        <div class="container" style="max-width:820px">
-            <div style="margin-bottom:24px">
-                <span class="eyebrow" style="color:#9A7B16">عرض سعر</span>
-                <h1 class="h2">قولنا محتاج إيه… ونرجعلك بالسعر</h1>
-                <p class="lead" style="margin-top:8px">املا التفاصيل اللي تعرفها، ومش لازم تكون متأكد من المقاسات بالظبط.</p>
+    <main id="main" class="page-shell wrap" tabindex="-1">
+        <nav class="crumbs" aria-label="مسار التصفح"><a href="/">الرئيسية</a><span id="quoteCrumb"></span></nav>
+        <div class="two-column quote-layout">
+            <div class="page-heading">
+                <span class="kicker"><i aria-hidden="true"></i>تصميم وتنفيذ مخصّص</span>
+                <h1 id="quoteTitle">قولنا محتاج إيه… ونرجعلك بالسعر.</h1>
+                <p>مش لازم تكون عارف كل التفاصيل. نوع اللوحة والفكرة والكمية بداية كفاية، وتقدر تضيف لوجو أو صورة على واتساب بعد تسجيل الطلب.</p>
+                <p class="notice" id="quoteProduct" hidden></p>
+                <a class="action action--dark" href="#quoteForm" id="quoteStart">ابدأ طلب عرض السعر</a>
             </div>
 
-            <div class="form-card" id="quoteCard">
+            <div class="paper quote-paper" id="quoteCard">
+                <span class="kicker"><i aria-hidden="true"></i>تفاصيل المشروع</span>
+                <h2>طلب عرض سعر</h2>
                 <form id="quoteForm" class="form-grid" novalidate>
                     <div class="field span-2"><label for="qType">نوع المنتج أو الخدمة</label>
                         <select id="qType" required></select>
@@ -55,7 +61,7 @@
                     <div class="span-2 notice"><i class="fa-solid fa-circle-info"></i><span>رفع الملفات من الموقع مش متاح حاليًا. لو عندك لوجو أو صورة، هيظهرلك زرار تبعتها بيه على واتساب بعد ما الطلب يتسجل.</span></div>
                     <div class="span-2" id="qVipWrap"></div>
                     <div class="span-2" id="qMsg" aria-live="assertive"></div>
-                    <button class="btn btn-gold btn-block span-2" type="submit" id="qSubmit">إرسال طلب عرض السعر</button>
+                    <button class="btn btn-dark btn-block span-2" type="submit" id="qSubmit">إرسال طلب عرض السعر</button>
                 </form>
             </div>
         </div>
@@ -67,18 +73,34 @@
         document.addEventListener('DOMContentLoaded', function () {
             FK.renderChrome('quote');
             const $ = id => document.getElementById(id);
+            $('quoteCrumb').innerHTML = `${FK.icon('chevron', 13)}<span aria-current="page">اطلب عرض سعر</span>`;
             const SERVICES = ['يفط وواجهات محلات', 'حروف مجسمة', 'لايت بوكس', 'لوحات إرشادية', ...FK.CATEGORIES.map(c => c.name), 'حاجة تانية'];
             const pre = FK.qs('type') === 'business' ? 'لوحات الشركات والدعاية' : '';
-            const buildTypes = (productName) => {
+            if (pre) $('quoteTitle').textContent = 'اطلب عرض سعر لمشروعك.';
+            let typeEdited = false;
+            $('qType').addEventListener('change', () => { typeEdited = true; });
+            const buildTypes = productName => {
                 const opts = productName ? [`منتج: ${productName}`, ...SERVICES] : SERVICES;
-                $('qType').innerHTML = '<option value="">اختار…</option>' + opts.map(o => `<option ${o === pre || (productName && o === 'منتج: ' + productName) ? 'selected' : ''}>${FK.esc(o)}</option>`).join('');
+                const selected = typeEdited ? $('qType').value : productName ? opts[0] : pre;
+                $('qType').innerHTML = '<option value="">اختار…</option>' + opts.map(o => `<option ${o === selected ? 'selected' : ''}>${FK.esc(o)}</option>`).join('');
             };
             buildTypes();
             $('qGov').innerHTML = FK.govOptions();
 
             const productId = FK.qs('product');
+            let productOption = '';
             $('qVipWrap').innerHTML = FK.vipHTML('qVip', FK.qs('vip') === '1');
-            if (productId) FK.loadStore().then(() => { const p = FK.productById(productId); if (p) buildTypes(p.name); }).catch(() => { });
+            if (productId) {
+                $('qSubmit').disabled = true;
+                FK.loadStore().then(() => {
+                    const product = FK.productById(productId);
+                    if (!product) return;
+                    productOption = `منتج: ${product.name}`;
+                    buildTypes(product.name);
+                    $('quoteProduct').innerHTML = `${FK.icon('layers')}<bdi>${FK.esc(product.name)}</bdi>`;
+                    $('quoteProduct').hidden = false;
+                }).catch(() => { }).finally(() => { $('qSubmit').disabled = false; });
+            }
 
             function validate() {
                 const checks = [
@@ -98,7 +120,11 @@
             $('quoteForm').addEventListener('submit', e => {
                 e.preventDefault();
                 if (!validate()) return;
-                const btn = $('qSubmit'); btn.classList.add('is-loading'); $('qMsg').innerHTML = '';
+                const btn = $('qSubmit');
+                if (btn.disabled) return;
+                btn.disabled = true;
+                btn.classList.add('is-loading');
+                $('qMsg').innerHTML = '';
                 const ref = FK.makeRef();
                 const size = ($('qW').value || $('qH').value) ? `${$('qW').value || '?'} × ${$('qH').value || '?'} سم` : 'غير محدد';
                 const type = $('qType').value, hasLogo = $('qLogo').value === 'yes';
@@ -116,7 +142,7 @@
                     customerName: $('qName').value.trim(), customerPhone: FK.normalizePhone($('qPhone').value),
                     governorate: $('qGov').value, address: $('qGov').value,
                     note: details, totalPrice: 0, quantity: parseInt($('qQty').value) || 1,
-                    productId: productId || null, vip: !!($('qVip') || {}).checked,
+                    productId: type === productOption ? productId : null, vip: !!($('qVip') || {}).checked,
                     timestamp: Date.now(), orderState: 'active', source: 'web-v2-quote'
                 };
                 FK.submitOrder({
@@ -124,6 +150,7 @@
                     tracking: { type: 'quote', items: [{ name: data.productName, qty: data.quantity }], total: 0, estimate: true, shippingFee: null, governorate: data.governorate }
                 }).then(() => {
                     FK.track('generate_lead', { lead_type: 'quote' });
+                    $('quoteStart').hidden = true;
                     $('quoteCard').innerHTML = `
                         <div class="success-box">
                             <div class="check"><i class="fa-solid fa-check"></i></div>
@@ -137,8 +164,11 @@
                                 <a class="btn btn-outline btn-block" href="/products">تصفح المنتجات</a>
                             </div>
                         </div>`;
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    const heading = $('quoteCard').querySelector('h2');
+                    heading.tabIndex = -1;
+                    heading.focus();
                 }).catch(() => {
+                    btn.disabled = false;
                     btn.classList.remove('is-loading');
                     $('qMsg').innerHTML = `<div class="notice error"><i class="fa-solid fa-triangle-exclamation"></i><span>الطلب ماتسجلش بسبب مشكلة في الاتصال. جرّب تاني، أو <a style="text-decoration:underline" target="_blank" rel="noopener" href="${FK.waLink('السلام عليكم، عايز عرض سعر')}">ابعتلنا على واتساب</a>.</span></div>`;
                 });

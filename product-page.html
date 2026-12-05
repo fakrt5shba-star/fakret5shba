@@ -5,39 +5,38 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>منتج | فكرة خشبة</title>
     <meta name="description" content="تفاصيل المنتج من فكرة خشبة: الخامات والسعر والصور، واطلبه أونلاين أو اطلب عرض سعر.">
-    <meta name="theme-color" content="#0B0B0D">
+    <meta name="theme-color" content="#141312">
     <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/brand/favicon-32.png">
     <link rel="icon" type="image/png" sizes="192x192" href="/assets/img/brand/logo-192.png">
     <link rel="apple-touch-icon" href="/assets/img/brand/apple-touch-icon.png">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/assets/css/site.css">
+    <link rel="stylesheet" href="/assets/css/storefront.css">
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js" defer></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js" defer></script>
     <script src="/assets/js/config.js" defer></script>
     <script src="/assets/js/orders.js" defer></script>
     <script src="/assets/js/store.js" defer></script>
 </head>
-<body class="surface-light">
+<body class="surface-light storefront">
     <a class="skip-link" href="#main">تخطي للمحتوى</a>
     <header id="site-header"></header>
 
-    <main id="main">
-        <div class="container">
-            <nav class="breadcrumbs" aria-label="مسار التصفح" id="crumbs"><a href="/">الرئيسية</a><span>›</span><a href="/products">المنتجات</a></nav>
-            <div id="product">
-                <div class="pd-grid">
-                    <div class="skeleton" style="aspect-ratio:4/3"></div>
-                    <div style="display:grid; gap:16px"><div class="skeleton" style="height:40px"></div><div class="skeleton" style="height:56px; width:60%"></div><div class="skeleton" style="height:160px"></div></div>
-                </div>
+    <main id="main" class="page-shell wrap" tabindex="-1">
+        <nav class="crumbs" aria-label="مسار التصفح" id="crumbs"><a href="/">الرئيسية</a></nav>
+        <div id="product">
+            <div class="pd-grid">
+                <div class="skeleton" style="aspect-ratio:4/3"></div>
+                <div style="display:grid; gap:16px"><div class="skeleton" style="height:40px"></div><div class="skeleton" style="height:56px; width:60%"></div><div class="skeleton" style="height:160px"></div></div>
             </div>
-
-            <section class="section-tight" id="relatedSection" hidden aria-labelledby="relTitle">
-                <h2 class="h2" id="relTitle" style="margin-bottom:24px">منتجات مشابهة</h2>
-                <div class="rail" id="related"></div>
-            </section>
         </div>
+
+        <section class="related" id="relatedSection" hidden aria-labelledby="relTitle">
+            <div class="section-title"><div><span class="kicker"><i aria-hidden="true"></i>من نفس القسم</span><h2 id="relTitle">منتجات مشابهة</h2></div></div>
+            <div class="product-grid" id="related"></div>
+        </section>
     </main>
 
     <footer id="site-footer"></footer>
@@ -47,6 +46,9 @@
             FK.renderChrome('products');
             const id = FK.qs('id');
             const box = document.getElementById('product');
+            const crumbs = document.getElementById('crumbs');
+            const chevron = FK.icon('chevron', 13);
+            crumbs.insertAdjacentHTML('beforeend', `<span>${chevron}<a href="/products">المنتجات</a></span>`);
 
             FK.loadStore().then(() => {
                 const p = FK.productById(id);
@@ -65,30 +67,38 @@
                 const photoText = `السلام عليكم، مهتم بـ ${p.name}\nهبعتلكم صورة الحيطة أو المنيو والمقاس والمحافظة:\n${location.origin}/product?id=${p.id}`;
                 document.title = `${p.name} | فكرة خشبة`;
                 const metaDesc = document.querySelector('meta[name=description]');
-                metaDesc.content = `${p.name} من فكرة خشبة${p.materials.length ? ' — ' + p.materials.join('، ') : ''}. ${p.price.kind === 'quote' ? 'اطلب عرض سعر.' : p.price.text}`;
-                if (cat) document.getElementById('crumbs').insertAdjacentHTML('beforeend', `<span>›</span><a href="/products?cat=${cat.id}">${FK.esc(cat.name)}</a>`);
-                document.getElementById('crumbs').insertAdjacentHTML('beforeend', `<span>›</span><span aria-current="page">${FK.esc(p.name)}</span>`);
+                metaDesc.content = `${p.name} من فكرة خشبة${p.materials.length ? ' — ' + p.materials.join('، ') : ''}. ${p.price.text}`;
+                if (cat) crumbs.insertAdjacentHTML('beforeend', `<span>${chevron}<a href="/products?cat=${cat.id}">${FK.esc(cat.short)}</a></span>`);
+                crumbs.insertAdjacentHTML('beforeend', `<span>${chevron}<bdi aria-current="page">${FK.esc(p.name)}</bdi></span>`);
 
-                const media = [...(p.video ? [{ src: p.video, video: true }] : []), ...p.images.map(src => ({ src }))];
+                const captions = new Map(p.imageCaptions.map(caption => [caption.src, caption]));
+                const media = [...(p.video ? [{ src: p.video, video: true }] : []), ...p.images.map(src => ({ src, caption: captions.get(src) }))];
                 if (!media.length) media.push({ src: '' });
+                const primary = Math.max(0, media.findIndex(m => m.video || !p.mockupImages.includes(m.src)));
+                const first = media[primary];
                 const isQuote = p.price.kind === 'quote';
-                // إجمالي مبدئي بيتحدث مع الاختيار والكمية — من أسعار قاعدة البيانات نفسها
-                const showTotal = !p.price.unit && (p.price.kind === 'fixed' || p.price.kind === 'options');
                 // الصور التوضيحية (موكاب) بيظهر عليها كده عشان العميل يفرق بينها وبين صور الشغل الحقيقي
-                const mockTag = src => p.mockupImages.includes(src) ? '<span class="mockup-tag"><i class="fa-solid fa-pen-ruler"></i> صورة توضيحية</span>' : '';
+                const mockTag = src => p.designMockup || p.mockupImages.includes(src) ? '<span class="mockup-label">صورة توضيحية</span>' : '';
+                const mediaHTML = (item, eager = false) => FK.mediaHTML(item.src, item.caption?.title || p.name, { eager, autoplay: true, controls: true, loop: p.mediaLoop !== false }) + mockTag(item.src);
+                const captionHTML = item => item.caption
+                    ? `<strong>${FK.esc(item.caption.title)}</strong><span>${FK.esc(item.caption.description)}</span>`
+                    : '';
                 const shareUrl = `${FK_CONFIG.siteUrl}/product?id=${encodeURIComponent(p.id)}`;
                 const waText = `السلام عليكم، عايز أستفسر عن: ${p.name}\n${shareUrl}`;
+                const quoteUrl = `/quote?product=${encodeURIComponent(p.id)}`;
 
                 box.innerHTML = `
                 <div class="pd-grid">
                     <div class="pd-gallery">
-                        <div class="pd-main" id="pdMain">${FK.mediaHTML(media[0].src, p.name, { eager: true, autoplay: true, controls: true, loop: p.mediaLoop !== false })}${mockTag(media[0].src)}</div>
-                        ${media.length > 1 ? `<div class="pd-thumbs" role="group" aria-label="صور المنتج">${media.map((m, i) => `<button type="button" data-i="${i}" aria-current="${i === 0}" aria-label="صورة ${i + 1}">${m.video ? '<i class="fa-solid fa-play" style="font-size:1.2rem"></i>' : `<img src="${FK.esc(m.src)}" alt="" loading="lazy">`}</button>`).join('')}</div>` : ''}
+                        <div class="pd-main" id="pdMain">${mediaHTML(first, true)}</div>
+                        ${media.length > 1 ? `<div class="pd-thumbs" role="group" aria-label="صور المنتج">${media.map((m, i) => `<button type="button" data-i="${i}" aria-pressed="${i === primary}" aria-label="${FK.esc(m.caption?.title || (m.video ? 'فيديو المنتج' : 'صورة ' + (i + 1)))}">${m.video ? '<i class="fa-solid fa-play" aria-hidden="true"></i>' : `<img src="${FK.esc(m.src)}" alt="" loading="lazy">`}</button>`).join('')}</div>` : ''}
+                        <div class="pd-caption" id="pdCaption" aria-live="polite" ${first.caption ? '' : 'hidden'}>${captionHTML(first)}</div>
                     </div>
                     <div class="pd-info">
-                        ${cat ? `<a class="p-cat" href="/products?cat=${cat.id}">${FK.esc(cat.name)}</a>` : ''}
-                        <h1 class="h2">${FK.esc(p.name)}</h1>
-                        <div class="pd-price">${FK.priceHTML(p.price, true)}</div>
+                        <span class="kicker"><i aria-hidden="true"></i>${FK.esc(cat?.name || 'منتجات فكرة خشبة')}</span>
+                        <h1><bdi>${FK.esc(p.name)}</bdi></h1>
+                        <div class="pd-price">${isQuote ? FK.quotePriceHTML(p.price) : FK.priceHTML(p.price, true)}</div>
+                        ${p.desc ? `<p class="pd-desc">${FK.esc(p.desc)}</p>` : ''}
                         ${p.price.kind === 'range' ? `<p class="small muted">السعر حسب المقاس: ${p.price.options.map(FK.money).join(' / ')}. اكتب المقاس اللي محتاجه في الملاحظات.</p>` : ''}
                         ${p.price.kind === 'options' ? `<fieldset class="opt-group"><legend>اختار النوع</legend>${p.price.options.map((o, i) => `<label class="opt"><input type="radio" name="opt" value="${i}" ${i === 0 ? 'checked' : ''}><span>${FK.esc(o.label)}</span><strong>${FK.money(o.price)}</strong></label>`).join('')}</fieldset>` : ''}
                         ${p.price.unit ? `<div class="size-calc" id="sizeCalc">
@@ -101,39 +111,34 @@
                             <p class="small muted">${FK.money(p.price.value)} لكل ${FK.esc(p.price.unit)}، والسعر ده مبدئي للمساحة بس. تفاصيل الطباعة والتركيب والشحن بنأكدها معاك قبل التنفيذ.</p>
                             <span class="field-error" id="dimError" style="display:none">اكتب العرض والارتفاع بالسنتيمتر (10 سم على الأقل)</span>
                         </div>` : ''}
-                        ${showTotal ? `<div class="calc-out live-total"><span>الإجمالي المبدئي <small class="muted">(السعر النهائي بعد مراجعة التفاصيل)</small></span><strong id="liveTotal">${FK.money(p.price.kind === 'options' ? p.price.options[0].price : p.price.value)}</strong></div>
-                        <a class="small" href="/quote?product=${encodeURIComponent(p.id)}"><i class="fa-solid fa-ruler-combined"></i> عايز مقاس مخصوص؟ اطلب عرض سعر</a>` : ''}
                         ${p.designMockup ? `<div class="notice"><i class="fa-solid fa-pen-ruler"></i><span>الصورة تصميم توضيحي من فكرة خشبة. بننفذه بنفس الفكرة والخامات المذكورة، وتقدر تغيّر الكلام والألوان والمقاس.</span></div>` : ''}
-                        ${p.materials.length ? `<div><h2 class="h3" style="margin-bottom:8px">الخامات والمواصفات</h2><ul class="spec-list">${p.materials.map(m => `<li><i class="fa-solid fa-circle"></i>${FK.esc(m)}</li>`).join('')}</ul></div>` : ''}
-                        ${needsName ? `<div class="field"><label for="nameText">الاسم أو الكلام اللي هيتكتب <span class="muted">(مطلوب)</span></label><input id="nameText" type="text" maxlength="40" placeholder="مثال: Mariam" autocomplete="off"><span class="field-error" id="nameError" style="display:none">اكتب الاسم اللي عايزه على اللوحة</span></div>` : ''}
-                        <div class="field"><label for="note">ملاحظات التصميم <span class="muted">(اختياري)</span></label><textarea id="note" rows="2" placeholder="${needsName ? 'مثال: اللون، نوع الخط، المقاس…' : 'مثال: الاسم المطلوب، اللون، المقاس…'}"></textarea></div>
+                        ${!isQuote && needsName ? `<div class="field"><label for="nameText">الاسم أو الكلام اللي هيتكتب <span class="muted">(مطلوب)</span></label><input id="nameText" type="text" maxlength="40" placeholder="مثال: Mariam" autocomplete="off"><span class="field-error" id="nameError" style="display:none">اكتب الاسم اللي عايزه على اللوحة</span></div>` : ''}
+                        ${isQuote ? '' : `<div class="field"><label for="note">ملاحظات التصميم <span class="muted">(اختياري)</span></label><textarea id="note" rows="2" placeholder="${needsName ? 'مثال: اللون، نوع الخط، المقاس…' : 'مثال: الاسم المطلوب، اللون، المقاس…'}"></textarea></div>
+                            <div class="purchase-total"><span>الإجمالي المبدئي</span><strong id="purchaseAmount" aria-live="polite"></strong></div>`}
                         ${FK.vipHTML('vipChk', false)}
                         ${isLightbox ? `<a class="btn btn-wa btn-block" target="_blank" rel="noopener" href="${FK.waLink(photoText)}"><i class="fa-brands fa-whatsapp"></i> ابعت صورة الحيطة أو المنيو على واتساب</a>` : ''}
                         <div class="sticky-buy${isQuote ? ' is-quote' : ''}">
                             ${isQuote ? `
-                                <a class="btn btn-gold btn-block" href="/quote?product=${encodeURIComponent(p.id)}">اطلب عرض سعر</a>
-                                <a class="btn btn-wa btn-block" target="_blank" rel="noopener" href="${FK.waLink(waText)}"><i class="fa-brands fa-whatsapp"></i> اسأل على واتساب</a>
+                                <a class="btn btn-dark btn-block" href="${quoteUrl}">اطلب عرض سعر ${FK.icon('arrow', 18)}</a>
+                                <a class="btn btn-outline btn-block" target="_blank" rel="noopener" href="${FK.waLink(waText)}">${FK.icon('whatsapp')} اسأل على واتساب</a>
                             ` : `
                                 <div class="pd-actions">
-                                    <div class="qty" role="group" aria-label="الكمية"><button type="button" id="qPlus" aria-label="زيادة">+</button><span id="qVal">1</span><button type="button" id="qMinus" aria-label="تقليل">−</button></div>
-                                    <button class="btn btn-gold btn-block" type="button" id="addBtn"><i class="fa-solid fa-bag-shopping"></i> أضف للسلة</button>
-                                    <a class="wa-mini" target="_blank" rel="noopener" href="${FK.waLink(waText)}" aria-label="اسأل على واتساب"><i class="fa-brands fa-whatsapp"></i></a>
+                                    <div class="qty" role="group" aria-label="الكمية"><button type="button" id="qMinus" aria-label="تقليل الكمية" disabled>−</button><span id="qVal">1</span><button type="button" id="qPlus" aria-label="زيادة الكمية">+</button></div>
+                                    <button class="btn btn-dark btn-block" type="button" id="addBtn">${FK.icon('bag')} أضف للسلة</button>
+                                    <a class="wa-mini" target="_blank" rel="noopener" href="${FK.waLink(waText)}" aria-label="اسأل على واتساب">${FK.icon('whatsapp', 22)}</a>
                                 </div>
-                                <a class="btn btn-outline btn-block pd-wa-full" target="_blank" rel="noopener" href="${FK.waLink(waText)}"><i class="fa-brands fa-whatsapp"></i> عندك سؤال؟ كلمنا واتساب</a>
+                                <a class="btn btn-outline btn-block pd-wa-full" target="_blank" rel="noopener" href="${FK.waLink(waText)}">${FK.icon('whatsapp')} عندك سؤال؟ كلمنا واتساب</a>
                             `}
                         </div>
-                        <div class="trust-row">
-                            <div><i class="fa-solid fa-pen-ruler"></i>تنفيذ حسب الطلب</div>
-                            <div><i class="fa-solid fa-phone"></i>تأكيد قبل التنفيذ</div>
-                            <div><i class="fa-solid fa-hand-holding-dollar"></i>الدفع بعد التأكيد</div>
-                        </div>
+                        ${isQuote ? '' : `<a class="text-button" href="${quoteUrl}">محتاج تصميم أو مقاس خاص؟ اطلب عرض سعر</a>`}
+                        <div class="notice">${FK.icon('shield')}<span>مفيش دفع دلوقتي. بنراجع التفاصيل والسعر معاك قبل التنفيذ.</span></div>
+                        ${p.materials.length ? `<div class="specifications"><h2>الخامات والمواصفات</h2><ul>${p.materials.map(m => `<li>${FK.esc(m)}</li>`).join('')}</ul></div>` : ''}
                         <div class="share-row" aria-label="مشاركة المنتج">
                             <span class="small muted">شارك:</span>
                             <a class="icon-btn" target="_blank" rel="noopener" aria-label="مشاركة على واتساب" href="https://wa.me/?text=${encodeURIComponent(p.name + ' — فكرة خشبة\n' + shareUrl)}"><i class="fa-brands fa-whatsapp"></i></a>
                             <a class="icon-btn" target="_blank" rel="noopener" aria-label="مشاركة على فيسبوك" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}"><i class="fa-brands fa-facebook-f"></i></a>
                             <button class="icon-btn" type="button" id="shareBtn" aria-label="نسخ أو مشاركة الرابط"><i class="fa-solid fa-link"></i></button>
                         </div>
-                        ${p.desc ? `<div><h2 class="h3" style="margin-bottom:8px">الوصف</h2><p class="pd-desc">${FK.esc(p.desc)}</p></div>` : ''}
                     </div>
                 </div>`;
                 document.body.classList.add('has-sticky-buy');
@@ -141,33 +146,47 @@
 
                 box.querySelectorAll('.pd-thumbs button').forEach(b => b.addEventListener('click', () => {
                     const m = media[+b.dataset.i];
-                    document.getElementById('pdMain').innerHTML = FK.mediaHTML(m.src, p.name, { autoplay: true, controls: true }) + mockTag(m.src);
-                    box.querySelectorAll('.pd-thumbs button').forEach(x => x.setAttribute('aria-current', x === b));
+                    document.getElementById('pdMain').innerHTML = mediaHTML(m);
+                    const caption = document.getElementById('pdCaption');
+                    caption.innerHTML = captionHTML(m);
+                    caption.hidden = !m.caption;
+                    box.querySelectorAll('.pd-thumbs button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
                 }));
                 if (!isQuote) {
-                    let qty = 1; const qv = document.getElementById('qVal');
-                    const lt = document.getElementById('liveTotal');
-                    const updateTotal = () => {
-                        if (!lt) return;
-                        const o = box.querySelector('input[name="opt"]:checked');
-                        const unitPrice = p.price.kind === 'options' ? p.price.options[o ? +o.value : 0].price : p.price.value;
-                        lt.textContent = FK.money(unitPrice * qty);
-                    };
-                    document.getElementById('qPlus').onclick = () => { qty++; qv.textContent = qty; updateTotal(); };
-                    document.getElementById('qMinus').onclick = () => { qty = Math.max(1, qty - 1); qv.textContent = qty; updateTotal(); };
-                    box.querySelectorAll('input[name="opt"]').forEach(r => r.addEventListener('change', updateTotal));
+                    let qty = 1;
+                    const qv = document.getElementById('qVal');
+                    const minus = document.getElementById('qMinus');
+                    const choice = () => box.querySelector('input[name="opt"]:checked')?.value ?? null;
                     // منتج سعره لكل م²: السعر المبدئي = العرض × الارتفاع ÷ 10000 × سعر المتر
                     const dimW = document.getElementById('dimW'), dimH = document.getElementById('dimH');
-                    const readDims = () => ({ w: parseFloat(dimW && dimW.value) || 0, h: parseFloat(dimH && dimH.value) || 0 });
+                    const readDims = () => ({ w: Math.round(Number(dimW?.value)) || 0, h: Math.round(Number(dimH?.value)) || 0 });
+                    const updateTotal = () => {
+                        const unit = FK.unitPrice(p, choice());
+                        const dimensions = readDims();
+                        const hasSize = dimensions.w >= 10 && dimensions.h >= 10;
+                        const price = p.price.unit ? Math.round(unit * FK.areaM2(dimensions)) : unit;
+                        document.getElementById('purchaseAmount').textContent = p.price.unit && !hasSize
+                            ? 'حدّد المقاس' : FK.money(price * qty);
+                    };
+                    const changeQty = delta => {
+                        qty = Math.max(1, qty + delta);
+                        qv.textContent = qty;
+                        minus.disabled = qty === 1;
+                        updateTotal();
+                    };
+                    document.getElementById('qPlus').onclick = () => changeQty(1);
+                    minus.onclick = () => changeQty(-1);
                     const updateCalc = () => {
                         const d = readDims(), ok = d.w >= 10 && d.h >= 10, area = ok ? FK.areaM2(d) : 0;
                         document.getElementById('calcArea').textContent = ok ? `المساحة: ${area.toFixed(2)} ${p.price.unit}` : 'اكتب العرض والارتفاع';
-                        document.getElementById('calcPrice').textContent = ok ? FK.money(Math.round(p.price.value * area)) : '—';
+                        document.getElementById('calcPrice').textContent = ok ? FK.money(Math.round(FK.unitPrice(p, choice()) * area)) : '—';
                         if (ok) document.getElementById('dimError').style.display = 'none';
+                        updateTotal();
                     };
                     if (dimW) { dimW.addEventListener('input', updateCalc); dimH.addEventListener('input', updateCalc); }
+                    box.querySelectorAll('input[name="opt"]').forEach(input => input.addEventListener('change', dimW ? updateCalc : updateTotal));
+                    updateTotal();
                     document.getElementById('addBtn').onclick = () => {
-                        const opt = box.querySelector('input[name="opt"]:checked');
                         let dims = null;
                         if (p.price.unit) {
                             dims = readDims();
@@ -181,7 +200,7 @@
                             note = `الاسم: ${nv}` + (note ? ' — ' + note : '');
                         }
                         const vipBox = document.getElementById('vipChk');
-                        FK.addToCart(p.id, qty, note, opt ? opt.value : null, dims, vipBox && vipBox.checked);
+                        FK.addToCart(p.id, qty, note, choice(), dims, vipBox && vipBox.checked);
                     };
                 }
                 // لو العميل اختار VIP، رسايل واتساب بتقول كده
@@ -208,7 +227,7 @@
                 }
                 FK.track('view_item', { item_id: p.id });
 
-                const related = FK.store.products.filter(x => x.id !== p.id && x.categories.some(c => p.categories.includes(c))).slice(0, 8);
+                const related = FK.store.products.filter(x => x.id !== p.id && x.categories.some(c => p.categories.includes(c))).slice(0, 4);
                 if (related.length) { document.getElementById('related').innerHTML = related.map(FK.cardHTML).join(''); document.getElementById('relatedSection').hidden = false; }
             }
         });

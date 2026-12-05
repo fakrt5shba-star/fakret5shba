@@ -29,6 +29,7 @@ function imageLink(p) {
 }
 
 function rowsFor(p) {
+    if (p.priceBySize === true) return [];
     const id = String(p.id);
     const price = parsePrice(p.price, p.discount);
     const image = imageLink(p);

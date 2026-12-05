@@ -55,15 +55,43 @@
 
     // ---------- التصنيفات الموحدة (راجع PRODUCT_AUDIT.md) ----------
     FK.CATEGORIES = [
-        { id: 'lightbox', name: 'لايت بوكس وستاندات مضيئة', img: '/assets/img/cat-lightbox.jpeg', match: ['لايت بوكس', 'lightbox', 'ستاند مضيء', 'ستاندات مضيئة', 'ستاند إعلان مضيء'], wide: true },
-        { id: 'neon', name: 'لوحات نيون', img: '/assets/img/cat-neon.jpeg', match: ['نيون', 'neon'] },
-        { id: 'business', name: 'لوحات الشركات والدعاية', img: '/assets/img/cat-business.jpeg', match: ['دعاية', 'شركة', 'لوجو', 'logo', 'لايت بوكس'] },
-        { id: 'qr', name: 'استاندات QR و NFC', img: '/assets/img/cat-qr.jpeg', match: ['qr', 'nfc', 'stand'] },
-        { id: 'home', name: 'لوحات المنازل والفلل', img: '/assets/img/cat-home.jpeg', match: ['منزل', 'ڤيلا', 'فيلا', 'فندق'] },
-        { id: 'office', name: 'منتجات المكاتب', img: '/assets/img/cat-office.jpeg', match: ['مكتب', 'office'] },
-        { id: 'decor', name: 'ديكور وهدايا', img: '/assets/img/cat-decor.jpeg', match: ['ديكور', 'هدية', 'ابجورة', 'مزهرية', 'مناديل'] }
+        { id: 'lightbox', short: 'لايت بوكس', detail: 'إضاءة تبرز إعلانك، من الكاونتر لحد الواجهة.', name: 'لايت بوكس وستاندات مضيئة', img: '/assets/img/cat-lightbox.jpeg', match: ['لايت بوكس', 'lightbox', 'ستاند مضيء', 'ستاندات مضيئة', 'ستاند إعلان مضيء'], wide: true },
+        { id: 'neon', short: 'لوحات نيون', detail: 'أسماء وشعارات مضيئة بألوان تناسب مساحتك.', name: 'لوحات نيون', img: '/assets/img/cat-neon.jpeg', match: ['نيون', 'neon'] },
+        { id: 'business', short: 'لوحات الشركات', detail: 'لوحات لواجهات المحلات والاستقبال والمساحات التجارية.', name: 'لوحات الشركات والدعاية', img: '/assets/img/cat-business.jpeg', match: ['دعاية', 'شركة', 'لوجو', 'logo', 'لايت بوكس'] },
+        { id: 'qr', short: 'استاندات QR و NFC', detail: 'وصّل عملاءك لقوائمك وصفحاتك من الكاونتر.', name: 'استاندات QR و NFC', img: '/assets/img/cat-qr.jpeg', match: ['qr', 'nfc', 'stand'] },
+        { id: 'home', short: 'المنازل والفلل', detail: 'لوحات أسماء وأرقام تميّز مدخل بيتك.', name: 'لوحات المنازل والفلل', img: '/assets/img/cat-home.jpeg', match: ['منزل', 'ڤيلا', 'فيلا', 'فندق'] },
+        { id: 'office', short: 'منتجات المكاتب', detail: 'لوحات وأطقم مكاتب بتفاصيل تناسب هويتك.', name: 'منتجات المكاتب', img: '/assets/img/cat-office.jpeg', match: ['مكتب', 'office'] },
+        { id: 'decor', short: 'ديكور وهدايا', detail: 'قطع مخصصة بتضيف لمسة شخصية لكل مساحة.', name: 'ديكور وهدايا', img: '/assets/img/cat-decor.jpeg', match: ['ديكور', 'هدية', 'ابجورة', 'مزهرية', 'مناديل'] }
     ];
     FK.categoryById = id => FK.CATEGORIES.find(c => c.id === id);
+
+    const icons = {
+        arrow: 'M19 12H5m7 7-7-7 7-7',
+        outward: 'M7 17 17 7M7 7h10v10',
+        chevron: 'm14 6-6 6 6 6',
+        search: 'M20 20l-4-4m2-5a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z',
+        bag: 'M5 8h14l1 13H4L5 8Zm4 2V6a3 3 0 0 1 6 0v4',
+        menu: 'M4 6h16M4 12h16M4 18h16',
+        close: 'm6 6 12 12M18 6 6 18',
+        layers: 'm12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5m-18 4 9 5 9-5',
+        shield: 'M12 22c5-2 8-6 8-10V6l-8-4-8 4v6c0 4 3 8 8 10Zm-3-10 2 2 4-4',
+        spark: 'M12 2c0 6-4 10-10 10 6 0 10 4 10 10 0-6 4-10 10-10-6 0-10-4-10-10Z',
+        whatsapp: 'M20.5 11.6a8.5 8.5 0 0 1-12.9 7.3L3 20l1.2-4.4a8.5 8.5 0 1 1 16.3-4Zm-11.2-4c-.5.1-1.3.8-1.3 2.1 0 2.6 3.6 6 5.8 6.1 1.3.1 2-.8 2.2-1.5l-2.7-1.3-.9 1c-1.4-.6-2.2-1.4-2.8-2.7l.9-.9-1.2-2.8Z',
+        instagram: 'M8 3h8a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5Zm4 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm5-9h.01',
+        facebook: 'M14 21v-8h3l.5-4H14V7c0-1 .6-2 2-2h2V2h-3a5 5 0 0 0-5 5v2H7v4h3v8',
+        tiktok: 'M14 3v12a4 4 0 1 1-4-4m4-8a5 5 0 0 0 5 5',
+        filter: 'M4 7h16M4 17h16M8 4v6m8 4v6'
+    };
+    const icon = FK.icon = (name, size = 20) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[name]}"/></svg>`;
+    FK.categoryGridHTML = () => FK.CATEGORIES.map(c => `
+        <a class="category-card" href="/products?cat=${c.id}">
+            <img src="${c.img}" alt="" width="600" height="450" loading="lazy">
+            <div class="category-caption"><h3>${esc(c.short)}</h3><span>${icon('arrow', 18)}</span></div>
+        </a>`).join('') + `
+        <a class="category-card category-custom" href="/quote">
+            ${icon('spark', 30)}
+            <div class="category-caption"><h3>عندك فكرة مختلفة؟</h3><span>${icon('arrow', 18)}</span></div>
+        </a>`;
 
     // ---------- الأسعار ----------
     // ثابت: رقم · نطاق: "2600 - 3000" · اختيارات: نطاق + optionLabels بنفس العدد · عرض سعر: رابط واتساب أو فاضي
@@ -90,6 +118,7 @@
         return { kind: 'fixed', value: final, base, discount, unit, text: FK.money(final) };
     }
     FK.priceInfo = priceInfo;
+    FK.quotePriceHTML = price => `<span class="price is-quote">${price.bySize ? 'السعر حسب المقاس' : 'حسب عرض السعر'}</span>`;
     FK.priceHTML = (pi, big) => {
         if (pi.kind === 'quote') return `<span class="quote"><i class="fa-brands fa-whatsapp"></i> اطلب عرض سعر</span>`;
         const unit = pi.unit ? ` <span class="from">/ ${esc(pi.unit)}</span>` : '';
@@ -128,10 +157,13 @@
             images, cover: images[0] || '', video: isGoodSrc(p.video) ? p.video : '', mediaLoop: p.mediaLoop,
             desc: String(p.desc || p.description || '').trim(),
             materials: String(p.material || '').split(/\n|\r/).map(s => s.trim()).filter(Boolean),
-            price: priceInfo(p.price, p.discount, optionLabels, p.priceUnit),
+            price: p.priceBySize === true
+                ? { kind: 'quote', bySize: true, value: 0, link: '', text: 'السعر حسب المقاس' }
+                : priceInfo(p.price, p.discount, optionLabels, p.priceUnit),
             designMockup: !!p.designMockup,
             // صور توضيحية (موكاب) جوه معرض المنتج — بيظهر عليها «صورة توضيحية»
             mockupImages: (Array.isArray(p.mockupImages) ? p.mockupImages : Object.values(p.mockupImages || {})).filter(isGoodSrc),
+            imageCaptions: toArr(p.imageCaptions),
             featured: p.featured === true,
             featuredRank: Number(p.featuredRank) || 999,
             created: Number(p.id) || 0
@@ -140,17 +172,23 @@
     // «أحسن منتجاتنا»: المنتجات المميزة بالترتيب
     FK.featuredProducts = (list) => (list || (FK.store ? FK.store.products : [])).filter(p => p.featured).sort((a, b) => a.featuredRank - b.featuredRank || b.created - a.created);
     FK.cardHTML = (p) => {
-        const cat = p.categories[0] ? FK.categoryById(p.categories[0]).name : '';
-        const badge = p.price.discount ? `<span class="badge">خصم ${p.price.discount}%</span>` : '';
-        return `<article class="p-card${p.featured ? ' is-featured' : ''}">
-            ${badge}${p.featured ? '<span class="badge-feat"><i class="fa-solid fa-star"></i> مميز</span>' : ''}
-            <div class="p-media">${FK.mediaHTML(p.cover, p.name)}</div>
-            <div class="p-body">
-                ${cat ? `<span class="p-cat">${esc(cat)}</span>` : ''}
-                <h3 class="p-name"><a href="/product?id=${encodeURIComponent(p.id)}">${esc(p.name)}</a></h3>
-                <div class="p-price">${FK.priceHTML(p.price)}</div>
+        const category = FK.categoryById(p.categories[0]);
+        const photo = p.images.find(src => !p.mockupImages.includes(src)) || p.cover;
+        const price = p.price.kind === 'quote'
+            ? FK.quotePriceHTML(p.price)
+            : `<span class="price">${FK.priceHTML(p.price)}</span>`;
+        return `<a class="product-card" href="/product?id=${encodeURIComponent(p.id)}">
+            <div class="product-image">
+                ${photo ? FK.mediaHTML(photo, '') : icon('layers', 32)}
+                ${p.price.discount ? `<span class="product-badge">خصم ${p.price.discount}٪</span>` : ''}
+                ${p.designMockup || p.mockupImages.includes(photo) ? '<span class="mockup-label">صورة توضيحية</span>' : ''}
             </div>
-        </article>`;
+            <div class="product-card-content">
+                <span class="product-category">${esc(category?.short || 'فكرة خشبة')}</span>
+                <h3><bdi>${esc(p.name)}</bdi></h3>
+                <div class="price-row">${price}<span class="card-arrow">${icon('arrow', 17)}</span></div>
+            </div>
+        </a>`;
     };
     FK.skeletonCards = n => Array.from({ length: n }, () => '<div class="skeleton skeleton-card" aria-hidden="true"></div>').join('');
     FK.errorHTML = (msg) => `<div class="state-error" role="alert"><i class="fa-solid fa-triangle-exclamation"></i>${esc(msg || 'حصلت مشكلة في تحميل المنتجات.')}<br><button class="btn btn-outline btn-sm" onclick="location.reload()">حاول تاني</button></div>`;
@@ -204,6 +242,12 @@
                 const data = snap.val() || {};
                 const products = toArr(data.products).map(normalizeProduct);
                 FK.store = { products, design: toArr(data.design), promoCodes: toArr(data.promoCodes) };
+                const sizeQuoteIds = new Set(products.filter(p => p.price.bySize).map(p => p.id));
+                const purchasableCart = cart.filter(item => !sizeQuoteIds.has(String(item.id)));
+                if (purchasableCart.length !== cart.length) {
+                    cart = purchasableCart;
+                    saveCart();
+                }
                 resolve(FK.store);
             }).catch(err => { clearTimeout(timer); reject(err); });
         });
@@ -219,11 +263,17 @@
     const saveCart = () => { try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) { } updateCartCount(); };
     function updateCartCount() {
         const n = cart.reduce((s, i) => s + i.qty, 0);
-        document.querySelectorAll('[data-cart-count]').forEach(el => { el.textContent = n; el.dataset.count = n; });
+        document.querySelectorAll('[data-cart-count]').forEach(el => {
+            el.textContent = n;
+            el.dataset.count = n;
+            el.closest('button').setAttribute('aria-label', n ? `السلة، ${n} منتجات` : 'السلة');
+        });
     }
     // المساحة بالمتر المربع من العرض والارتفاع بالسنتيمتر (للمنتجات اللي سعرها لكل م²)
     FK.areaM2 = dims => dims && dims.w > 0 && dims.h > 0 ? (dims.w * dims.h) / 10000 : 0;
     FK.addToCart = (productId, qty, note, opt, dims, vip) => {
+        const p = FK.productById(productId);
+        if (p?.price.bySize) return;
         qty = Math.max(1, parseInt(qty) || 1);
         opt = (opt === undefined || opt === null || opt === '') ? null : Number(opt);
         dims = dims && dims.w > 0 && dims.h > 0 ? { w: Math.round(dims.w), h: Math.round(dims.h) } : null;
@@ -232,7 +282,6 @@
         const existing = cart.find(i => i.id === String(productId) && (i.note || '') === (note || '') && (i.opt ?? null) === opt && sameDims(i) && !!i.vip === vip);
         if (existing) existing.qty += qty; else cart.push(Object.assign({ id: String(productId), qty, note: note || '', opt }, dims ? { dims } : {}, vip ? { vip: true } : {}));
         saveCart();
-        const p = FK.productById(productId);
         FK.track('add_to_cart', { item_id: String(productId), quantity: qty });
         FK.toast(`اتضاف للسلة: ${p ? p.name : ''}`, 'fa-cart-shopping', { label: 'افتح السلة', onClick: () => FK.openCart() });
     };
@@ -252,71 +301,120 @@
     const NAV = [
         { href: '/', label: 'الرئيسية', key: 'home' },
         { href: '/products', label: 'المنتجات', key: 'products' },
-        { href: '/index2', label: 'صمّم منتجك', key: 'studio', cls: 'nav-studio' },
-        { href: '/business', label: 'للشركات', key: 'business' },
-        { href: '/quote', label: 'اطلب عرض سعر', key: 'quote' }
+        { href: '/categories', label: 'الأقسام', key: 'categories' },
+        { href: '/business', label: 'حلول الشركات', key: 'business' },
+        { href: '/index2', label: 'استوديو التصميم', key: 'studio' }
     ];
-    FK.renderChrome = (active) => {
+    const brand = `<a class="brand" href="/" aria-label="فكرة خشبة — الرئيسية">
+        <img src="/assets/img/brand/logo-192.png" alt="" width="44" height="44">
+        <span><strong>فكرة خشبة</strong><small dir="ltr">FAKRET KHASHABA</small></span>
+    </a>`;
+    FK.renderChrome = active => {
+        const current = key => key === active ? ' aria-current="page"' : '';
+        const navLinks = NAV.map(n => `<a href="${n.href}"${current(n.key)}>${n.label}</a>`).join('');
         const header = document.getElementById('site-header');
         if (header) {
             header.className = 'site-header';
             header.innerHTML = `
-            <div class="container header-inner">
-                <a class="brand" href="/" aria-label="فكرة خشبة - الرئيسية"><img class="brand-logo" src="/assets/img/brand/logo-96.png" width="40" height="40" alt="" aria-hidden="true"><span>فكرة خشبة</span></a>
-                <nav class="main-nav" aria-label="القائمة الرئيسية">
-                    ${NAV.map(n => `<a href="${n.href}" class="${n.cls || ''}" ${n.key === active ? 'aria-current="page"' : ''}>${n.label}</a>`).join('')}
-                </nav>
-                <div class="header-actions">
-                    <a class="icon-btn" href="/products#search" aria-label="بحث"><i class="fa-solid fa-magnifying-glass"></i></a>
-                    <button class="icon-btn" type="button" data-open-cart aria-label="السلة"><i class="fa-solid fa-bag-shopping"></i><span class="cart-count" data-cart-count data-count="0">0</span></button>
-                    <a class="btn btn-gold btn-sm header-quote" href="/quote">اطلب عرض سعر</a>
-                    <button class="icon-btn menu-toggle" type="button" aria-label="القائمة" aria-expanded="false" aria-controls="mobileNav"><i class="fa-solid fa-bars"></i></button>
-                </div>
-            </div>
-            <nav class="mobile-nav" id="mobileNav" aria-label="قائمة الموبايل">
-                ${NAV.map(n => `<a href="${n.href}" ${n.key === active ? 'aria-current="page"' : ''}>${n.label}</a>`).join('')}
-                <a href="/track" ${active === 'track' ? 'aria-current="page"' : ''}>تابع طلبك</a>
-                <a class="btn btn-gold btn-block" href="/quote">اطلب عرض سعر</a>
-                <a class="btn btn-wa btn-block" href="${FK.waLink('السلام عليكم، عندي استفسار عن منتجات فكرة خشبة')}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> كلمنا واتساب</a>
-            </nav>`;
-            const toggle = header.querySelector('.menu-toggle'); const mnav = header.querySelector('.mobile-nav');
-            toggle.addEventListener('click', () => {
-                const open = mnav.classList.toggle('is-open');
-                toggle.setAttribute('aria-expanded', open);
-                toggle.innerHTML = open ? '<i class="fa-solid fa-xmark"></i>' : '<i class="fa-solid fa-bars"></i>';
-                document.body.style.overflow = open ? 'hidden' : '';
-            });
-        }
-        const footer = document.getElementById('site-footer');
-        if (footer) {
-            footer.className = 'site-footer';
-            footer.innerHTML = `
-            <div class="container">
-                <div class="footer-grid">
-                    <div class="footer-brand">
-                        <a class="brand" href="/"><img class="brand-logo" src="/assets/img/brand/logo-96.png" width="40" height="40" alt="" aria-hidden="true"><span>فكرة خشبة</span></a>
-                        <p style="margin-top:12px; max-width:340px;">لوحات نيون وأكريليك ولايت بوكس وديكورات خشب، تصميم وتنفيذ حسب الطلب.</p>
-                        <div class="socials">
-                            <a href="${CFG.socials.facebook}" target="_blank" rel="noopener" aria-label="فيسبوك"><i class="fa-brands fa-facebook-f"></i></a>
-                            <a href="${CFG.socials.instagram}" target="_blank" rel="noopener" aria-label="إنستجرام"><i class="fa-brands fa-instagram"></i></a>
-                            <a href="${CFG.socials.tiktok}" target="_blank" rel="noopener" aria-label="تيك توك"><i class="fa-brands fa-tiktok"></i></a>
-                            <a href="https://wa.me/${CFG.whatsappSales}" target="_blank" rel="noopener" aria-label="واتساب"><i class="fa-brands fa-whatsapp"></i></a>
+                <div class="topline">${icon('spark', 12)} لوحات وإضاءة مصمّمة حسب الطلب</div>
+                <div class="nav-shell">
+                    <div class="wrap nav-inner">
+                        ${brand}
+                        <nav class="nav-main" aria-label="التنقل الرئيسي">${navLinks}</nav>
+                        <div class="header-actions">
+                            <a class="icon-button" href="/products#search" data-open-search aria-label="بحث">${icon('search', 22)}</a>
+                            <button class="icon-button cart-trigger" type="button" data-open-cart aria-label="السلة">${icon('bag', 22)}<span class="cart-count" data-cart-count data-count="0" aria-hidden="true">0</span></button>
+                            <a class="header-quote" href="/quote"${current('quote')}>اطلب عرض سعر ${icon('arrow', 15)}</a>
+                            <button class="icon-button menu-trigger" type="button" aria-label="فتح القائمة" aria-expanded="false" aria-controls="mobileNav">${icon('menu', 24)}</button>
                         </div>
                     </div>
-                    <div><h4>المتجر</h4><ul>${FK.CATEGORIES.slice(0, 4).map(c => `<li><a href="/products?cat=${c.id}">${c.name}</a></li>`).join('')}</ul></div>
-                    <div><h4>خدماتنا</h4><ul><li><a href="/index2">صمّم منتجك</a></li><li><a href="/business">حلول الشركات</a></li><li><a href="/quote">اطلب عرض سعر</a></li></ul></div>
-                    <div><h4>تواصل معنا</h4><ul><li><a href="/track">تابع طلبك</a></li><li><a href="https://wa.me/${CFG.whatsappSales}" target="_blank" rel="noopener" dir="ltr">${CFG.phoneSalesDisplay}</a></li><li><a href="/privacy">سياسة الخصوصية</a></li></ul></div>
+                    <nav class="wrap store-mobile-nav" id="mobileNav" aria-label="قائمة الهاتف" hidden>
+                        ${navLinks}
+                        <a href="/about"${current('about')}>عن فكرة خشبة</a>
+                        <a href="/contact"${current('contact')}>تواصل معنا</a>
+                        <a href="/track"${current('track')}>تابع طلبك</a>
+                        <a class="action action--primary" href="/quote"${current('quote')}>اطلب عرض سعر ${icon('arrow', 17)}</a>
+                    </nav>
                 </div>
-                <div class="footer-bottom"><span>© ${new Date().getFullYear()} فكرة خشبة. جميع الحقوق محفوظة.</span><span>صُنع في مصر</span></div>
-            </div>`;
+                <dialog id="storeSearch" class="store-search" aria-labelledby="searchTitle">
+                    <div class="store-search-header"><h2 id="searchTitle">ابحث في المتجر</h2><button class="icon-button" type="button" aria-label="إغلاق البحث" data-close-search>${icon('close', 22)}</button></div>
+                    <div class="store-search-body">
+                        <form class="store-search-form" action="/products">
+                            <label class="search-field">${icon('search')}<span class="sr-only">ابحث عن منتج</span><input name="q" type="search" placeholder="نيون، لايت بوكس، لوحة…"></label>
+                            <button class="action action--dark" type="submit">بحث</button>
+                        </form>
+                        <p>ابحث باسم المنتج أو الخامة.</p>
+                    </div>
+                </dialog>`;
+            const toggle = header.querySelector('.menu-trigger');
+            const mobileNav = header.querySelector('.store-mobile-nav');
+            const setMenu = open => {
+                mobileNav.hidden = !open;
+                toggle.setAttribute('aria-expanded', String(open));
+                toggle.setAttribute('aria-label', open ? 'إغلاق القائمة' : 'فتح القائمة');
+                toggle.innerHTML = icon(open ? 'close' : 'menu', 24);
+            };
+            toggle.addEventListener('click', () => setMenu(mobileNav.hidden));
+            header.addEventListener('keydown', event => {
+                if (event.key === 'Escape' && !mobileNav.hidden) {
+                    setMenu(false);
+                    toggle.focus();
+                }
+            });
+            const search = header.querySelector('#storeSearch');
+            const searchLink = header.querySelector('[data-open-search]');
+            searchLink.addEventListener('click', event => {
+                if (!search.showModal || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                event.preventDefault();
+                setMenu(false);
+                search.showModal();
+                search.querySelector('input').focus();
+            });
+            search.querySelector('[data-close-search]').addEventListener('click', () => search.close());
+            search.addEventListener('click', event => {
+                if (event.target === search) search.close();
+            });
+            search.addEventListener('close', () => searchLink.focus());
+        }
+        const footer = document.getElementById('site-footer');
+        const whatsapp = `https://wa.me/${CFG.whatsappSales}`;
+        if (footer) {
+            footer.className = 'site-footer';
+            const social = [
+                ['إنستجرام', CFG.socials.instagram, 'instagram'],
+                ['فيسبوك', CFG.socials.facebook, 'facebook'],
+                ['تيك توك', CFG.socials.tiktok, 'tiktok'],
+                ['واتساب', whatsapp, 'whatsapp']
+            ];
+            footer.innerHTML = `
+                <div class="wrap">
+                    <div class="footer-grid">
+                        <div class="footer-brand">${brand}
+                            <p>لوحات وإضاءة وديكورات مخصّصة تحمل فكرة وهوية مكانك.</p>
+                            <div class="socials">${social.map(([label, href, name]) => `<a href="${href}" target="_blank" rel="noopener" aria-label="${label}">${icon(name, 17)}</a>`).join('')}</div>
+                        </div>
+                        <div><h2>المتجر</h2><a href="/products">كل المنتجات</a><a href="/categories">أقسام المنتجات</a><a href="/products?cat=neon">لوحات نيون</a><a href="/products?cat=lightbox">لايت بوكس</a></div>
+                        <div><h2>فكرة خشبة</h2><a href="/about">عن فكرة خشبة</a><a href="/business">حلول الشركات</a><a href="/index2">استوديو التصميم</a><a href="/quote">اطلب عرض سعر</a></div>
+                        <div><h2>مساعدة</h2><a href="/contact">تواصل معنا</a><a href="/track">تابع طلبك</a><a href="/privacy">سياسة الخصوصية</a><a href="${whatsapp}" target="_blank" rel="noopener" dir="ltr">${esc(CFG.phoneSalesDisplay)}</a></div>
+                    </div>
+                    <div class="footer-bottom"><span>© ${new Date().getFullYear()} فكرة خشبة · صُنع في مصر</span><a href="/links">روابط فكرة خشبة ${icon('outward', 13)}</a></div>
+                </div>`;
         }
         if (!document.querySelector('.wa-float')) {
-            const wa = document.createElement('a'); wa.className = 'wa-float'; wa.target = '_blank'; wa.rel = 'noopener';
-            wa.href = FK.waLink('السلام عليكم، عندي استفسار عن منتجات فكرة خشبة'); wa.setAttribute('aria-label', 'كلمنا على واتساب');
-            wa.innerHTML = '<i class="fa-brands fa-whatsapp"></i>';
+            const wa = document.createElement('a');
+            wa.className = 'wa-float';
+            wa.target = '_blank';
+            wa.rel = 'noopener';
+            wa.href = FK.waLink('السلام عليكم، عندي استفسار عن منتجات فكرة خشبة');
+            wa.setAttribute('aria-label', 'كلمنا على واتساب');
+            wa.innerHTML = icon('whatsapp', 22);
             document.body.appendChild(wa);
         }
-        document.addEventListener('click', e => { if (e.target.closest('[data-open-cart]')) FK.openCart(); });
+        document.addEventListener('click', event => {
+            if (!event.target.closest('[data-open-cart]')) return;
+            if (header?.querySelector('.store-mobile-nav:not([hidden])')) header.querySelector('.menu-trigger').click();
+            FK.openCart();
+        });
         buildDrawer();
         updateCartCount();
         listenToMyOrder();
@@ -324,33 +422,43 @@
 
     // ---------- درج السلة وإتمام الطلب ----------
     let step = 'cart', appliedPromo = null, customer = { name: '', phone: '', gov: '', address: '', note: '', vip: false };
-    let drawer, overlay, lastFocus;
+    let drawer;
     function buildDrawer() {
         if (document.getElementById('cartDrawer')) return;
-        overlay = document.createElement('div'); overlay.className = 'overlay'; overlay.addEventListener('click', FK.closeCart);
-        drawer = document.createElement('aside'); drawer.className = 'drawer'; drawer.id = 'cartDrawer';
-        drawer.setAttribute('role', 'dialog'); drawer.setAttribute('aria-modal', 'true'); drawer.setAttribute('aria-labelledby', 'drawerTitle');
+        drawer = document.createElement('dialog');
+        drawer.className = 'drawer';
+        drawer.id = 'cartDrawer';
+        drawer.setAttribute('aria-labelledby', 'drawerTitle');
         drawer.innerHTML = `
-            <div class="drawer-head"><h2 class="h3" id="drawerTitle">سلة المشتريات</h2><button class="icon-btn" type="button" aria-label="إغلاق" data-close-drawer><i class="fa-solid fa-xmark"></i></button></div>
-            <div class="drawer-steps" aria-hidden="true"><span data-s="cart">السلة</span><span data-s="details">البيانات</span><span data-s="review">المراجعة</span><span data-s="done">تم</span></div>
+            <div class="drawer-head"><h2 id="drawerTitle" tabindex="-1">سلة المشتريات</h2><button class="icon-button" type="button" aria-label="إغلاق" data-close-drawer>${icon('close', 22)}</button></div>
+            <ol class="drawer-steps" aria-label="خطوات الطلب"><li data-s="cart">السلة</li><li data-s="details">بيانات التوصيل</li><li data-s="review">المراجعة</li><li data-s="done" hidden>تم</li></ol>
             <div class="drawer-body" id="drawerBody"></div>
             <div class="drawer-foot" id="drawerFoot"></div>`;
-        document.body.append(overlay, drawer);
+        document.body.append(drawer);
         drawer.querySelector('[data-close-drawer]').addEventListener('click', FK.closeCart);
-        document.addEventListener('keydown', e => { if (e.key === 'Escape' && drawer.classList.contains('is-open')) FK.closeCart(); });
+        drawer.addEventListener('cancel', event => { event.preventDefault(); FK.closeCart(); });
+        drawer.addEventListener('click', event => {
+            if (event.target !== drawer) return;
+            const rect = drawer.getBoundingClientRect();
+            if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) FK.closeCart();
+        });
     }
     FK.openCart = () => {
-        lastFocus = document.activeElement;
-        step = step === 'done' ? 'cart' : step;
-        drawer.classList.add('is-open'); overlay.classList.add('is-open'); document.body.style.overflow = 'hidden';
+        if (drawer.open) return;
+        drawer.showModal();
         renderDrawer();
         drawer.querySelector('[data-close-drawer]').focus();
-        if (!FK.store) FK.loadStore().then(renderDrawer).catch(() => renderDrawer());
+        if (cart.length && !FK.store) FK.loadStore().then(() => {
+            if (drawer.open) renderDrawer();
+        }).catch(() => {
+            if (drawer.open) drawer.querySelector('#drawerBody').innerHTML = FK.errorHTML();
+        });
     };
     FK.closeCart = () => {
-        drawer.classList.remove('is-open'); overlay.classList.remove('is-open'); document.body.style.overflow = '';
+        if (!drawer?.open) return;
+        if (step === 'details') readDetails();
+        drawer.close();
         if (step === 'done') step = 'cart';
-        if (lastFocus && lastFocus.focus) lastFocus.focus();
     };
     function cartLines() {
         return cart.map((item, index) => {
@@ -383,11 +491,12 @@
         return `<div class="notice"><i class="fa-solid fa-circle-info"></i><span>مش هتدفع حاجة دلوقتي. هنكلمك نأكد التفاصيل والسعر، وبعدها بتدفع ${dep} عشان نبدأ التنفيذ، والباقي قبل الشحن.${pt ? ` مدة التنفيذ: ${esc(pt)}.` : ''}</span></div>`;
     }
     function setStepIndicator() {
-        const order = ['cart', 'details', 'review', 'done'];
-        drawer.querySelectorAll('.drawer-steps span').forEach(s => {
-            const i = order.indexOf(s.dataset.s), cur = order.indexOf(step);
-            s.classList.toggle('is-current', i === cur); s.classList.toggle('is-done', i < cur);
+        drawer.querySelectorAll('.drawer-steps li').forEach(item => {
+            if (item.dataset.s === step) item.setAttribute('aria-current', 'step');
+            else item.removeAttribute('aria-current');
+            item.hidden = item.dataset.s === 'done' && step !== 'done';
         });
+        drawer.querySelector('.drawer-steps').hidden = !cart.length && step !== 'done';
     }
     function totalsHTML(t) {
         return `<div class="totals">
@@ -407,7 +516,7 @@
 
         if (step === 'cart') {
             if (!cart.length) {
-                body.innerHTML = `<div class="state-empty"><i class="fa-solid fa-bag-shopping"></i>السلة فاضية.<br><a class="btn btn-dark btn-sm" style="margin-top:16px" href="/products">تصفح المنتجات</a></div>`;
+                body.innerHTML = `<div class="empty">${icon('bag', 42)}<h3>سلتك فاضية</h3><p>اختار منتج وضيفه لسلتك.</p><a class="action action--dark" href="/products">تسوّق المنتجات ${icon('arrow', 17)}</a></div>`;
                 foot.innerHTML = ''; return;
             }
             if (!FK.store) { body.innerHTML = FK.skeletonCards(2).replace(/skeleton-card/g, 'skeleton-card" style="aspect-ratio:5/1'); foot.innerHTML = ''; return; }
@@ -429,8 +538,8 @@
                 <div class="field"><label for="promoInput">كود خصم</label>
                     <div style="display:flex; gap:8px;"><input id="promoInput" class="input" placeholder="لو معاك كود اكتبه هنا" value="${appliedPromo ? esc(appliedPromo.code) : ''}" style="text-transform:uppercase"><button class="btn btn-outline btn-sm" type="button" id="applyPromo">تطبيق</button></div>
                     <div id="promoMsg" class="small" aria-live="polite"></div>
-                </div>` + totalsHTML(t);
-            foot.innerHTML = `<button class="btn btn-gold btn-block" type="button" id="toDetails">متابعة لبيانات التوصيل</button><button class="btn btn-ghost btn-sm" type="button" data-close-drawer2>كمّل تسوق</button>`;
+                </div>`;
+            foot.innerHTML = totalsHTML(t) + `<button class="action action--dark" type="button" id="toDetails">متابعة لبيانات التوصيل ${icon('arrow', 18)}</button><button class="text-button" type="button" data-close-drawer2>كمّل تسوق</button>`;
             foot.querySelector('#toDetails').onclick = () => { step = 'details'; FK.track('begin_checkout', { value: t.total }); renderDrawer(); };
             foot.querySelector('[data-close-drawer2]').onclick = FK.closeCart;
             body.querySelectorAll('[data-remove]').forEach(b => b.onclick = () => { cart.splice(+b.dataset.remove, 1); saveCart(); renderDrawer(); });
@@ -450,9 +559,9 @@
                     <div class="field"><label for="cNote">ملاحظات على الطلب <span class="muted">(اختياري)</span></label><textarea id="cNote" rows="2">${esc(customer.note)}</textarea></div>
                     ${FK.vipHTML('cVip', customer.vip || cart.some(i => i.vip))}
                 </form>`;
-            foot.innerHTML = `<button class="btn btn-gold btn-block" type="button" id="toReview">مراجعة الطلب</button><button class="btn btn-ghost btn-sm" type="button" id="backCart">رجوع للسلة</button>`;
-            foot.querySelector('#backCart').onclick = () => { readDetails(); step = 'cart'; renderDrawer(); };
-            foot.querySelector('#toReview').onclick = () => { readDetails(); if (validateDetails()) { step = 'review'; renderDrawer(); } };
+            foot.innerHTML = `<button class="action action--dark" type="button" id="toReview">مراجعة الطلب ${icon('arrow', 18)}</button><button class="text-button" type="button" id="backCart">رجوع للسلة</button>`;
+            foot.querySelector('#backCart').onclick = () => { readDetails(); step = 'cart'; renderDrawer(); title.focus(); };
+            foot.querySelector('#toReview').onclick = () => { readDetails(); if (validateDetails()) { step = 'review'; renderDrawer(); title.focus(); } };
             body.querySelector('#cName').focus();
             return;
         }
@@ -471,7 +580,7 @@
                 ${totalsHTML(t)}
                 ${paymentNotice(t)}
                 <div id="submitMsg" aria-live="assertive"></div>`;
-            foot.innerHTML = `<button class="btn btn-gold btn-block" type="button" id="placeOrder">تأكيد وإرسال الطلب</button><button class="btn btn-ghost btn-sm" type="button" id="backDetails">تعديل البيانات</button>`;
+            foot.innerHTML = `<button class="btn btn-dark btn-block" type="button" id="placeOrder">تأكيد وإرسال الطلب</button><button class="text-button" type="button" id="backDetails">تعديل البيانات</button>`;
             foot.querySelector('#backDetails').onclick = () => { step = 'details'; renderDrawer(); };
             foot.querySelector('#placeOrder').onclick = placeOrder;
             return;

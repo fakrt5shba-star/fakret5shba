@@ -12,9 +12,13 @@ module.exports = async (req, res) => {
     try {
         const p = (await loadProducts()).find(x => String(x.id) === id);
         if (p) {
-            const price = parsePrice(p.price, p.discount);
+            const bySize = p.priceBySize === true;
+            const price = bySize ? { kind: 'quote' } : parsePrice(p.price, p.discount);
             const unit = String(p.priceUnit || '').trim();
-            const priceText = (price.kind === 'fixed' ? `${price.final.toLocaleString('en-US')} ج.م` : price.kind === 'range' ? `يبدأ من ${Math.min(...price.options).toLocaleString('en-US')} ج.م` : 'اطلب عرض سعر') + (unit && price.kind !== 'quote' ? ` / ${unit}` : '');
+            let priceText = bySize ? 'السعر حسب المقاس' : 'اطلب عرض سعر';
+            if (price.kind === 'fixed') priceText = `${price.final.toLocaleString('en-US')} ج.م`;
+            if (price.kind === 'range') priceText = `يبدأ من ${Math.min(...price.options).toLocaleString('en-US')} ج.م`;
+            if (unit && price.kind !== 'quote') priceText += ` / ${unit}`;
             title = `${clean(p.name)} — ${priceText} | فكرة خشبة`;
             desc = clean(p.desc || p.description || String(p.material || '').replace(/[\r\n]+/g, '، ')).slice(0, 200) || desc;
             const first = productImages(p)[0];
