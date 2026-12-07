@@ -23,6 +23,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/assets/css/site.css">
     <link rel="stylesheet" href="/assets/css/storefront.css">
+    <link rel="stylesheet" href="/assets/css/sign-font.css">
     <link rel="preload" as="image" href="/media/products/market-20261127/1-02-fashion-lightbox.jpg">
     <script type="application/ld+json">
     {"@context":"https://schema.org","@type":"Store","name":"فكرة خشبة","url":"https://fakret5shba.com/","image":"https://fakret5shba.com/media/products/market-20261127/1-02-fashion-lightbox.jpg","telephone":"+201094324500","currenciesAccepted":"EGP","areaServed":"EG","sameAs":["https://www.facebook.com/fkrt.khshbh","https://www.instagram.com/fakrt5shba","https://www.tiktok.com/@fkret.khshba"]}
@@ -42,6 +43,32 @@
     <header id="site-header"></header>
 
     <main id="main" tabindex="-1">
+        <!-- إعلان استوديو Open / Closed: أول حاجة في الصفحة. السعر والخصم بيتحدثوا من config.js → studio -->
+        <section class="oc-promo" aria-labelledby="ocPromoTitle">
+            <div class="wrap oc-promo-inner">
+                <a class="oc-promo-art" href="/index2" tabindex="-1" aria-hidden="true">
+                    <span class="oc-sign" dir="ltr"><i class="oc-cap"></i><span class="oc-base"><span></span><b>مفتوح</b></span><span class="oc-door">PULL</span><i class="oc-cap"></i></span>
+                </a>
+                <div class="oc-promo-copy">
+                    <span class="oc-promo-tag">جديد · صمّمها بنفسك</span>
+                    <h2 id="ocPromoTitle">لوحة <bdi>Open / Closed</bdi> لمحلك… بتصميمك</h2>
+                    <p>اختار الكلمات والألوان ولون الإضاءة، وشوف لوحتك قبل ما تطلب.</p>
+                    <div class="oc-promo-buy">
+                        <span class="oc-promo-price"><s data-oc="list">750 ج.م</s> <strong data-oc="unit">600 ج.م</strong> <em data-oc="save">وفّر 150 ج.م</em></span>
+                        <a class="action action--primary oc-promo-cta" href="/index2" data-oc="cta"><span>ابدأ تصميمك</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"/></svg></a>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                var s = (window.FK_CONFIG || {}).studio || {}, list = Number(s.price) || 750, off = Math.max(0, Math.min(list, Number(s.designDiscount) || 0));
+                var fmt = function (n) { return n.toLocaleString('en-US') + ' ج.م'; }, q = function (k) { return document.querySelector('[data-oc="' + k + '"]'); };
+                q('list').textContent = fmt(list); q('unit').textContent = fmt(list - off);
+                q('save').textContent = 'وفّر ' + fmt(off); q('list').hidden = q('save').hidden = !off;
+                q('cta').addEventListener('click', function () { if (window.FK && FK.track) FK.track('select_promotion', { promotion_id: 'open-closed-studio', location: 'home-top' }); });
+            });
+        </script>
         <section class="store-hero" aria-labelledby="homeHeroTitle">
             <div class="wrap hero-inner">
                 <div class="store-hero-copy">
