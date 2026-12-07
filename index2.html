@@ -18,8 +18,10 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/assets/css/site.css">
     <link rel="stylesheet" href="/assets/css/storefront.css">
+    <link rel="preload" href="/assets/fonts/el-messiri/el-messiri-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/assets/fonts/el-messiri/el-messiri-arabic-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/assets/css/sign-font.css">
     <style>
-        @font-face { font-family: 'BeIN'; src: local('BeIN Normal'), local('BeIN Arabic'), local('bein'); }
         :root { --base-bg: #f0f0f0; --base-text: #333333; --door-bg: #ffffff; --door-text: #000000; --mount-bg: #e0e0e0; }
 
         .studio { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: var(--s6); align-items: start; padding-block: var(--s5) var(--s7); }
@@ -46,7 +48,7 @@
         .light-mode-active .glass-shadow { display: none; }
         .light-mode-active .glass { background: linear-gradient(112deg, rgba(255,255,255,0.02), rgba(255,255,255,0.10) 14%, rgba(255,255,255,0.02) 24%, rgba(255,255,255,0) 60%), rgba(120,150,170,0.08); border-color: #1B1D21; }
         .rotate-wrapper { transform-style: preserve-3d; transform: rotateX(0deg) rotateY(0deg); }
-        .sign-wrapper { position: relative; width: 480px; height: 70px; transform-style: preserve-3d; font-family: 'BeIN', 'Cairo', 'Segoe UI', Arial, sans-serif; }
+        .sign-wrapper { position: relative; width: 480px; height: 70px; transform-style: preserve-3d; font-family: 'FK Sign', 'Cairo', 'Segoe UI', Arial, sans-serif; } /* خط واحد للوحة */
         .face { position: absolute; display: flex; justify-content: center; align-items: center; box-sizing: border-box; }
         .base { position: absolute; top: 0; left: 20px; width: 440px; height: 70px; transform-style: preserve-3d; }
         .base .face { background: var(--base-bg); color: var(--base-text); border: 1px solid rgba(0,0,0,0.18); }
