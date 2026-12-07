@@ -1,0 +1,5 @@
+{
+  "name": "fakret5shba-tests",
+  "private": true,
+  "scripts": { "test": "node --test" }
+}

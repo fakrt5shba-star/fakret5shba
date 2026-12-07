@@ -48,6 +48,8 @@
             // تنفيذ VIP مستعجل: اختيار للعميل من غير سعر تلقائي — السعر بيتحدد حسب كمية الشغل
             vip: { label: 'تنفيذ VIP مستعجل (يومين لـ ٣ أيام)', note: 'سعر الـ VIP بيتحدد حسب كمية الشغل وهنبلغك بيه قبل التنفيذ' }
         },
+        // استوديو لوحة Open / Closed (/index2): السعر الأصلي، وخصم اللي بيصمم بنفسه — للقطعة الواحدة
+        studio: { price: 750, designDiscount: 150 },
         socials: {
             facebook: 'https://www.facebook.com/fkrt.khshbh',
             instagram: 'https://www.instagram.com/fakrt5shba',
