@@ -18,8 +18,10 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/assets/css/site.css">
     <link rel="stylesheet" href="/assets/css/storefront.css">
+    <link rel="preload" href="/assets/fonts/el-messiri/el-messiri-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/assets/fonts/el-messiri/el-messiri-arabic-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/assets/css/sign-font.css">
     <style>
-        @font-face { font-family: 'BeIN'; src: local('BeIN Normal'), local('BeIN Arabic'), local('bein'); }
         :root { --base-bg: #f0f0f0; --base-text: #333333; --door-bg: #ffffff; --door-text: #000000; --mount-bg: #e0e0e0; }
 
         .studio { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: var(--s6); align-items: start; padding-block: var(--s5) var(--s7); }
@@ -29,16 +31,27 @@
 
         /* المعاينة 3D (نفس المنطق القديم) */
         .scene-container, .scene-container * { user-select: none; -webkit-user-select: none; }
-        .scene-container { background: radial-gradient(circle at 50% 35%, #f6f6f4, #d9d9d4); border-radius: var(--r-lg); border: 1px solid var(--line); height: clamp(260px, 42vw, 440px); display: flex; justify-content: center; align-items: center; perspective: 1200px; overflow: hidden; touch-action: none; cursor: grab; position: relative; }
+        .scene-container { background: radial-gradient(circle at 50% 35%, #FFFFFF, #ECECE9); border-radius: var(--r-lg); border: 1px solid var(--line); height: clamp(260px, 42vw, 440px); display: flex; justify-content: center; align-items: center; perspective: 1200px; overflow: hidden; touch-action: none; cursor: grab; position: relative; }
         .scene-container:active { cursor: grabbing; }
-        .scene-hint { position: absolute; bottom: 12px; inset-inline: 0; text-align: center; font-size: 0.8rem; color: #555; pointer-events: none; }
+        .scene-hint { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); white-space: nowrap; text-align: center; font-size: 0.8rem; color: #fff; background: rgba(0,0,0,0.5); padding: 4px 12px; border-radius: 999px; pointer-events: none; z-index: 2; }
         .light-mode-active .scene-container { background: radial-gradient(circle at 50% 35%, #1c1c22, #050507); }
-        .light-mode-active .scene-hint { color: #999; }
+        .light-mode-active .scene-hint { color: #ddd; }
+        /* باب إزاز ورا اللوحة (اللوحة بتتلزق عليه بالمسكات اللي على الجنبين) — بيلف مع اللوحة */
+        .glass { position: absolute; left: -20px; top: -110px; width: 520px; height: 290px; transform: translateZ(-12px); box-sizing: border-box; border: 12px solid #2F3237; border-radius: 3px; pointer-events: none;
+            background:
+                linear-gradient(112deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.38) 14%, rgba(255,255,255,0.06) 24%, rgba(255,255,255,0) 52%, rgba(255,255,255,0.20) 66%, rgba(255,255,255,0.04) 76%, rgba(255,255,255,0) 100%),
+                rgba(120,152,168,0.34);
+            box-shadow: inset 0 0 0 1px rgba(255,255,255,0.35), 0 0 0 1px rgba(0,0,0,0.25); }
+        .glass::after { content: ''; position: absolute; right: 46px; top: 196px; width: 10px; height: 66px; border-radius: 6px; background: linear-gradient(90deg, #9AA0A6, #E6E9EC, #8D9399); box-shadow: 0 2px 4px rgba(0,0,0,0.35); }
+        /* ضل اللوحة على الإزاز: بيبان من قدام بس، عشان من ورا ميعملش بقعة على الكلام */
+        .glass-shadow { position: absolute; left: 20px; top: -30px; width: 440px; height: 130px; transform: translateZ(-11.5px); backface-visibility: hidden; -webkit-backface-visibility: hidden; pointer-events: none; background: radial-gradient(ellipse 200px 46px at 50% 50%, rgba(0,0,0,0.34), rgba(0,0,0,0) 70%); }
+        .light-mode-active .glass-shadow { display: none; }
+        .light-mode-active .glass { background: linear-gradient(112deg, rgba(255,255,255,0.02), rgba(255,255,255,0.10) 14%, rgba(255,255,255,0.02) 24%, rgba(255,255,255,0) 60%), rgba(120,150,170,0.08); border-color: #1B1D21; }
         .rotate-wrapper { transform-style: preserve-3d; transform: rotateX(0deg) rotateY(0deg); }
-        .sign-wrapper { position: relative; width: 480px; height: 70px; transform-style: preserve-3d; font-family: 'BeIN', 'Cairo', sans-serif; }
+        .sign-wrapper { position: relative; width: 480px; height: 70px; transform-style: preserve-3d; font-family: 'FK Sign', 'Cairo', 'Segoe UI', Arial, sans-serif; } /* خط واحد للوحة */
         .face { position: absolute; display: flex; justify-content: center; align-items: center; box-sizing: border-box; }
         .base { position: absolute; top: 0; left: 20px; width: 440px; height: 70px; transform-style: preserve-3d; }
-        .base .face { background: var(--base-bg); color: var(--base-text); border: 1px solid rgba(0,0,0,0.1); }
+        .base .face { background: var(--base-bg); color: var(--base-text); border: 1px solid rgba(0,0,0,0.18); }
         .base .front, .base .back { width: 440px; height: 70px; padding: 0 25px; justify-content: space-between; font-size: 38px; font-weight: bold; }
         .base .front { transform: translateZ(5px); }
         .base .back { transform: rotateY(180deg) translateZ(5px); }
@@ -62,11 +75,47 @@
         .door .bottom { width: 200px; height: 22px; bottom: 0; transform: rotateX(-90deg) translateY(11px); transform-origin: bottom; }
         .door .left { width: 22px; height: 80px; left: 0; transform: rotateY(-90deg) translateX(-11px); transform-origin: left; }
         .door .right { width: 22px; height: 80px; right: 0; transform: rotateY(90deg) translateX(11px); transform-origin: right; }
-        .contour-effect { font-size: 42px; -webkit-text-stroke: 3.5px var(--door-text); paint-order: stroke fill; text-shadow: 2px 2px 0px var(--door-text), -2px -2px 0px var(--door-text); letter-spacing: -2px; }
-        .light-mode-active .base .face, .light-mode-active .mount .face { background: #111; color: #fff; border-color: #222; }
-        .light-mode-active .door .face { background: #222; color: #fff; border-color: #333; }
-        .light-mode-active .base .front, .light-mode-active .base .back, .light-mode-active .door .front, .light-mode-active .door .back { text-shadow: 0 0 10px #fff, 0 0 20px #0ff; }
-        .light-mode-active .contour-effect { -webkit-text-stroke: 0; text-shadow: 0 0 10px #fff, 0 0 20px #ff00ff !important; }
+        /* كلام القاعدة والباب: حجم الخط بيتظبط لوحده عشان الكلام ميخرجش بره (fitText) */
+        .base .front span, .base .back span { white-space: nowrap; }
+        .door .front, .door .back { padding: 6px 12px; overflow: hidden; }
+        .dText { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.08; }
+        .dLine { display: block; white-space: nowrap; unicode-bidi: plaintext; }
+        .dText.two-lines { line-height: 1.3; gap: 2px; }
+        .contour-effect { -webkit-text-stroke: var(--stroke, 3.5px) var(--door-text); paint-order: stroke fill; text-shadow: var(--shadow, 2px) var(--shadow, 2px) 0px var(--door-text), calc(-1 * var(--shadow, 2px)) calc(-1 * var(--shadow, 2px)) 0px var(--door-text); letter-spacing: -0.05em; }
+        /* معاينة بالليل: الحتت بتغمق وألوانها باينة، والحروف بتنور بلون الإضاءة */
+        .light-mode-active .base .face, .light-mode-active .mount .face, .light-mode-active .door .face { box-shadow: inset 0 0 0 999px rgba(0,0,0,0.16); border-color: rgba(255,255,255,0.08); }
+        .light-mode-active .base .front, .light-mode-active .base .back, .light-mode-active .door .front, .light-mode-active .door .back { color: var(--glow); text-shadow: 0 0 3px var(--glow), 0 0 10px var(--glow), 0 0 22px var(--glow); -webkit-text-stroke: 0.7px rgba(0,0,0,0.55); paint-order: stroke fill; }
+        .light-mode-active .contour-effect { -webkit-text-stroke: 0.7px rgba(0,0,0,0.55); color: var(--glow); text-shadow: 0 0 3px var(--glow), 0 0 10px var(--glow), 0 0 22px var(--glow) !important; }
+
+        /* بالليل على الحتت الفاتحة (أبيض/أصفر): الحروف بلونها والإضاءة حواليها، عشان تتقري */
+        .light-mode-active.light-base .base .front, .light-mode-active.light-base .base .back { color: var(--base-text); -webkit-text-stroke: 0; }
+        .light-mode-active.light-door .door .front, .light-mode-active.light-door .door .back, .light-mode-active.light-door .contour-effect { color: var(--door-text); -webkit-text-stroke: 0; }
+
+        /* أزرار الألوان والإضاءة */
+        .swatches { display: flex; flex-wrap: wrap; gap: var(--s2); }
+        .swatch { position: relative; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+        .swatch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+        .swatch .dot { width: 34px; height: 34px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.35); display: block; }
+        .swatch input:checked + .dot { outline: 3px solid var(--gold); outline-offset: 2px; }
+        .swatch input:focus-visible + .dot { outline: 3px dashed var(--gold); outline-offset: 2px; }
+        .swatch-note { font-size: 0.78rem; color: var(--muted); min-height: 1em; }
+        .swatch.light { padding: 6px 12px 6px 8px; border: 1px solid var(--line); border-radius: 999px; font-weight: 700; font-size: 0.9rem; }
+        .swatch.light .dot { width: 20px; height: 20px; border: none; box-shadow: 0 0 8px currentColor; }
+        .swatch.light:has(input:checked) { border-color: var(--gold); background: rgba(255,255,255,0.05); }
+        .swatch.light input:checked + .dot { outline: none; }
+        .field .lbl { font-size: 0.85rem; font-weight: 700; color: var(--muted); }
+
+        /* السعر */
+        .st-price-box { display: grid; gap: 4px; background: #0F0F12; border: 1px solid var(--line); border-radius: var(--r-sm); padding: var(--s3) var(--s4); }
+        .st-price-row { display: flex; align-items: baseline; gap: var(--s2); flex-wrap: wrap; }
+        .st-price-old { text-decoration: line-through; color: var(--muted); font-size: 0.95rem; }
+        .st-price-new { font-size: 1.35rem; font-weight: 900; color: var(--gold); }
+        .st-price-badge { background: #1E8E3E; color: #fff; border-radius: 999px; padding: 2px 10px; font-size: 0.78rem; font-weight: 800; }
+        .st-price-note { font-size: 0.82rem; color: var(--muted); }
+        .modal-box .st-price-box { background: var(--white); border-color: var(--line-light); color: var(--ink); }
+        /* ملخص التصميم جوه نافذة الطلب البيضا: الكلام يبقى غامق ويتقري */
+        .modal-box .summary b { color: var(--ink); }
+        .modal-box .summary .muted, .modal-box .st-price-note, .modal-box .st-price-old { color: var(--ink-2); }
 
         .door-slider { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: var(--s3) var(--s4); display: grid; gap: var(--s1); }
         .door-slider label { font-size: 0.85rem; font-weight: 700; color: var(--muted); }
@@ -105,6 +154,7 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js" defer></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js" defer></script>
     <script src="/assets/js/config.js" defer></script>
+    <script src="/assets/js/studio.js" defer></script>
     <script src="/assets/js/orders.js" defer></script>
     <script src="/assets/js/store.js" defer></script>
 </head>
@@ -125,6 +175,8 @@
                 <div class="scene-container" id="sceneContainer">
                     <div class="rotate-wrapper" id="rotateWrapper">
                         <div class="sign-wrapper" id="signWrapper">
+                            <div class="glass" aria-hidden="true"></div>
+                            <div class="glass-shadow" aria-hidden="true"></div>
                             <div class="mount mount-left"><div class="face front"></div><div class="face back"></div><div class="face top"></div><div class="face bottom"></div><div class="face left"></div><div class="face right"></div></div>
                             <div class="base" id="signBase">
                                 <div class="face front"><span id="fLeft">OPEN</span><span id="fRight">مفتوح</span></div>
@@ -151,43 +203,42 @@
                 <div class="panel">
                     <div class="panel-section">
                         <h2><i class="fa-solid fa-lightbulb"></i> الإضاءة</h2>
-                        <label class="toggle"><span>وضع الإضاءة الليلية (نيون)</span><input type="checkbox" id="lightMode"></label>
+                        <p class="st-price-note">اللوحة بتيجي مضيئة. اختار لون الإضاءة:</p>
+                        <div class="swatches" id="lightColorGroup" role="radiogroup" aria-label="لون الإضاءة"></div>
+                        <label class="toggle"><span>معاينة بالليل</span><input type="checkbox" id="lightMode"></label>
                     </div>
                     <div class="panel-section">
                         <h2><i class="fa-solid fa-font"></i> كلمات القاعدة</h2>
                         <div class="ctl-grid">
-                            <div class="field"><label for="wordRight">الكلمة اليمنى</label>
-                                <select id="wordRight"><option value="مفتوح">مفتوح</option><option value="مغلق">مغلق</option><option value="مغلق للصلاة">مغلق للصلاة</option><option value="OPEN">OPEN</option><option value="CLOSED">CLOSED</option></select>
-                            </div>
-                            <div class="field"><label for="wordLeft">الكلمة اليسرى</label>
-                                <select id="wordLeft"><option value="OPEN">OPEN</option><option value="CLOSED">CLOSED</option><option value="مفتوح">مفتوح</option><option value="مغلق">مغلق</option><option value="مغلق للصلاة">مغلق للصلاة</option></select>
-                            </div>
+                            <div class="field"><label for="wordRight">الكلمة اليمنى</label><select id="wordRight"></select></div>
+                            <div class="field"><label for="wordLeft">الكلمة اليسرى</label><select id="wordLeft"></select></div>
                         </div>
                     </div>
                     <div class="panel-section">
                         <h2><i class="fa-solid fa-door-open"></i> الباب المتحرك</h2>
                         <div class="ctl-grid">
-                            <div class="field full"><label for="doorAction">نص الباب</label>
-                                <select id="doorAction"><option value="PULL">PULL</option><option value="PUSH">PUSH</option><option value="CUSTOM">كلمة مخصصة (بكونتور)</option><option value="NONE">بدون كلام</option></select>
+                            <div class="field full"><label for="doorAction">نص الباب</label><select id="doorAction"></select></div>
+                            <div class="field full" id="customInputDiv" style="display:none">
+                                <label for="customLine1">السطر الأول (مثلًا اسمك أو اسم المحل)</label>
+                                <input type="text" id="customLine1" maxlength="20" placeholder="اكتب هنا…">
+                                <label for="customLine2" style="margin-top:8px">السطر التاني <span class="muted">(اختياري، مثلًا رقم التليفون)</span></label>
+                                <input type="text" id="customLine2" maxlength="20" placeholder="01xxxxxxxxx">
                             </div>
-                            <div class="field full" id="customInputDiv" style="display:none"><label for="customText">الكلمة المخصصة (عربي أو إنجليزي)</label><input type="text" id="customText" maxlength="12" placeholder="اكتب الكلمة هنا…"></div>
-                            <div class="field"><label for="doorTextColorSelect">لون كتابة الباب</label>
-                                <select id="doorTextColorSelect"><option value="#000000">أسود</option><option value="#FFD700">ذهبي</option><option value="PICKER">لون مخصص…</option></select>
-                            </div>
-                            <div class="field" id="customColorDiv" style="display:none"><label for="doorTextColorPicker">اختار اللون</label><input type="color" id="doorTextColorPicker" value="#e74c3c"></div>
+                            <div class="field full"><span class="lbl" id="doorTextColorLbl">لون كتابة الباب</span><div class="swatches" id="doorTextColorGroup" role="radiogroup" aria-labelledby="doorTextColorLbl"></div><span class="swatch-note" id="doorTextColorNote"></span></div>
                         </div>
                     </div>
                     <div class="panel-section">
                         <h2><i class="fa-solid fa-palette"></i> الألوان</h2>
                         <div class="ctl-grid">
-                            <div class="field"><label for="baseColor">لون القاعدة</label><input type="color" id="baseColor" value="#f0f0f0"></div>
-                            <div class="field"><label for="baseTextColor">لون كلام القاعدة</label><input type="color" id="baseTextColor" value="#333333"></div>
-                            <div class="field"><label for="doorColor">لون الباب</label><input type="color" id="doorColor" value="#ffffff"></div>
+                            <div class="field full"><span class="lbl" id="baseColorLbl">لون القاعدة</span><div class="swatches" id="baseColorGroup" role="radiogroup" aria-labelledby="baseColorLbl"></div></div>
+                            <div class="field full"><span class="lbl" id="baseTextColorLbl">لون كلام القاعدة</span><div class="swatches" id="baseTextColorGroup" role="radiogroup" aria-labelledby="baseTextColorLbl"></div><span class="swatch-note" id="baseTextColorNote"></span></div>
+                            <div class="field full"><span class="lbl" id="doorColorLbl">لون الباب</span><div class="swatches" id="doorColorGroup" role="radiogroup" aria-labelledby="doorColorLbl"></div></div>
                         </div>
                     </div>
                     <div class="panel-section">
                         <h2><i class="fa-solid fa-list-check"></i> ملخص تصميمك</h2>
                         <div class="summary" id="summary"></div>
+                        <div class="st-price-box" id="priceBox" aria-live="polite"></div>
                     </div>
                 </div>
                 <div class="studio-cta studio-cta-fixed" style="margin-top:16px">
@@ -204,6 +255,7 @@
         <div class="modal-box" id="orderBox">
             <div class="modal-head"><h2 class="h3" id="orderTitle">تأكيد بيانات الطلب</h2><button class="icon-btn" type="button" id="closeOrder" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button></div>
             <div class="summary" id="modalSummary" style="color:var(--ink-2); background:var(--white); border:1px solid var(--line-light); border-radius:8px; padding:12px"></div>
+            <div class="st-price-box" id="modalPrice" aria-live="polite"></div>
             <form id="orderForm" novalidate style="display:grid; gap:12px">
                 <div class="field"><label for="customerName">الاسم بالكامل</label><input id="customerName" autocomplete="name" required><span class="field-error">اكتب اسمك</span></div>
                 <div class="field"><label for="customerPhone">رقم الموبايل</label><input id="customerPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" dir="ltr" style="text-align:right" required><span class="field-error">اكتب رقم موبايل مصري صحيح</span></div>
@@ -223,50 +275,143 @@
             const $ = id => document.getElementById(id);
             const root = document.documentElement, appBody = $('appBody');
             const signWrapper = $('signWrapper'), rotateWrapper = $('rotateWrapper'), sceneContainer = $('sceneContainer'), signDoor = $('signDoor');
-            const DEFAULTS = { wordRight: 'مفتوح', wordLeft: 'OPEN', doorAction: 'PULL', customText: '', doorTextColorSelect: '#000000', doorTextColorPicker: '#e74c3c', baseColor: '#f0f0f0', baseTextColor: '#333333', doorColor: '#ffffff' };
+            const ST = window.FK_STUDIO, O = window.FK_ORDERS;
+            const DEFAULTS = { wordRight: 'مفتوح', wordLeft: 'OPEN', doorAction: 'PULL', customLine1: '', customLine2: '' };
+            const DEFAULT_PICKS = { baseColor: 'white', baseTextColor: 'black', doorColor: 'white', doorTextColor: 'black', lightColor: 'warm' };
             $('studioWa').href = FK.waLink('السلام عليكم، عندي سؤال عن لوحة Open / Closed');
             $('customerGov').innerHTML = FK.govOptions();
+
+            // قوايم الكلمات من studio.js (عربي، إنجليزي، روسي، إيطالي)
+            const fillSelect = (id, list, extra) => {
+                const sel = $(id); sel.innerHTML = '';
+                list.concat(extra || []).forEach(w => { const o = document.createElement('option'); o.value = w.value; o.textContent = w.label; sel.appendChild(o); });
+            };
+            fillSelect('wordRight', ST.BASE_WORDS); fillSelect('wordLeft', ST.BASE_WORDS);
+            fillSelect('doorAction', ST.DOOR_WORDS, [{ value: 'CUSTOM', label: 'كلام مخصص: اسمك ورقمك أو أي كلمة (بكونتور)' }, { value: 'NONE', label: 'بدون كلام' }]);
+            Object.entries(DEFAULTS).forEach(([k, v]) => { $(k).value = v; }); // نفس البداية القديمة: مفتوح / OPEN والباب PULL
+
+            // أزرار الألوان الأربعة والإضاءة
+            const GROUPS = { baseColor: 'baseColorGroup', baseTextColor: 'baseTextColorGroup', doorColor: 'doorColorGroup', doorTextColor: 'doorTextColorGroup' };
+            function buildSwatches(name, containerId, items, isLight) {
+                const box = $(containerId);
+                items.forEach(it => {
+                    const lab = document.createElement('label'); lab.className = 'swatch' + (isLight ? ' light' : '');
+                    const inp = document.createElement('input'); inp.type = 'radio'; inp.name = name; inp.value = it.id; inp.setAttribute('aria-label', it.label);
+                    const dot = document.createElement('span'); dot.className = 'dot'; dot.style.background = it.hex; if (isLight) dot.style.color = it.hex;
+                    lab.append(inp, dot);
+                    if (isLight) { const t = document.createElement('span'); t.textContent = it.label; lab.appendChild(t); }
+                    else lab.title = it.label;
+                    box.appendChild(lab);
+                });
+            }
+            Object.entries(GROUPS).forEach(([name, box]) => buildSwatches(name, box, ST.COLORS, false));
+            buildSwatches('lightColor', 'lightColorGroup', ST.LIGHTS, true);
+            const pick = name => (document.querySelector(`input[name="${name}"]:checked`) || {}).value || DEFAULT_PICKS[name];
+            const setPick = (name, value) => { const el = document.querySelector(`input[name="${name}"][value="${value}"]`); if (el) el.checked = true; };
+            Object.entries(DEFAULT_PICKS).forEach(([k, v]) => setPick(k, v));
 
             function resize3D() { signWrapper.style.transform = `scale(${Math.min(0.9, sceneContainer.offsetWidth / 520)})`; }
             window.addEventListener('resize', resize3D); resize3D();
 
+            // بيصغّر الخط لحد ما الكلام يدخل في المساحة المتاحة (الحد الأدنى 10px)
+            function fitText(el, fits, startPx, minPx) {
+                let size = startPx; el.style.fontSize = size + 'px';
+                while (!fits() && size > minPx) { size -= 1; el.style.fontSize = size + 'px'; }
+                return size;
+            }
+            const BASE_W = 390, DOOR_W = 176, DOOR_H = 68; // المساحة المتاحة جوه القاعدة والباب (بعد الهوامش)
+            function fitBase() {
+                document.querySelectorAll('.base .front, .base .back').forEach(face => {
+                    const [a, b] = face.querySelectorAll('span');
+                    fitText(face, () => a.offsetWidth + b.offsetWidth + 16 <= BASE_W, 38, 10);
+                });
+            }
+            function fitDoor() {
+                const isCustom = $('doorAction').value === 'CUSTOM';
+                document.querySelectorAll('.dText').forEach(el => {
+                    const lines = el.querySelectorAll('.dLine').length, start = isCustom ? (lines > 1 ? 32 : 42) : 40;
+                    el.classList.toggle('two-lines', lines > 1);
+                    // الكونتور بيرفع مع الخط الصغير والسطرين، عشان السطور متلزقش في بعض
+                    const strokeFor = px => lines > 1 ? Math.max(0.6, px * 0.05) : Math.max(1, px * 0.085);
+                    const size = fitText(el, () => {
+                        const stroke = isCustom ? strokeFor(parseFloat(el.style.fontSize)) : 0;
+                        return el.scrollWidth + stroke * 2 <= DOOR_W && el.scrollHeight + stroke * 2 <= DOOR_H;
+                    }, start, isCustom ? 7 : 10);
+                    el.style.setProperty('--stroke', strokeFor(size).toFixed(2) + 'px');
+                    el.style.setProperty('--shadow', (lines > 1 ? Math.max(0.3, size * 0.025) : Math.max(0.5, size * 0.048)).toFixed(2) + 'px');
+                });
+            }
+
             function updateTexts() {
                 const wR = $('wordRight').value, wL = $('wordLeft').value;
                 $('fLeft').innerText = wL; $('fRight').innerText = wR; $('bLeft').innerText = wR; $('bRight').innerText = wL;
-                updateSummary();
+                fitBase(); updateSummary();
             }
-            function doorWord() { const a = $('doorAction').value; return a === 'CUSTOM' ? $('customText').value : (a === 'NONE' ? '' : a); }
+            const isCustomDoor = () => $('doorAction').value === 'CUSTOM';
+            function doorLines() { const a = $('doorAction').value; return a === 'CUSTOM' ? ST.customLines($('customLine1').value, $('customLine2').value) : (a === 'NONE' ? [] : [a]); }
+            function doorWord() { return doorLines().join(' / '); }
             function updateDoor() {
-                const action = $('doorAction').value, isCustom = action === 'CUSTOM';
+                const isCustom = isCustomDoor(), lines = doorLines();
                 $('customInputDiv').style.display = isCustom ? 'flex' : 'none';
-                const word = doorWord();
-                document.querySelectorAll('.dText').forEach(el => { el.innerText = word; el.classList.toggle('contour-effect', isCustom && word.trim() !== ''); });
+                document.querySelectorAll('.dText').forEach(el => {
+                    el.replaceChildren(...lines.map(t => { const s = document.createElement('span'); s.className = 'dLine'; s.textContent = t; return s; }));
+                    el.classList.toggle('contour-effect', isCustom && lines.length > 0);
+                });
+                fitDoor(); updateSummary();
+            }
+            // الكلام عمره ما يبقى نفس لون الحتة اللي عليه: اللون ده بيتقفل، ولو كان مختار بيتغير لوحده
+            // كل الألوان متاحة دايمًا. لو الكلام بقى نفس لون الحتة، اللي العميل اختاره آخر حاجة بيفضل،
+            // والتاني بيتغير لوحده عشان الكلام يبان (ومعاه جملة بتقول اتغير ليه)
+            function guardContrast(bgName, textName, partLabel, changed) {
+                const bg = pick(bgName), text = pick(textName), note = $(textName + 'Note');
+                if (changed !== bgName && changed !== textName) return;
+                note.textContent = '';
+                if (bg !== text) return;
+                if (changed === textName) {
+                    const nb = ST.contrastFor(text); setPick(bgName, nb);
+                    note.textContent = `غيّرنا لون ${partLabel} لـ«${ST.colorById(nb).label}» عشان الكلام «${ST.colorById(text).label}» يبان.`;
+                } else {
+                    const nt = ST.resolveTextColor(bg, text); setPick(textName, nt);
+                    note.textContent = `غيّرنا لون الكلام لـ«${ST.colorById(nt).label}» عشان يبان على ${partLabel}.`;
+                }
+            }
+            function updateColors(changed) {
+                guardContrast('baseColor', 'baseTextColor', 'القاعدة', changed); guardContrast('doorColor', 'doorTextColor', 'الباب', changed);
+                const hex = name => ST.colorById(pick(name)).hex;
+                root.style.setProperty('--base-bg', hex('baseColor'));
+                root.style.setProperty('--base-text', hex('baseTextColor'));
+                root.style.setProperty('--door-bg', hex('doorColor'));
+                root.style.setProperty('--mount-bg', hex('baseColor'));
+                root.style.setProperty('--door-text', hex('doorTextColor'));
+                root.style.setProperty('--glow', ST.lightById(pick('lightColor')).hex);
+                const isLightFace = id => id === 'white' || id === 'yellow';
+                appBody.classList.toggle('light-base', isLightFace(pick('baseColor')));
+                appBody.classList.toggle('light-door', isLightFace(pick('doorColor')));
                 updateSummary();
             }
-            function doorTextColor() { return $('doorTextColorSelect').value === 'PICKER' ? $('doorTextColorPicker').value : $('doorTextColorSelect').value; }
-            function updateColors() {
-                root.style.setProperty('--base-bg', $('baseColor').value);
-                root.style.setProperty('--base-text', $('baseTextColor').value);
-                root.style.setProperty('--door-bg', $('doorColor').value);
-                root.style.setProperty('--mount-bg', $('baseColor').value);
-                $('customColorDiv').style.display = $('doorTextColorSelect').value === 'PICKER' ? 'flex' : 'none';
-                root.style.setProperty('--door-text', doorTextColor());
-                updateSummary();
-            }
+            const colorLabel = name => ST.colorById(pick(name)).label;
             function summaryHTML() {
-                const sw = c => `<span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${c};border:1px solid #888;vertical-align:middle"></span>`;
-                return `<div>القاعدة: <b>${FK.esc($('wordRight').value)} / ${FK.esc($('wordLeft').value)}</b> ${sw($('baseColor').value)} ${sw($('baseTextColor').value)}</div>
-                    <div>الباب: <b>${FK.esc(doorWord() || 'بدون كلام')}</b> ${sw($('doorColor').value)} ${sw(doorTextColor())}</div>
-                    <div>الإضاءة: <b>${$('lightMode').checked ? 'مضيئة (نيون)' : 'بدون إضاءة'}</b></div>`;
+                const sw = name => `<span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${ST.colorById(pick(name)).hex};border:1px solid #888;vertical-align:middle"></span>`;
+                return `<div>القاعدة: <b>${FK.esc($('wordRight').value)} / ${FK.esc($('wordLeft').value)}</b> ${sw('baseColor')} ${sw('baseTextColor')} <span class="muted">(${colorLabel('baseColor')} وكلامها ${colorLabel('baseTextColor')})</span></div>
+                    <div>الباب: <b>${FK.esc(doorWord() || 'بدون كلام')}</b> ${sw('doorColor')} ${sw('doorTextColor')} <span class="muted">(${colorLabel('doorColor')} وكلامه ${colorLabel('doorTextColor')})</span></div>
+                    <div>الإضاءة: <b>مضيئة — ${ST.lightById(pick('lightColor')).label}</b></div>`;
             }
-            function updateSummary() { $('summary').innerHTML = summaryHTML(); }
+            // السعر: الأصلي متشطب عليه + بعد خصم التصميم، ويتضرب في العدد
+            function priceHTML(qty) {
+                const p = ST.price({ qty, custom: isCustomDoor() }), many = p.qty > 1;
+                return `<div class="st-price-row"><span class="st-price-old">${O.money(many ? p.listTotal : p.list)}</span><span class="st-price-new">${O.money(many ? p.total : p.unit)}</span><span class="st-price-badge">خصم ${O.money(p.discount)}${many ? ' للقطعة' : ''} لأنك صممتها بنفسك</span></div>` +
+                    (many ? `<div class="st-price-note">${O.money(p.unit)} × ${p.qty} قطع</div>` : '') +
+                    (p.customPending ? `<div class="st-price-note">+ سعر الكلام المخصص على الباب هنبلغك بيه بعد الأوردر</div>` : '') +
+                    `<div class="st-price-note">الشحن بيتحدد لما نأكد الأوردر</div>`;
+            }
+            function updateSummary() { $('summary').innerHTML = summaryHTML(); $('priceBox').innerHTML = priceHTML(1); }
 
             ['wordRight', 'wordLeft'].forEach(id => $(id).addEventListener('change', updateTexts));
             $('doorAction').addEventListener('change', updateDoor);
-            $('customText').addEventListener('input', updateDoor);
-            ['baseColor', 'baseTextColor', 'doorColor', 'doorTextColorPicker'].forEach(id => $(id).addEventListener('input', updateColors));
-            $('doorTextColorSelect').addEventListener('change', updateColors);
+            ['customLine1', 'customLine2'].forEach(id => $(id).addEventListener('input', updateDoor));
+            document.querySelectorAll('.swatch input').forEach(i => i.addEventListener('change', e => updateColors(e.target.name)));
             $('lightMode').addEventListener('change', function () { appBody.classList.toggle('light-mode-active', this.checked); updateSummary(); });
+            if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fitBase(); fitDoor(); });
             $('doorSlider').addEventListener('input', function () { signDoor.style.transform = `translateX(${(this.value / 100) * 240}px)`; });
 
             let isDragging = false, prevX = 0, prevY = 0, rotX = 0, rotY = 0;
@@ -290,6 +435,8 @@
             $('resetView').onclick = () => { rotX = 0; rotY = 0; rotateWrapper.style.transform = 'rotateX(0deg) rotateY(0deg)'; $('doorSlider').value = 0; signDoor.style.transform = 'translateX(0px)'; };
             $('resetDesign').onclick = () => {
                 Object.entries(DEFAULTS).forEach(([k, v]) => $(k).value = v);
+                document.querySelectorAll('.swatch-note').forEach(n => { n.textContent = ''; });
+                Object.entries(DEFAULT_PICKS).forEach(([k, v]) => setPick(k, v));
                 $('lightMode').checked = false; appBody.classList.remove('light-mode-active');
                 updateTexts(); updateDoor(); updateColors(); $('resetView').onclick();
             };
@@ -297,7 +444,9 @@
 
             // نافذة الطلب
             const modal = $('orderModal');
-            const openModal = () => { $('modalSummary').innerHTML = summaryHTML(); modal.classList.add('is-open'); $('customerName').focus(); FK.track('begin_checkout', { item_id: 'open-closed-3d' }); };
+            const updateModalPrice = () => { $('modalPrice').innerHTML = priceHTML($('orderQuantity').value); };
+            $('orderQuantity').addEventListener('input', updateModalPrice);
+            const openModal = () => { $('modalSummary').innerHTML = summaryHTML(); updateModalPrice(); modal.classList.add('is-open'); $('customerName').focus(); FK.track('begin_checkout', { item_id: 'open-closed-3d' }); };
             const closeModal = () => { modal.classList.remove('is-open'); $('openOrder').focus(); };
             $('openOrder').onclick = openModal;
             $('closeOrder').onclick = closeModal;
@@ -311,10 +460,13 @@
                 let first = null;
                 checks.forEach(([id, ok]) => { $(id).closest('.field').classList.toggle('has-error', !ok); if (!ok && !first) first = id; });
                 if (first) { $(first).focus(); return; }
-                if ($('doorAction').value === 'CUSTOM' && !v('customText')) { $('orderMsg').innerHTML = '<div class="notice error"><i class="fa-solid fa-triangle-exclamation"></i><span>اكتب الكلمة المخصصة للباب أو اختار نص تاني.</span></div>'; return; }
+                if (isCustomDoor() && !doorLines().length) { $('orderMsg').innerHTML = '<div class="notice error"><i class="fa-solid fa-triangle-exclamation"></i><span>اكتب اسمك أو الكلام اللي عايزه على الباب، أو اختار نص تاني.</span></div>'; return; }
 
                 const btn = $('submitOrder'); btn.classList.add('is-loading'); $('orderMsg').innerHTML = '';
-                const isLight = $('lightMode').checked, orderId = Date.now(), ref = FK.makeRef();
+                // اللوحة مضيئة دايمًا، والعميل بيختار لون الإضاءة بس
+                const isLight = true, light = ST.lightById(pick('lightColor')).label, orderId = Date.now(), ref = FK.makeRef();
+                const p = ST.price({ qty: v('orderQuantity'), custom: isCustomDoor() });
+                const hex = name => ST.colorById(pick(name)).hex;
                 // نفس شكل البيانات القديم عشان لوحة الإدارة تعرضه كـ "لوحة 3D"
                 const orderData = {
                     id: orderId, orderRef: ref, timestamp: orderId,
@@ -322,14 +474,18 @@
                     governorate: v('customerGov'), address: `${v('customerGov')} — ${v('customerAddress')}`,
                     qty: v('orderQuantity'), notes: [parseInt(v('orderQuantity')) > 1 ? `العدد: ${v('orderQuantity')}` : '', v('orderNotes')].filter(Boolean).join(' — '),
                     baseDetails: `${$('wordRight').value} / ${$('wordLeft').value}`,
-                    baseColor: $('baseColor').value, baseTextColor: $('baseTextColor').value,
-                    doorDetails: doorWord() || 'بدون كلام', doorColor: $('doorColor').value, doorTextColor: doorTextColor(),
+                    baseColor: hex('baseColor'), baseTextColor: hex('baseTextColor'),
+                    doorDetails: doorWord() || 'بدون كلام', doorColor: hex('doorColor'), doorTextColor: hex('doorTextColor'),
+                    colorNames: { base: colorLabel('baseColor'), baseText: colorLabel('baseTextColor'), door: colorLabel('doorColor'), doorText: colorLabel('doorTextColor') },
+                    lightColor: light,
+                    // السعر بعد خصم التصميم × العدد. الكلام المخصص على الباب: صاحب الشغل بيحدد السعر النهائي
+                    price: p.customPending ? '' : p.total, listPrice: p.list, designDiscount: p.discount,
                     isLight: isLight, paid: '', status: { pen: false, cam: false, truck: false },
                     rowColor: '#ffffff', pinned: false, adminComment: '', orderState: 'active', source: 'web-v2-studio'
                 };
                 FK.submitOrder({
                     key: String(orderId), data: orderData,
-                    tracking: { type: 'studio', items: [{ name: `لوحة 3D مفتوح/مغلق${isLight ? ' (مضيئة)' : ''}`, qty: parseInt(v('orderQuantity')) || 1 }], total: 0, estimate: true, shippingFee: null, governorate: v('customerGov') }
+                    tracking: { type: 'studio', items: [{ name: `لوحة 3D مفتوح/مغلق (مضيئة — ${light})`, qty: p.qty }], total: p.customPending ? 0 : p.total, estimate: p.customPending, shippingFee: null, governorate: v('customerGov') }
                 }).then(() => {
                     FK.track('purchase_request', { item_id: 'open-closed-3d' });
                     $('orderBox').innerHTML = `
@@ -338,6 +494,7 @@
                             <h2 class="h3">طلبك اتسجل بنجاح ${isLight ? '(لوحة مضيئة)' : ''}</h2>
                             <p class="muted">رقم طلبك</p>
                             <div class="ref">${ref}</div>
+                            <p class="small"><b>${p.customPending ? `${O.money(p.unit)} للقطعة + سعر الكلام المخصص هنبلغك بيه` : (p.qty > 1 ? `${O.money(p.unit)} × ${p.qty} = ${O.money(p.total)}` : O.money(p.total))}</b> <span class="muted">(من غير الشحن)</span></p>
                             <p class="muted small">هنكلمك قريب لتأكيد التصميم والسعر ومصاريف الشحن.</p>
                             <a class="btn btn-gold btn-block" href="/track?ref=${encodeURIComponent(ref)}"><i class="fa-solid fa-location-crosshairs"></i> تابع طلبك</a>
                             <a class="btn btn-wa btn-block" target="_blank" rel="noopener" href="${FK.waLink('السلام عليكم، عملت طلب لوحة Open/Closed من الموقع ورقمه ' + ref)}"><i class="fa-brands fa-whatsapp"></i> ابعت رقم الطلب على واتساب (اختياري)</a>
