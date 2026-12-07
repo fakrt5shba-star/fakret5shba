@@ -29,11 +29,22 @@
 
         /* المعاينة 3D (نفس المنطق القديم) */
         .scene-container, .scene-container * { user-select: none; -webkit-user-select: none; }
-        .scene-container { background: radial-gradient(circle at 50% 35%, #f6f6f4, #d9d9d4); border-radius: var(--r-lg); border: 1px solid var(--line); height: clamp(260px, 42vw, 440px); display: flex; justify-content: center; align-items: center; perspective: 1200px; overflow: hidden; touch-action: none; cursor: grab; position: relative; }
+        .scene-container { background: radial-gradient(circle at 50% 35%, #9B9EA3, #7E8186); border-radius: var(--r-lg); border: 1px solid var(--line); height: clamp(260px, 42vw, 440px); display: flex; justify-content: center; align-items: center; perspective: 1200px; overflow: hidden; touch-action: none; cursor: grab; position: relative; }
         .scene-container:active { cursor: grabbing; }
-        .scene-hint { position: absolute; bottom: 12px; inset-inline: 0; text-align: center; font-size: 0.8rem; color: #555; pointer-events: none; }
+        .scene-hint { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); white-space: nowrap; text-align: center; font-size: 0.8rem; color: #fff; background: rgba(0,0,0,0.5); padding: 4px 12px; border-radius: 999px; pointer-events: none; z-index: 2; }
         .light-mode-active .scene-container { background: radial-gradient(circle at 50% 35%, #1c1c22, #050507); }
-        .light-mode-active .scene-hint { color: #999; }
+        .light-mode-active .scene-hint { color: #ddd; }
+        /* باب إزاز ورا اللوحة (اللوحة بتتلزق عليه بالمسكات اللي على الجنبين) — بيلف مع اللوحة */
+        .glass { position: absolute; left: -20px; top: -110px; width: 520px; height: 290px; transform: translateZ(-12px); box-sizing: border-box; border: 12px solid #2F3237; border-radius: 3px; pointer-events: none;
+            background:
+                linear-gradient(112deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.38) 14%, rgba(255,255,255,0.06) 24%, rgba(255,255,255,0) 52%, rgba(255,255,255,0.20) 66%, rgba(255,255,255,0.04) 76%, rgba(255,255,255,0) 100%),
+                rgba(200,225,235,0.18);
+            box-shadow: inset 0 0 0 1px rgba(255,255,255,0.35), 0 0 0 1px rgba(0,0,0,0.25); }
+        .glass::after { content: ''; position: absolute; right: 46px; top: 196px; width: 10px; height: 66px; border-radius: 6px; background: linear-gradient(90deg, #9AA0A6, #E6E9EC, #8D9399); box-shadow: 0 2px 4px rgba(0,0,0,0.35); }
+        /* ضل اللوحة على الإزاز: بيبان من قدام بس، عشان من ورا ميعملش بقعة على الكلام */
+        .glass-shadow { position: absolute; left: 20px; top: -30px; width: 440px; height: 130px; transform: translateZ(-11.5px); backface-visibility: hidden; -webkit-backface-visibility: hidden; pointer-events: none; background: radial-gradient(ellipse 200px 46px at 50% 50%, rgba(0,0,0,0.28), rgba(0,0,0,0) 70%); }
+        .light-mode-active .glass-shadow { display: none; }
+        .light-mode-active .glass { background: linear-gradient(112deg, rgba(255,255,255,0.02), rgba(255,255,255,0.10) 14%, rgba(255,255,255,0.02) 24%, rgba(255,255,255,0) 60%), rgba(120,150,170,0.08); border-color: #1B1D21; }
         .rotate-wrapper { transform-style: preserve-3d; transform: rotateX(0deg) rotateY(0deg); }
         .sign-wrapper { position: relative; width: 480px; height: 70px; transform-style: preserve-3d; font-family: 'BeIN', 'Cairo', 'Segoe UI', Arial, sans-serif; }
         .face { position: absolute; display: flex; justify-content: center; align-items: center; box-sizing: border-box; }
@@ -158,6 +169,8 @@
                 <div class="scene-container" id="sceneContainer">
                     <div class="rotate-wrapper" id="rotateWrapper">
                         <div class="sign-wrapper" id="signWrapper">
+                            <div class="glass" aria-hidden="true"></div>
+                            <div class="glass-shadow" aria-hidden="true"></div>
                             <div class="mount mount-left"><div class="face front"></div><div class="face back"></div><div class="face top"></div><div class="face bottom"></div><div class="face left"></div><div class="face right"></div></div>
                             <div class="base" id="signBase">
                                 <div class="face front"><span id="fLeft">OPEN</span><span id="fRight">مفتوح</span></div>
