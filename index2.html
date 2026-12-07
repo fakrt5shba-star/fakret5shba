@@ -96,9 +96,6 @@
         .swatch .dot { width: 34px; height: 34px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.35); display: block; }
         .swatch input:checked + .dot { outline: 3px solid var(--gold); outline-offset: 2px; }
         .swatch input:focus-visible + .dot { outline: 3px dashed var(--gold); outline-offset: 2px; }
-        /* اللون المقفول بيفضل بلونه الحقيقي وعليه خط أحمر (مش باهت عشان الأبيض ميبانش رمادي) */
-        .swatch:has(input:disabled) { cursor: not-allowed; }
-        .swatch:has(input:disabled)::after { content: ''; position: absolute; top: 0; right: 0; width: 38px; height: 38px; border-radius: 50%; pointer-events: none; background: linear-gradient(135deg, transparent 45%, #E53935 45%, #E53935 55%, transparent 55%); }
         .swatch-note { font-size: 0.78rem; color: var(--muted); min-height: 1em; }
         .swatch.light { padding: 6px 12px 6px 8px; border: 1px solid var(--line); border-radius: 999px; font-weight: 700; font-size: 0.9rem; }
         .swatch.light .dot { width: 20px; height: 20px; border: none; box-shadow: 0 0 8px currentColor; }
@@ -361,14 +358,23 @@
                 fitDoor(); updateSummary();
             }
             // الكلام عمره ما يبقى نفس لون الحتة اللي عليه: اللون ده بيتقفل، ولو كان مختار بيتغير لوحده
-            function guardContrast(bgName, textName, partLabel) {
-                const bg = pick(bgName), fixed = ST.resolveTextColor(bg, pick(textName));
-                if (fixed !== pick(textName)) setPick(textName, fixed);
-                document.querySelectorAll(`input[name="${textName}"]`).forEach(i => { i.disabled = i.value === bg; });
-                $(textName + 'Note').textContent = `«${ST.colorById(bg).label}» مقفول هنا لإنه نفس لون ${partLabel}، والكلام لازم يبان.`;
+            // كل الألوان متاحة دايمًا. لو الكلام بقى نفس لون الحتة، اللي العميل اختاره آخر حاجة بيفضل،
+            // والتاني بيتغير لوحده عشان الكلام يبان (ومعاه جملة بتقول اتغير ليه)
+            function guardContrast(bgName, textName, partLabel, changed) {
+                const bg = pick(bgName), text = pick(textName), note = $(textName + 'Note');
+                if (changed !== bgName && changed !== textName) return;
+                note.textContent = '';
+                if (bg !== text) return;
+                if (changed === textName) {
+                    const nb = ST.contrastFor(text); setPick(bgName, nb);
+                    note.textContent = `غيّرنا لون ${partLabel} لـ«${ST.colorById(nb).label}» عشان الكلام «${ST.colorById(text).label}» يبان.`;
+                } else {
+                    const nt = ST.resolveTextColor(bg, text); setPick(textName, nt);
+                    note.textContent = `غيّرنا لون الكلام لـ«${ST.colorById(nt).label}» عشان يبان على ${partLabel}.`;
+                }
             }
-            function updateColors() {
-                guardContrast('baseColor', 'baseTextColor', 'القاعدة'); guardContrast('doorColor', 'doorTextColor', 'الباب');
+            function updateColors(changed) {
+                guardContrast('baseColor', 'baseTextColor', 'القاعدة', changed); guardContrast('doorColor', 'doorTextColor', 'الباب', changed);
                 const hex = name => ST.colorById(pick(name)).hex;
                 root.style.setProperty('--base-bg', hex('baseColor'));
                 root.style.setProperty('--base-text', hex('baseTextColor'));
@@ -401,7 +407,7 @@
             ['wordRight', 'wordLeft'].forEach(id => $(id).addEventListener('change', updateTexts));
             $('doorAction').addEventListener('change', updateDoor);
             ['customLine1', 'customLine2'].forEach(id => $(id).addEventListener('input', updateDoor));
-            document.querySelectorAll('.swatch input').forEach(i => i.addEventListener('change', updateColors));
+            document.querySelectorAll('.swatch input').forEach(i => i.addEventListener('change', e => updateColors(e.target.name)));
             $('lightMode').addEventListener('change', function () { appBody.classList.toggle('light-mode-active', this.checked); updateSummary(); });
             if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fitBase(); fitDoor(); });
             $('doorSlider').addEventListener('input', function () { signDoor.style.transform = `translateX(${(this.value / 100) * 240}px)`; });
@@ -427,7 +433,7 @@
             $('resetView').onclick = () => { rotX = 0; rotY = 0; rotateWrapper.style.transform = 'rotateX(0deg) rotateY(0deg)'; $('doorSlider').value = 0; signDoor.style.transform = 'translateX(0px)'; };
             $('resetDesign').onclick = () => {
                 Object.entries(DEFAULTS).forEach(([k, v]) => $(k).value = v);
-                document.querySelectorAll('.swatch input').forEach(i => { i.disabled = false; });
+                document.querySelectorAll('.swatch-note').forEach(n => { n.textContent = ''; });
                 Object.entries(DEFAULT_PICKS).forEach(([k, v]) => setPick(k, v));
                 $('lightMode').checked = false; appBody.classList.remove('light-mode-active');
                 updateTexts(); updateDoor(); updateColors(); $('resetView').onclick();
