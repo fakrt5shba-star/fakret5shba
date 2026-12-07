@@ -15,8 +15,8 @@ test('price: bad quantity counts as 1', () => {
   assert.equal(S.price({ qty: 0, custom: false }).total, 600);
   assert.equal(S.price({ qty: 'x', custom: false }).total, 600);
 });
-test('only four colours', () => {
-  assert.deepEqual(S.COLORS.map(c => c.label), ['أسود', 'أبيض', 'أحمر', 'أخضر']);
+test('five colours: black, white, red, green, yellow', () => {
+  assert.deepEqual(S.COLORS.map(c => c.label), ['أسود', 'أبيض', 'أحمر', 'أخضر', 'أصفر']);
 });
 test('three light colours, warm first', () => {
   assert.deepEqual(S.LIGHTS.map(l => l.id), ['warm', 'blue', 'green']);
@@ -27,6 +27,7 @@ test('text colour never equals its background', () => {
   assert.equal(S.resolveTextColor('red', 'red'), 'white');
   assert.equal(S.resolveTextColor('green', 'green'), 'white');
   assert.equal(S.resolveTextColor('red', 'black'), 'black');
+  assert.equal(S.resolveTextColor('yellow', 'yellow'), 'black');
 });
 test('custom door lines: trimmed, max 20, empties dropped', () => {
   assert.deepEqual(S.customLines(' أحمد محمد ', '01012345678'), ['أحمد محمد', '01012345678']);

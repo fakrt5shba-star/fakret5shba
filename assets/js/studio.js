@@ -11,7 +11,8 @@
         { id: 'black', hex: '#111111', label: 'أسود' },
         { id: 'white', hex: '#F7F7F5', label: 'أبيض' },
         { id: 'red', hex: '#D0021B', label: 'أحمر' },
-        { id: 'green', hex: '#1E8E3E', label: 'أخضر' }
+        { id: 'green', hex: '#1E8E3E', label: 'أخضر' },
+        { id: 'yellow', hex: '#F4C400', label: 'أصفر' }
     ];
     // لون الإضاءة (اللوحة مضيئة دايمًا)
     S.LIGHTS = [
@@ -47,7 +48,7 @@
     S.colorById = id => S.COLORS.find(c => c.id === id) || S.COLORS[0];
     S.lightById = id => S.LIGHTS.find(l => l.id === id) || S.LIGHTS[0];
     // اللون اللي يبان أكتر على الخلفية دي
-    S.contrastFor = bgId => (bgId === 'white' ? 'black' : 'white');
+    S.contrastFor = bgId => (bgId === 'white' || bgId === 'yellow' ? 'black' : 'white');
     // الكلام عمره ما يبقى نفس لون الحتة اللي عليها
     S.resolveTextColor = (bgId, textId) => (bgId === textId ? S.contrastFor(bgId) : textId);
     // سطرين الكلمة المخصصة (اسم + تليفون مثلًا)

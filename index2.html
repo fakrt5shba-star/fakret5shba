@@ -29,7 +29,7 @@
 
         /* المعاينة 3D (نفس المنطق القديم) */
         .scene-container, .scene-container * { user-select: none; -webkit-user-select: none; }
-        .scene-container { background: radial-gradient(circle at 50% 35%, #9B9EA3, #7E8186); border-radius: var(--r-lg); border: 1px solid var(--line); height: clamp(260px, 42vw, 440px); display: flex; justify-content: center; align-items: center; perspective: 1200px; overflow: hidden; touch-action: none; cursor: grab; position: relative; }
+        .scene-container { background: radial-gradient(circle at 50% 35%, #FFFFFF, #ECECE9); border-radius: var(--r-lg); border: 1px solid var(--line); height: clamp(260px, 42vw, 440px); display: flex; justify-content: center; align-items: center; perspective: 1200px; overflow: hidden; touch-action: none; cursor: grab; position: relative; }
         .scene-container:active { cursor: grabbing; }
         .scene-hint { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); white-space: nowrap; text-align: center; font-size: 0.8rem; color: #fff; background: rgba(0,0,0,0.5); padding: 4px 12px; border-radius: 999px; pointer-events: none; z-index: 2; }
         .light-mode-active .scene-container { background: radial-gradient(circle at 50% 35%, #1c1c22, #050507); }
@@ -38,18 +38,18 @@
         .glass { position: absolute; left: -20px; top: -110px; width: 520px; height: 290px; transform: translateZ(-12px); box-sizing: border-box; border: 12px solid #2F3237; border-radius: 3px; pointer-events: none;
             background:
                 linear-gradient(112deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.38) 14%, rgba(255,255,255,0.06) 24%, rgba(255,255,255,0) 52%, rgba(255,255,255,0.20) 66%, rgba(255,255,255,0.04) 76%, rgba(255,255,255,0) 100%),
-                rgba(200,225,235,0.18);
+                rgba(120,152,168,0.34);
             box-shadow: inset 0 0 0 1px rgba(255,255,255,0.35), 0 0 0 1px rgba(0,0,0,0.25); }
         .glass::after { content: ''; position: absolute; right: 46px; top: 196px; width: 10px; height: 66px; border-radius: 6px; background: linear-gradient(90deg, #9AA0A6, #E6E9EC, #8D9399); box-shadow: 0 2px 4px rgba(0,0,0,0.35); }
         /* ضل اللوحة على الإزاز: بيبان من قدام بس، عشان من ورا ميعملش بقعة على الكلام */
-        .glass-shadow { position: absolute; left: 20px; top: -30px; width: 440px; height: 130px; transform: translateZ(-11.5px); backface-visibility: hidden; -webkit-backface-visibility: hidden; pointer-events: none; background: radial-gradient(ellipse 200px 46px at 50% 50%, rgba(0,0,0,0.28), rgba(0,0,0,0) 70%); }
+        .glass-shadow { position: absolute; left: 20px; top: -30px; width: 440px; height: 130px; transform: translateZ(-11.5px); backface-visibility: hidden; -webkit-backface-visibility: hidden; pointer-events: none; background: radial-gradient(ellipse 200px 46px at 50% 50%, rgba(0,0,0,0.34), rgba(0,0,0,0) 70%); }
         .light-mode-active .glass-shadow { display: none; }
         .light-mode-active .glass { background: linear-gradient(112deg, rgba(255,255,255,0.02), rgba(255,255,255,0.10) 14%, rgba(255,255,255,0.02) 24%, rgba(255,255,255,0) 60%), rgba(120,150,170,0.08); border-color: #1B1D21; }
         .rotate-wrapper { transform-style: preserve-3d; transform: rotateX(0deg) rotateY(0deg); }
         .sign-wrapper { position: relative; width: 480px; height: 70px; transform-style: preserve-3d; font-family: 'BeIN', 'Cairo', 'Segoe UI', Arial, sans-serif; }
         .face { position: absolute; display: flex; justify-content: center; align-items: center; box-sizing: border-box; }
         .base { position: absolute; top: 0; left: 20px; width: 440px; height: 70px; transform-style: preserve-3d; }
-        .base .face { background: var(--base-bg); color: var(--base-text); border: 1px solid rgba(0,0,0,0.1); }
+        .base .face { background: var(--base-bg); color: var(--base-text); border: 1px solid rgba(0,0,0,0.18); }
         .base .front, .base .back { width: 440px; height: 70px; padding: 0 25px; justify-content: space-between; font-size: 38px; font-weight: bold; }
         .base .front { transform: translateZ(5px); }
         .base .back { transform: rotateY(180deg) translateZ(5px); }
@@ -81,9 +81,13 @@
         .dText.two-lines { line-height: 1.3; gap: 2px; }
         .contour-effect { -webkit-text-stroke: var(--stroke, 3.5px) var(--door-text); paint-order: stroke fill; text-shadow: var(--shadow, 2px) var(--shadow, 2px) 0px var(--door-text), calc(-1 * var(--shadow, 2px)) calc(-1 * var(--shadow, 2px)) 0px var(--door-text); letter-spacing: -0.05em; }
         /* معاينة بالليل: الحتت بتغمق وألوانها باينة، والحروف بتنور بلون الإضاءة */
-        .light-mode-active .base .face, .light-mode-active .mount .face, .light-mode-active .door .face { box-shadow: inset 0 0 0 999px rgba(0,0,0,0.55); border-color: rgba(255,255,255,0.08); }
-        .light-mode-active .base .front, .light-mode-active .base .back, .light-mode-active .door .front, .light-mode-active .door .back { color: var(--glow); text-shadow: 0 0 3px var(--glow), 0 0 10px var(--glow), 0 0 22px var(--glow); }
-        .light-mode-active .contour-effect { -webkit-text-stroke: 0; color: var(--glow); text-shadow: 0 0 3px var(--glow), 0 0 10px var(--glow), 0 0 22px var(--glow) !important; }
+        .light-mode-active .base .face, .light-mode-active .mount .face, .light-mode-active .door .face { box-shadow: inset 0 0 0 999px rgba(0,0,0,0.16); border-color: rgba(255,255,255,0.08); }
+        .light-mode-active .base .front, .light-mode-active .base .back, .light-mode-active .door .front, .light-mode-active .door .back { color: var(--glow); text-shadow: 0 0 3px var(--glow), 0 0 10px var(--glow), 0 0 22px var(--glow); -webkit-text-stroke: 0.7px rgba(0,0,0,0.55); paint-order: stroke fill; }
+        .light-mode-active .contour-effect { -webkit-text-stroke: 0.7px rgba(0,0,0,0.55); color: var(--glow); text-shadow: 0 0 3px var(--glow), 0 0 10px var(--glow), 0 0 22px var(--glow) !important; }
+
+        /* بالليل على الحتت الفاتحة (أبيض/أصفر): الحروف بلونها والإضاءة حواليها، عشان تتقري */
+        .light-mode-active.light-base .base .front, .light-mode-active.light-base .base .back { color: var(--base-text); -webkit-text-stroke: 0; }
+        .light-mode-active.light-door .door .front, .light-mode-active.light-door .door .back, .light-mode-active.light-door .contour-effect { color: var(--door-text); -webkit-text-stroke: 0; }
 
         /* أزرار الألوان والإضاءة */
         .swatches { display: flex; flex-wrap: wrap; gap: var(--s2); }
@@ -92,7 +96,10 @@
         .swatch .dot { width: 34px; height: 34px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.35); display: block; }
         .swatch input:checked + .dot { outline: 3px solid var(--gold); outline-offset: 2px; }
         .swatch input:focus-visible + .dot { outline: 3px dashed var(--gold); outline-offset: 2px; }
-        .swatch input:disabled + .dot { opacity: 0.2; cursor: not-allowed; }
+        /* اللون المقفول بيفضل بلونه الحقيقي وعليه خط أحمر (مش باهت عشان الأبيض ميبانش رمادي) */
+        .swatch:has(input:disabled) { cursor: not-allowed; }
+        .swatch:has(input:disabled)::after { content: ''; position: absolute; top: 0; right: 0; width: 38px; height: 38px; border-radius: 50%; pointer-events: none; background: linear-gradient(135deg, transparent 45%, #E53935 45%, #E53935 55%, transparent 55%); }
+        .swatch-note { font-size: 0.78rem; color: var(--muted); min-height: 1em; }
         .swatch.light { padding: 6px 12px 6px 8px; border: 1px solid var(--line); border-radius: 999px; font-weight: 700; font-size: 0.9rem; }
         .swatch.light .dot { width: 20px; height: 20px; border: none; box-shadow: 0 0 8px currentColor; }
         .swatch.light:has(input:checked) { border-color: var(--gold); background: rgba(255,255,255,0.05); }
@@ -218,14 +225,14 @@
                                 <label for="customLine2" style="margin-top:8px">السطر التاني <span class="muted">(اختياري، مثلًا رقم التليفون)</span></label>
                                 <input type="text" id="customLine2" maxlength="20" placeholder="01xxxxxxxxx">
                             </div>
-                            <div class="field full"><span class="lbl" id="doorTextColorLbl">لون كتابة الباب</span><div class="swatches" id="doorTextColorGroup" role="radiogroup" aria-labelledby="doorTextColorLbl"></div></div>
+                            <div class="field full"><span class="lbl" id="doorTextColorLbl">لون كتابة الباب</span><div class="swatches" id="doorTextColorGroup" role="radiogroup" aria-labelledby="doorTextColorLbl"></div><span class="swatch-note" id="doorTextColorNote"></span></div>
                         </div>
                     </div>
                     <div class="panel-section">
                         <h2><i class="fa-solid fa-palette"></i> الألوان</h2>
                         <div class="ctl-grid">
                             <div class="field full"><span class="lbl" id="baseColorLbl">لون القاعدة</span><div class="swatches" id="baseColorGroup" role="radiogroup" aria-labelledby="baseColorLbl"></div></div>
-                            <div class="field full"><span class="lbl" id="baseTextColorLbl">لون كلام القاعدة</span><div class="swatches" id="baseTextColorGroup" role="radiogroup" aria-labelledby="baseTextColorLbl"></div></div>
+                            <div class="field full"><span class="lbl" id="baseTextColorLbl">لون كلام القاعدة</span><div class="swatches" id="baseTextColorGroup" role="radiogroup" aria-labelledby="baseTextColorLbl"></div><span class="swatch-note" id="baseTextColorNote"></span></div>
                             <div class="field full"><span class="lbl" id="doorColorLbl">لون الباب</span><div class="swatches" id="doorColorGroup" role="radiogroup" aria-labelledby="doorColorLbl"></div></div>
                         </div>
                     </div>
@@ -354,13 +361,14 @@
                 fitDoor(); updateSummary();
             }
             // الكلام عمره ما يبقى نفس لون الحتة اللي عليه: اللون ده بيتقفل، ولو كان مختار بيتغير لوحده
-            function guardContrast(bgName, textName) {
+            function guardContrast(bgName, textName, partLabel) {
                 const bg = pick(bgName), fixed = ST.resolveTextColor(bg, pick(textName));
                 if (fixed !== pick(textName)) setPick(textName, fixed);
                 document.querySelectorAll(`input[name="${textName}"]`).forEach(i => { i.disabled = i.value === bg; });
+                $(textName + 'Note').textContent = `«${ST.colorById(bg).label}» مقفول هنا لإنه نفس لون ${partLabel}، والكلام لازم يبان.`;
             }
             function updateColors() {
-                guardContrast('baseColor', 'baseTextColor'); guardContrast('doorColor', 'doorTextColor');
+                guardContrast('baseColor', 'baseTextColor', 'القاعدة'); guardContrast('doorColor', 'doorTextColor', 'الباب');
                 const hex = name => ST.colorById(pick(name)).hex;
                 root.style.setProperty('--base-bg', hex('baseColor'));
                 root.style.setProperty('--base-text', hex('baseTextColor'));
@@ -368,6 +376,9 @@
                 root.style.setProperty('--mount-bg', hex('baseColor'));
                 root.style.setProperty('--door-text', hex('doorTextColor'));
                 root.style.setProperty('--glow', ST.lightById(pick('lightColor')).hex);
+                const isLightFace = id => id === 'white' || id === 'yellow';
+                appBody.classList.toggle('light-base', isLightFace(pick('baseColor')));
+                appBody.classList.toggle('light-door', isLightFace(pick('doorColor')));
                 updateSummary();
             }
             const colorLabel = name => ST.colorById(pick(name)).label;
