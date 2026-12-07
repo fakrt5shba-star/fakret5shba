@@ -1213,13 +1213,17 @@
                 let is3DOrder = order.baseDetails !== undefined || order.doorDetails !== undefined;
 
                 if (is3DOrder) {
-                    let lightBadge = order.isLight ? '<span style="background:#f1c40f; color:#000; padding:2px 5px; border-radius:3px; font-size:11px;">مضيئة</span>' : '';
+                    let lightBadge = order.isLight ? `<span style="background:#f1c40f; color:#000; padding:2px 5px; border-radius:3px; font-size:11px;">مضيئة${order.lightColor ? ' — ' + escAdmin(order.lightColor) : ''}</span>` : '';
+                    // ألوان الاستوديو الجديد (الطلبات القديمة مفيهاش colorNames)
+                    const cn = order.colorNames && typeof order.colorNames === 'object' ? order.colorNames : null;
+                    const colorsLine = cn ? `<div class="prod-note">الألوان: قاعدة ${escAdmin(cn.base)} وكلامها ${escAdmin(cn.baseText)} · باب ${escAdmin(cn.door)} وكلامه ${escAdmin(cn.doorText)}</div>` : '';
                     productsHtml += `
                         <div class="product-item">
                             <div class="prod-details">
                                 <div>
                                     <div class="prod-name">لوحة 3D (مفتوح/مغلق) ${lightBadge}</div>
                                     <div class="prod-note">قاعدة: ${escAdmin(order.baseDetails || '')} | باب: ${escAdmin(order.doorDetails || '')}${order.qty && order.qty > 1 ? ` | العدد: ${escAdmin(order.qty)}` : ''}</div>
+                                    ${colorsLine}
                                 </div>
                             </div>
                             <div class="prod-price">${m.items ? m.items + ' ج.م' : 'السعر لسه'}</div>
