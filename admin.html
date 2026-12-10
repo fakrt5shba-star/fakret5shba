@@ -13,6 +13,7 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
     <script src="/assets/js/config.js"></script>
     <script src="/assets/js/orders.js"></script>
+    <script src="/assets/js/auth-check.js"></script>
     <meta name="robots" content="noindex, nofollow">
 
     <script>
@@ -68,6 +69,11 @@
         ::-webkit-scrollbar-thumb:hover { background: var(--gold); }
 
         #loginOverlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--dark); z-index: 9999; display: flex; justify-content: center; align-items: center; flex-direction: column; }
+        /* لحد ما Firebase يتأكد من الجلسة: "جاري الدخول" بدل فورم الباسورد (عشان ميبانش إنه خرّجك) */
+        #loginOverlay .auth-checking { display: none; color: var(--gold); font-size: 18px; gap: 12px; align-items: center; }
+        #loginOverlay.checking .auth-checking { display: flex; }
+        #loginOverlay.checking .login-box { display: none; }
+        .persist-warning { background: #3a1212; border: 1px solid var(--red); color: #ffd6d6; border-radius: 8px; padding: 12px; margin-top: 14px; font-size: 13px; line-height: 1.7; text-align: right; }
         .login-box { background: var(--panel); border: 1px solid var(--gold); padding: 40px; border-radius: 15px; text-align: center; width: 90%; max-width: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
         .login-box input { width: 100%; padding: 15px; margin: 20px 0; background: #000; border: 1px solid #333; color: white; border-radius: 5px; text-align: center; font-size: 18px; outline: none; }
         .login-box input:focus { border-color: var(--gold); }
@@ -271,7 +277,8 @@
 </head>
 <body>
 
-    <div id="loginOverlay">
+    <div id="loginOverlay" class="checking">
+        <div class="auth-checking"><i class="fa-solid fa-spinner fa-spin"></i> جاري الدخول…</div>
         <div class="login-box">
             <h2 style="color: var(--gold); margin-bottom: 10px;">تسجيل الدخول للإدارة</h2>
             <button type="button" id="googleLoginBtn" onclick="loginWithGoogle()" style="display:flex; align-items:center; justify-content:center; gap:10px; width:100%; margin:10px 0 6px;"><i class="fa-brands fa-google"></i> الدخول بحساب جوجل</button>
@@ -279,6 +286,7 @@
             <input type="text" id="adminEmailInput" placeholder="اسم المستخدم" autocomplete="username" autocapitalize="off" style="margin-bottom: 0;">
             <input type="password" id="adminPassInput" placeholder="كلمة المرور">
             <button onclick="checkPassword()">دخول</button>
+            <div class="persist-warning" id="persistWarning" hidden></div>
         </div>
     </div>
 
@@ -532,9 +540,18 @@
                 if (ordersBtn) switchTab('orders-panel', ordersBtn);
             }
         }
+        // الجلسة بتتحفظ على الجهاز (الافتراضي في Firebase) — ولو المتصفح مانع الحفظ بنقول ده صراحة
+        const showPersistWarning = () => { const w = document.getElementById('persistWarning'); w.textContent = window.FK_AUTH_CHECK.MESSAGE; w.hidden = false; };
+        setTimeout(() => document.getElementById('loginOverlay').classList.remove('checking'), 8000);
         firebase.auth().onAuthStateChanged(user => {
-            if(user || hasTempSession()) { unlockAdmin(); return; }
+            document.getElementById('loginOverlay').classList.remove('checking');
+            if(user || hasTempSession()) {
+                unlockAdmin();
+                setTimeout(() => window.FK_AUTH_CHECK.sessionSaved(firebaseConfig.apiKey).then(ok => { if (!ok) alert(window.FK_AUTH_CHECK.MESSAGE); }), 1500);
+                return;
+            }
             document.getElementById('loginOverlay').style.display = 'flex';
+            window.FK_AUTH_CHECK.canPersist().then(ok => { if (!ok) showPersistWarning(); });
             if(ordersListenerStarted) { location.reload(); }
         });
 
