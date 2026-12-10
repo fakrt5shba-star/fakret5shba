@@ -113,6 +113,16 @@
         .swatch.light:has(input:checked) { border-color: var(--gold); background: rgba(255,255,255,0.05); }
         .swatch.light input:checked + .dot { outline: none; }
         .field .lbl { font-size: 0.85rem; font-weight: 700; color: var(--muted); }
+        /* مضيئة / من غير إضاءة */
+        .lit-choice { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); margin-bottom: var(--s3); }
+        .lit-opt { position: relative; display: grid; gap: 2px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-sm); cursor: pointer; }
+        .lit-opt input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+        .lit-opt b { font-size: 0.95rem; }
+        .lit-opt small { font-size: 0.82rem; color: var(--muted); }
+        .lit-opt small s { margin-inline-end: 4px; }
+        .lit-opt:has(input:checked) { border-color: var(--gold); background: rgba(212,175,55,0.08); }
+        .lit-opt:has(input:focus-visible) { outline: 3px dashed var(--gold); outline-offset: 2px; }
+        .lit-opt:has(input:checked) small { color: var(--gold); }
 
         /* السعر */
         .st-price-box { display: grid; gap: 4px; background: #0F0F12; border: 1px solid var(--line); border-radius: var(--r-sm); padding: var(--s3) var(--s4); }
@@ -211,9 +221,15 @@
                 <div class="panel">
                     <div class="panel-section">
                         <h2><i class="fa-solid fa-lightbulb"></i> الإضاءة</h2>
-                        <p class="st-price-note">اللوحة بتيجي مضيئة. اختار لون الإضاءة:</p>
-                        <div class="swatches" id="lightColorGroup" role="radiogroup" aria-label="لون الإضاءة"></div>
-                        <label class="toggle"><span>معاينة بالليل</span><input type="checkbox" id="lightMode"></label>
+                        <div class="lit-choice" role="radiogroup" aria-label="مضيئة ولا من غير إضاءة">
+                            <label class="lit-opt"><input type="radio" name="litChoice" value="lit" checked><b>مضيئة</b><small data-lit-price="lit"></small></label>
+                            <label class="lit-opt"><input type="radio" name="litChoice" value="unlit"><b>من غير إضاءة</b><small data-lit-price="unlit"></small></label>
+                        </div>
+                        <div id="litOptions">
+                            <p class="st-price-note">اختار لون الإضاءة:</p>
+                            <div class="swatches" id="lightColorGroup" role="radiogroup" aria-label="لون الإضاءة"></div>
+                            <label class="toggle"><span>معاينة بالليل</span><input type="checkbox" id="lightMode"></label>
+                        </div>
                     </div>
                     <div class="panel-section">
                         <h2><i class="fa-solid fa-font"></i> كلمات القاعدة</h2>
@@ -399,16 +415,20 @@
                 updateSummary();
             }
             const colorLabel = name => ST.colorById(pick(name)).label;
+            const isLit = () => (document.querySelector('input[name="litChoice"]:checked') || {}).value !== 'unlit';
             function summaryHTML() {
                 const sw = name => `<span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${ST.colorById(pick(name)).hex};border:1px solid #888;vertical-align:middle"></span>`;
                 return `<div>القاعدة: <b>${FK.esc($('wordRight').value)} / ${FK.esc($('wordLeft').value)}</b> ${sw('baseColor')} ${sw('baseTextColor')} <span class="muted">(${colorLabel('baseColor')} وكلامها ${colorLabel('baseTextColor')})</span></div>
                     <div>الباب: <b>${FK.esc(doorWord() || 'بدون كلام')}</b> ${sw('doorColor')} ${sw('doorTextColor')} <span class="muted">(${colorLabel('doorColor')} وكلامه ${colorLabel('doorTextColor')})</span></div>
-                    <div>الإضاءة: <b>مضيئة — ${ST.lightById(pick('lightColor')).label}</b></div>`;
+                    <div>الإضاءة: <b>${isLit() ? 'مضيئة — ' + ST.lightById(pick('lightColor')).label : 'من غير إضاءة'}</b></div>`;
             }
             // السعر: الأصلي متشطب عليه + بعد خصم التصميم، ويتضرب في العدد
             function priceHTML(qty) {
-                const p = ST.price({ qty, custom: isCustomDoor() }), many = p.qty > 1;
-                return `<div class="st-price-row"><span class="st-price-old">${O.money(many ? p.listTotal : p.list)}</span><span class="st-price-new">${O.money(many ? p.total : p.unit)}</span><span class="st-price-badge">خصم ${O.money(p.discount)}${many ? ' للقطعة' : ''} لأنك صممتها بنفسك</span></div>` +
+                const p = ST.price({ qty, custom: isCustomDoor(), lit: isLit() }), many = p.qty > 1, ends = ST.discountEndsLabel();
+                return (p.discount
+                    ? `<div class="st-price-row"><span class="st-price-old">${O.money(many ? p.listTotal : p.list)}</span><span class="st-price-new">${O.money(many ? p.total : p.unit)}</span><span class="st-price-badge">خصم ${O.money(p.discount)}${many ? ' للقطعة' : ''} لأنك صممتها بنفسك</span></div>` +
+                      (ends ? `<div class="st-price-note">الخصم لحد ${ends}</div>` : '')
+                    : `<div class="st-price-row"><span class="st-price-new">${O.money(many ? p.total : p.unit)}</span></div>`) +
                     (many ? `<div class="st-price-note">${O.money(p.unit)} × ${p.qty} قطع</div>` : '') +
                     (p.customPending ? `<div class="st-price-note">+ سعر الكلام المخصص على الباب هنبلغك بيه بعد الأوردر</div>` : '') +
                     `<div class="st-price-note">الشحن بيتحدد لما نأكد الأوردر</div>`;
@@ -420,6 +440,18 @@
             ['customLine1', 'customLine2'].forEach(id => $(id).addEventListener('input', updateDoor));
             document.querySelectorAll('.swatch input').forEach(i => i.addEventListener('change', e => updateColors(e.target.name)));
             $('lightMode').addEventListener('change', function () { appBody.classList.toggle('light-mode-active', this.checked); updateSummary(); });
+            // مضيئة ولا من غير إضاءة: لون الإضاءة والمعاينة بالليل للمضيئة بس
+            function updateLit() {
+                const lit = isLit();
+                $('litOptions').hidden = !lit;
+                if (!lit && $('lightMode').checked) { $('lightMode').checked = false; appBody.classList.remove('light-mode-active'); }
+                updateSummary();
+            }
+            document.querySelectorAll('input[name="litChoice"]').forEach(i => i.addEventListener('change', updateLit));
+            document.querySelectorAll('[data-lit-price]').forEach(el => {
+                const p = ST.price({ qty: 1, lit: el.dataset.litPrice === 'lit' });
+                el.innerHTML = p.discount ? `<s>${O.money(p.list)}</s>${O.money(p.unit)}` : O.money(p.unit);
+            });
             if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fitBase(); fitDoor(); });
             $('doorSlider').addEventListener('input', function () { signDoor.style.transform = `translateX(${(this.value / 100) * 240}px)`; });
 
@@ -447,6 +479,7 @@
                 document.querySelectorAll('.swatch-note').forEach(n => { n.textContent = ''; });
                 Object.entries(DEFAULT_PICKS).forEach(([k, v]) => setPick(k, v));
                 $('lightMode').checked = false; appBody.classList.remove('light-mode-active');
+                document.querySelector('input[name="litChoice"][value="lit"]').checked = true; $('litOptions').hidden = false;
                 updateTexts(); updateDoor(); updateColors(); $('resetView').onclick();
             };
             updateTexts(); updateDoor(); updateColors();
@@ -472,9 +505,9 @@
                 if (isCustomDoor() && !doorLines().length) { $('orderMsg').innerHTML = '<div class="notice error"><i class="fa-solid fa-triangle-exclamation"></i><span>اكتب اسمك أو الكلام اللي عايزه على الباب، أو اختار نص تاني.</span></div>'; return; }
 
                 const btn = $('submitOrder'); btn.classList.add('is-loading'); $('orderMsg').innerHTML = '';
-                // اللوحة مضيئة دايمًا، والعميل بيختار لون الإضاءة بس
-                const isLight = true, light = ST.lightById(pick('lightColor')).label, orderId = Date.now(), ref = FK.makeRef();
-                const p = ST.price({ qty: v('orderQuantity'), custom: isCustomDoor() });
+                // مضيئة (بلون إضاءة) أو من غير إضاءة
+                const isLight = isLit(), light = isLight ? ST.lightById(pick('lightColor')).label : '', orderId = Date.now(), ref = FK.makeRef();
+                const p = ST.price({ qty: v('orderQuantity'), custom: isCustomDoor(), lit: isLight });
                 const hex = name => ST.colorById(pick(name)).hex;
                 // نفس شكل البيانات القديم عشان لوحة الإدارة تعرضه كـ "لوحة 3D"
                 const orderData = {
@@ -486,7 +519,7 @@
                     baseColor: hex('baseColor'), baseTextColor: hex('baseTextColor'),
                     doorDetails: doorWord() || 'بدون كلام', doorColor: hex('doorColor'), doorTextColor: hex('doorTextColor'),
                     colorNames: { base: colorLabel('baseColor'), baseText: colorLabel('baseTextColor'), door: colorLabel('doorColor'), doorText: colorLabel('doorTextColor') },
-                    lightColor: light,
+                    lightColor: light || null,
                     // السعر بعد خصم التصميم × العدد. الكلام المخصص على الباب: صاحب الشغل بيحدد السعر النهائي
                     price: p.customPending ? '' : p.total, listPrice: p.list, designDiscount: p.discount,
                     isLight: isLight, paid: '', status: { pen: false, cam: false, truck: false },
@@ -494,7 +527,7 @@
                 };
                 FK.submitOrder({
                     key: String(orderId), data: orderData,
-                    tracking: { type: 'studio', items: [{ name: `لوحة 3D مفتوح/مغلق (مضيئة — ${light})`, qty: p.qty }], total: p.customPending ? 0 : p.total, estimate: p.customPending, shippingFee: null, governorate: v('customerGov') }
+                    tracking: { type: 'studio', items: [{ name: `لوحة 3D مفتوح/مغلق (${isLight ? 'مضيئة — ' + light : 'من غير إضاءة'})`, qty: p.qty }], total: p.customPending ? 0 : p.total, estimate: p.customPending, shippingFee: null, governorate: v('customerGov') }
                 }).then(() => {
                     FK.track('purchase_request', { item_id: 'open-closed-3d' });
                     $('orderBox').innerHTML = `

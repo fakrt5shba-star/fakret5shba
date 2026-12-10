@@ -54,12 +54,31 @@
     // سطرين الكلمة المخصصة (اسم + تليفون مثلًا)
     S.customLines = (l1, l2) => [l1, l2].map(l => String(l == null ? '' : l).trim().slice(0, S.CUSTOM_MAX)).filter(Boolean);
 
-    S.price = ({ qty, custom }) => {
-        const list = Number(SC.price) > 0 ? Number(SC.price) : 750;
-        const discount = Math.max(0, Math.min(list, Number(SC.designDiscount) || 0));
+    // الخصم شغال لحد discountUntil (لو فاضي يبقى شغال على طول)
+    S.discountActive = (now = Date.now()) => {
+        const until = Date.parse(SC.discountUntil || '');
+        return Number(SC.designDiscount) > 0 && (isNaN(until) || now < until);
+    };
+    // آخر يوم في الخصم للعميل، مثلًا "10 يناير"
+    S.discountEndsLabel = () => {
+        const until = Date.parse(SC.discountUntil || '');
+        if (isNaN(until)) return '';
+        const last = new Date(until - 60000);
+        const months = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+        const cairo = new Date(last.getTime() + 2 * 3600000);
+        return `${cairo.getUTCDate()} ${months[cairo.getUTCMonth()]}`;
+    };
+    // مضيئة أو من غير إضاءة (المضيئة هي الافتراضي)
+    S.listPrice = lit => {
+        const v = Number(lit === false ? SC.unlitPrice : SC.litPrice);
+        return v > 0 ? v : (lit === false ? 750 : 1250);
+    };
+    S.price = ({ qty, custom, lit = true, now = Date.now() }) => {
+        const list = S.listPrice(lit !== false);
+        const discount = S.discountActive(now) ? Math.max(0, Math.min(list, Number(SC.designDiscount) || 0)) : 0;
         const n = Math.max(1, parseInt(qty, 10) || 1);
         const unit = list - discount;
-        return { list, discount, unit, qty: n, total: unit * n, listTotal: list * n, customPending: !!custom };
+        return { list, discount, unit, qty: n, total: unit * n, listTotal: list * n, customPending: !!custom, lit: lit !== false };
     };
 
     if (typeof module !== 'undefined' && module.exports) module.exports = S;

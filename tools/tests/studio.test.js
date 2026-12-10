@@ -3,17 +3,37 @@ const assert = require('node:assert/strict');
 globalThis.FK_CONFIG = require('../../assets/js/config.js');
 const S = require('../../assets/js/studio.js');
 
-test('price: 750 list, 150 off per piece, 600 each', () => {
-  const p = S.price({ qty: 3, custom: false });
-  assert.equal(p.list, 750); assert.equal(p.discount, 150); assert.equal(p.unit, 600);
-  assert.equal(p.total, 1800); assert.equal(p.listTotal, 2250); assert.equal(p.customPending, false);
+const DURING = Date.parse('2026-12-20T12:00:00+02:00');
+const LAST_DAY = Date.parse('2027-01-10T23:59:00+02:00');
+const AFTER = Date.parse('2027-01-11T00:00:00+02:00');
+test('price: lit 1250, 150 off while the offer runs', () => {
+  const p = S.price({ qty: 3, custom: false, lit: true, now: DURING });
+  assert.equal(p.list, 1250); assert.equal(p.discount, 150); assert.equal(p.unit, 1100);
+  assert.equal(p.total, 3300); assert.equal(p.listTotal, 3750); assert.equal(p.customPending, false); assert.equal(p.lit, true);
+});
+test('price: unlit 750, 150 off while the offer runs', () => {
+  const p = S.price({ qty: 1, custom: false, lit: false, now: DURING });
+  assert.equal(p.list, 750); assert.equal(p.unit, 600); assert.equal(p.lit, false);
+});
+test('price: discount still on the last day, gone after 10 January', () => {
+  assert.equal(S.price({ qty: 1, lit: true, now: LAST_DAY }).discount, 150);
+  const after = S.price({ qty: 1, lit: true, now: AFTER });
+  assert.equal(after.discount, 0); assert.equal(after.unit, 1250);
+  assert.equal(S.price({ qty: 1, lit: false, now: AFTER }).unit, 750);
+});
+test('price: lit by default', () => {
+  assert.equal(S.price({ qty: 1, now: DURING }).list, 1250);
+});
+test('offer end label for the customer', () => {
+  assert.equal(S.discountEndsLabel(), '10 يناير');
+  assert.equal(S.discountActive(DURING), true); assert.equal(S.discountActive(AFTER), false);
 });
 test('price: custom door is priced after the order', () => {
-  assert.equal(S.price({ qty: 1, custom: true }).customPending, true);
+  assert.equal(S.price({ qty: 1, custom: true, now: DURING }).customPending, true);
 });
 test('price: bad quantity counts as 1', () => {
-  assert.equal(S.price({ qty: 0, custom: false }).total, 600);
-  assert.equal(S.price({ qty: 'x', custom: false }).total, 600);
+  assert.equal(S.price({ qty: 0, custom: false, lit: false, now: DURING }).total, 600);
+  assert.equal(S.price({ qty: 'x', custom: false, lit: false, now: DURING }).total, 600);
 });
 test('five colours: black, white, red, green, yellow', () => {
   assert.deepEqual(S.COLORS.map(c => c.label), ['أسود', 'أبيض', 'أحمر', 'أخضر', 'أصفر']);
