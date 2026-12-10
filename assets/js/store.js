@@ -276,8 +276,11 @@
             mine.unshift({ ref: data.orderRef, phone, at: Date.now() });
             localStorage.setItem('fk_my_orders', JSON.stringify(mine.slice(0, 10)));
         } catch (e) { }
-        // تنبيه لصاحب المتجر (لو اتظبط) — مش بيأثر على الطلب لو فشل
-        try { fetch('/api/notify-order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ref: data.orderRef }), keepalive: true }).catch(() => { }); } catch (e) { }
+        // تنبيه لصاحب المتجر على واتساب بكل تفاصيل الطلب (لو اتظبط) — مش بيأثر على الطلب لو فشل
+        try {
+            const slim = Object.assign({}, data, { cartItems: Array.isArray(data.cartItems) ? data.cartItems.map(({ image, ...rest }) => rest) : data.cartItems });
+            fetch('/api/notify-order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ref: data.orderRef, key: orderKey, order: slim }), keepalive: true }).catch(() => { });
+        } catch (e) { }
         listenToMyOrder();
         return { key: orderKey, ref: data.orderRef };
     };
@@ -288,9 +291,16 @@
         if (storePromise) return storePromise;
         storePromise = new Promise((resolve, reject) => {
             const timer = setTimeout(() => reject(new Error('timeout')), 30000);
-            FK.db().ref('storeData').once('value').then(snap => {
+            // من كاش الموقع الأول (من غير اتصال بقاعدة البيانات)، ولو فشل من Firebase مباشرة
+            const fromCache = () => {
+                const ctl = 'AbortController' in window ? new AbortController() : null;
+                const t = setTimeout(() => ctl && ctl.abort(), 8000);
+                return fetch('/api/store', ctl ? { signal: ctl.signal } : {}).then(r => { clearTimeout(t); if (!r.ok) throw new Error('store ' + r.status); return r.json(); });
+            };
+            const fromFirebase = () => FK.db().ref('storeData').once('value').then(snap => snap.val());
+            fromCache().catch(fromFirebase).then(raw => {
                 clearTimeout(timer);
-                const data = snap.val() || {};
+                const data = raw || {};
                 const products = toArr(data.products).map(normalizeProduct);
                 const catalog = products.flatMap(marketEntries).sort((a, b) =>
                     catalogGroup(a) - catalogGroup(b) || catalogRank(a) - catalogRank(b));
@@ -721,8 +731,9 @@
     // إشعارات حالة الطلب اللي بيبعتها الأدمن (نفس سلوك الموقع القديم)
     let notifRef = null;
     function listenToMyOrder() {
-        let id; try { id = localStorage.getItem('fk_last_order'); } catch (e) { }
-        if (!id || !window.firebase) return;
+        let id, at = 0; try { id = localStorage.getItem('fk_last_order'); at = +(FK.myOrders()[0] || {}).at || 0; } catch (e) { }
+        // بنتابع إشعارات آخر طلب لمدة 30 يوم بس، عشان الزوار القدام ميمسكوش اتصال بقاعدة البيانات
+        if (!id || !window.firebase || Date.now() - at > 30 * 24 * 3600 * 1000) return;
         try {
             if (notifRef) notifRef.off();
             notifRef = FK.db().ref('orders/' + id + '/latestNotification');
