@@ -13,10 +13,69 @@
     const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const money = O.money;
     const OWNER_NAME = 'صاحب الشغل';
-    const S = { role: null, uid: null, me: null, orders: {}, work: {}, tasks: {}, team: {}, tracking: {}, tab: null, filter: null, q: '', taskFilter: 'todo', taskWho: 'all', open: null, editing: false, known: null, loaded: false };
+    const S = { role: null, uid: null, me: null, orders: {}, work: {}, tasks: {}, team: {}, tracking: {}, tab: null, filter: null, q: '', taskFilter: 'todo', taskWho: 'all', open: null, editing: false, known: null, workKnown: null, taskKnown: null, claimKnown: null, loaded: false };
 
     // ---------- أدوات صغيرة ----------
     const toast = (msg, ms = 2600) => { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, ms); };
+    // ---------- التنبيهات: رنة + اهتزاز + إشعار على الموبايل ----------
+    const LS = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } } };
+    const AL = { sound: LS.get('fk_sound') !== '0', wake: LS.get('fk_wake') === '1', ctx: null, lock: null, unread: 0 };
+    const APP_TITLE = document.title;
+    function audioCtx() {
+        try {
+            AL.ctx = AL.ctx || new (window.AudioContext || window.webkitAudioContext)();
+            if (AL.ctx.state === 'suspended') AL.ctx.resume().catch(() => { });
+        } catch (e) { AL.ctx = null; }
+        return AL.ctx;
+    }
+    const soundReady = () => !!(AL.ctx && AL.ctx.state === 'running');
+    function updateSoundHint() { const h = $('#soundHint'); if (h) h.hidden = !(S.role && AL.sound && !soundReady()); }
+    // أول لمسة في الصفحة بتفتح الصوت (المتصفحات مش بتسمح بصوت قبل كده)
+    ['pointerdown', 'keydown', 'touchend'].forEach(ev => document.addEventListener(ev, () => {
+        if (!AL.sound) return;
+        const c = audioCtx(); if (!c) return;
+        try { const o = c.createOscillator(), g = c.createGain(); g.gain.value = 0.0001; o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + 0.03); } catch (e) { }
+        setTimeout(updateSoundHint, 150);
+    }, { passive: true }));
+    // رنة جرس 3 نغمات مرتين — من غير ملف صوت
+    function chime() {
+        if (!AL.sound) return false;
+        const c = audioCtx(); if (!c || c.state !== 'running') return false;
+        const t0 = c.currentTime + 0.02;
+        [0, 0.85].forEach(off => [[988, 0], [1319, 0.15], [1760, 0.3]].forEach(([f, d]) => {
+            const o = c.createOscillator(), g = c.createGain(), t = t0 + off + d;
+            o.type = 'sine'; o.frequency.value = f;
+            g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.7, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+            o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.55);
+        }));
+        return true;
+    }
+    const notifOk = () => 'Notification' in window && Notification.permission === 'granted';
+    function alertNew(title, body, tag, orderId) {
+        const played = chime();
+        try { navigator.vibrate && navigator.vibrate([300, 120, 300, 120, 300]); } catch (e) { }
+        toast(`${title}${body ? ' — ' + body : ''}`, 6000);
+        if (document.visibilityState !== 'visible') { AL.unread++; document.title = `(${AL.unread}) ${title}`; }
+        if (notifOk() && (document.visibilityState !== 'visible' || !played) && navigator.serviceWorker) {
+            navigator.serviceWorker.ready.then(r => r.showNotification(title, {
+                body: body || '', tag: tag || 'fk', renotify: true, icon: '/assets/img/brand/logo-192.png', badge: '/assets/img/brand/logo-96.png',
+                vibrate: [300, 120, 300], data: { url: '/m' + (orderId ? '?o=' + encodeURIComponent(orderId) : '') }
+            })).catch(() => { });
+        }
+        updateSoundHint();
+    }
+    async function keepAwake() {
+        if (!AL.wake || !('wakeLock' in navigator)) return false;
+        try { AL.lock = await navigator.wakeLock.request('screen'); return true; } catch (e) { return false; }
+    }
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { AL.unread = 0; document.title = APP_TITLE; keepAwake(); } });
+    const isStandalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+    const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    let installEvt = null;
+    window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (S.role) render(); });
+    window.addEventListener('appinstalled', () => { installEvt = null; toast('الأبلكيشن اتنزل على الشاشة ✔', 4000); if (S.role) render(); });
+    const installCard = () => isStandalone() || LS.get('fk_inst_hide') === '1' ? '' : `<div class="install"><span class="grow"><b>📲 نزّل الأبلكيشن على موبايلك</b><br><span class="muted small">يفتح من أيقونة على الشاشة زي أي أبلكيشن، ويرن على الطلبات.</span></span><button class="btn btn-gold btn-sm" type="button" data-act="install">نزّله</button><button class="x" type="button" data-act="install-hide" aria-label="اخفي">×</button></div>`;
+
     const ago = ts => {
         if (!ts) return '';
         const m = Math.round((Date.now() - ts) / 60000);
@@ -72,6 +131,9 @@
         }
         $('#gBtn').disabled = false;
     });
+    $('#bellBtn').addEventListener('click', () => openSheet({ kind: 'alerts' }));
+    $('#helpBtn').addEventListener('click', () => openSheet({ kind: 'help' }));
+    $('#soundHint').addEventListener('click', () => { audioCtx(); setTimeout(() => { chime(); updateSoundHint(); }, 150); });
     $('#logout').addEventListener('click',() => { if (confirm('تخرج من الحساب؟')) auth.signOut().then(() => location.reload()); });
 
     setTimeout(() => { if (!$('#boot').hidden) show('#login'); }, 9000);
@@ -88,10 +150,12 @@
             auth.signOut(); return;
         }
         S.role = role.role; S.me = role.me;
-        S.tab = isOwner() ? 'orders' : 'work';
+        S.tab = isOwner() ? 'dash' : 'work';
         S.filter = isOwner() ? 'waiting' : 'active';
         $('#who').textContent = S.me.name;
         show('#main'); renderTabs(); render(); startListeners();
+        if (AL.sound) audioCtx(); updateSoundHint(); keepAwake();
+        if (LS.get('fk_guide_' + S.role) !== '1') { LS.set('fk_guide_' + S.role, '1'); setTimeout(() => openSheet({ kind: 'help' }), 700); }
         setTimeout(() => AC.sessionSaved(CFG.firebase.apiKey).then(ok => { if (!ok) toast('المتصفح ده مش بيحفظ الدخول — هتحتاج الباسورد كل مرة.', 6000); }), 2000);
     });
     // صاحب الشغل = يقدر يقرا الطلبات · الشباب = عندهم team/<uid> مفعّل
@@ -111,14 +175,27 @@
         if (isOwner()) {
             db.ref('orders').on('value', snap => {
                 const next = snap.val() || {};
-                if (S.known) Object.keys(next).filter(k => !S.known.has(k)).forEach(k => { toast(`🛎 طلب جديد ${next[k].orderRef || ''}`, 5000); try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) { } });
+                if (S.known) Object.keys(next).filter(k => !S.known.has(k)).forEach(k => { const sh = O.orderSheet(next[k]); alertNew('🛎 طلب جديد', [sh.ref, sh.name, (sh.items[0] || {}).name].filter(Boolean).join(' · '), 'order-' + k, k); });
                 S.known = new Set(Object.keys(next)); S.orders = next; rerender(); openDeepLink();
             }, onErr);
-            db.ref('tracking').on('value', snap => { S.tracking = snap.val() || {}; rerender(); }, onErr);
+            db.ref('tracking').on('value', snap => {
+                S.tracking = snap.val() || {};
+                const claims = new Set(Object.keys(S.tracking).filter(r => S.tracking[r] && S.tracking[r].depositClaim && O.statusIndex(S.tracking[r].status) < O.statusIndex('deposit_paid')));
+                if (S.claimKnown) [...claims].filter(r => !S.claimKnown.has(r)).forEach(r => alertNew('💸 عميل قال إنه حوّل العربون', r + ' — اتأكد من الفلوس', 'claim-' + r));
+                S.claimKnown = claims; rerender();
+            }, onErr);
             db.ref('team').on('value', snap => { S.team = snap.val() || {}; rerender(); }, onErr);
         }
-        db.ref('work').on('value', snap => { S.work = snap.val() || {}; rerender(); if (!isOwner()) openDeepLink(); }, onErr);
-        db.ref('tasks').on('value', snap => { S.tasks = snap.val() || {}; rerender(); }, onErr);
+        db.ref('work').on('value', snap => {
+            const next = snap.val() || {};
+            if (!isOwner() && S.workKnown) Object.keys(next).filter(k => !S.workKnown.has(k)).forEach(k => { const w = next[k] || {}; alertNew('🛠 شغل جديد دخل الورشة', [w.ref, w.name, ((w.items || [])[0] || {}).name].filter(Boolean).join(' · '), 'work-' + k, k); });
+            S.workKnown = new Set(Object.keys(next)); S.work = next; rerender(); if (!isOwner()) openDeepLink();
+        }, onErr);
+        db.ref('tasks').on('value', snap => {
+            const next = snap.val() || {};
+            if (S.taskKnown) Object.keys(next).filter(k => !S.taskKnown.has(k)).forEach(k => { const t = next[k] || {}; if (t.assignee === S.uid && t.createdBy !== S.me.name) alertNew('✅ مهمة جديدة ليك', t.title || '', 'task-' + k); });
+            S.taskKnown = new Set(Object.keys(next)); S.tasks = next; rerender();
+        }, onErr);
     }
     let deepDone = false;
     function openDeepLink() {
@@ -131,7 +208,7 @@
     // ---------- التبويبات ----------
     function tabsFor() {
         return isOwner()
-            ? [{ id: 'orders', icon: '🧾', label: 'الطلبات' }, { id: 'tasks', icon: '✅', label: 'المهام' }, { id: 'team', icon: '👥', label: 'الفريق' }]
+            ? [{ id: 'dash', icon: '📊', label: 'الداشبورد' }, { id: 'orders', icon: '🧾', label: 'الطلبات' }, { id: 'tasks', icon: '✅', label: 'المهام' }, { id: 'team', icon: '👥', label: 'الفريق' }]
             : [{ id: 'work', icon: '🛠', label: 'الشغل' }, { id: 'tasks', icon: '✅', label: 'مهامي' }];
     }
     function renderTabs() {
@@ -154,11 +231,60 @@
         const t = tabsFor().find(x => x.id === S.tab) || tabsFor()[0];
         $('#title').textContent = t.label;
         const v = $('#view');
-        if (S.tab === 'orders') v.innerHTML = ordersView();
+        if (S.tab === 'dash') v.innerHTML = dashView();
+        else if (S.tab === 'orders') v.innerHTML = ordersView();
         else if (S.tab === 'work') v.innerHTML = workView();
         else if (S.tab === 'tasks') v.innerHTML = tasksView();
         else if (S.tab === 'team') v.innerHTML = teamView();
         const q = $('#q'); if (q) { q.value = S.q; }
+    }
+
+    // ---------- الداشبورد (صاحب الشغل) ----------
+    const SOURCES = { 'web-v2-studio': 'استوديو Open / Closed', 'web-v2-lightbox': 'استوديو اللايت بوكس', 'web-v2-signs': 'صفحة اللوحة الإرشادية', 'web-v2': 'المتجر (السلة)', 'web-v2-quote': 'طلب عرض سعر' };
+    const DAY = 864e5;
+    function dashView() {
+        if (!S.loaded) return '<div class="empty">جاري التحميل…</div>';
+        const now = new Date(), t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime(), m0 = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+        const live = entries(S.orders).map(([id, o]) => ({ id, o, at: orderTime(id, o), st: O.orderStatus(o), m: O.orderMoney(o) })).filter(x => x.st !== 'canceled');
+        const since = from => live.filter(x => x.at >= from).length;
+        const by = sts => live.filter(x => sts.includes(x.st));
+        const paidUp = x => O.statusIndex(x.st) >= O.statusIndex('deposit_paid');
+        const waiting = by(['new', 'confirmed']), workshop = by(['deposit_paid', 'in_production']), ready = by(['ready']), shipped = by(['shipped']);
+        const claims = waiting.filter(x => claimFor(x.o)).length;
+        const month = live.filter(x => x.at >= m0 && paidUp(x));
+        const sales = month.reduce((a, x) => a + x.m.items, 0), paidM = month.reduce((a, x) => a + x.m.paid, 0);
+        const remaining = live.filter(x => paidUp(x) && x.st !== 'delivered').reduce((a, x) => a + x.m.remaining, 0);
+        const depDue = waiting.reduce((a, x) => a + (x.m.depositDue || 0), 0);
+        const days = Array.from({ length: 7 }, (_, i) => { const a = t0 - (6 - i) * DAY; return { n: live.filter(x => x.at >= a && x.at < a + DAY).length, label: i === 6 ? 'النهارده' : new Date(a).toLocaleDateString('ar-EG', { weekday: 'short' }) }; });
+        const maxD = Math.max(1, ...days.map(d => d.n));
+        const src = {}; live.filter(x => x.at >= t0 - 29 * DAY).forEach(x => { const k = x.o.orderType === 'link' ? 'لينك واتساب' : (SOURCES[x.o.source] || 'تاني'); src[k] = (src[k] || 0) + 1; });
+        const late = entries(S.work).filter(([, w]) => ['deposit_paid', 'in_production'].includes(w.status) && w.activatedAt && Date.now() - w.activatedAt > 5 * DAY);
+        const tasksOpen = entries(S.tasks).filter(([, t]) => t.status !== 'done');
+        const overdue = tasksOpen.filter(([, t]) => t.due && new Date(t.due + 'T23:59:59') < new Date());
+        const team = entries(S.team).filter(([, m]) => m.active).map(([uid, m]) => ({
+            m, open: tasksOpen.filter(([, t]) => t.assignee === uid).length,
+            done: entries(S.tasks).filter(([, t]) => t.assignee === uid && t.status === 'done' && (t.doneAt || 0) > Date.now() - 7 * DAY).length,
+            work: entries(S.work).filter(([, w]) => w.assignee === uid && ['deposit_paid', 'in_production', 'ready'].includes(w.status)).length
+        }));
+        const stat = (go, num, label, cls) => `<button type="button" class="stat ${cls || ''}" data-go="${go}"><b>${num}</b><span>${label}</span></button>`;
+        return `${installCard()}
+            <div class="stats">${stat('orders:all', since(t0), 'طلبات النهارده')}${stat('orders:all', since(t0 - 6 * DAY), 'آخر 7 أيام')}${stat('orders:all', since(m0), 'الشهر ده')}</div>
+            <div class="box"><h3>الطلبات دلوقتي</h3>
+                <div class="stats">${stat('orders:waiting', waiting.length, 'مستني العربون', waiting.length ? 'warn-s' : '')}${stat('orders:workshop', workshop.length, 'في الورشة')}${stat('orders:workshop', ready.length, 'جاهز للشحن', ready.length ? 'ok-s' : '')}${stat('orders:shipped', shipped.length, 'في الطريق')}</div>
+                ${claims ? `<button type="button" class="note small linkish" data-go="orders:waiting">💸 ${claims} ${claims > 1 ? 'عملاء قالوا' : 'عميل قال'} إنه حوّل العربون — اتأكد من الفلوس ودخّل الطلب الورشة</button>` : ''}
+            </div>
+            <div class="box"><h3>الفلوس</h3><dl class="kv">
+                <dt>مبيعات الشهر ده (بعد العربون)</dt><dd class="money">${money(sales)}</dd>
+                <dt>اندفع منها</dt><dd>${money(paidM)}</dd>
+                <dt>باقي على العملاء</dt><dd>${money(remaining)}</dd>
+                <dt>عربون مستنيه</dt><dd>${money(depDue)}</dd></dl></div>
+            <div class="box"><h3>الطلبات في آخر 7 أيام</h3><div class="bars">${days.map(d => `<div class="bar"><i style="height:${Math.round(d.n / maxD * 100)}%"></i><b>${d.n}</b><span>${esc(d.label)}</span></div>`).join('')}</div></div>
+            <div class="box"><h3>الطلبات جاية منين (آخر 30 يوم)</h3>${Object.keys(src).length ? Object.entries(src).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="row small"><span class="grow">${esc(k)}</span><b>${v}</b></div>`).join('') : '<div class="muted small">لسه مفيش طلبات</div>'}</div>
+            <div class="box"><h3>الفريق</h3>
+                ${team.length ? team.map(x => `<div class="row small"><b class="grow">${esc(x.m.name)}</b><span class="muted">معاه ${x.work} شغل · ${x.open} مهام لسه · خلّص ${x.done} الأسبوع ده</span></div>`).join('') : '<button type="button" class="note small linkish" data-go="team:">لسه مضفتش حد من الشباب — دوس هنا وضيفهم</button>'}
+                ${overdue.length ? `<button type="button" class="note small linkish" data-go="tasks:active">⏰ ${overdue.length} مهمة متأخرة</button>` : ''}
+            </div>
+            ${late.length ? `<div class="box"><h3>⚠️ متأخر في الورشة (أكتر من 5 أيام)</h3>${late.map(([id, w]) => S.orders[id] ? orderCard(id, S.orders[id]) : workCard(id, w)).join('')}</div>` : ''}`;
     }
 
     // ---------- الطلبات (صاحب الشغل) ----------
@@ -216,7 +342,7 @@
         }).join('');
         const f = WORK_FILTERS.find(x => x.id === S.filter) || WORK_FILTERS[0];
         const list = all.filter(([, w]) => f.st.includes(w.status) && (!f.mine || w.assignee === S.uid) && matchesQ({ orderRef: w.ref, name: w.name, phone: w.phone, governorate: w.governorate }));
-        return `<div class="chips">${chips}</div>
+        return `${installCard()}<div class="chips">${chips}</div>
             <input class="input" id="q" type="search" placeholder="دوّر بالاسم أو رقم الطلب" autocomplete="off">
             ${S.loaded ? (list.length ? list.map(([id, w]) => workCard(id, w)).join('') : '<div class="empty">مفيش شغل هنا</div>') : '<div class="empty">جاري التحميل…</div>'}`;
     }
@@ -254,6 +380,10 @@
         else if (o.kind === 'member-new') html = memberFormHTML();
         else if (o.kind === 'link-new') html = linkFormHTML();
         else if (o.kind === 'link-done') html = linkDoneHTML(o);
+        else if (o.kind === 'alerts') html = alertsHTML();
+        else if (o.kind === 'help') html = helpHTML();
+        else if (o.kind === 'install') html = installHTML();
+        else if (o.kind === 'member-done') html = memberDoneHTML(o);
         $('#sheet').innerHTML = html || '<div class="center"><div>الطلب ده مش موجود<br><button class="btn" data-act="close">رجوع</button></div></div>';
     }
     const sheetTop = title => `<header class="top"><button class="x" type="button" data-act="close" aria-label="رجوع">→</button><h1>${title}</h1><span></span></header>`;
@@ -354,6 +484,68 @@
         </div>`;
     }
 
+    // ---------- التنبيهات والدليل والتنزيل ----------
+    function alertsHTML() {
+        const perm = 'Notification' in window ? Notification.permission : 'unsupported';
+        return `${sheetTop('🔔 التنبيهات')}<div class="view">
+            <div class="box"><h3>الرنة</h3>
+                <div class="small">${isOwner() ? 'لما طلب جديد ييجي من الموقع أو من لينك، أو عميل يقول إنه حوّل العربون' : 'لما شغل جديد يدخل الورشة، أو صاحب الشغل يعملك مهمة'}، الموبايل هيرن ويهتز.</div>
+                <div class="grid2"><button class="btn ${AL.sound ? 'btn-green' : ''}" type="button" data-act="sound-toggle">${AL.sound ? '🔊 الرنة شغالة' : '🔇 الرنة مقفولة'}</button><button class="btn" type="button" data-act="sound-test">▶️ جرّب الرنة</button></div>
+                <div class="muted small">لو مش سامع حاجة: علّي صوت الموبايل، واتأكد إنه مش على الصامت.</div></div>
+            <div class="box"><h3>إشعار على الموبايل</h3>
+                ${perm === 'granted' ? '<div class="small" style="color:var(--green)">✔ الإشعارات شغالة</div>'
+                : perm === 'denied' ? '<div class="warn">الإشعارات مقفولة للأبلكيشن ده. افتحها من إعدادات الموبايل ← التطبيقات ← المتصفح أو الأبلكيشن ← الإشعارات.</div>'
+                : perm === 'unsupported' ? `<div class="muted small">${isIOS() && !isStandalone() ? 'على الآيفون: نزّل الأبلكيشن على الشاشة الرئيسية الأول، وافتحه من الأيقونة، وبعدين شغّل الإشعارات من هنا.' : 'المتصفح ده مش بيدعم الإشعارات.'}</div>`
+                : '<button class="btn btn-gold btn-block" type="button" data-act="notif-on">🔔 شغّل الإشعارات</button>'}
+                <div class="muted small">الإشعار بيظهر فوق في الموبايل لما الأبلكيشن شغال في الخلفية.</div></div>
+            <div class="box"><h3>موبايل الورشة</h3>
+                <div class="small">لو عندكم موبايل أو تابلت ثابت في الورشة: سيبه فاتح على الأبلكيشن وشغّل ده، الشاشة مش هتقفل وهيرن على كل طلب.</div>
+                <button class="btn ${AL.wake ? 'btn-green' : ''}" type="button" data-act="wake-toggle">${AL.wake ? '☀️ الشاشة صاحية' : '🌙 خلّي الشاشة صاحية'}</button></div>
+            <div class="note small">مهم: لو الأبلكيشن اتقفل خالص (اتشال من الخلفية)، الموبايل مش هيرن. خلّوه مفتوح، أو سيبوا موبايل الورشة فاتح عليه.</div>
+        </div>`;
+    }
+    const step = (n, t, d) => `<div class="hstep"><span class="hn">${n}</span><div><b>${t}</b>${d ? `<div class="small muted">${d}</div>` : ''}</div></div>`;
+    function helpHTML() {
+        const steps = isOwner() ? [
+            ['الطلب بيوصلك هنا ويرن', 'من الموقع (السلة، Open/Closed، اللايت بوكس، اللوحة الإرشادية) أو من لينك طلب بتبعته للعميل. بيظهر في «مستني العربون».'],
+            ['اتفق مع العميل واطلب العربون', 'افتح الطلب ← اكتب السعر والعربون ← «ابعت رسالة» هتفتح واتساب برسالة جاهزة.'],
+            ['اتأكد من العربون بنفسك', 'افتح فودافون كاش أو إنستاباي بتاعك وشوف الفلوس وصلت، مش صورة العميل. بعدين سجّل المبلغ، والطلب يدخل الورشة لوحده ويرن عند الشباب.'],
+            ['وزّع الشغل', 'في الطلب اختار «مسؤول الورشة»، ومن «المهام» اعمل مهمة لأي حد بميعاد.'],
+            ['تابع من الداشبورد', 'الشباب بيغيروا الحالة: في التنفيذ ← جاهز ← اتشحن، وإنت شايف كل حاجة والفلوس والمتأخر.'],
+            ['الشحن', 'من شاشة الطلب: «نسخ لبوسطة» أو «طباعة / PDF» لورقة الطلب.']
+        ] : [
+            ['الشغل الجديد بيرن عندك', 'أي طلب صاحب الشغل يدخّله الورشة بيظهر في «الشغل». شغّل الرنة من 🔔.'],
+            ['افتح الطلب واقرا كويس', 'المطلوب والمقاسات والألوان والملاحظات. لو فيه صورة تصميم هتلاقيها في الطلب.'],
+            ['لما تبدأ', 'دوس «في التنفيذ».'],
+            ['لما يخلص', 'دوس «جاهز» وصوّره وابعت الصورة لصاحب الشغل.'],
+            ['لما يتسلم لبوسطة', 'دوس «اتشحن». ورقة الطلب وبيانات بوسطة موجودين في الطلب.'],
+            ['مهامك', 'في «مهامي». علّم على المهمة لما تخلصها.']
+        ];
+        return `${sheetTop('إزاي الشغل ماشي')}<div class="view">
+            <div class="box">${steps.map(([t, d], i) => step(i + 1, t, d)).join('')}</div>
+            ${isOwner() ? '' : '<div class="note small">الأبلكيشن مش بيوريك أسعار ولا فلوس، ده طبيعي.</div>'}
+            <div class="grid2"><button class="btn" type="button" data-act="open-alerts">🔔 شغّل الرنة</button>${isStandalone() ? '<button class="btn" type="button" data-act="close">تمام</button>' : '<button class="btn btn-gold" type="button" data-act="install">📲 نزّل الأبلكيشن</button>'}</div>
+        </div>`;
+    }
+    function installHTML() {
+        return `${sheetTop('📲 نزّل الأبلكيشن')}<div class="view">
+            <div class="box"><h3>${isIOS() ? 'على الآيفون (من سفاري)' : 'على أندرويد (من كروم)'}</h3>
+                ${isIOS() ? step(1, 'افتح www.fakret5shba.com/m من سفاري', 'لازم سفاري، مش كروم.') + step(2, 'دوس زرار المشاركة', 'المربع اللي طالع منه سهم ↑ تحت الشاشة.') + step(3, 'اختار «إضافة إلى الشاشة الرئيسية»', 'وبعدين «إضافة».') + step(4, 'افتح الأبلكيشن من الأيقونة', 'وادخل مرة واحدة، وشغّل الرنة من 🔔.')
+                : step(1, 'افتح www.fakret5shba.com/m من كروم', '') + step(2, 'دوس ⋮ فوق على الشمال', '') + step(3, 'اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»', '') + step(4, 'افتح الأبلكيشن من الأيقونة', 'وادخل مرة واحدة، وشغّل الرنة من 🔔.')}
+            </div>
+            <div class="muted small">${isIOS() ? 'على أندرويد: من كروم ← ⋮ ← «تثبيت التطبيق».' : 'على الآيفون: من سفاري ← زرار المشاركة ← «إضافة إلى الشاشة الرئيسية».'}</div>
+        </div>`;
+    }
+    const memberMsg = m => `أهلًا ${m.name}! ده أبلكيشن الشغل بتاع فكرة خشبة:\n${CFG.siteUrl}/m\n\nاسم المستخدم: ${m.username}\nالباسورد: ${m.password}\n\n1) افتح اللينك من كروم (أندرويد) أو سفاري (آيفون) وادخل.\n2) نزّله على الشاشة الرئيسية (الأبلكيشن هيقولك إزاي).\n3) شغّل الرنة من 🔔 عشان الموبايل يرن لما شغل جديد يدخل الورشة.`;
+    function memberDoneHTML(m) {
+        return `${sheetTop('الحساب جاهز ✔')}<div class="view">
+            <div class="box"><div class="name">${esc(m.name)}</div><dl class="kv"><dt>اسم المستخدم</dt><dd dir="ltr" style="text-align:right">${esc(m.username)}</dd><dt>الباسورد</dt><dd dir="ltr" style="text-align:right">${esc(m.password)}</dd></dl>
+                <div class="muted small">ابعتله الرسالة دي على واتساب، فيها اللينك والدخول وإزاي ينزّل الأبلكيشن.</div>
+                <div class="grid2"><button class="btn btn-green" type="button" data-act="member-share">💬 ابعتله الرسالة</button><button class="btn" type="button" data-act="member-copy">📋 انسخ الرسالة</button></div></div>
+            <button class="btn" type="button" data-act="close">تمام</button>
+        </div>`;
+    }
+
     // ---------- الكتابة في قاعدة البيانات ----------
     const nestPatch = (obj, patch) => {
         Object.keys(patch).forEach(k => {
@@ -416,10 +608,27 @@
         const oc = t.closest('[data-open-order]'); if (oc) { openSheet({ kind: 'order', id: oc.dataset.openOrder }); return; }
         const wc = t.closest('[data-open-work]'); if (wc) { openSheet({ kind: 'work', id: wc.dataset.openWork }); return; }
         const tl = t.closest('[data-task-order]'); if (tl && !t.closest('input')) { e.preventDefault(); const id = tl.dataset.taskOrder; if (isOwner() && S.orders[id]) openSheet({ kind: 'order', id }); else if (S.work[id]) openSheet({ kind: 'work', id }); return; }
+        const go = t.closest('[data-go]'); if (go) { e.preventDefault(); const [tab, f] = go.dataset.go.split(':'); S.tab = tab; S.filter = f || (tab === 'orders' ? 'waiting' : 'active'); S.q = ''; render(); window.scrollTo(0, 0); return; }
         const a = t.closest('[data-act]'); if (!a) return;
         const act = a.dataset.act, open = S.open || {}, id = open.id;
         try {
             if (act === 'close') back();
+            else if (act === 'sound-toggle') { AL.sound = !AL.sound; LS.set('fk_sound', AL.sound ? '1' : '0'); if (AL.sound) { audioCtx(); setTimeout(chime, 120); } renderSheet(); updateSoundHint(); }
+            else if (act === 'sound-test') { if (!AL.sound) { AL.sound = true; LS.set('fk_sound', '1'); } audioCtx(); setTimeout(() => { if (!chime()) toast('الصوت لسه مش شغال — دوس تاني', 3000); updateSoundHint(); }, 150); try { navigator.vibrate && navigator.vibrate([300, 120, 300]); } catch (er) { } renderSheet(); }
+            else if (act === 'notif-on') {
+                const p = await Notification.requestPermission();
+                if (p === 'granted' && navigator.serviceWorker) navigator.serviceWorker.ready.then(r => r.showNotification('فكرة خشبة', { body: 'الإشعارات شغالة ✔', icon: '/assets/img/brand/logo-192.png', tag: 'fk-test' })).catch(() => { });
+                renderSheet();
+            }
+            else if (act === 'wake-toggle') { AL.wake = !AL.wake; LS.set('fk_wake', AL.wake ? '1' : '0'); if (AL.wake) { if (!(await keepAwake())) toast('الموبايل ده مش بيسمح — خلّي قفل الشاشة على «أبدًا» من الإعدادات', 5000); } else if (AL.lock) { AL.lock.release().catch(() => { }); AL.lock = null; } renderSheet(); }
+            else if (act === 'open-alerts') { S.open = { kind: 'alerts' }; renderSheet(); }
+            else if (act === 'install') {
+                if (installEvt) { installEvt.prompt(); const ch = await installEvt.userChoice.catch(() => null); installEvt = null; if (ch && ch.outcome === 'accepted') toast('بيتنزل ✔'); render(); }
+                else if (S.open) { S.open = { kind: 'install' }; renderSheet(); } else openSheet({ kind: 'install' });
+            }
+            else if (act === 'install-hide') { LS.set('fk_inst_hide', '1'); render(); }
+            else if (act === 'member-share') window.open('https://wa.me/?text=' + encodeURIComponent(memberMsg(S.open)), '_blank', 'noopener');
+            else if (act === 'member-copy') copy(memberMsg(S.open));
             else if (act === 'print') printSheet();
             else if (act === 'share') { const txt = sheetText(false); share('طلب ' + (txt.ref || ''), txt.text); }
             else if (act === 'bosta') copy(O.bostaText(currentSheet(false)));
@@ -516,8 +725,9 @@
                 await db.ref('orderLinks/' + lid).set(entry);
                 S.editing = false; S.open = { kind: 'link-done', id: lid, url: O.orderLinkUrl(lid), title: entry.title }; renderSheet();
             } else if (kind === 'member') {
-                await addMember(String(d.name || '').trim(), String(d.username || '').trim().toLowerCase(), String(d.password || ''));
-                toast('الحساب اتعمل ✔ ابعتله الاسم والباسورد', 4000); back();
+                const nm = String(d.name || '').trim(), un = String(d.username || '').trim().toLowerCase(), pw = String(d.password || '');
+                await addMember(nm, un, pw);
+                S.editing = false; S.open = { kind: 'member-done', name: nm, username: un, password: pw }; renderSheet();
             }
         } catch (err) {
             console.warn(err);
