@@ -54,7 +54,7 @@
         studio: { litPrice: 1250, unlitPrice: 750, designDiscount: 150, discountUntil: '2027-01-11T00:00:00+02:00' },
         // رقم بيكسل ميتا (Meta Pixel ID) من Events Manager — أرقام بس، مثلًا '123456789012345'
         // فاضي = البيكسل مش شغال ومفيش أي كود لميتا بيتحمل في الموقع
-        metaPixelId: '',
+        metaPixelId: '794319625251424',
         socials: {
             facebook: 'https://www.facebook.com/fkrt.khshbh',
             instagram: 'https://www.instagram.com/fakrt5shba',
