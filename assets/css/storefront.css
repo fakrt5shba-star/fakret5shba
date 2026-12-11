@@ -535,6 +535,7 @@ html[dir="rtl"] .signs-float { inset-inline-start: auto; inset-inline-end: 0; bo
   .studios-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .studio-card { flex-direction: row; }
   .sc-img { flex: none; width: 36%; aspect-ratio: auto; min-height: 136px; }
+  .studio-card[data-promo="open-closed-studio"] .sc-img img { object-position: 100% 50%; }
   .sc-body { gap: 3px; padding: 10px 12px 12px; }
   .sc-title { font-size: 16px; }
   .sc-text { font-size: 12.5px; line-height: 1.5; }
