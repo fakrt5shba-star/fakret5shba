@@ -39,3 +39,21 @@ test('upload minimum side and chunking', () => {
   assert.equal(G.uploadOk(500, 2000), false); assert.equal(G.uploadOk(1200, 800), true);
   assert.deepEqual(G.chunk('abcdef', 4), ['abcd', 'ef']);
 });
+
+test('custom size: price follows the table and changes with every cm', () => {
+  assert.equal(G.priceForArea(20, 10), 300); assert.equal(G.priceForArea(30, 20), 550);
+  assert.equal(G.priceForArea(30, 40), 900); assert.equal(G.priceForArea(50, 60), 1800); assert.equal(G.priceForArea(100, 70), 3500);
+  let prev = 0;
+  for (let w = 20; w <= 120; w++) { const p = G.priceForArea(w, 30); assert.ok(p >= prev, w); prev = p; }
+  assert.ok(G.priceForArea(41, 15) > G.priceForArea(40, 15));
+  assert.equal(G.priceForArea(5, 5), 100);
+  assert.equal(G.priceForArea(200, 100), 10000);
+});
+test('custom size limits and line price/promo', () => {
+  assert.equal(G.customOk(4, 20), false); assert.equal(G.customOk(250, 20), false); assert.equal(G.customOk(240, 120), true); assert.equal(G.customOk(240, 121), false);
+  const l = (o) => Object.assign({ tpl: 'wc', size: 'custom', cw: 40, ch: 15, plate: 'acrylic-black', ink: 'gold-mirror', mount: 'tape', nail: 'silver', qty: 1 }, o);
+  assert.equal(G.lineTotal(l()).total, G.priceForArea(40, 15));
+  assert.equal(G.lineTotal(l({ mount: 'nails', nail: 'gold' })).total, G.priceForArea(40, 15) + 120);
+  assert.equal(G.cartTotal([l({ cw: 20, ch: 10, qty: 6 })]).discount, 300);
+  assert.equal(G.cartTotal([l({ qty: 6 })]).discount, 0);
+});

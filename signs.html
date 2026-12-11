@@ -61,6 +61,10 @@
         .upload.has-img { border-style: solid; border-color: var(--line); }
         .check { display: flex; gap: 8px; align-items: flex-start; font-size: .8rem; line-height: 1.6; color: var(--text); cursor: pointer; }
         .check input { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--gold); flex-shrink: 0; }
+        .cs-row { display: flex; gap: 8px; align-items: end; }
+        .cs-f { flex: 1; display: grid; gap: 4px; font-size: .78rem; color: var(--muted); font-weight: 700; }
+        .cs-f input { background: #0F0F12; border: 1px solid var(--line); border-radius: var(--r-sm); color: var(--text); padding: 11px 10px; font-family: inherit; font-size: 1.05rem; font-weight: 800; width: 100%; text-align: center; direction: ltr; }
+        .cs-swap { flex: none; width: 42px; height: 44px; background: #0F0F12; border: 1px solid var(--line); border-radius: var(--r-sm); color: var(--gold); cursor: pointer; }
         .opts { display: grid; gap: var(--s2); }
         .opts.two { grid-template-columns: 1fr 1fr; }
         .opts.three { grid-template-columns: repeat(3, 1fr); }
@@ -196,6 +200,14 @@
                     <div class="panel-section">
                         <h2><i class="fa-solid fa-ruler-combined"></i> ٢. المقاس</h2>
                         <div class="opts three" id="sizes" role="radiogroup" aria-label="المقاس"></div>
+                        <div id="customSize" hidden>
+                            <div class="cs-row">
+                                <label class="cs-f">العرض (سم)<input id="cw" type="number" inputmode="decimal" min="5" max="240" step="0.5" value="40"></label>
+                                <button class="cs-swap" type="button" id="swapSize" aria-label="بدّل العرض والارتفاع"><i class="fa-solid fa-arrow-right-arrow-left"></i></button>
+                                <label class="cs-f">الارتفاع (سم)<input id="ch" type="number" inputmode="decimal" min="5" max="240" step="0.5" value="15"></label>
+                            </div>
+                            <p class="rule-note" id="csNote" style="margin-top:8px"></p>
+                        </div>
                     </div>
                     <div class="panel-section">
                         <h2><i class="fa-solid fa-palette"></i> ٣. لون اللوحة</h2>
@@ -265,7 +277,7 @@
             const G = window.FK_SIGNS;
             const money = n => Number(n).toLocaleString('en-US') + ' ج.م';
             const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-            const S = { tab: 'ready', tpl: 'wc', text: '', font: 'cairo', size: '20x10', plate: 'acrylic-black', ink: 'gold-mirror', mount: 'tape', nail: 'silver', qty: 1, cat: 'all', q: '', up: null };
+            const S = { cw: 40, ch: 15, tab: 'ready', tpl: 'wc', text: '', font: 'cairo', size: '20x10', plate: 'acrylic-black', ink: 'gold-mirror', mount: 'tape', nail: 'silver', qty: 1, cat: 'all', q: '', up: null };
             const lines = [];
             $('studioWa').href = FK.waLink('السلام عليكم، عايز لوحة إرشادية مش موجودة في الموقع');
             $('customerGov').innerHTML = FK.govOptions();
@@ -274,7 +286,7 @@
 
             // ---------- المعاينة ----------
             function renderPlate() {
-                const sz = G.sizeById(S.size), plate = G.materialById(S.plate), ink = G.materialById(G.resolveInk(S.plate, S.ink));
+                const sz = G.lineSize(currentLine()), plate = G.materialById(S.plate), ink = G.materialById(G.resolveInk(S.plate, S.ink));
                 const scene = $('scene'), cs = getComputedStyle(scene);
                 const availW = scene.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
                 const availH = scene.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
@@ -324,7 +336,9 @@
             }
             const swHTML = (name, cur) => G.MATERIALS.map(m => `<label class="sw"><input type="radio" name="${name}" value="${m.id}" ${cur === m.id ? 'checked' : ''}><i style="background:${m.css}"></i>${m.label}</label>`).join('');
             function renderOptions() {
-                $('sizes').innerHTML = G.SIZES.map(s => `<label class="opt"><input type="radio" name="size" value="${s.id}" ${S.size === s.id ? 'checked' : ''}><b>${s.w} × ${s.h}</b><span class="p">${money(s.price)}</span></label>`).join('');
+                $('sizes').innerHTML = G.SIZES.map(s => `<label class="opt"><input type="radio" name="size" value="${s.id}" ${S.size === s.id ? 'checked' : ''}><b>${s.w} × ${s.h}</b><span class="p">${money(s.price)}</span></label>`).join('') +
+                    `<label class="opt" style="grid-column:1/-1"><input type="radio" name="size" value="custom" ${S.size === 'custom' ? 'checked' : ''}><b>اكتب مقاسك بنفسك</b><span class="p">السعر بيتغير مع كل سنتي</span></label>`;
+                $('customSize').hidden = S.size !== 'custom';
                 $('plateSw').innerHTML = swHTML('plate', S.plate);
                 $('inkSw').innerHTML = swHTML('ink', G.resolveInk(S.plate, S.ink));
                 $('colorNote').textContent = S.plate === S.ink ? 'اللوحة والكتابة بنفس اللون مش هيبانوا، فغيّرنا لون الكتابة لأقرب لون واضح.' : 'السعر واحد لكل الألوان.';
@@ -334,7 +348,8 @@
                 const no = $('nailOpts'); no.hidden = S.mount !== 'nails';
                 no.innerHTML = G.NAILS.map(n => `<label class="opt start"><input type="radio" name="nail" value="${n.id}" ${S.nail === n.id ? 'checked' : ''}><b>${n.label}</b><small>${money(n.unit)} للمسمار · ${money(n.unit * G.NAIL_COUNT)} لـ ${G.NAIL_COUNT} مسامير</small></label>`).join('');
             }
-            function currentLine() { return { tpl: S.tab === 'ready' ? S.tpl : S.tab, size: S.size, plate: S.plate, ink: G.resolveInk(S.plate, S.ink), mount: S.mount, nail: S.nail, qty: S.qty, text: S.text, font: S.font }; }
+            function currentLine() { return { tpl: S.tab === 'ready' ? S.tpl : S.tab, size: S.size, cw: S.cw, ch: S.ch, plate: S.plate, ink: G.resolveInk(S.plate, S.ink), mount: S.mount, nail: S.nail, qty: S.qty, text: S.text, font: S.font }; }
+            function sizeReady() { return S.size !== 'custom' || G.customOk(S.cw, S.ch); }
             function designReady() {
                 if (S.tab === 'ready') return !!G.templateById(S.tpl);
                 if (S.tab === 'text') return S.text.trim().length > 0;
@@ -356,7 +371,7 @@
                 const c = G.cartTotal(lines);
                 $('cartSec').hidden = !lines.length;
                 $('cartList').innerHTML = lines.map((ln, i) => {
-                    const r = c.rows[i], sz = G.sizeById(ln.size);
+                    const r = c.rows[i], sz = G.lineSize(ln);
                     return `<div class="cart-line">${thumbHTML(ln)}<div><b>${esc(G.lineLabel(ln))}</b><small>${sz.w}×${sz.h} سم · ${esc(G.materialById(ln.plate).label)} + ${esc(G.materialById(ln.ink).label)}<br>${ln.mount === 'nails' ? `تخريم + ${G.NAIL_COUNT} ${esc(G.nailById(ln.nail).label)}` : 'دبل فيس'} · ${r.qty > 1 ? `${money(r.unit)} × ${r.qty} = ` : ''}${money(r.total)}</small></div><button class="rm" type="button" data-rm="${i}" aria-label="شيل اللوحة دي"><i class="fa-solid fa-trash"></i></button></div>`;
                 }).join('');
                 const small = G.sizeById(G.PROMO.size);
@@ -385,8 +400,16 @@
                 else if (e.target.id === 'rights') { renderPlate(); return; }
                 else return;
                 if (n === 'plate') S.ink = G.resolveInk(S.plate, S.ink);
-                update();
+                update(); if (S.size === 'custom') readCustom();
             });
+            function readCustom() {
+                S.cw = parseFloat($('cw').value) || 0; S.ch = parseFloat($('ch').value) || 0;
+                const ok = G.customOk(S.cw, S.ch), c = G.CUSTOM;
+                $('csNote').innerHTML = ok ? `<b style="color:var(--gold-2)">${S.cw} × ${S.ch} سم = ${money(G.priceForArea(S.cw, S.ch))}</b> قبل التركيب. الحد الأدنى ${c.min} سم، والحد الأقصى ${c.maxLong} × ${c.maxShort} سم.` : `<span style="color:#F87171">اكتب مقاس من ${c.min} سم لحد ${c.maxLong} × ${c.maxShort} سم. للمقاسات الأكبر كلمنا واتساب.</span>`;
+                renderPlate(); updateLinePrice(); renderCart();
+            }
+            ['cw', 'ch'].forEach(id => $(id).addEventListener('input', readCustom));
+            $('swapSize').addEventListener('click', () => { const t = $('cw').value; $('cw').value = $('ch').value; $('ch').value = t; readCustom(); });
             $('chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; S.cat = b.dataset.cat; renderTemplates(); });
             $('q').addEventListener('input', e => { S.q = e.target.value; renderTemplates(); });
             $('tplGrid').addEventListener('click', e => { const b = e.target.closest('.tpl'); if (!b) return; S.tpl = b.dataset.id; renderTemplates(); renderPlate(); updateLinePrice(); });
@@ -427,6 +450,7 @@
             // إضافة اللوحة لطلبي
             $('addLine').addEventListener('click', () => {
                 $('addMsg').innerHTML = '';
+                if (!sizeReady()) { $('addMsg').innerHTML = '<div class="notice error"><span>اكتب مقاس صحيح الأول (من 5 سم لحد 240 × 120 سم).</span></div>'; return; }
                 if (!designReady()) {
                     $('addMsg').innerHTML = `<div class="notice error"><span>${S.tab === 'text' ? 'اكتب النص الأول.' : S.tab === 'upload' ? (S.up ? 'أكّد إن التصميم مسموح لك تستخدمه.' : 'ارفع تصميمك الأول.') : 'اختار لوحة.'}</span></div>`; return;
                 }
@@ -443,7 +467,7 @@
             const modal = $('orderModal');
             function summaryHTML() {
                 const c = G.cartTotal(lines);
-                return lines.map((ln, i) => `<div style="display:flex;gap:10px;align-items:center;margin-bottom:6px"><span style="flex:none;width:84px">${thumbHTML(ln).replace('class="th"', 'class="th" style="width:84px;height:52px;border-radius:4px;position:relative;overflow:hidden;display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.35);"')}</span><span><b>${esc(G.lineLabel(ln))}</b> — ${G.sizeById(ln.size).w}×${G.sizeById(ln.size).h} سم — ${esc(G.materialById(ln.plate).label)} + ${esc(G.materialById(ln.ink).label)} — ${ln.mount === 'nails' ? 'تخريم ومسامير ' + esc(G.nailById(ln.nail).label) : 'دبل فيس'} × ${c.rows[i].qty}</span></div>`).join('');
+                return lines.map((ln, i) => `<div style="display:flex;gap:10px;align-items:center;margin-bottom:6px"><span style="flex:none;width:84px">${thumbHTML(ln).replace('class="th"', 'class="th" style="width:84px;height:52px;border-radius:4px;position:relative;overflow:hidden;display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.35);"')}</span><span><b>${esc(G.lineLabel(ln))}</b> — ${G.lineSize(ln).w}×${G.lineSize(ln).h} سم — ${esc(G.materialById(ln.plate).label)} + ${esc(G.materialById(ln.ink).label)} — ${ln.mount === 'nails' ? 'تخريم ومسامير ' + esc(G.nailById(ln.nail).label) : 'دبل فيس'} × ${c.rows[i].qty}</span></div>`).join('');
             }
             $('openOrder').onclick = () => {
                 if (!lines.length) {
@@ -493,7 +517,7 @@
                 } catch (err) { printOk = false; if (!key) { try { key = FK.db().ref('orders').push().key; } catch (e2) { } } }
                 $('upProgressText').textContent = 'بنسجل الطلب…';
                 const items = lines.map((ln, i) => {
-                    const r = c.rows[i], sz = G.sizeById(ln.size), pm = G.materialById(ln.plate), im = G.materialById(ln.ink);
+                    const r = c.rows[i], sz = G.lineSize(ln), pm = G.materialById(ln.plate), im = G.materialById(ln.ink);
                     const mount = ln.mount === 'nails' ? `تخريم + ${G.NAIL_COUNT} ${G.nailById(ln.nail).label} (${money(G.NAIL_COUNT * G.nailById(ln.nail).unit)})` : 'دبل فيس';
                     const what = ln.tpl === 'upload' ? 'تصميم العميل (تحويل فيكتور مجاني)' + (printOk ? ' — الملف اتبعت مع الطلب' : ' — ⚠ الملف ماوصلش، اطلبه واتساب') : ln.tpl === 'text' ? `نص: "${ln.text}" — خط ${G.fontById(ln.font).label}` : `لوحة جاهزة: ${G.lineLabel(ln)}`;
                     return {
@@ -508,7 +532,7 @@
                     governorate: v('customerGov'), address: `${v('customerGov')} — ${v('customerAddress')}`,
                     cartItems: items, note: [v('orderNotes') || 'لا توجد تفاصيل إضافية', c.discount ? `عرض الـ6 بسعر 5: خصم ${money(c.discount)} (${c.freeCount} هدية)` : ''].filter(Boolean).join(' — '),
                     totalPrice: c.total, subTotal: c.subTotal, shippingFee: null, quantity: c.rows.reduce((n, r) => n + r.qty, 0),
-                    signs: { lines: lines.map(l => ({ tpl: l.tpl, size: l.size, plate: l.plate, ink: l.ink, mount: l.mount, nail: l.mount === 'nails' ? l.nail : null, qty: l.qty, text: l.tpl === 'text' ? l.text : null, font: l.tpl === 'text' ? l.font : null })), discount: c.discount },
+                    signs: { lines: lines.map(l => ({ tpl: l.tpl, size: l.size, cw: l.size === 'custom' ? l.cw : null, ch: l.size === 'custom' ? l.ch : null, plate: l.plate, ink: l.ink, mount: l.mount, nail: l.mount === 'nails' ? l.nail : null, qty: l.qty, text: l.tpl === 'text' ? l.text : null, font: l.tpl === 'text' ? l.font : null })), discount: c.discount },
                     printFile: printOk && upLine ? { key, chunks, w: upLine.up.w, h: upLine.up.h, name: `${ref}-design.jpg` } : null,
                     timestamp: Date.now(), orderState: 'active', source: 'web-v2-signs'
                 };
