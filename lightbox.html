@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>صمّم اللايت بوكس بصورتك | فكرة خشبة</title>
+    <meta name="description" content="ارفع صورتك وشوفها جوه اللايت بوكس: إيزي أوبن أو ماجنتيك، مقاسات 40×60 و50×70 و100×70، والسعر قدامك وانت بتختار. السعر شامل الطباعة.">
+    <link rel="canonical" href="https://fakret5shba.com/lightbox">
+    <meta name="theme-color" content="#141312">
+    <meta property="og:title" content="صمّم اللايت بوكس بصورتك | فكرة خشبة">
+    <meta property="og:description" content="ارفع صورتك، اختار النوع والمقاس، وشوف السعر على طول. شامل الطباعة.">
+    <meta property="og:url" content="https://fakret5shba.com/lightbox">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/brand/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/img/brand/logo-192.png">
+    <link rel="apple-touch-icon" href="/assets/img/brand/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/assets/css/site.css">
+    <link rel="stylesheet" href="/assets/css/storefront.css">
+    <style>
+        .studio { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: var(--s6); align-items: start; padding-block: var(--s5) var(--s7); }
+        .studio-stage { position: sticky; top: calc(var(--header-h) + var(--s4)); display: grid; gap: var(--s3); }
+        .stage-head { display: flex; justify-content: space-between; align-items: center; gap: var(--s3); flex-wrap: wrap; }
+
+        /* الحيطة اللي اللايت بوكس متعلق عليها */
+        .lb-scene { position: relative; height: clamp(320px, 44vw, 540px); border-radius: var(--r-lg); border: 1px solid var(--line); overflow: hidden;
+            background: radial-gradient(ellipse 75% 70% at 50% 42%, #B3B5B8 0%, #9A9CA0 55%, #7F8286 100%);
+            display: grid; place-items: center; perspective: 1400px; transition: background .4s; }
+        .night .lb-scene { background: radial-gradient(ellipse 75% 70% at 50% 42%, #3B3D41 0%, #2B2C30 55%, #1C1D20 100%); }
+        .lb-box { position: relative; width: 160px; height: 240px; transform-style: preserve-3d; transition: width .45s var(--ease), height .45s var(--ease);
+            box-shadow: 0 14px 34px rgba(0,0,0,.35), 0 0 46px rgba(255,255,255,.28); border-radius: 2px; touch-action: none; }
+        .night .lb-box { box-shadow: 0 14px 34px rgba(0,0,0,.5), 0 0 70px rgba(255,250,235,.45), 0 0 150px rgba(255,250,235,.18); }
+        /* لوح الإضاءة الأبيض اللي بيبان لما الطباعة تطلع */
+        .lb-panel { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, #FFFFFF 0%, #F6F7F2 60%, #ECEDE6 100%);
+            background-image: radial-gradient(rgba(0,0,0,.05) 1px, transparent 1.2px), radial-gradient(ellipse at 50% 45%, #FFFFFF 0%, #F4F5F0 70%, #E9EAE3 100%);
+            background-size: 7px 7px, 100% 100%; }
+        /* الطباعة: صورة العميل منوّرة من ورا */
+        .lb-print { position: absolute; inset: 0; background-color: #EDEDE8; background-size: cover; background-position: 50% 50%; background-repeat: no-repeat;
+            filter: brightness(1.05) saturate(1.06); transform-origin: 50% 0%; cursor: grab; transform: translateZ(1px); }
+        .lb-print:active { cursor: grabbing; }
+        .lb-print::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+            background: radial-gradient(ellipse at 50% 40%, rgba(255,255,255,.14), rgba(255,255,255,0) 65%); }
+        /* الغطا الشفاف بتاع الماجنتيك (لمعة خفيفة) */
+        .type-magnetic .lb-print::before { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+            background: linear-gradient(125deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,0) 32%, rgba(255,255,255,0) 70%, rgba(255,255,255,.10) 100%);
+            box-shadow: inset 0 0 0 2px rgba(20,20,22,.85); }
+        .lb-empty { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 12px; color: #55565c; font-weight: 800; font-size: .9rem; line-height: 1.6; pointer-events: none; }
+        .lb-empty i { display: block; font-size: 1.6rem; color: #8b8c92; margin-bottom: 6px; }
+        /* حروف البرواز الألومنيوم */
+        .lb-bar { position: absolute; background: linear-gradient(180deg, #34353A, #111114); box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); backface-visibility: visible; z-index: 2; }
+        .lb-bar.top { top: 0; left: 0; right: 0; height: var(--bar); transform-origin: 50% 0%; }
+        .lb-bar.bottom { bottom: 0; left: 0; right: 0; height: var(--bar); transform-origin: 50% 100%; background: linear-gradient(0deg, #34353A, #111114); }
+        .lb-bar.left { top: 0; bottom: 0; left: 0; width: var(--bar); transform-origin: 0% 50%; background: linear-gradient(90deg, #34353A, #111114); }
+        .lb-bar.right { top: 0; bottom: 0; right: 0; width: var(--bar); transform-origin: 100% 50%; background: linear-gradient(270deg, #34353A, #111114); }
+        .type-easy .lb-print { inset: calc(var(--bar) * .45); }
+        /* مقاسات على الحيطة */
+        .lb-dim { position: absolute; font-size: .78rem; font-weight: 800; color: #26272b; white-space: nowrap; direction: ltr; }
+        .night .lb-dim { color: #d8d8d8; }
+        .lb-dim.w { top: calc(100% + 6px); left: 50%; transform: translateX(-50%); }
+        .lb-dim.h { top: 50%; right: calc(100% + 6px); transform: translateY(-50%); writing-mode: vertical-rl; }
+        .lb-caption { position: absolute; top: 44px; left: 50%; transform: translateX(-50%); max-width: 92%; text-align: center; background: rgba(0,0,0,.72); color: #fff;
+            padding: 6px 14px; border-radius: 999px; font-size: .86rem; font-weight: 700; z-index: 5; opacity: 0; transition: opacity .25s; pointer-events: none; }
+        .lb-caption.show { opacity: 1; }
+        .lb-night { position: absolute; top: 10px; inset-inline-end: 10px; z-index: 5; display: inline-flex; align-items: center; gap: 6px; background: rgba(0,0,0,.55); color: #fff; padding: 5px 12px; border-radius: 999px; font-size: .8rem; font-weight: 700; cursor: pointer; }
+        .lb-night input { accent-color: var(--gold); width: 16px; height: 16px; margin: 0; }
+        .lb-under { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); flex-wrap: wrap; }
+        .lb-hint { font-size: .78rem; color: var(--muted); }
+
+        /* لوحة التحكم */
+        .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; }
+        .panel-section { padding: var(--s4) var(--s5); border-bottom: 1px solid var(--line); display: grid; gap: var(--s3); }
+        .panel-section:last-child { border-bottom: none; }
+        .panel-section h2 { font-size: 0.95rem; font-weight: 800; color: var(--gold); display: flex; align-items: center; gap: var(--s2); }
+        .upload { display: grid; gap: var(--s2); justify-items: center; text-align: center; border: 2px dashed #3a3a42; border-radius: var(--r); padding: var(--s4); }
+        .upload.has-img { border-style: solid; border-color: var(--line); justify-items: stretch; text-align: start; }
+        .up-row { display: flex; gap: var(--s3); align-items: center; }
+        .up-thumb { width: 56px; height: 56px; border-radius: 8px; background: #222 center / cover no-repeat; flex-shrink: 0; }
+        .q { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; font-size: .85rem; }
+        .q.excellent { color: #4ADE80; } .q.good { color: var(--gold-2); } .q.weak { color: #F87171; }
+        .rule-note { font-size: .78rem; color: var(--muted); line-height: 1.7; }
+        .opts { display: grid; gap: var(--s2); }
+        .opts.two { grid-template-columns: 1fr 1fr; }
+        .opts.three { grid-template-columns: repeat(3, 1fr); }
+        .opt { position: relative; display: grid; gap: 2px; border: 1px solid var(--line); border-radius: var(--r-sm); padding: var(--s3); cursor: pointer; background: #0F0F12; transition: border-color .15s, background .15s; }
+        .opt input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+        .opt:has(input:checked) { border-color: var(--gold); background: rgba(212,175,55,.08); }
+        .opt:has(input:focus-visible) { outline: 3px dashed var(--gold); outline-offset: 2px; }
+        .opt b { font-size: .95rem; }
+        .opt small { color: var(--muted); font-size: .76rem; line-height: 1.5; }
+        .opt .p { color: var(--gold-2); font-weight: 800; font-size: .9rem; }
+        .opt.size { text-align: center; padding: var(--s3) var(--s2); }
+        .opt.size b { direction: ltr; }
+        .opt.locked { opacity: .45; cursor: not-allowed; }
+        .opt.locked .p { color: #F87171; font-size: .72rem; }
+        .toggle { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); background: #0F0F12; border: 1px solid var(--line); border-radius: var(--r-sm); padding: var(--s3) var(--s4); cursor: pointer; font-weight: 700; }
+        .toggle input { width: 22px; height: 22px; accent-color: var(--gold); flex-shrink: 0; }
+        .toggle small { display: block; color: var(--muted); font-weight: 500; font-size: .78rem; }
+        .summary { font-size: 0.88rem; color: var(--muted); display: grid; gap: 4px; }
+        .summary b { color: var(--text); font-weight: 700; }
+        .st-price-box { display: grid; gap: 4px; background: #0F0F12; border: 1px solid var(--line); border-radius: var(--r-sm); padding: var(--s3) var(--s4); }
+        .st-price-new { font-size: 1.35rem; font-weight: 900; color: var(--gold); }
+        .st-price-note { font-size: 0.82rem; color: var(--muted); }
+        .studio-cta { display: grid; gap: var(--s2); }
+        .cta-row { display: flex; align-items: center; gap: var(--s3); }
+        .cta-row .btn { flex: 1; }
+        .cta-price { font-weight: 900; color: var(--gold); font-size: 1.05rem; white-space: nowrap; }
+
+        /* نافذة الطلب */
+        .modal { display: none; position: fixed; inset: 0; z-index: 1700; background: rgba(0,0,0,0.6); align-items: center; justify-content: center; padding: var(--s4); }
+        .modal.is-open { display: flex; }
+        .modal-box { background: var(--light); color: var(--ink); width: 100%; max-width: 480px; max-height: 92vh; overflow-y: auto; border-radius: var(--r-lg); padding: var(--s5); display: grid; gap: var(--s4); }
+        .modal-box .field input, .modal-box .field select { background: var(--white); color: var(--ink); border-color: var(--line-light); }
+        .modal-box .summary { color: var(--ink-2); background: var(--white); border: 1px solid var(--line-light); border-radius: 8px; padding: 12px; }
+        .modal-box .summary b { color: var(--ink); }
+        .modal-box .st-price-box { background: var(--white); border-color: var(--line-light); color: var(--ink); }
+        .modal-box .st-price-note { color: var(--ink-2); }
+        .modal-head { display: flex; justify-content: space-between; align-items: center; }
+        .up-progress:not([hidden]) { display: grid; gap: 6px; }
+        .progress { height: 8px; background: var(--line-light); border-radius: 99px; overflow: hidden; }
+        .progress > i { display: block; height: 100%; width: 0; background: var(--gold); transition: width .2s; }
+
+        @media (max-width: 960px) {
+            .studio { grid-template-columns: 1fr; gap: var(--s4); padding-top: var(--s3); }
+            .studio-stage { position: sticky; top: var(--header-h); z-index: 5; background: var(--bg); padding-block: var(--s2); }
+            .lb-scene { height: clamp(250px, 40vh, 360px); }
+            .stage-head .eyebrow { display: none; }
+            .stage-head .h2 { font-size: 1rem; margin: 0; }
+            .studio-stage { gap: var(--s2); }
+            /* زرار الواتساب العايم بيطلع فوق شريط الطلب */
+            .wa-float { bottom: 84px; inset-block-end: 84px; }
+            .studio-cta-fixed { position: sticky; bottom: 0; background: var(--bg); padding-block: var(--s2); border-top: 1px solid var(--line); z-index: 6; }
+        }
+        @media (max-width: 380px) { .opts.two { grid-template-columns: 1fr; } }
+        @media (prefers-reduced-motion: reduce) { .lb-box { transition: none; } }
+    </style>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js" defer></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js" defer></script>
+    <script src="/assets/js/config.js" defer></script>
+    <script src="/assets/js/lightbox.js" defer></script>
+    <script src="/assets/js/orders.js" defer></script>
+    <script src="/assets/js/store.js" defer></script>
+</head>
+<body class="surface-dark">
+    <a class="skip-link" href="#main">تخطي للمحتوى</a>
+    <header id="site-header"></header>
+
+    <main id="main">
+        <div class="container studio" id="appBody">
+            <section class="studio-stage" aria-label="معاينة اللايت بوكس">
+                <div class="stage-head">
+                    <div><span class="eyebrow"><i class="fa-solid fa-lightbulb"></i> استوديو اللايت بوكس</span><h1 class="h2">اللايت بوكس بصورتك</h1></div>
+                </div>
+                <div class="lb-scene" id="scene">
+                    <label class="lb-night"><input type="checkbox" id="night"> <i class="fa-solid fa-moon"></i> بالليل</label>
+                    <div class="lb-caption" id="caption" aria-live="polite"></div>
+                    <div class="lb-box type-easy" id="box">
+                        <div class="lb-panel"></div>
+                        <div class="lb-print" id="print"><div class="lb-empty" id="empty"><span><i class="fa-regular fa-image"></i>ارفع صورتك<br>وهتظهر هنا</span></div></div>
+                        <div class="lb-bar top"></div><div class="lb-bar bottom"></div><div class="lb-bar left"></div><div class="lb-bar right"></div>
+                        <span class="lb-dim w" id="dimW">40 سم</span><span class="lb-dim h" id="dimH">60 سم</span>
+                    </div>
+                </div>
+                <div class="lb-under">
+                    <button class="btn btn-gold btn-sm" type="button" id="play"><i class="fa-solid fa-play"></i> شوف بيتفتح إزاي</button>
+                    <span class="lb-hint" id="dragHint" hidden><i class="fa-solid fa-hand-pointer"></i> اسحب الصورة تظبط مكانها</span>
+                </div>
+            </section>
+
+            <section aria-label="اختيارات اللايت بوكس">
+                <div class="panel">
+                    <div class="panel-section">
+                        <h2><i class="fa-solid fa-image"></i> ١. صورتك</h2>
+                        <div class="upload" id="upload">
+                            <p class="rule-note" id="upNote">ارفع التصميم أو الصورة اللي عايزها تتطبع. لازم تكون بجودة كويسة عشان الطباعة تطلع حلوة.</p>
+                            <label class="btn btn-gold" for="file"><i class="fa-solid fa-upload"></i> <span id="upBtnText">ارفع صورتك</span></label>
+                            <input type="file" id="file" accept="image/*" hidden>
+                        </div>
+                        <div id="upMsg" aria-live="assertive"></div>
+                    </div>
+                    <div class="panel-section">
+                        <h2><i class="fa-solid fa-border-all"></i> ٢. النوع</h2>
+                        <div class="opts two" id="types" role="radiogroup" aria-label="نوع اللايت بوكس"></div>
+                    </div>
+                    <div class="panel-section">
+                        <h2><i class="fa-solid fa-ruler-combined"></i> ٣. المقاس</h2>
+                        <div class="opts three" id="sizes" role="radiogroup" aria-label="المقاس"></div>
+                        <div class="opts two" id="orients" role="radiogroup" aria-label="الاتجاه"></div>
+                    </div>
+                    <div class="panel-section">
+                        <label class="toggle"><span>طباعة إضافية من نفس الصورة <small id="extraNote"></small></span><input type="checkbox" id="extra"></label>
+                    </div>
+                    <div class="panel-section">
+                        <h2><i class="fa-solid fa-list-check"></i> ملخص طلبك</h2>
+                        <div class="summary" id="summary"></div>
+                        <div class="st-price-box" id="priceBox" aria-live="polite"></div>
+                    </div>
+                </div>
+                <div class="studio-cta studio-cta-fixed" style="margin-top:16px">
+                    <div class="cta-row"><span class="cta-price" id="ctaPrice"></span><button class="btn btn-gold" type="button" id="openOrder"><i class="fa-solid fa-check"></i> اطلب اللايت بوكس ده</button></div>
+                </div>
+                <a class="btn btn-ghost btn-sm btn-block" id="studioWa" target="_blank" rel="noopener" href="#" style="margin-top:8px"><i class="fa-brands fa-whatsapp"></i> معندكش تصميم أو عندك سؤال؟ كلمنا واتساب</a>
+            </section>
+        </div>
+    </main>
+
+    <footer id="site-footer"></footer>
+
+    <div class="modal" id="orderModal" role="dialog" aria-modal="true" aria-labelledby="orderTitle">
+        <div class="modal-box" id="orderBox">
+            <div class="modal-head"><h2 class="h3" id="orderTitle">تأكيد بيانات الطلب</h2><button class="icon-btn" type="button" id="closeOrder" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button></div>
+            <div class="summary" id="modalSummary"></div>
+            <div class="st-price-box" id="modalPrice" aria-live="polite"></div>
+            <form id="orderForm" novalidate style="display:grid; gap:12px">
+                <div class="field"><label for="customerName">الاسم بالكامل</label><input id="customerName" autocomplete="name" required><span class="field-error">اكتب اسمك</span></div>
+                <div class="field"><label for="customerPhone">رقم الموبايل</label><input id="customerPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" dir="ltr" style="text-align:right" required><span class="field-error">اكتب رقم موبايل مصري صحيح</span></div>
+                <div class="field"><label for="customerGov">المحافظة</label><select id="customerGov" required></select><span class="field-error">اختار المحافظة</span></div>
+                <div class="field"><label for="customerAddress">العنوان بالتفصيل</label><input id="customerAddress" autocomplete="street-address" placeholder="المنطقة، الشارع، رقم العمارة" required><span class="field-error">اكتب العنوان</span></div>
+                <div class="field"><label for="orderQuantity">عدد القطع</label><input id="orderQuantity" type="number" inputmode="numeric" value="1" min="1" required><span class="field-error">العدد لازم يكون 1 أو أكتر</span></div>
+                <div class="field"><label for="orderNotes">ملاحظات <span class="muted">(اختياري)</span></label><input id="orderNotes" placeholder="مثلًا: هيتعلق على حيطة ولا بسلك من السقف"></div>
+                <div id="orderMsg" aria-live="assertive"></div>
+                <div id="upProgress" class="up-progress" hidden><span class="small" id="upProgressText">بنرفع صورتك…</span><div class="progress"><i id="upBar"></i></div></div>
+                <button class="btn btn-gold btn-block" type="submit" id="submitOrder">تأكيد وإرسال الطلب</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            FK.renderChrome('lightbox');
+            const $ = id => document.getElementById(id);
+            const L = window.FK_LIGHTBOX, O = window.FK_ORDERS;
+            const money = n => Number(n).toLocaleString('en-US') + ' ج.م';
+            const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+            const ORIENTS = [{ id: 'portrait', label: 'طولي' }, { id: 'landscape', label: 'عرضي' }];
+            const S = { type: 'easy', size: '40x60', orient: 'portrait', extra: false, file: null, imgW: 0, imgH: 0, previewUrl: '', px: 50, py: 50 };
+            const box = $('box'), print = $('print'), scene = $('scene');
+            $('studioWa').href = FK.waLink('السلام عليكم، عندي سؤال عن اللايت بوكس');
+            $('customerGov').innerHTML = FK.govOptions();
+
+            const fitOf = (size, orient) => S.file ? L.fit(S.imgW, S.imgH, size, orient || S.orient) : null;
+            const sizeOk = (size, orient) => !S.file || fitOf(size, orient).ok;
+            const orientHasSize = orient => L.SIZES.some(s => sizeOk(s.id, orient));
+
+            // ---------- الرسم على الحيطة ----------
+            function layout() {
+                const d = L.dims(S.size, S.orient);
+                const r = scene.getBoundingClientRect();
+                const scale = Math.min((r.width - 64) / 100, (r.height - 70) / 100); // 100 سم (أكبر ضلع) يملا الحيطة
+                const w = Math.round(d.w * scale), h = Math.round(d.h * scale);
+                box.style.width = w + 'px'; box.style.height = h + 'px';
+                const bar = S.type === 'easy' ? Math.max(7, Math.round(3 * scale)) : Math.max(3, Math.round(0.7 * scale));
+                box.style.setProperty('--bar', bar + 'px');
+                $('dimW').textContent = d.w + ' سم'; $('dimH').textContent = d.h + ' سم';
+            }
+            window.addEventListener('resize', layout);
+
+            // ---------- الاختيارات ----------
+            function renderOptions() {
+                $('types').innerHTML = L.TYPES.map(t => `
+                    <label class="opt"><input type="radio" name="type" value="${t.id}" ${S.type === t.id ? 'checked' : ''}>
+                        <b>${t.label} <span class="muted" dir="ltr" style="font-weight:600;font-size:.78rem">${t.en}</span></b>
+                        <small>${t.desc}</small>
+                        <span class="p">${money(t.prices[S.size])}</span></label>`).join('');
+                const t = L.typeById(S.type);
+                $('sizes').innerHTML = L.SIZES.map(s => {
+                    const ok = sizeOk(s.id);
+                    return `<label class="opt size${ok ? '' : ' locked'}" title="${ok ? '' : 'صورتك مش كفاية للمقاس ده'}"><input type="radio" name="size" value="${s.id}" ${S.size === s.id ? 'checked' : ''} ${ok ? '' : 'disabled'}>
+                        <b>${s.label}</b><span class="p">${ok ? money(t.prices[s.id]) : '<i class="fa-solid fa-lock"></i> صورتك مش كفاية'}</span></label>`;
+                }).join('');
+                $('orients').innerHTML = ORIENTS.map(o => {
+                    const ok = orientHasSize(o.id);
+                    return `<label class="opt size${ok ? '' : ' locked'}"><input type="radio" name="orient" value="${o.id}" ${S.orient === o.id ? 'checked' : ''} ${ok ? '' : 'disabled'}>
+                        <b><i class="fa-solid ${o.id === 'portrait' ? 'fa-mobile-screen' : 'fa-tv'}"></i> ${o.label}</b></label>`;
+                }).join('');
+                $('extraNote').textContent = `(+${money(L.extraPrintPrice(S.size))}) تبدّل بيها وقت ما تحب`;
+            }
+            document.addEventListener('change', e => {
+                const n = e.target.name;
+                if (n === 'type') { S.type = e.target.value; box.className = 'lb-box type-' + S.type; }
+                else if (n === 'size') S.size = e.target.value;
+                else if (n === 'orient') { S.orient = e.target.value; ensureFit(); }
+                else if (e.target.id === 'extra') S.extra = e.target.checked;
+                else if (e.target.id === 'night') { $('appBody').classList.toggle('night', e.target.checked); return; }
+                else return;
+                update();
+            });
+            // لو المقاس الحالي مش مناسب للصورة: نختار أقرب مقاس مناسب
+            function ensureFit() {
+                if (!S.file) return;
+                if (!orientHasSize(S.orient)) S.orient = S.orient === 'portrait' ? 'landscape' : 'portrait';
+                if (sizeOk(S.size)) return;
+                const ok = L.SIZES.filter(s => sizeOk(s.id));
+                if (ok.length) S.size = ok[ok.length - 1].id;
+            }
+
+            function summaryHTML() {
+                const t = L.typeById(S.type), d = L.dims(S.size, S.orient), f = fitOf(S.size);
+                return `<div>النوع: <b>${t.label}</b></div>
+                    <div>المقاس: <b><span dir="ltr">${d.w} × ${d.h}</span> سم</b> (${S.orient === 'portrait' ? 'طولي' : 'عرضي'})</div>
+                    <div>الطباعة: <b>${S.file ? `صورتك (${S.imgW}×${S.imgH}) — ${qLabel(f.pxPerCm)}` : 'لسه مرفعتش صورة'}</b></div>
+                    ${S.extra ? `<div>طباعة إضافية: <b>أيوه</b></div>` : ''}`;
+            }
+            function priceHTML(qty) {
+                const p = L.price({ type: S.type, size: S.size, qty, extra: S.extra });
+                return `<div class="st-price-new">${p.qty > 1 ? `${money(p.unit)} × ${p.qty} = ${money(p.total)}` : money(p.total)}</div>
+                    <div class="st-price-note">شامل الطباعة${p.extra ? ` + طباعة إضافية ${money(p.extra)}` : ''} · من غير الشحن</div>`;
+            }
+            const qLabel = px => ({ excellent: 'جودة ممتازة', good: 'جودة كويسة', weak: 'جودة ضعيفة' })[L.quality(px)];
+
+            function update() {
+                renderOptions(); layout();
+                $('summary').innerHTML = summaryHTML();
+                $('priceBox').innerHTML = priceHTML(1);
+                $('ctaPrice').textContent = money(L.price({ type: S.type, size: S.size, qty: 1, extra: S.extra }).total);
+                const btn = $('openOrder');
+                btn.innerHTML = S.file ? '<i class="fa-solid fa-check"></i> اطلب دلوقتي' : '<i class="fa-solid fa-upload"></i> ارفع صورتك الأول';
+                if (S.file) renderQuality();
+            }
+
+            // ---------- رفع الصورة وفحص الجودة ----------
+            async function decode(file) {
+                if (window.createImageBitmap) { try { return await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch (e) { } }
+                return await new Promise((res, rej) => { const url = URL.createObjectURL(file); const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('decode')); im.src = url; });
+            }
+            const dimsOf = img => ({ w: img.naturalWidth || img.width, h: img.naturalHeight || img.height });
+            function preview(img, w, h) {
+                const k = Math.min(1, 1400 / Math.max(w, h));
+                const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+                c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                return c.toDataURL('image/jpeg', 0.85);
+            }
+            function renderQuality() {
+                const f = fitOf(S.size);
+                $('upload').classList.add('has-img');
+                $('upNote').innerHTML = `<span class="up-row"><span class="up-thumb" style="background-image:url('${S.previewUrl}')"></span>
+                    <span><b dir="ltr">${S.imgW} × ${S.imgH}</b><br><span class="q ${L.quality(f.pxPerCm)}"><i class="fa-solid fa-circle-check"></i> ${qLabel(f.pxPerCm)} للمقاس ده</span></span></span>`;
+                $('upBtnText').textContent = 'غيّر الصورة';
+            }
+            function rejectHTML(w, h, reason) {
+                return `<div class="notice error"><i class="fa-solid fa-triangle-exclamation"></i><span><b>عفوًا، هذه الصورة لا تصلح للطباعة.</b><br>${reason || `صورتك ${w}×${h} بيكسل، وأقل مقاس (40×60) محتاج صورة ${L.fit(1, 1, '40x60', 'portrait').need.w}×${L.fit(1, 1, '40x60', 'portrait').need.h} على الأقل.`}
+                    <br>ابعت الصورة الأصلية بأعلى جودة، أو كلمنا واتساب نساعدك في التصميم.</span></div>`;
+            }
+            $('file').addEventListener('change', async function () {
+                const file = this.files && this.files[0]; this.value = '';
+                if (!file) return;
+                $('upMsg').innerHTML = '<p class="rule-note"><i class="fa-solid fa-spinner fa-spin"></i> بنفحص الصورة…</p>';
+                if (file.size > 60 * 1024 * 1024) { $('upMsg').innerHTML = rejectHTML(0, 0, 'الملف كبير أوي (أكتر من 60 ميجا).'); return; }
+                let img;
+                try { img = await decode(file); } catch (e) { $('upMsg').innerHTML = rejectHTML(0, 0, 'مش قادرين نفتح الملف ده. ابعته JPG أو PNG.'); return; }
+                const { w, h } = dimsOf(img);
+                if (!L.anySizeFits(w, h)) { $('upMsg').innerHTML = rejectHTML(w, h); $('upMsg').scrollIntoView({ behavior: 'smooth', block: 'center' }); FK.track('lightbox_image_rejected', { w, h }); return; }
+                S.file = file; S.imgW = w; S.imgH = h; S.px = 50; S.py = 50;
+                S.previewUrl = preview(img, w, h);
+                if (img.close) img.close();
+                S.orient = L.bestOrientation(w, h);
+                ensureFit();
+                print.style.backgroundImage = `url('${S.previewUrl}')`; print.style.backgroundPosition = '50% 50%';
+                $('empty').hidden = true; $('dragHint').hidden = false;
+                $('upMsg').innerHTML = '';
+                FK.track('lightbox_image_ok', { w, h });
+                update();
+            });
+
+            // سحب الصورة جوه البرواز عشان العميل يظبط الجزء اللي هيتطبع
+            let drag = null;
+            print.addEventListener('pointerdown', e => { if (!S.file || animating) return; drag = { x: e.clientX, y: e.clientY, px: S.px, py: S.py }; print.setPointerCapture(e.pointerId); });
+            print.addEventListener('pointermove', e => {
+                if (!drag) return;
+                const r = print.getBoundingClientRect(), imgRatio = S.imgW / S.imgH, boxRatio = r.width / r.height;
+                // المسافة اللي الصورة تقدر تتحرك فيها (الجزء الزيادة عن البرواز)
+                const overW = imgRatio > boxRatio ? r.height * imgRatio - r.width : 0;
+                const overH = imgRatio < boxRatio ? r.width / imgRatio - r.height : 0;
+                if (overW > 0) S.px = Math.max(0, Math.min(100, drag.px - (e.clientX - drag.x) / overW * 100));
+                if (overH > 0) S.py = Math.max(0, Math.min(100, drag.py - (e.clientY - drag.y) / overH * 100));
+                print.style.backgroundPosition = `${S.px}% ${S.py}%`;
+            });
+            ['pointerup', 'pointercancel'].forEach(ev => print.addEventListener(ev, () => { drag = null; }));
+
+            // ---------- حركة الفتح والقفل (زي الفيديو) ----------
+            let animating = false;
+            const wait = ms => new Promise(r => setTimeout(r, ms));
+            const say = t => { $('caption').textContent = t; $('caption').classList.toggle('show', !!t); };
+            const anim = (el, frames, ms) => el.animate(frames, { duration: ms, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'forwards' }).finished;
+            async function playEasy() {
+                const bars = { top: box.querySelector('.top'), bottom: box.querySelector('.bottom'), left: box.querySelector('.left'), right: box.querySelector('.right') };
+                say('١. افتح حروف البرواز');
+                await Promise.all([
+                    anim(bars.top, [{ transform: 'rotateX(0)' }, { transform: 'rotateX(155deg)' }], 700),
+                    anim(bars.bottom, [{ transform: 'rotateX(0)' }, { transform: 'rotateX(-155deg)' }], 700),
+                    anim(bars.left, [{ transform: 'rotateY(0)' }, { transform: 'rotateY(-155deg)' }], 700),
+                    anim(bars.right, [{ transform: 'rotateY(0)' }, { transform: 'rotateY(155deg)' }], 700)
+                ]);
+                await wait(300);
+                say('٢. طلّع الطباعة القديمة');
+                await anim(print, [{ transform: 'translateZ(1px) translateY(0)', clipPath: 'inset(0 0 0 0)' }, { transform: 'translateZ(1px) translateY(-100%)', clipPath: 'inset(100% 0 0 0)' }], 900);
+                say('اللوحة منوّرة وجاهزة');
+                await wait(800);
+                say('٣. حط طباعتك الجديدة');
+                await anim(print, [{ transform: 'translateZ(1px) translateY(-100%)', clipPath: 'inset(100% 0 0 0)' }, { transform: 'translateZ(1px) translateY(0)', clipPath: 'inset(0 0 0 0)' }], 900);
+                await wait(200);
+                say('٤. اقفل الحروف — خلاص!');
+                await Promise.all(Object.values(bars).map(b => anim(b, [{ transform: getComputedStyle(b).transform }, { transform: 'none' }], 650)));
+                await wait(900);
+                Object.values(bars).forEach(b => b.getAnimations().forEach(a => a.cancel()));
+            }
+            async function playMagnetic() {
+                const T = (rx, y, z) => `translateZ(${1 + z}px) translateY(${y}%) rotateX(${rx}deg)`;
+                say('١. اسحب الطباعة من طرفها');
+                await anim(print, [{ transform: T(0, 0, 0) }, { transform: T(42, 0, 0) }], 900);
+                await anim(print, [{ transform: T(42, 0, 0), opacity: 1 }, { transform: T(60, 18, 60), opacity: 0 }], 700);
+                say('٢. اللوحة فاضية ومنوّرة');
+                await wait(900);
+                say('٣. قرّبها والمغناطيس يمسكها');
+                await anim(print, [{ transform: T(60, 18, 60), opacity: 0 }, { transform: T(30, 0, 0), opacity: 1 }], 800);
+                await anim(print, [{ transform: T(30, 0, 0) }, { transform: T(0, 0, 0) }], 450);
+                say('خلاص! من غير ما تفك أي حاجة');
+                await wait(1200);
+            }
+            $('play').addEventListener('click', async () => {
+                if (animating) return; animating = true; $('play').disabled = true;
+                FK.track('lightbox_play', { type: S.type });
+                try { await (S.type === 'easy' ? playEasy() : playMagnetic()); } catch (e) { }
+                print.getAnimations().forEach(a => a.cancel());
+                say(''); animating = false; $('play').disabled = false;
+            });
+
+            // ---------- الطلب ----------
+            const modal = $('orderModal');
+            const updateModalPrice = () => { $('modalPrice').innerHTML = priceHTML($('orderQuantity').value); };
+            $('orderQuantity').addEventListener('input', updateModalPrice);
+            $('openOrder').onclick = () => {
+                if (!S.file) { $('file').click(); return; }
+                $('modalSummary').innerHTML = summaryHTML(); updateModalPrice(); modal.classList.add('is-open'); $('customerName').focus();
+                FK.track('begin_checkout', { item_id: 'lightbox-' + S.type });
+            };
+            const closeModal = () => { modal.classList.remove('is-open'); $('openOrder').focus(); };
+            $('closeOrder').onclick = closeModal;
+            modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+            document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('is-open')) closeModal(); });
+
+            // ملف الطباعة: الجزء اللي العميل اختاره، بحد أقصى 40 بيكسل للسنتي
+            async function makeFiles() {
+                const f = fitOf(S.size), out = L.printSize(S.imgW, S.imgH, S.size, S.orient);
+                const sx = (S.imgW - f.cropW) * S.px / 100, sy = (S.imgH - f.cropH) * S.py / 100;
+                const img = await decode(S.file);
+                const draw = (w, h, q) => {
+                    const c = document.createElement('canvas'); c.width = w; c.height = h;
+                    const ctx = c.getContext('2d'); ctx.imageSmoothingQuality = 'high';
+                    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+                    ctx.drawImage(img, sx, sy, f.cropW, f.cropH, 0, 0, w, h);
+                    return c.toDataURL('image/jpeg', q);
+                };
+                const full = draw(out.w, out.h, 0.92);
+                const k = 320 / Math.max(out.w, out.h);
+                const thumb = draw(Math.round(out.w * k), Math.round(out.h * k), 0.8);
+                if (img.close) img.close();
+                return { full, thumb, w: out.w, h: out.h };
+            }
+            const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
+            async function uploadPrint(key, ref, file) {
+                const parts = L.chunk(file.full.split(',')[1], 900000);
+                if (parts.length > 24) throw new Error('too big');
+                const node = FK.db().ref('printFiles/' + key);
+                await withTimeout(node.child('meta').set({ orderRef: ref, chunks: parts.length, mime: 'image/jpeg', w: file.w, h: file.h, at: Date.now() }), 20000);
+                for (let i = 0; i < parts.length; i++) {
+                    await withTimeout(node.child('c/' + i).set(parts[i]), 90000);
+                    $('upBar').style.width = Math.round((i + 1) / parts.length * 100) + '%';
+                }
+                return parts.length;
+            }
+            function dataUrlToFile(dataUrl, name) {
+                const bin = atob(dataUrl.split(',')[1]), arr = new Uint8Array(bin.length);
+                for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+                return new File([arr], name, { type: 'image/jpeg' });
+            }
+
+            $('orderForm').addEventListener('submit', async function (e) {
+                e.preventDefault();
+                const v = id => $(id).value.trim();
+                const checks = [['customerName', !!v('customerName')], ['customerPhone', FK.isValidPhone(v('customerPhone'))], ['customerGov', !!v('customerGov')], ['customerAddress', v('customerAddress').length >= 5], ['orderQuantity', parseInt(v('orderQuantity')) >= 1]];
+                let first = null;
+                checks.forEach(([id, ok]) => { $(id).closest('.field').classList.toggle('has-error', !ok); if (!ok && !first) first = id; });
+                if (first) { $(first).focus(); return; }
+
+                const btn = $('submitOrder'); btn.classList.add('is-loading'); $('orderMsg').innerHTML = '';
+                const t = L.typeById(S.type), d = L.dims(S.size, S.orient), ref = FK.makeRef();
+                const p = L.price({ type: S.type, size: S.size, qty: v('orderQuantity'), extra: S.extra });
+                const orientLabel = S.orient === 'portrait' ? 'طولي' : 'عرضي';
+                let files = null, chunks = 0, printOk = false, key;
+                try {
+                    key = FK.db().ref('orders').push().key;
+                    files = await makeFiles();
+                    $('upProgress').hidden = false; $('upProgressText').textContent = 'بنرفع صورتك للطباعة…';
+                    chunks = await uploadPrint(key, ref, files);
+                    printOk = true;
+                } catch (err) { printOk = false; }
+                $('upProgressText').textContent = 'بنسجل الطلب…';
+
+                const item = {
+                    id: 'lightbox-' + S.type, name: `لايت بوكس ${t.label} ${d.w}×${d.h} سم`, image: files ? files.thumb : '', qty: p.qty,
+                    option: `${t.label} — ${d.w}×${d.h} — ${orientLabel}`,
+                    note: [
+                        `${t.label} (${t.en}) — ${d.w}×${d.h} سم ${orientLabel} — شامل أول طباعة`,
+                        S.extra ? `+ طباعة إضافية من نفس الصورة (${money(p.extra)} للقطعة)` : '',
+                        printOk ? `ملف الطباعة اتبعت مع الطلب (${files.w}×${files.h} بيكسل)` : '⚠ ملف الطباعة ماوصلش — اطلبه من العميل على واتساب',
+                        `صورة العميل الأصلية ${S.imgW}×${S.imgH}`
+                    ].filter(Boolean).join(' — '),
+                    isLink: false, priceText: String(p.total), finalPrice: p.total
+                };
+                const orderData = {
+                    orderRef: ref,
+                    customerName: v('customerName'), customerPhone: FK.normalizePhone(v('customerPhone')),
+                    governorate: v('customerGov'), address: `${v('customerGov')} — ${v('customerAddress')}`,
+                    cartItems: [item], note: v('orderNotes') || 'لا توجد تفاصيل إضافية',
+                    totalPrice: p.total, subTotal: p.total, shippingFee: null, quantity: p.qty,
+                    lightbox: { type: S.type, size: S.size, orient: S.orient, extraPrint: S.extra, imageW: S.imgW, imageH: S.imgH },
+                    printFile: printOk ? { key, chunks, w: files.w, h: files.h, name: `${ref}-${t.en.replace(' ', '')}-${d.w}x${d.h}.jpg` } : null,
+                    timestamp: Date.now(), orderState: 'active', source: 'web-v2-lightbox'
+                };
+                FK.submitOrder({
+                    key, data: orderData,
+                    tracking: { type: 'cart', items: [{ name: item.name, qty: p.qty }], total: p.total, estimate: false, shippingFee: null, governorate: v('customerGov') }
+                }).then(() => {
+                    FK.track('purchase_request', { item_id: 'lightbox-' + S.type, value: p.total });
+                    const waText = `السلام عليكم، عملت طلب لايت بوكس من الموقع ورقمه ${ref}` + (printOk ? '' : '\nوهبعتلكم صورة الطباعة هنا');
+                    const shareFile = !printOk && files ? dataUrlToFile(files.full, `${ref}.jpg`) : null;
+                    const canShare = shareFile && navigator.canShare && navigator.canShare({ files: [shareFile] });
+                    $('orderBox').innerHTML = `
+                        <div class="success-box">
+                            <div class="check"><i class="fa-solid fa-check"></i></div>
+                            <h2 class="h3">طلبك اتسجل بنجاح</h2>
+                            <p class="muted">رقم طلبك</p>
+                            <div class="ref">${esc(ref)}</div>
+                            <p class="small"><b>${p.qty > 1 ? `${money(p.unit)} × ${p.qty} = ${money(p.total)}` : money(p.total)}</b> <span class="muted">(من غير الشحن)</span></p>
+                            ${printOk ? '<p class="muted small">صورتك وصلتنا مع الطلب. هنكلمك قريب لتأكيد الطلب ومصاريف الشحن.</p>'
+                                : `<div class="notice"><i class="fa-solid fa-circle-info"></i><span>صورتك ماوصلتش مع الطلب بسبب النت. ابعتها لنا على واتساب عشان نبدأ الطباعة.</span></div>
+                                   ${canShare ? '<button class="btn btn-wa btn-block" type="button" id="shareImg"><i class="fa-brands fa-whatsapp"></i> ابعت الصورة</button>' : ''}`}
+                            <a class="btn btn-gold btn-block" href="/track?ref=${encodeURIComponent(ref)}"><i class="fa-solid fa-location-crosshairs"></i> تابع طلبك</a>
+                            <a class="btn btn-wa btn-block" target="_blank" rel="noopener" href="${FK.waLink(waText)}"><i class="fa-brands fa-whatsapp"></i> ابعت رقم الطلب على واتساب${printOk ? ' (اختياري)' : ''}</a>
+                            <button class="btn btn-ghost btn-sm" type="button" onclick="location.reload()">لايت بوكس جديد</button>
+                        </div>`;
+                    if (canShare) $('shareImg').onclick = () => navigator.share({ files: [shareFile], text: waText }).catch(() => { });
+                }).catch(() => {
+                    btn.classList.remove('is-loading'); $('upProgress').hidden = true;
+                    $('orderMsg').innerHTML = '<div class="notice error"><i class="fa-solid fa-triangle-exclamation"></i><span>الطلب ماتسجلش بسبب مشكلة في الاتصال. جرّب تاني أو كلمنا واتساب.</span></div>';
+                });
+            });
+
+            update();
+        });
+    </script>
+</body>
+</html>
