@@ -204,7 +204,7 @@
                 <div class="studio-cta studio-cta-fixed" style="margin-top:16px">
                     <div class="cta-row"><span class="cta-price" id="ctaPrice"></span><button class="btn btn-gold" type="button" id="openOrder"><i class="fa-solid fa-check"></i> اطلب اللايت بوكس ده</button></div>
                 </div>
-                <a class="btn btn-ghost btn-sm btn-block" id="studioWa" target="_blank" rel="noopener" href="#" style="margin-top:8px"><i class="fa-brands fa-whatsapp"></i> معندكش تصميم أو عندك سؤال؟ كلمنا واتساب</a>
+                <a class="btn btn-ghost btn-sm btn-block" id="studioWa" target="_blank" rel="noopener" href="https://wa.me/201094324500?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%B9%D9%86%D8%AF%D9%8A%20%D8%B3%D8%A4%D8%A7%D9%84%20%D8%B9%D9%86%20%D8%A7%D9%84%D9%84%D8%A7%D9%8A%D8%AA%20%D8%A8%D9%88%D9%83%D8%B3" style="margin-top:8px"><i class="fa-brands fa-whatsapp"></i> معندكش تصميم أو عندك سؤال؟ كلمنا واتساب</a>
             </section>
         </div>
     </main>
@@ -240,7 +240,6 @@
             const ORIENTS = [{ id: 'portrait', label: 'طولي' }, { id: 'landscape', label: 'عرضي' }];
             const S = { type: 'easy', size: '40x60', orient: 'portrait', extra: false, file: null, imgW: 0, imgH: 0, previewUrl: '', px: 50, py: 50 };
             const box = $('box'), print = $('print'), scene = $('scene');
-            $('studioWa').href = FK.waLink('السلام عليكم، عندي سؤال عن اللايت بوكس');
             $('customerGov').innerHTML = FK.govOptions();
 
             const fitOf = (size, orient) => S.file ? L.fit(S.imgW, S.imgH, size, orient || S.orient) : null;
@@ -316,11 +315,24 @@
             }
             const qLabel = px => ({ excellent: 'جودة ممتازة', good: 'جودة كويسة', weak: 'جودة ضعيفة' })[L.quality(px)];
 
+            // رسالة الواتساب فيها اختيارات العميل الحالية والسعر
+            function waText() {
+                const t = L.typeById(S.type), d = L.dims(S.size, S.orient), p = L.price({ type: S.type, size: S.size, qty: 1, extra: S.extra });
+                return ['السلام عليكم، عندي سؤال عن اللايت بوكس:',
+                    `النوع: ${t.label} (${t.en})`,
+                    `المقاس: ${d.w} × ${d.h} سم (${S.orient === 'portrait' ? 'طولي' : 'عرضي'})`,
+                    `الطباعة: ${S.file ? 'رفعت صورتي على الموقع' : 'لسه معنديش تصميم'}${S.extra ? ' + طباعة إضافية' : ''}`,
+                    `السعر المعروض: ${money(p.total)} (من غير الشحن)`].join('\n');
+            }
+            const refreshWa = () => { try { $('studioWa').href = FK.waLink(waText()); } catch (e) { } };
+            $('studioWa').addEventListener('click', refreshWa);
+
             function update() {
                 renderOptions(); layout();
                 $('summary').innerHTML = summaryHTML();
                 $('priceBox').innerHTML = priceHTML(1);
                 $('ctaPrice').textContent = money(L.price({ type: S.type, size: S.size, qty: 1, extra: S.extra }).total);
+                refreshWa();
                 const btn = $('openOrder');
                 btn.innerHTML = S.file ? '<i class="fa-solid fa-check"></i> اطلب دلوقتي' : '<i class="fa-solid fa-upload"></i> ارفع صورتك الأول';
                 if (S.file) renderQuality();

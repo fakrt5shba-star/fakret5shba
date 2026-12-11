@@ -267,7 +267,7 @@
                 </div>
                 <div class="studio-cta studio-cta-fixed" style="margin-top:16px">
                     <button class="btn btn-gold btn-block" type="button" id="openOrder"><i class="fa-solid fa-check"></i> اطلب اللوحة دي</button>
-                    <a class="btn btn-ghost btn-sm" id="studioWa" target="_blank" rel="noopener" href="#"><i class="fa-brands fa-whatsapp"></i> عندك سؤال؟ كلمنا واتساب</a>
+                    <a class="btn btn-ghost btn-sm" id="studioWa" target="_blank" rel="noopener" href="https://wa.me/201094324500?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%B9%D9%86%D8%AF%D9%8A%20%D8%B3%D8%A4%D8%A7%D9%84%20%D8%B9%D9%86%20%D9%84%D9%88%D8%AD%D8%A9%20Open%20%2F%20Closed"><i class="fa-brands fa-whatsapp"></i> عندك سؤال؟ كلمنا واتساب</a>
                 </div>
             </section>
         </div>
@@ -302,7 +302,6 @@
             const ST = window.FK_STUDIO, O = window.FK_ORDERS;
             const DEFAULTS = { wordRight: 'مفتوح', wordLeft: 'OPEN', doorAction: 'PULL', customLine1: '', customLine2: '' };
             const DEFAULT_PICKS = { baseColor: 'white', baseTextColor: 'black', doorColor: 'white', doorTextColor: 'black', lightColor: 'warm' };
-            $('studioWa').href = FK.waLink('السلام عليكم، عندي سؤال عن لوحة Open / Closed');
             $('customerGov').innerHTML = FK.govOptions();
 
             // قوايم الكلمات من studio.js (عربي، إنجليزي، روسي، إيطالي)
@@ -433,7 +432,18 @@
                     (p.customPending ? `<div class="st-price-note">+ سعر الكلام المخصص على الباب هنبلغك بيه بعد الأوردر</div>` : '') +
                     `<div class="st-price-note">الشحن بيتحدد لما نأكد الأوردر</div>`;
             }
-            function updateSummary() { $('summary').innerHTML = summaryHTML(); $('priceBox').innerHTML = priceHTML(1); }
+            // رسالة الواتساب فيها التصميم الحالي والسعر، عشان نرد على العميل من غير ما يكتب كل حاجة تاني
+            function waText() {
+                const p = ST.price({ qty: 1, custom: isCustomDoor(), lit: isLit() });
+                return ['السلام عليكم، عندي سؤال عن لوحة Open / Closed اللي صممتها على الموقع:',
+                    `القاعدة: ${$('wordRight').value} / ${$('wordLeft').value} (${colorLabel('baseColor')} وكلامها ${colorLabel('baseTextColor')})`,
+                    `الباب: ${doorWord() || 'بدون كلام'} (${colorLabel('doorColor')} وكلامه ${colorLabel('doorTextColor')})`,
+                    `الإضاءة: ${isLit() ? 'مضيئة — ' + ST.lightById(pick('lightColor')).label : 'من غير إضاءة'}`,
+                    `السعر المعروض: ${O.money(p.unit)} للقطعة${p.customPending ? ' + سعر الكلام المخصص' : ''} (من غير الشحن)`].join('\n');
+            }
+            const refreshWa = () => { try { $('studioWa').href = FK.waLink(waText()); } catch (e) { } };
+            function updateSummary() { $('summary').innerHTML = summaryHTML(); $('priceBox').innerHTML = priceHTML(1); refreshWa(); }
+            $('studioWa').addEventListener('click', refreshWa);
 
             ['wordRight', 'wordLeft'].forEach(id => $(id).addEventListener('change', updateTexts));
             $('doorAction').addEventListener('change', updateDoor);
