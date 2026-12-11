@@ -94,7 +94,34 @@
     ];
     G.CATEGORIES = ["حمام", "طوارئ وأمان", "مكاتب", "ضيافة", "عيادات", "أرقام"];
 
+    // مقاس حر: السعر بيتحسب من المساحة بالسنتي، وبيتغير مع كل سنتي. بين نقط الجدول فوق بنحسب خط مستقيم،
+    // وتحت الأصغر بـ1.5 ج للسنتي المربع (بحد أدنى 100)، وفوق الأكبر بـ0.5 ج للسنتي المربع.
+    G.CUSTOM = { min: 5, maxLong: 240, maxShort: 120 };
+    G.priceForArea = (w, h) => {
+        const a = w * h, pts = G.SIZES.map(s => [s.w * s.h, s.price]).sort((x, y) => x[0] - y[0]);
+        let p;
+        if (a <= pts[0][0]) p = Math.max(100, a * (pts[0][1] / pts[0][0]));
+        else if (a >= pts[pts.length - 1][0]) p = a * (pts[pts.length - 1][1] / pts[pts.length - 1][0]);
+        else {
+            let i = 1; while (pts[i][0] < a) i++;
+            const [a0, p0] = pts[i - 1], [a1, p1] = pts[i];
+            p = p0 + (p1 - p0) * (a - a0) / (a1 - a0);
+        }
+        return Math.round(p / 5) * 5;
+    };
+    G.customOk = (w, h) => {
+        w = Number(w); h = Number(h);
+        if (!(w >= G.CUSTOM.min && h >= G.CUSTOM.min)) return false;
+        return Math.max(w, h) <= G.CUSTOM.maxLong && Math.min(w, h) <= G.CUSTOM.maxShort;
+    };
     G.sizeById = id => G.SIZES.find(s => s.id === id) || G.SIZES[0];
+    // مقاس السطر: جاهز من الجدول أو حر (size === 'custom' مع cw/ch بالسنتي)
+    G.lineSize = ln => {
+        if (ln.size !== 'custom') return G.sizeById(ln.size);
+        const w = Math.round(Number(ln.cw) * 10) / 10 || G.CUSTOM.min, h = Math.round(Number(ln.ch) * 10) / 10 || G.CUSTOM.min;
+        const same = (G.SIZES.find(s => (s.w === w && s.h === h) || (s.w === h && s.h === w)) || {}).id;
+        return { id: 'custom', w, h, price: G.customOk(w, h) ? G.priceForArea(w, h) : 0, custom: true, presetId: same };
+    };
     G.materialById = id => G.MATERIALS.find(m => m.id === id) || G.MATERIALS[2];
     G.nailById = id => G.NAILS.find(n => n.id === id) || G.NAILS[0];
     G.templateById = id => G.TEMPLATES.find(t => t.id === id) || null;
@@ -108,7 +135,7 @@
 
     // سعر سطر واحد (قطعة × عدد). الدبل فيس من غير زيادة، والتخريم = 4 مسامير.
     G.lineUnit = ln => {
-        const base = G.sizeById(ln.size).price;
+        const base = G.lineSize(ln).price;
         const nails = ln.mount === 'nails' ? G.NAIL_COUNT * G.nailById(ln.nail).unit : 0;
         return { base, nails, unit: base + nails };
     };
@@ -120,7 +147,7 @@
     G.cartTotal = lines => {
         const rows = lines.map(G.lineTotal);
         const subTotal = rows.reduce((s, r) => s + r.total, 0);
-        const promoQty = lines.reduce((n, l, i) => n + (l.size === G.PROMO.size ? rows[i].qty : 0), 0);
+        const promoQty = lines.reduce((n, l, i) => n + (G.lineSize(l).presetId === G.PROMO.size || l.size === G.PROMO.size ? rows[i].qty : 0), 0);
         const freeCount = Math.floor(promoQty / G.PROMO.every);
         const discount = freeCount * G.sizeById(G.PROMO.size).price;
         const toNext = G.PROMO.every - 1 - (promoQty % G.PROMO.every);   // كام قطعة كمان بسعر كامل قبل القطعة الهدية
