@@ -327,7 +327,7 @@
             <form data-form="deposit" style="display:grid; gap:8px">
                 <div class="grid2">
                     <div class="field"><label>المبلغ اللي وصل</label><input class="input" name="amount" inputmode="decimal" required value="${esc(due)}"></div>
-                    <div class="field"><label>وصل على</label><select class="input" name="method">${(methods.length ? methods : [{ label: 'فودافون كاش' }, { label: 'إنستاباي' }]).map(mm => `<option>${esc(mm.label)}</option>`).join('')}</select></div>
+                    <div class="field"><label>وصل على</label><select class="input" name="method">${[...new Set(methods.map(mm => mm.label).concat(['فودافون كاش', 'إنستاباي']))].map(l => `<option>${esc(l)}</option>`).join('')}</select></div>
                 </div>
                 <div class="field"><label>من رقم / اسم اللي حوّل</label><input class="input" name="from" inputmode="tel" placeholder="الرقم اللي ظاهر عندك في التحويل" required></div>
                 <label class="check"><input type="checkbox" name="seen" required> شفت الفلوس دي بنفسي في تطبيق المحفظة أو البنك بتاعي، والمبلغ والرقم مطابقين (مش من صورة العميل)</label>
