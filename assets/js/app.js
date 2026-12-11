@@ -136,9 +136,27 @@
     $('#soundHint').addEventListener('click', () => { audioCtx(); setTimeout(() => { chime(); updateSoundHint(); }, 150); });
     $('#logout').addEventListener('click',() => { if (confirm('تخرج من الحساب؟')) auth.signOut().then(() => location.reload()); });
 
-    setTimeout(() => { if (!$('#boot').hidden) show('#login'); }, 9000);
+    // الشباب بيدخلوا بلينك من صاحب الشغل (?join=...) من غير اسم مستخدم ولا باسورد
+    const JOIN = (new URLSearchParams(location.search).get('join') || '').trim();
+    let joining = /^[A-Za-z0-9]{24}$/.test(JOIN);
+    if (joining) (async () => {
+        try {
+            const r = await fetch('/api/team', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'join', code: JOIN }) });
+            const j = await r.json().catch(() => ({}));
+            if (!r.ok || !j.token) { const e = new Error('join'); e.code = j.error || String(r.status); throw e; }
+            if (auth.currentUser) await auth.signOut();
+            await auth.signInWithCustomToken(j.token);
+            setTimeout(() => toast(`أهلًا ${j.name || ''} 👋 دخلت، ومش هتحتاج تدخل تاني`, 4500), 800);
+        } catch (e) {
+            show('#login');
+            $('#lMsg').textContent = e.code === 'expired' ? 'اللينك ده خلص أو اتستخدم قبل كده. اطلب لينك جديد من صاحب الشغل.' : e.code === 'inactive' ? 'حسابك مقفول. كلم صاحب الشغل.' : 'الدخول باللينك مانفعش. اتأكد من النت وافتح اللينك تاني.';
+            $('#lMsg').hidden = false;
+        } finally { joining = false; try { history.replaceState(null, '', '/m'); } catch (e) { } }
+    })();
+    setTimeout(() => { if (!$('#boot').hidden && !joining) show('#login'); }, 9000);
     auth.onAuthStateChanged(async user => {
         if (!user) {
+            if (joining) return;
             show('#login');
             AC.canPersist().then(ok => { if (!ok) { $('#persistWarn').textContent = AC.MESSAGE; $('#persistWarn').hidden = false; } });
             return;
@@ -151,7 +169,7 @@
         }
         S.role = role.role; S.me = role.me;
         S.tab = isOwner() ? 'dash' : 'work';
-        S.filter = isOwner() ? 'waiting' : 'active';
+        S.filter = isOwner() ? 'waiting' : 'mine';
         $('#who').textContent = S.me.name;
         show('#main'); renderTabs(); render(); startListeners();
         if (AL.sound) audioCtx(); updateSoundHint(); keepAwake();
@@ -221,7 +239,7 @@
     }
     $('#tabs').addEventListener('click', e => {
         const b = e.target.closest('[data-tab]'); if (!b) return;
-        S.tab = b.dataset.tab; S.filter = S.tab === 'orders' ? 'waiting' : 'active'; S.q = '';
+        S.tab = b.dataset.tab; S.filter = S.tab === 'orders' ? 'waiting' : S.tab === 'work' ? 'mine' : 'active'; S.q = '';
         renderTabs(); render(); window.scrollTo(0, 0);
     });
 
@@ -328,10 +346,36 @@
         </div>`;
     }
 
+    async function teamApi(body) {
+        const token = auth.currentUser ? await auth.currentUser.getIdToken() : '';
+        const r = await fetch('/api/team', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify(body) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok || !j.ok) { const e = new Error('team'); e.code = j.error || ('http-' + r.status); throw e; }
+        return j;
+    }
+
+    // ---------- صور الطلب ----------
+    const imgOk = v => O.imgOk ? O.imgOk(v) : typeof v === 'string' && /^(https:|data:image\/)/.test(v);
+    const imagesOf = (items, photo) => [photo, ...(items || []).map(i => i && i.image)].filter(imgOk).slice(0, 8);
+    const thumb = src => src ? `<span class="thumb"><img src="${esc(src)}" alt="" loading="lazy"></span>` : '<span class="thumb none">🖼</span>';
+    const gallery = (imgs, title) => imgs.length ? `<div class="box"><h3>${title || 'شكل القطعة'}</h3><div class="gallery">${imgs.map(src => `<a href="${esc(src)}" target="_blank" rel="noopener" data-img><img src="${esc(src)}" alt="صورة القطعة المطلوبة"></a>`).join('')}</div></div>` : '';
+    async function photoFromFile(file) {
+        const url = URL.createObjectURL(file);
+        try {
+            const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+            const k = Math.min(1, 1100 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+            c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+            const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+            let q = .82, out = c.toDataURL('image/jpeg', q);
+            while (out.length > 250000 && q > .4) { q -= .1; out = c.toDataURL('image/jpeg', q); }
+            return out;
+        } finally { URL.revokeObjectURL(url); }
+    }
+
     // ---------- الورشة (الشباب) ----------
     const WORK_FILTERS = [
-        { id: 'active', label: 'شغال', st: ['deposit_paid', 'in_production', 'ready'] },
-        { id: 'mine', label: 'معايا', st: ['deposit_paid', 'in_production', 'ready'], mine: true },
+        { id: 'mine', label: 'شغلي', st: ['deposit_paid', 'in_production', 'ready'], mine: true },
+        { id: 'active', label: 'كل الورشة', st: ['deposit_paid', 'in_production', 'ready'] },
         { id: 'shipped', label: 'اتشحن', st: ['shipped'] }
     ];
     function workView() {
@@ -342,18 +386,22 @@
         }).join('');
         const f = WORK_FILTERS.find(x => x.id === S.filter) || WORK_FILTERS[0];
         const list = all.filter(([, w]) => f.st.includes(w.status) && (!f.mine || w.assignee === S.uid) && matchesQ({ orderRef: w.ref, name: w.name, phone: w.phone, governorate: w.governorate }));
-        return `${installCard()}<div class="chips">${chips}</div>
-            <input class="input" id="q" type="search" placeholder="دوّر بالاسم أو رقم الطلب" autocomplete="off">
-            ${S.loaded ? (list.length ? list.map(([id, w]) => workCard(id, w)).join('') : '<div class="empty">مفيش شغل هنا</div>') : '<div class="empty">جاري التحميل…</div>'}`;
+        const mineN = all.filter(([, w]) => ['deposit_paid', 'in_production', 'ready'].includes(w.status) && w.assignee === S.uid).length;
+        const myTasks = entries(S.tasks).filter(([, t]) => t.assignee === S.uid && t.status !== 'done').length;
+        const hello = isOwner() ? '' : `<div class="hello"><b>أهلًا ${esc(S.me.name)} 👋</b><span>معاك ${mineN} ${mineN === 1 ? 'شغلانة' : 'شغلانات'} و${myTasks} ${myTasks === 1 ? 'مهمة' : 'مهام'}</span></div>`;
+        const emptyMine = S.filter === 'mine' && !list.length ? '<div class="note small">مفيش شغل متسجل باسمك دلوقتي. شوف «كل الورشة»، أو استنى صاحب الشغل يوزّع.</div>' : '';
+        return `${installCard()}${hello}<div class="chips">${chips}</div>
+            <input class="input" id="q" type="search" placeholder="دوّر بالاسم أو رقم الطلب" autocomplete="off">${emptyMine}
+            ${S.loaded ? (list.length ? list.map(([id, w]) => workCard(id, w)).join('') : (emptyMine ? '' : '<div class="empty">مفيش شغل هنا</div>')) : '<div class="empty">جاري التحميل…</div>'}`;
     }
     function workCard(id, w) {
         const items = (w.items || []).map(i => esc(i.name) + (i.qty > 1 ? ` × ${i.qty}` : '')).join('، ');
-        return `<div class="card" data-open-work="${esc(id)}">
+        return `<div class="card with-thumb" data-open-work="${esc(id)}">${thumb(imagesOf(w.items, w.photo)[0])}<div class="grow">
             <div class="row"><span class="ref">${esc(w.ref || '—')}</span><span class="muted small grow">${esc(ago(w.activatedAt))}</span>${statusPill(w.status)}</div>
             <div class="name">${esc(w.name)}${w.vip ? ' ⚡ مستعجل' : ''}</div>
             <div class="small">${items}</div>
             <div class="muted small">${esc(w.governorate)}${w.assigneeName ? ` · مع ${esc(w.assigneeName)}` : ''}</div>
-        </div>`;
+        </div></div>`;
     }
 
     // ---------- شاشة الطلب ----------
@@ -384,6 +432,8 @@
         else if (o.kind === 'help') html = helpHTML();
         else if (o.kind === 'install') html = installHTML();
         else if (o.kind === 'member-done') html = memberDoneHTML(o);
+        else if (o.kind === 'member-link') html = memberLinkHTML(o);
+        else if (o.kind === 'team-setup') html = teamSetupHTML();
         $('#sheet').innerHTML = html || '<div class="center"><div>الطلب ده مش موجود<br><button class="btn" data-act="close">رجوع</button></div></div>';
     }
     const sheetTop = title => `<header class="top"><button class="x" type="button" data-act="close" aria-label="رجوع">→</button><h1>${title}</h1><span></span></header>`;
@@ -410,7 +460,9 @@
         const members = entries(S.team).filter(([, t]) => t.active);
         const tasks = entries(S.tasks).filter(([, t]) => t.orderId === id);
         const before = O.statusIndex(st) < O.statusIndex('deposit_paid') && st !== 'canceled';
-        return `${sheetTop(esc(sh.ref || 'طلب'))}<div class="view">
+        const imgs = imagesOf(sh.items, w && w.photo);
+        const photoBox = w ? `<div class="box"><h3>صورة للشباب في الورشة</h3><div class="muted small">لو العميل بعتلك التصميم أو صورة على واتساب، ارفعها هنا والشباب هيشوفوها في الطلب.</div><label class="btn btn-sm">📷 ${w.photo ? 'غيّر الصورة' : 'ارفع صورة'}<input type="file" accept="image/*" id="workPhoto" hidden></label>${w.photo ? '<button class="btn btn-sm btn-red" type="button" data-act="photo-del">امسح الصورة</button>' : ''}</div>` : '';
+        return `${sheetTop(esc(sh.ref || 'طلب'))}<div class="view">${gallery(imgs)}${photoBox}
             <div class="row">${statusPill(st)}<span class="muted small">${esc(sh.typeLabel)} · ${esc(fmtDate(sh.at))}</span></div>
             ${customerBox(sh, sh.phone)}
             ${itemsBox(sh)}
@@ -475,7 +527,8 @@
         const steps = [['in_production', 'في التنفيذ'], ['ready', 'جاهز'], ['shipped', 'اتشحن']];
         return `${sheetTop(esc(w.ref || 'طلب'))}<div class="view">
             <div class="row">${statusPill(w.status)}<span class="muted small">${w.assigneeName ? `مع ${esc(w.assigneeName)} · ` : ''}${esc(fmtDate(w.activatedAt))}</span></div>
-            <div class="box"><h3>الحالة</h3><div class="steps">${steps.map(([s, l]) => `<button class="btn btn-sm ${w.status === s ? 'on' : ''}" type="button" data-act="work-status" data-status="${s}">${l}</button>`).join('')}</div>
+            ${gallery(imagesOf(w.items, w.photo))}
+            <div class="box"><h3>الحالة</h3><div class="steps big">${steps.map(([s, l]) => `<button class="btn btn-sm ${w.status === s ? 'on' : ''}" type="button" data-act="work-status" data-status="${s}">${l}</button>`).join('')}</div>
                 ${w.updatedBy ? `<span class="muted small">آخر تعديل: ${esc(w.updatedBy)} ${esc(ago(w.updatedAt))}</span>` : ''}</div>
             ${itemsBox({ items: w.items || [], notes: w.notes })}
             ${customerBox(w, w.phone)}
@@ -537,6 +590,27 @@
         </div>`;
     }
     const memberMsg = m => `أهلًا ${m.name}! ده أبلكيشن الشغل بتاع فكرة خشبة:\n${CFG.siteUrl}/m\n\nاسم المستخدم: ${m.username}\nالباسورد: ${m.password}\n\n1) افتح اللينك من كروم (أندرويد) أو سفاري (آيفون) وادخل.\n2) نزّله على الشاشة الرئيسية (الأبلكيشن هيقولك إزاي).\n3) شغّل الرنة من 🔔 عشان الموبايل يرن لما شغل جديد يدخل الورشة.`;
+    const linkMsg = m => `أهلًا ${m.name}! ده لينك دخولك على أبلكيشن الشغل بتاع فكرة خشبة:\n${m.link}\n\nافتحه من موبايلك مرة واحدة وهيدخلك على طول من غير باسورد، وبعدين نزّل الأبلكيشن على الشاشة الرئيسية وشغّل الرنة من 🔔.`;
+    function memberLinkHTML(m) {
+        return `${sheetTop('لينك دخول ✔')}<div class="view">
+            <div class="box"><div class="name">${esc(m.name)}</div>
+                <div class="input" dir="ltr" style="word-break:break-all">${esc(m.link)}</div>
+                <div class="muted small">اللينك بيدخّله مرة واحدة على موبايل واحد (صالح 48 ساعة لو ما اتفتحش). الحساب نفسه دايم لحد ما إنت تقفله.</div>
+                <div class="grid2"><button class="btn btn-green" type="button" data-act="link-share-member">💬 ابعتهوله</button><button class="btn" type="button" data-act="link-copy-member">📋 انسخ</button></div></div>
+            <button class="btn" type="button" data-act="close">تمام</button></div>`;
+    }
+    function teamSetupHTML() {
+        return `${sheetTop('خطوة واحدة عشان تضيف الشباب')}<div class="view">
+            <div class="note small">عمل الحسابات من الموبايل مقفول في Firebase عشان الأمان، وده كويس. عشان الأبلكيشن يعمل حسابات الشباب بأمان، محتاج مفتاح خدمة مرة واحدة بس (من اللابتوب أسهل):</div>
+            <div class="box">
+                ${step(1, 'افتح إعدادات الخدمة في Firebase', '<a href="https://console.firebase.google.com/project/fekra-store-1d289/settings/serviceaccounts/adminsdk" target="_blank" rel="noopener">Firebase ← Project settings ← Service accounts</a>')}
+                ${step(2, 'دوس «Generate new private key» ← «Generate key»', 'هينزل ملف JSON. ما تبعتهوش لحد.')}
+                ${step(3, 'افتح متغيرات Vercel', '<a href="https://vercel.com/fakrt5shba-7423s-projects/fakret5shba/settings/environment-variables" target="_blank" rel="noopener">Vercel ← Settings ← Environment Variables</a>')}
+                ${step(4, 'ضيف متغير اسمه FIREBASE_SERVICE_ACCOUNT', 'وفي الـ Value الصق كل اللي في ملف الـ JSON، وعلّم Production ودوس Save.')}
+                ${step(5, 'قول لـ Claude «خلصت»', 'هيعيد نشر الموقع، وبعدها «ضيف حد» هيشتغل على طول.')}
+            </div>
+            <button class="btn" type="button" data-act="close">تمام</button></div>`;
+    }
     function memberDoneHTML(m) {
         return `${sheetTop('الحساب جاهز ✔')}<div class="view">
             <div class="box"><div class="name">${esc(m.name)}</div><dl class="kv"><dt>اسم المستخدم</dt><dd dir="ltr" style="text-align:right">${esc(m.username)}</dd><dt>الباسورد</dt><dd dir="ltr" style="text-align:right">${esc(m.password)}</dd></dl>
@@ -626,9 +700,26 @@
                 if (installEvt) { installEvt.prompt(); const ch = await installEvt.userChoice.catch(() => null); installEvt = null; if (ch && ch.outcome === 'accepted') toast('بيتنزل ✔'); render(); }
                 else if (S.open) { S.open = { kind: 'install' }; renderSheet(); } else openSheet({ kind: 'install' });
             }
+            else if (act === 'photo-del') { if (confirm('تمسح صورة الورشة؟')) { await db.ref('work/' + id + '/photo').remove(); toast('اتمسحت'); } }
             else if (act === 'install-hide') { LS.set('fk_inst_hide', '1'); render(); }
             else if (act === 'member-share') window.open('https://wa.me/?text=' + encodeURIComponent(memberMsg(S.open)), '_blank', 'noopener');
             else if (act === 'member-copy') copy(memberMsg(S.open));
+            else if (act === 'member-pass') {
+                const uid = a.dataset.uid, m = S.team[uid]; if (!m) return;
+                const pw = prompt(`الباسورد الجديد لـ ${m.name} (6 حروف أو أكتر):`); if (pw == null) return;
+                if (pw.trim().length < 6) { toast('الباسورد لازم 6 حروف أو أكتر'); return; }
+                try { await teamApi({ action: 'password', uid, password: pw.trim() }); }
+                catch (er) { if (er.code === 'not-configured') { openSheet({ kind: 'team-setup' }); return; } throw er; }
+                openSheet({ kind: 'member-done', name: m.name, username: m.username, password: pw.trim() });
+            }
+            else if (act === 'member-link') {
+                const uid = a.dataset.uid, m = S.team[uid]; if (!m) return;
+                let r; try { r = await teamApi({ action: 'invite', uid }); }
+                catch (er) { if (er.code === 'not-configured') { openSheet({ kind: 'team-setup' }); return; } throw er; }
+                openSheet({ kind: 'member-link', name: m.name, link: r.link });
+            }
+            else if (act === 'link-share-member') window.open('https://wa.me/?text=' + encodeURIComponent(linkMsg(S.open)), '_blank', 'noopener');
+            else if (act === 'link-copy-member') copy(linkMsg(S.open));
             else if (act === 'print') printSheet();
             else if (act === 'share') { const txt = sheetText(false); share('طلب ' + (txt.ref || ''), txt.text); }
             else if (act === 'bosta') copy(O.bostaText(currentSheet(false)));
@@ -678,6 +769,11 @@
             await db.ref('tasks/' + tid).update({ status: done ? 'done' : 'todo', doneAt: done ? Date.now() : null, doneBy: done ? S.me.name : null }).catch(() => { t.checked = !done; toast('ماتحفظش'); });
         }
         if (t.id === 'taskWho') { S.taskWho = t.value; render(); }
+        if (t.id === 'workPhoto' && S.open && t.files && t.files[0]) {
+            const id = S.open.id; toast('بنجهز الصورة…');
+            try { const url = await photoFromFile(t.files[0]); await db.ref('work/' + id + '/photo').set(url); toast('الصورة وصلت للورشة ✔'); }
+            catch (er) { console.warn(er); toast('الصورة ماترفعتش — جرّب صورة تانية'); }
+        }
     });
     // لو بتكتب في فورم جوه شاشة الطلب، التحديثات اللي جاية من قاعدة البيانات متمسحش اللي كتبته
     document.addEventListener('input', e => { if (e.target.closest('#sheet form')) S.editing = true; });
@@ -726,13 +822,19 @@
                 S.editing = false; S.open = { kind: 'link-done', id: lid, url: O.orderLinkUrl(lid), title: entry.title }; renderSheet();
             } else if (kind === 'member') {
                 const nm = String(d.name || '').trim(), un = String(d.username || '').trim().toLowerCase(), pw = String(d.password || '');
-                await addMember(nm, un, pw);
+                try { await teamApi({ action: 'create', name: nm, username: un, password: pw }); }
+                catch (er) { if (er.code === 'not-configured') await addMember(nm, un, pw); else throw er; }
                 S.editing = false; S.open = { kind: 'member-done', name: nm, username: un, password: pw }; renderSheet();
             }
         } catch (err) {
             console.warn(err);
             const code = (err && err.code) || '';
-            toast(code === 'auth/email-already-in-use' ? 'اسم المستخدم ده موجود قبل كده' : code === 'auth/weak-password' ? 'الباسورد لازم 6 حروف أو أكتر' : code === 'auth/invalid-email' ? 'اسم المستخدم بالإنجليزي من غير مسافات' : 'ماتحفظش — اتأكد من النت وجرب تاني', 4000);
+            if (code === 'auth/admin-restricted-operation' || code === 'auth/operation-not-allowed') { S.editing = false; S.open = { kind: 'team-setup' }; renderSheet(); return; }
+            toast(code === 'auth/email-already-in-use' || code === 'username-taken' ? 'اسم المستخدم ده موجود قبل كده — اختار اسم تاني'
+                : code === 'auth/weak-password' || code === 'weak-password' ? 'الباسورد لازم 6 حروف أو أكتر'
+                : code === 'auth/invalid-email' || code === 'bad-username' ? 'اسم المستخدم بالإنجليزي من غير مسافات (3 حروف أو أكتر)'
+                : code === 'auth/network-request-failed' ? 'مفيش إنترنت — اتأكد من النت وجرب تاني'
+                : code === 'not-owner' ? 'الحساب ده مش حساب صاحب الشغل' : `ماتحفظش (${code || 'خطأ'}) — جرّب تاني`, 4500);
         } finally { if (btn) btn.disabled = false; }
     });
     // ---------- المهام ----------
@@ -813,13 +915,14 @@
     // ---------- الفريق ----------
     function teamView() {
         const members = entries(S.team).sort((a, b) => (a[1].createdAt || 0) - (b[1].createdAt || 0));
-        return `<div class="note small">كل واحد من الشباب بيدخل باسم وباسورد بتوعه. بيشوف طلبات الورشة ومهامه بس، ومش بيشوف أي أسعار أو فلوس. لو حد ساب الشغل اقفل حسابه.</div>
+        return `<div class="note small">كل واحد من الشباب ليه حساب دايم باسمه. بيشوف طلبات الورشة ومهامه بس، ومش بيشوف أي أسعار أو فلوس. لو حد ساب الشغل اقفل حسابه، وبيتقفل في نفس اللحظة.</div>
             ${members.length ? members.map(([uid, m]) => {
                 const open = entries(S.tasks).filter(([, t]) => t.assignee === uid && t.status !== 'done').length;
                 return `<div class="box"><div class="row"><div class="grow"><div class="name">${esc(m.name)}</div><div class="muted small" dir="ltr" style="text-align:right">${esc(m.username || '')}</div></div>
                     <span class="pill ${m.active ? 'shipped' : 'canceled'}">${m.active ? 'شغال' : 'مقفول'}</span></div>
                     <div class="muted small">مهام مفتوحة: ${open}</div>
-                    <button class="btn btn-sm ${m.active ? 'btn-red' : ''}" type="button" data-act="member-toggle" data-uid="${esc(uid)}">${m.active ? 'اقفل الحساب' : 'افتح الحساب تاني'}</button></div>`;
+                    <div class="actions">${m.username ? `<button class="btn btn-sm" type="button" data-act="member-pass" data-uid="${esc(uid)}">🔑 باسورد جديد</button>` : ''}<button class="btn btn-sm" type="button" data-act="member-link" data-uid="${esc(uid)}">📩 لينك دخول</button>
+                    <button class="btn btn-sm full ${m.active ? 'btn-red' : ''}" type="button" data-act="member-toggle" data-uid="${esc(uid)}">${m.active ? 'اقفل الحساب' : 'افتح الحساب تاني'}</button></div></div>`;
             }).join('') : '<div class="empty">لسه مفيش حد من الشباب</div>'}
             <button class="btn btn-gold fab" type="button" data-act="new-member">＋ ضيف حد</button>`;
     }
@@ -827,7 +930,7 @@
         <div class="field"><label>الاسم</label><input class="input" name="name" required maxlength="40" placeholder="مثلًا: محمود"></div>
         <div class="field"><label>اسم المستخدم (إنجليزي من غير مسافات)</label><input class="input" name="username" required pattern="[A-Za-z0-9._-]{3,30}" autocapitalize="off" spellcheck="false" dir="ltr" placeholder="mahmoud"></div>
         <div class="field"><label>الباسورد (6 حروف أو أكتر)</label><input class="input" name="password" required minlength="6" autocomplete="new-password" dir="ltr"></div>
-        <div class="note small">بعد ما تعمل الحساب ابعتله الاسم والباسورد ولينك الأبلكيشن: ${esc(CFG.siteUrl)}/m</div>
+        <div class="note small">الحساب دايم لحد ما إنت تقفله من هنا. بعد ما تعمله هيطلعلك رسالة جاهزة تبعتهاله واتساب فيها كل حاجة.</div>
         <button class="btn btn-gold" type="submit">اعمل الحساب</button>
     </form></div>`;
     // الحساب بيتعمل من نسخة تانية من Firebase عشان صاحب الشغل ميخرجش من حسابه

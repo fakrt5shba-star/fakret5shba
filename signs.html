@@ -519,6 +519,34 @@
             modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
             document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('is-open')) closeModal(); });
 
+            // صورة لكل لوحة في الطلب (للورشة): نفس اللون والرسمة والمسامير
+            const MIRROR = { 'gold-mirror': ['#5f4b2d', '#8a6a33', '#c9a45e', '#f3d790', '#fff1c4', '#ae8336', '#6e5328', '#d7b26a', '#fadf8f', '#8a6a33'], 'silver-mirror': ['#55595f', '#868b92', '#c3c7cc', '#eef0f3', '#ffffff', '#a3a8ae', '#686c72', '#cdd1d5', '#ffffff', '#80858b'] };
+            const paintOf = (ctx, m, w, h) => { if (!m.mirror) return m.solid; const gr = ctx.createLinearGradient(0, 0, w, h * 1.6); const st = MIRROR[m.id] || MIRROR['gold-mirror']; st.forEach((c, i) => gr.addColorStop(i / (st.length - 1), c)); return gr; };
+            const loadImg = src => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = src; });
+            async function lineImage(ln) {
+                const sz = G.lineSize(ln), plate = G.materialById(ln.plate), ink = G.materialById(ln.ink), L = 420;
+                const w = sz.w >= sz.h ? L : Math.round(L * sz.w / sz.h), h = sz.w >= sz.h ? Math.max(60, Math.round(L * sz.h / sz.w)) : L;
+                const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+                g.fillStyle = paintOf(g, plate, w, h); g.fillRect(0, 0, w, h);
+                const ix = w * .09, iy = h * .09, iw = w * .82, ih = h * .82;
+                const contain = (im, ctx) => { const k = Math.min(iw / im.width, ih / im.height), dw = im.width * k, dh = im.height * k; ctx.drawImage(im, ix + (iw - dw) / 2, iy + (ih - dh) / 2, dw, dh); };
+                if (G.templateById(ln.tpl)) {
+                    const im = await loadImg(mUrl(ln.tpl)), o = document.createElement('canvas'); o.width = w; o.height = h; const og = o.getContext('2d');
+                    contain(im, og); og.globalCompositeOperation = 'source-in'; og.fillStyle = paintOf(og, ink, w, h); og.fillRect(0, 0, w, h); g.drawImage(o, 0, 0);
+                } else if (ln.tpl === 'text') {
+                    const f = G.fontById(ln.font), rows = String(ln.text || '').split('\n').filter(Boolean);
+                    try { await document.fonts.load(`${f.weight} 40px ${f.css.split(',')[0]}`); } catch (e) { }
+                    let fs = ih / Math.max(1, rows.length * 1.25); const setF = () => { g.font = `${f.weight} ${fs}px ${f.css}`; }; setF();
+                    while (fs > 8 && Math.max(...rows.map(t => g.measureText(t).width)) > iw) { fs *= .92; setF(); }
+                    g.fillStyle = paintOf(g, ink, w, h); g.textAlign = 'center'; g.textBaseline = 'middle';
+                    rows.forEach((t, i) => g.fillText(t, w / 2, h / 2 + (i - (rows.length - 1) / 2) * fs * 1.2));
+                } else if (ln.tpl === 'upload' && ln.up) contain(await loadImg(ln.up.preview), g);
+                if (ln.mount === 'nails') {
+                    const nl = G.nailById(ln.nail), r = Math.max(4, Math.min(w, h) * .035), off = Math.min(w, h) * .08;
+                    g.fillStyle = nl.solid; [[off, off], [w - off, off], [off, h - off], [w - off, h - off]].forEach(([x, y]) => { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); });
+                }
+                return c.toDataURL('image/jpeg', .85);
+            }
             const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
             async function uploadPrint(key, ref, up) {
                 const parts = G.chunk(up.full.split(',')[1], 900000);
@@ -552,12 +580,13 @@
                     }
                 } catch (err) { printOk = false; if (!key) { try { key = FK.db().ref('orders').push().key; } catch (e2) { } } }
                 $('upProgressText').textContent = 'بنسجل الطلب…';
+                const lineImgs = await Promise.all(lines.map((ln, i) => i < 8 ? lineImage(ln).catch(() => null) : null));
                 const items = lines.map((ln, i) => {
                     const r = c.rows[i], sz = G.lineSize(ln), pm = G.materialById(ln.plate), im = G.materialById(ln.ink);
                     const mount = ln.mount === 'nails' ? `تخريم + ${G.NAIL_COUNT} ${G.nailById(ln.nail).label} (${money(G.NAIL_COUNT * G.nailById(ln.nail).unit)})` : 'دبل فيس';
                     const what = ln.tpl === 'upload' ? 'تصميم العميل (تحويل فيكتور مجاني)' + (printOk ? ' — الملف اتبعت مع الطلب' : ' — ⚠ الملف ماوصلش، اطلبه واتساب') : ln.tpl === 'text' ? `نص: "${ln.text}" — خط ${G.fontById(ln.font).label}` : `لوحة جاهزة: ${G.lineLabel(ln)}`;
                     return {
-                        id: 'sign-' + ln.tpl, name: `لوحة إرشادية ${sz.w}×${sz.h} سم — ${G.lineLabel(ln)}`, image: ln.up ? '' : '', qty: r.qty,
+                        id: 'sign-' + ln.tpl, name: `لوحة إرشادية ${sz.w}×${sz.h} سم — ${G.lineLabel(ln)}`, image: lineImgs[i] || '', qty: r.qty,
                         option: `${sz.w}×${sz.h} — لوحة ${pm.label} — كتابة ${im.label} — ${ln.mount === 'nails' ? 'تخريم' : 'دبل فيس'}`,
                         note: `${what} — لوحة ${pm.label} وكتابة ${im.label} — ${mount}`,
                         isLink: false, priceText: String(r.total), finalPrice: r.total

@@ -165,6 +165,8 @@
 
     // ---------- ورقة الطلب: كل التفاصيل في شكل واحد (واتساب، طباعة، PDF، بوسطة) ----------
     const str = (v, max = 300) => String(v == null ? '' : v).replace(/\s+\n/g, '\n').trim().slice(0, max);
+    // صورة القطعة اللي تتعرض للشباب: لينك https أو صورة data صغيرة (أقل من ~250KB)
+    O.imgOk = v => typeof v === 'string' && (/^https:\/\/[^\s"'<>]{4,600}$/.test(v) || (/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v) && v.length <= 260000));
     O.orderSheet = (o, { prices = true } = {}) => {
         const gov = str(o.governorate, 60);
         let address = str(o.address, 300);
@@ -174,7 +176,7 @@
         let items;
         if (type === 'studio') {
             items = [{
-                name: 'لوحة 3D مفتوح/مغلق', qty: parseInt(o.qty || o.quantity) || 1,
+                name: 'لوحة 3D مفتوح/مغلق', qty: parseInt(o.qty || o.quantity) || 1, image: O.imgOk(o.previewImage) ? o.previewImage : null,
                 details: [
                     `القاعدة: ${str(o.baseDetails, 80)}${cn.base ? ` — ${cn.base}، كلامها ${cn.baseText || ''}` : ''}`,
                     `الباب: ${str(o.doorDetails, 80)}${cn.door ? ` — ${cn.door}، كلامه ${cn.doorText || ''}` : ''}`,
@@ -183,7 +185,7 @@
             }];
         } else if (Array.isArray(o.cartItems) || (o.cartItems && typeof o.cartItems === 'object')) {
             items = (Array.isArray(o.cartItems) ? o.cartItems : Object.values(o.cartItems)).filter(Boolean).slice(0, 30).map(i => ({
-                name: str(i.name, 120), qty: Number(i.qty) || 1,
+                name: str(i.name, 120), qty: Number(i.qty) || 1, image: O.imgOk(i.image) ? i.image : null,
                 details: [i.option ? `الاختيار: ${str(i.option, 80)}` : '', str(i.note, 200), prices && i.priceText ? `السعر: ${/^\d+(\.\d+)?$/.test(String(i.priceText)) ? money(i.priceText) : str(i.priceText, 40)}` : ''].filter(Boolean)
             }));
         } else if (type === 'link') {
@@ -211,7 +213,7 @@
         const sh = O.orderSheet(o, { prices: false });
         return {
             ref: sh.ref || null, typeLabel: sh.typeLabel, name: sh.name, phone: sh.phone, governorate: sh.governorate, address: sh.address,
-            items: sh.items, notes: sh.notes.replace(/\s*·\s*المصدر:.*$/, ''), vip: sh.vip, status: sh.status, createdAt: sh.at || now, activatedAt: now
+            items: sh.items.map((i, n) => (n < 8 ? i : Object.assign({}, i, { image: null }))), notes: sh.notes.replace(/\s*·\s*المصدر:.*$/, ''), vip: sh.vip, status: sh.status, createdAt: sh.at || now, activatedAt: now
         };
     };
     // المحتوى اللي بيتكتب في بوليصة بوسطة

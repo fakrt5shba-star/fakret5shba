@@ -441,6 +441,33 @@
                     ${box(door, v('--door-bg'), word(doorWord() || ''), 'color:' + v('--door-text') + ';')}
                 </div>`;
             }
+            // نفس الصورة المصغّرة بس كملف صورة بيتبعت مع الطلب، عشان الورشة تشوف القطعة المطلوبة
+            function previewImage() {
+                try {
+                    const W = 480, H = 70, k = 2, c = document.createElement('canvas'); c.width = W * k; c.height = H * k;
+                    const g = c.getContext('2d'), root = document.documentElement.style, v = n => (root.getPropertyValue(n) || '#888').trim() || '#888';
+                    const base = $('signBase'), door = $('signDoor'), mL = document.querySelector('.mount-left'), mR = document.querySelector('.mount-right');
+                    g.scale(k, k); g.fillStyle = '#B3B5B8'; g.fillRect(0, 0, W, H);
+                    const box = (el, bg, glow) => {
+                        const r = { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight };
+                        g.save(); g.shadowColor = glow || 'rgba(0,0,0,.35)'; g.shadowBlur = glow ? 14 : 3; g.shadowOffsetY = glow ? 0 : 1;
+                        g.fillStyle = bg; g.beginPath(); if (g.roundRect) g.roundRect(r.x, r.y, r.w, r.h, 4); else g.rect(r.x, r.y, r.w, r.h); g.fill(); g.restore();
+                        return r;
+                    };
+                    const text = (t, cx, cy, maxW, color) => {
+                        let sz = 22; const font = () => { g.font = `800 ${sz}px 'FK Sign','Cairo',Arial,sans-serif`; }; font();
+                        while (sz > 8 && g.measureText(t).width > maxW) { sz--; font(); }
+                        g.fillStyle = color; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, cx, cy);
+                    };
+                    box(mL, v('--mount-bg')); box(mR, v('--mount-bg'));
+                    const b = box(base, v('--base-bg'), isLit() ? v('--glow') : null);
+                    text($('fLeft').textContent, b.x + b.w * .25, b.y + b.h / 2, b.w * .44, v('--base-text'));
+                    text($('fRight').textContent, b.x + b.w * .75, b.y + b.h / 2, b.w * .44, v('--base-text'));
+                    const d = box(door, v('--door-bg'));
+                    text(doorWord() || '', d.x + d.w / 2, d.y + d.h / 2, d.w * .9, v('--door-text'));
+                    return c.toDataURL('image/jpeg', .88);
+                } catch (e) { return null; }
+            }
             function summaryHTML() {
                 const sw = name => `<span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${ST.colorById(pick(name)).hex};border:1px solid #888;vertical-align:middle"></span>`;
                 return `<div style="margin-bottom:10px">${thumbHTML()}</div><div>القاعدة: <b>${FK.esc($('wordRight').value)} / ${FK.esc($('wordLeft').value)}</b> ${sw('baseColor')} ${sw('baseTextColor')} <span class="muted">(${colorLabel('baseColor')} وكلامها ${colorLabel('baseTextColor')})</span></div>
@@ -556,6 +583,7 @@
                     doorDetails: doorWord() || 'بدون كلام', doorColor: hex('doorColor'), doorTextColor: hex('doorTextColor'),
                     colorNames: { base: colorLabel('baseColor'), baseText: colorLabel('baseTextColor'), door: colorLabel('doorColor'), doorText: colorLabel('doorTextColor') },
                     lightColor: light || null,
+                    previewImage: previewImage(),
                     // السعر بعد خصم التصميم × العدد. الكلام المخصص على الباب: صاحب الشغل بيحدد السعر النهائي
                     price: p.customPending ? '' : p.total, listPrice: p.list, designDiscount: p.discount,
                     isLight: isLight, paid: '', status: { pen: false, cam: false, truck: false },
