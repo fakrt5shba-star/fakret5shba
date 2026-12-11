@@ -87,9 +87,9 @@
         .cart-list { display: grid; gap: 8px; }
         .cart-line { display: grid; grid-template-columns: 64px 1fr auto; gap: 10px; align-items: center; background: #0F0F12; border: 1px solid var(--line); border-radius: var(--r-sm); padding: 8px 10px; }
         .cart-line .th { width: 64px; height: 40px; border-radius: 6px; position: relative; overflow: hidden; display: grid; place-items: center; }
-        .cart-line .th i { position: absolute; inset: 5px; -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
-        .cart-line .th img { width: 100%; height: 100%; object-fit: contain; }
-        .cart-line .th b { font-size: .62rem; padding: 2px; text-align: center; line-height: 1.1; overflow: hidden; }
+        .th i { position: absolute; inset: 5px; -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
+        .th img { width: 100%; height: 100%; object-fit: contain; }
+        .th b { font-size: .62rem; padding: 2px; text-align: center; line-height: 1.1; overflow: hidden; }
         .cart-line small { display: block; color: var(--muted); font-size: .72rem; line-height: 1.5; }
         .cart-line .rm { background: none; border: 0; color: #F87171; cursor: pointer; font-size: .95rem; padding: 6px; }
         .promo { background: rgba(212,175,55,.1); border: 1px dashed var(--gold); border-radius: var(--r-sm); padding: 10px 12px; font-size: .82rem; line-height: 1.7; }
@@ -429,7 +429,7 @@
             const modal = $('orderModal');
             function summaryHTML() {
                 const c = G.cartTotal(lines);
-                return lines.map((ln, i) => `<div><b>${esc(G.lineLabel(ln))}</b> — ${G.sizeById(ln.size).w}×${G.sizeById(ln.size).h} سم — ${esc(G.materialById(ln.plate).label)} + ${esc(G.materialById(ln.ink).label)} — ${ln.mount === 'nails' ? 'تخريم ومسامير ' + esc(G.nailById(ln.nail).label) : 'دبل فيس'} × ${c.rows[i].qty}</div>`).join('');
+                return lines.map((ln, i) => `<div style="display:flex;gap:10px;align-items:center;margin-bottom:6px"><span style="flex:none;width:84px">${thumbHTML(ln).replace('class="th"', 'class="th" style="width:84px;height:52px;border-radius:4px;position:relative;overflow:hidden;display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.35);"')}</span><span><b>${esc(G.lineLabel(ln))}</b> — ${G.sizeById(ln.size).w}×${G.sizeById(ln.size).h} سم — ${esc(G.materialById(ln.plate).label)} + ${esc(G.materialById(ln.ink).label)} — ${ln.mount === 'nails' ? 'تخريم ومسامير ' + esc(G.nailById(ln.nail).label) : 'دبل فيس'} × ${c.rows[i].qty}</span></div>`).join('');
             }
             $('openOrder').onclick = () => {
                 if (!lines.length) {
