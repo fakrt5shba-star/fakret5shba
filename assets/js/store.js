@@ -368,7 +368,7 @@
         { href: '/business', label: 'حلول الشركات', key: 'business' },
         { href: '/index2', label: 'استوديو التصميم', key: 'studio' },
         { href: '/lightbox', label: 'لايت بوكس بصورتك', key: 'lightbox' },
-        { href: '/signs', label: 'لوح إرشادية', key: 'signs' }
+        { href: '/signs', label: 'صفحة اللوحة الإرشادية', key: 'signs' }
     ];
     const brand = `<a class="brand" href="/" aria-label="فكرة خشبة — الرئيسية">
         <img src="/assets/img/brand/logo-192.png" alt="" width="44" height="44">
@@ -473,7 +473,7 @@
                             <div class="socials">${social.map(([label, href, name]) => `<a href="${href}" target="_blank" rel="noopener" aria-label="${label}">${icon(name, 17)}</a>`).join('')}</div>
                         </div>
                         <div><h2>المتجر</h2><a href="/products">كل المنتجات</a><a href="/categories">أقسام المنتجات</a><a href="/products?cat=neon">لوحات نيون</a><a href="/products?cat=lightbox">لايت بوكس</a></div>
-                        <div><h2>فكرة خشبة</h2><a href="/about">عن فكرة خشبة</a><a href="/business">حلول الشركات</a><a href="/index2">استوديو التصميم</a><a href="/lightbox">لايت بوكس بصورتك</a><a href="/signs">لوح إرشادية بتصميمك</a><a href="/quote">اطلب عرض سعر</a></div>
+                        <div><h2>فكرة خشبة</h2><a href="/about">عن فكرة خشبة</a><a href="/business">حلول الشركات</a><a href="/index2">استوديو التصميم</a><a href="/lightbox">لايت بوكس بصورتك</a><a href="/signs">صفحة اللوحة الإرشادية</a><a href="/quote">اطلب عرض سعر</a></div>
                         <div><h2>مساعدة</h2><a href="/contact">تواصل معنا</a><a href="/track">تابع طلبك</a><a href="/privacy">سياسة الخصوصية</a><a href="${whatsapp}" target="_blank" rel="noopener" dir="ltr">${esc(CFG.phoneSalesDisplay)}</a></div>
                     </div>
                     <div class="footer-bottom"><span>© ${new Date().getFullYear()} فكرة خشبة · صُنع في مصر</span><a href="/links">روابط فكرة خشبة ${icon('outward', 13)}</a></div>
@@ -498,8 +498,8 @@
             const sg = document.createElement('a');
             sg.className = 'signs-float';
             sg.href = '/signs';
-            sg.setAttribute('aria-label', 'صمّم لوحة إرشادية');
-            sg.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M5 6h11l3 3-3 3H5zM19 15H8l-3 3 3 3h11z"/></svg><span>لوح إرشادية</span>';
+            sg.setAttribute('aria-label', 'صفحة اللوحة الإرشادية');
+            sg.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M5 6h11l3 3-3 3H5zM19 15H8l-3 3 3 3h11z"/></svg><span>اللوحة الإرشادية</span>';
             sg.addEventListener('click', () => { if (FK.track) FK.track('select_promotion', { promotion_id: 'signs-studio', location: 'side-icon' }); });
             document.body.appendChild(sg);
         }
