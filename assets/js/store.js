@@ -373,6 +373,19 @@
         <img src="/assets/img/brand/logo-192.png" alt="" width="44" height="44">
         <span><strong>فكرة خشبة</strong><small dir="ltr">FAKRET KHASHABA</small></span>
     </a>`;
+    // روابط السوشيال والواتساب — مصدر واحد من config.js (socials + whatsappSales)
+    FK.socialLinks = () => {
+        const S = CFG.socials || {};
+        const handle = u => { try { return decodeURIComponent(new URL(u).pathname.replace(/^\/+|\/+$/g, '')); } catch (e) { return ''; } };
+        return [
+            { key: 'whatsapp', label: 'واتساب', href: `https://wa.me/${CFG.whatsappSales}`, sub: CFG.phoneSalesDisplay || '' },
+            { key: 'instagram', label: 'إنستجرام', href: S.instagram, sub: '@' + handle(S.instagram) },
+            { key: 'facebook', label: 'فيسبوك', href: S.facebook, sub: 'فكرة خشبة' },
+            { key: 'tiktok', label: 'تيك توك', href: S.tiktok, sub: handle(S.tiktok) }
+        ].filter(l => l.href);
+    };
+    FK.followHTML = () => `<div class="follow-grid">${FK.socialLinks().map(l => `<a class="follow-link follow-link--${l.key}" href="${esc(l.href)}" target="_blank" rel="noopener" data-social="${l.key}">${icon(l.key, 22)}<span><strong>${esc(l.label)}</strong><small dir="ltr">${esc(l.sub)}</small></span></a>`).join('')}</div>`;
+
     FK.renderChrome = active => {
         const current = key => key === active ? ' aria-current="page"' : '';
         const navLinks = NAV.map(n => `<a href="${n.href}"${current(n.key)}>${n.label}</a>`).join('');
@@ -398,6 +411,7 @@
                         <a href="/contact"${current('contact')}>تواصل معنا</a>
                         <a href="/track"${current('track')}>تابع طلبك</a>
                         <a class="action action--primary" href="/quote"${current('quote')}>اطلب عرض سعر ${icon('arrow', 17)}</a>
+                        <div class="socials mobile-socials" aria-label="حساباتنا">${FK.socialLinks().map(l => `<a href="${esc(l.href)}" target="_blank" rel="noopener" aria-label="${l.label}">${icon(l.key, 18)}</a>`).join('')}</div>
                     </nav>
                 </div>
                 <dialog id="storeSearch" class="store-search" aria-labelledby="searchTitle">
@@ -464,6 +478,10 @@
                     <div class="footer-bottom"><span>© ${new Date().getFullYear()} فكرة خشبة · صُنع في مصر</span><a href="/links">روابط فكرة خشبة ${icon('outward', 13)}</a></div>
                 </div>`;
         }
+        document.querySelectorAll('[data-follow]').forEach(el => {
+            el.innerHTML = FK.followHTML();
+            el.addEventListener('click', e => { const a = e.target.closest('[data-social]'); if (a) FK.track('social_click', { network: a.dataset.social, place: el.dataset.follow || '' }); });
+        });
         if (!document.querySelector('.wa-float')) {
             const wa = document.createElement('a');
             wa.className = 'wa-float';
