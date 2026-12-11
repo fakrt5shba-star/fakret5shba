@@ -127,6 +127,14 @@
             .studio-cta-fixed { position: sticky; bottom: 0; background: var(--bg); padding-block: var(--s2); border-top: 1px solid var(--line); z-index: 6; }
         }
         @media (max-width: 380px) { .opts.two { grid-template-columns: 1fr; } .tpl-grid { grid-template-columns: repeat(2, 1fr); } }
+        .work { padding-block: var(--s6) var(--s7); border-top: 1px solid var(--line); }
+        .work h2 { font-size: 1.25rem; margin-bottom: var(--s2); }
+        .work p.lead { color: var(--muted); font-size: .9rem; margin-bottom: var(--s4); }
+        .work-grid { columns: 2; column-gap: 10px; }
+        .wk { break-inside: avoid; margin: 0 0 10px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-sm); overflow: hidden; }
+        .wk img { width: 100%; height: auto; display: block; }
+        .wk figcaption { padding: 8px 10px; font-size: .74rem; color: var(--muted); line-height: 1.5; }
+        @media (min-width: 900px) { .work-grid { columns: 3; column-gap: 14px; } .wk { margin-bottom: 14px; } }
         @media (prefers-reduced-motion: reduce) { .sg-plate { transition: none; } }
     </style>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js" defer></script>
@@ -222,6 +230,12 @@
                 <a class="btn btn-ghost btn-sm btn-block" id="studioWa" target="_blank" rel="noopener" href="#" style="margin-top:8px"><i class="fa-brands fa-whatsapp"></i> عايز لوحة مش موجودة؟ كلمنا واتساب</a>
             </section>
         </div>
+        <section class="container work" aria-labelledby="workTitle">
+            <h2 id="workTitle">شغل اتنفّذ فعلًا</h2>
+            <p class="lead">صور حقيقية من لوح نفّذناها وركّبها عملاؤنا. اللوحة بتتعمل بنفس الخامات اللي بتختارها هنا.</p>
+            <div class="work-grid"><figure class="wk"><img src="/assets/img/work/doors-corridor.jpg" alt="لوحات أبواب مكاتب ودورة مياه، أكليريك أسود وكتابة ذهبي مراية" width="1100" height="825" loading="lazy"><figcaption>لوحات أبواب مكاتب ودورة مياه، أكليريك أسود وكتابة ذهبي مراية</figcaption></figure><figure class="wk"><img src="/assets/img/work/door-general-manager.jpg" alt="لوحة مكتب المدير العام على باب مكتب" width="825" height="1100" loading="lazy"><figcaption>لوحة مكتب المدير العام على باب مكتب</figcaption></figure><figure class="wk"><img src="/assets/img/work/door-assessment-room.jpg" alt="لوحة غرفة تقييم على باب غرفة" width="825" height="1100" loading="lazy"><figcaption>لوحة غرفة تقييم على باب غرفة</figcaption></figure><figure class="wk"><img src="/assets/img/work/room-2-gold.jpg" alt="لوحة رقم غرفة، كتابة ذهبي مراية على أكليريك أسود" width="1100" height="735" loading="lazy"><figcaption>لوحة رقم غرفة، كتابة ذهبي مراية على أكليريك أسود</figcaption></figure><figure class="wk"><img src="/assets/img/work/toilet-gold.jpg" alt="لوحة حمام، ذهبي مراية على أكليريك أسود" width="1100" height="794" loading="lazy"><figcaption>لوحة حمام، ذهبي مراية على أكليريك أسود</figcaption></figure><figure class="wk"><img src="/assets/img/work/close-door-gold.jpg" alt="لوحة «من فضلك اقفل الباب» بقطع ليزر وذهبي مراية" width="825" height="1100" loading="lazy"><figcaption>لوحة «من فضلك اقفل الباب» بقطع ليزر وذهبي مراية</figcaption></figure><figure class="wk"><img src="/assets/img/work/pull-hand.jpg" alt="لوحة سحب بالعربي والإنجليزي" width="879" height="1091" loading="lazy"><figcaption>لوحة سحب بالعربي والإنجليزي</figcaption></figure><figure class="wk"><img src="/assets/img/work/push-hand.jpg" alt="لوحة ادفع بالعربي والإنجليزي" width="879" height="1091" loading="lazy"><figcaption>لوحة ادفع بالعربي والإنجليزي</figcaption></figure><figure class="wk"><img src="/assets/img/work/workshop-table.jpg" alt="ألوان وأشكال مختلفة من الورشة: حمام، سحب، ممنوع التدخين" width="825" height="1100" loading="lazy"><figcaption>ألوان وأشكال مختلفة من الورشة: حمام، سحب، ممنوع التدخين</figcaption></figure></div>
+            <a class="btn btn-gold" href="#appBody" style="margin-top:12px"><i class="fa-solid fa-signs-post"></i> صمّم لوحتك</a>
+        </section>
     </main>
 
     <footer id="site-footer"></footer>
