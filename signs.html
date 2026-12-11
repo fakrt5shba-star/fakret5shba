@@ -336,7 +336,7 @@
             }
             const swHTML = (name, cur) => G.MATERIALS.map(m => `<label class="sw"><input type="radio" name="${name}" value="${m.id}" ${cur === m.id ? 'checked' : ''}><i style="background:${m.css}"></i>${m.label}</label>`).join('');
             function renderOptions() {
-                $('sizes').innerHTML = G.SIZES.map(s => `<label class="opt"><input type="radio" name="size" value="${s.id}" ${S.size === s.id ? 'checked' : ''}><b>${s.w} × ${s.h}</b><span class="p">${money(s.price)}</span></label>`).join('') +
+                $('sizes').innerHTML = G.ORDERABLE().map(s => `<label class="opt"><input type="radio" name="size" value="${s.id}" ${S.size === s.id ? 'checked' : ''}><b>${s.w} × ${s.h}</b><span class="p">${money(s.price)}</span></label>`).join('') +
                     `<label class="opt" style="grid-column:1/-1"><input type="radio" name="size" value="custom" ${S.size === 'custom' ? 'checked' : ''}><b>اكتب مقاسك بنفسك</b><span class="p">السعر بيتغير مع كل سنتي</span></label>`;
                 $('customSize').hidden = S.size !== 'custom';
                 $('plateSw').innerHTML = swHTML('plate', S.plate);
@@ -357,6 +357,7 @@
             }
             function updateLinePrice() {
                 const t = G.lineTotal(currentLine());
+                if (!t.base) { $('linePrice').textContent = 'اكتب مقاس صحيح'; return; }
                 $('linePrice').innerHTML = `${t.qty > 1 ? `${money(t.unit)} × ${t.qty} = ` : ''}<span>${money(t.total)}</span>`;
             }
             function thumbHTML(ln) {
@@ -405,7 +406,7 @@
             function readCustom() {
                 S.cw = parseFloat($('cw').value) || 0; S.ch = parseFloat($('ch').value) || 0;
                 const ok = G.customOk(S.cw, S.ch), c = G.CUSTOM;
-                $('csNote').innerHTML = ok ? `<b style="color:var(--gold-2)">${S.cw} × ${S.ch} سم = ${money(G.priceForArea(S.cw, S.ch))}</b> قبل التركيب. الحد الأدنى ${c.min} سم، والحد الأقصى ${c.maxLong} × ${c.maxShort} سم.` : `<span style="color:#F87171">اكتب مقاس من ${c.min} سم لحد ${c.maxLong} × ${c.maxShort} سم. للمقاسات الأكبر كلمنا واتساب.</span>`;
+                $('csNote').innerHTML = ok ? `<b style="color:var(--gold-2)">${S.cw} × ${S.ch} سم = ${money(G.priceForArea(S.cw, S.ch))}</b> قبل التركيب. الحد الأدنى ${c.min} سم، والحد الأقصى ${c.maxLong} × ${c.maxShort} سم.` : `<span style="color:#F87171">اكتب مقاس من ${c.min} سم لحد ${c.maxLong} × ${c.maxShort} سم. المقاسات الأكبر من 50×60 سم مش بنستقبلها من الموقع، كلمنا واتساب نظبطهالك.</span>`;
                 renderPlate(); updateLinePrice(); renderCart();
             }
             ['cw', 'ch'].forEach(id => $(id).addEventListener('input', readCustom));
@@ -450,7 +451,7 @@
             // إضافة اللوحة لطلبي
             $('addLine').addEventListener('click', () => {
                 $('addMsg').innerHTML = '';
-                if (!sizeReady()) { $('addMsg').innerHTML = '<div class="notice error"><span>اكتب مقاس صحيح الأول (من 5 سم لحد 240 × 120 سم).</span></div>'; return; }
+                if (!sizeReady()) { $('addMsg').innerHTML = '<div class="notice error"><span>اكتب مقاس صحيح الأول (من 5 سم لحد 60 × 50 سم).</span></div>'; return; }
                 if (!designReady()) {
                     $('addMsg').innerHTML = `<div class="notice error"><span>${S.tab === 'text' ? 'اكتب النص الأول.' : S.tab === 'upload' ? (S.up ? 'أكّد إن التصميم مسموح لك تستخدمه.' : 'ارفع تصميمك الأول.') : 'اختار لوحة.'}</span></div>`; return;
                 }
@@ -499,6 +500,7 @@
 
             $('orderForm').addEventListener('submit', async function (e) {
                 e.preventDefault();
+                if (lines.some(l => !G.lineSize(l).price)) { $('orderMsg').innerHTML = '<div class="notice error"><span>فيه لوحة مقاسها أكبر من 50×60 سم. مش بنستقبلها من الموقع، كلمنا واتساب.</span></div>'; return; }
                 const v = id => $(id).value.trim();
                 const checks = [['customerName', !!v('customerName')], ['customerPhone', FK.isValidPhone(v('customerPhone'))], ['customerGov', !!v('customerGov')], ['customerAddress', v('customerAddress').length >= 5]];
                 let first = null;

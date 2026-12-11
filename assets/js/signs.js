@@ -10,7 +10,7 @@
         { id: '30x20', w: 30, h: 20, price: 550 },
         { id: '30x40', w: 30, h: 40, price: 900 },
         { id: '50x60', w: 50, h: 60, price: 1800 },
-        { id: '100x70', w: 100, h: 70, price: 3500 }
+        { id: '100x70', w: 100, h: 70, price: 3500, noOrder: true }   // بيفضل في حساب الأسعار بس، مش بنستقبل أوردرات بيه
     ];
 
     // الخامات: بنفس القايمة للوحة نفسها وللكتابة اللي عليها (السعر واحد)
@@ -96,7 +96,8 @@
 
     // مقاس حر: السعر بيتحسب من المساحة بالسنتي، وبيتغير مع كل سنتي. بين نقط الجدول فوق بنحسب خط مستقيم،
     // وتحت الأصغر بـ1.5 ج للسنتي المربع (بحد أدنى 100)، وفوق الأكبر بـ0.5 ج للسنتي المربع.
-    G.CUSTOM = { min: 5, maxLong: 240, maxShort: 120 };
+    G.CUSTOM = { min: 5, maxLong: 60, maxShort: 50 };   // أكبر مقاس بنستقبله: 50×60 سم
+    G.ORDERABLE = () => G.SIZES.filter(s => !s.noOrder);
     G.priceForArea = (w, h) => {
         const a = w * h, pts = G.SIZES.map(s => [s.w * s.h, s.price]).sort((x, y) => x[0] - y[0]);
         let p;
@@ -117,7 +118,7 @@
     G.sizeById = id => G.SIZES.find(s => s.id === id) || G.SIZES[0];
     // مقاس السطر: جاهز من الجدول أو حر (size === 'custom' مع cw/ch بالسنتي)
     G.lineSize = ln => {
-        if (ln.size !== 'custom') return G.sizeById(ln.size);
+        if (ln.size !== 'custom') { const p = G.sizeById(ln.size); return p.noOrder ? { ...p, price: 0 } : p; }
         const w = Math.round(Number(ln.cw) * 10) / 10 || G.CUSTOM.min, h = Math.round(Number(ln.ch) * 10) / 10 || G.CUSTOM.min;
         const same = (G.SIZES.find(s => (s.w === w && s.h === h) || (s.w === h && s.h === w)) || {}).id;
         return { id: 'custom', w, h, price: G.customOk(w, h) ? G.priceForArea(w, h) : 0, custom: true, presetId: same };
