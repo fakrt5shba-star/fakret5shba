@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اكتب بيانات طلبك | فكرة خشبة</title>
+    <meta name="description" content="اكتب اسمك ورقمك وعنوانك عشان نسجل طلبك في فكرة خشبة.">
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#141312">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/brand/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/img/brand/logo-192.png">
+    <link rel="apple-touch-icon" href="/assets/img/brand/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/assets/css/site.css">
+    <link rel="stylesheet" href="/assets/css/storefront.css">
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js" defer></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js" defer></script>
+    <script src="/assets/js/config.js" defer></script>
+    <script src="/assets/js/orders.js" defer></script>
+    <script src="/assets/js/store.js" defer></script>
+    <style>
+        .agreed { display: grid; gap: 6px; padding: 14px 16px; border: 1px solid rgba(212, 175, 55, 0.45); border-radius: 12px; background: rgba(212, 175, 55, 0.08); }
+        .agreed b { font-size: 1.05rem; }
+        .agreed .price { font-weight: 800; }
+    </style>
+</head>
+<body class="surface-light storefront">
+    <a class="skip-link" href="#main">تخطي للمحتوى</a>
+    <header id="site-header"></header>
+
+    <main id="main" class="page-shell wrap" tabindex="-1">
+        <div class="two-column quote-layout">
+            <div class="page-heading">
+                <span class="kicker"><i aria-hidden="true"></i>تسجيل الطلب</span>
+                <h1>اكتب بياناتك مرة واحدة… والباقي علينا.</h1>
+                <p>اكتب اسمك ورقمك وعنوانك بالتفصيل. هيوصلنا الطلب كامل، وهتاخد رقم طلب تتابعه بيه.</p>
+                <div id="agreedBox"></div>
+            </div>
+
+            <div class="paper quote-paper" id="orderCard">
+                <span class="kicker"><i aria-hidden="true"></i>بياناتك</span>
+                <h2>تفاصيل الطلب</h2>
+                <form id="orderForm" class="form-grid" novalidate>
+                    <div class="span-2" id="itemFields" hidden>
+                        <div class="form-grid">
+                            <div class="field span-2"><label for="oItem">عايز إيه؟</label><input id="oItem" maxlength="120" placeholder="مثال: لوحة نيون باسم المحل 60×30" required><span class="field-error">اكتب المنتج اللي عايزه</span></div>
+                            <div class="field span-2"><label for="oDetails">تفاصيل <span class="muted">اختياري</span></label><textarea id="oDetails" rows="3" maxlength="400" placeholder="الكلام المكتوب، الألوان، المقاس، أي حاجة اتفقنا عليها"></textarea></div>
+                            <div class="field"><label for="oQty">الكمية</label><input id="oQty" type="number" inputmode="numeric" min="1" value="1" required><span class="field-error">الكمية لازم تكون 1 أو أكتر</span></div>
+                        </div>
+                    </div>
+                    <div class="field"><label for="oName">الاسم</label><input id="oName" autocomplete="name" maxlength="80" required><span class="field-error">اكتب اسمك</span></div>
+                    <div class="field"><label for="oPhone">رقم الموبايل</label><input id="oPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" dir="ltr" style="text-align:right" required><span class="field-error">اكتب رقم موبايل مصري صحيح</span></div>
+                    <div class="field"><label for="oGov">المحافظة</label><select id="oGov" required></select><span class="field-error">اختار المحافظة</span></div>
+                    <div class="field"><label for="oPhone2">رقم تاني للشحن <span class="muted">اختياري</span></label><input id="oPhone2" type="tel" inputmode="tel" placeholder="01xxxxxxxxx" dir="ltr" style="text-align:right"><span class="field-error">الرقم ده مش صحيح</span></div>
+                    <div class="field span-2"><label for="oAddress">العنوان بالتفصيل</label><input id="oAddress" autocomplete="street-address" maxlength="300" placeholder="المنطقة، الشارع، رقم العمارة، الدور، علامة مميزة" required><span class="field-error">اكتب العنوان بالتفصيل عشان الشحن</span></div>
+                    <div class="field span-2"><label for="oNote">ملاحظات <span class="muted">اختياري</span></label><textarea id="oNote" rows="2" maxlength="300"></textarea></div>
+                    <div class="span-2" id="payNote"></div>
+                    <div class="span-2" id="oMsg" aria-live="assertive"></div>
+                    <button class="btn btn-dark btn-block span-2" type="submit" id="oSubmit">سجّل الطلب</button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <footer id="site-footer"></footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            FK.renderChrome('order');
+            const $ = id => document.getElementById(id);
+            const O = window.FK_ORDERS, esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+            $('oGov').innerHTML = FK.govOptions();
+
+            // اللي اتفقنا عليه على واتساب (صاحب الشغل بيكتبه في الأبلكيشن وبيبعت اللينك)
+            let link = null;
+            const linkId = FK.qs('l');
+            const pt = O.productionTime();
+            const payNote = price => {
+                const dep = price ? O.suggestDeposit(price) : 0;
+                $('payNote').innerHTML = `<div class="notice"><i class="fa-solid fa-circle-info"></i><span>مش هتدفع حاجة دلوقتي. هنكلمك نأكد الطلب ومصاريف الشحن، وبعدها بتدفع ${dep ? 'عربون ' + FK.money(dep) : 'العربون'} عشان نبدأ التنفيذ، والباقي قبل الشحن.${pt ? ` مدة التنفيذ: ${esc(pt)}.` : ''}</span></div>`;
+            };
+            const showItemFields = () => { $('itemFields').hidden = false; };
+            const showAgreed = l => {
+                const qty = Number(l.qty) || 1, price = Number(l.price) || 0;
+                $('agreedBox').innerHTML = `<div class="agreed">
+                    <span class="muted small">اللي اتفقنا عليه</span>
+                    <b>${esc(l.title)}${qty > 1 ? ` × ${qty}` : ''}</b>
+                    ${l.details ? `<span class="small">${esc(l.details)}</span>` : ''}
+                    ${price ? `<span class="price">${FK.money(price)} <span class="muted small">(من غير الشحن)</span></span>` : ''}
+                    <span class="muted small">لو فيه حاجة مختلفة اكتبها في الملاحظات.</span>
+                </div>`;
+                payNote(price);
+            };
+            if (O.isLinkId(linkId)) {
+                $('oSubmit').disabled = true;
+                FK.db().ref('orderLinks/' + linkId).once('value').then(snap => {
+                    const l = snap.val();
+                    if (l && l.title) { link = l; showAgreed(l); }
+                    else { showItemFields(); payNote(0); $('agreedBox').innerHTML = '<div class="notice"><i class="fa-solid fa-circle-info"></i><span>اللينك ده مش لاقيين تفاصيله. اكتب طلبك تحت وهنراجعه معاك.</span></div>'; }
+                }).catch(() => { showItemFields(); payNote(0); }).finally(() => { $('oSubmit').disabled = false; });
+            } else { showItemFields(); payNote(0); }
+
+            function validate() {
+                const checks = [
+                    ['oName', !!$('oName').value.trim()],
+                    ['oPhone', FK.isValidPhone($('oPhone').value)],
+                    ['oGov', !!$('oGov').value],
+                    ['oPhone2', !$('oPhone2').value.trim() || FK.isValidPhone($('oPhone2').value)],
+                    ['oAddress', $('oAddress').value.trim().length >= 8]
+                ];
+                if (!link) checks.unshift(['oItem', $('oItem').value.trim().length >= 3], ['oQty', parseInt($('oQty').value) >= 1]);
+                let first = null;
+                checks.forEach(([id, ok]) => { $(id).closest('.field').classList.toggle('has-error', !ok); if (!ok && !first) first = id; });
+                if (first) $(first).focus();
+                return !first;
+            }
+
+            $('orderForm').addEventListener('submit', e => {
+                e.preventDefault();
+                if (!validate()) return;
+                const btn = $('oSubmit');
+                if (btn.disabled) return;
+                btn.disabled = true;
+                btn.classList.add('is-loading');
+                $('oMsg').innerHTML = '';
+                const ref = FK.makeRef();
+                const gov = $('oGov').value, phone2 = $('oPhone2').value.trim() ? FK.normalizePhone($('oPhone2').value) : '';
+                const title = link ? String(link.title) : $('oItem').value.trim();
+                const qty = link ? (Number(link.qty) || 1) : (parseInt($('oQty').value) || 1);
+                const details = link ? String(link.details || '') : $('oDetails').value.trim();
+                const price = link ? (Number(link.price) || 0) : 0;
+                const note = [phone2 ? `رقم تاني للشحن: ${phone2}` : '', $('oNote').value.trim()].filter(Boolean).join('\n');
+                const data = {
+                    orderType: 'link', orderRef: ref, linkId: link ? linkId : null,
+                    productName: title.slice(0, 120), itemDetails: details.slice(0, 400) || null, quantity: qty,
+                    customerName: $('oName').value.trim(), customerPhone: FK.normalizePhone($('oPhone').value),
+                    governorate: gov, address: `${gov} — ${$('oAddress').value.trim()}`,
+                    note, totalPrice: price,
+                    timestamp: Date.now(), orderState: 'active', source: link ? 'order-link' : 'order-form'
+                };
+                FK.submitOrder({
+                    data,
+                    tracking: { type: 'cart', items: [{ name: data.productName, qty }], total: price, estimate: !price, shippingFee: null, governorate: gov }
+                }).then(() => {
+                    FK.track('generate_lead', { lead_type: 'order_link' });
+                    $('agreedBox').innerHTML = '';
+                    $('orderCard').innerHTML = `
+                        <div class="success-box">
+                            <div class="check"><i class="fa-solid fa-check"></i></div>
+                            <h2 class="h3">طلبك اتسجل</h2>
+                            <p class="muted">رقم الطلب</p>
+                            <div class="ref">${ref}</div>
+                            <p class="muted">هنكلمك على ${esc(data.customerPhone)} نأكد الطلب ومصاريف الشحن والعربون.</p>
+                            <div style="display:grid; gap:12px; max-width:380px; margin:8px auto 0">
+                                <a class="btn btn-gold btn-block" href="/track?ref=${encodeURIComponent(ref)}"><i class="fa-solid fa-location-crosshairs"></i> تابع طلبك</a>
+                                <a class="btn btn-wa btn-block" target="_blank" rel="noopener" href="${FK.waLink(`السلام عليكم، سجلت طلبي رقم ${ref}`)}"><i class="fa-brands fa-whatsapp"></i> ابعتلنا رقم الطلب على واتساب</a>
+                            </div>
+                        </div>`;
+                    const heading = $('orderCard').querySelector('h2');
+                    heading.tabIndex = -1;
+                    heading.focus();
+                }).catch(() => {
+                    btn.disabled = false;
+                    btn.classList.remove('is-loading');
+                    $('oMsg').innerHTML = `<div class="notice error"><i class="fa-solid fa-triangle-exclamation"></i><span>الطلب ماتسجلش بسبب مشكلة في الاتصال. جرّب تاني، أو <a style="text-decoration:underline" target="_blank" rel="noopener" href="${FK.waLink('السلام عليكم، عايز أسجل طلب')}">ابعتلنا على واتساب</a>.</span></div>`;
+                });
+            });
+        });
+    </script>
+</body>
+</html>

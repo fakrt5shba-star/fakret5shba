@@ -74,3 +74,19 @@ test('customers can still place orders and see their own tracking (site keeps wo
   ok(anon.read('/storeData'), 'catalog');
   no(anon.write('/orders/o1/status', 'ready'), 'anon status');
 });
+test('order links: only the owner makes them, anyone with the 16-letter id reads one, nobody lists them', () => {
+  const link = { title: 'لوحة نيون 60×30', qty: 1, price: 1200, createdAt: 5 };
+  ok(owner.write('/orderLinks/AbCdEfGh23456789', link), 'owner creates link');
+  no(anon.write('/orderLinks/AbCdEfGh23456789', link), 'stranger creates link');
+  no(t1.write('/orderLinks/AbCdEfGh23456789', link), 'team creates link');
+  no(owner.write('/orderLinks/short', link), 'bad id');
+  no(owner.write('/orderLinks/AbCdEfGh23456789', { qty: 1 }), 'link without title');
+  const db2 = targaryen.database(rules, Object.assign({}, data, { orderLinks: { AbCdEfGh23456789: link } }));
+  ok(db2.as(null).read('/orderLinks/AbCdEfGh23456789'), 'customer reads own link');
+  no(db2.as(null).read('/orderLinks'), 'stranger lists links');
+  no(db2.as({ uid: 'T1' }).read('/orderLinks'), 'team lists links');
+  no(db2.as(null).write('/orderLinks/AbCdEfGh23456789/price', 1), 'customer edits price');
+});
+test('a customer can place an order from a link (same open create rule as every order form)', () => {
+  ok(anon.write('/orders/new1', { orderType: 'link', orderRef: 'FK-BBBBBB', productName: 'x', customerPhone: '01012345678', status: 'new' }), 'create order');
+});
