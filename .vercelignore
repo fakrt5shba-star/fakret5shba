@@ -1,4 +1,4 @@
-_old-backup
-database.rules.json
-*.md
-tools
+functions
+cf
+dist
+wrangler.toml
