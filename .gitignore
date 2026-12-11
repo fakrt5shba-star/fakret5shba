@@ -1,3 +1,5 @@
 _old-backup/
 security.js
 reports/
+dist/
+.wrangler/

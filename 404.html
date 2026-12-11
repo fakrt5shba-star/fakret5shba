@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الصفحة مش موجودة | فكرة خشبة</title>
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#141312">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/brand/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/img/brand/logo-192.png">
+    <link rel="apple-touch-icon" href="/assets/img/brand/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/assets/css/site.css">
+    <link rel="stylesheet" href="/assets/css/storefront.css">
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js" defer></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js" defer></script>
+    <script src="/assets/js/config.js" defer></script>
+    <script src="/assets/js/orders.js" defer></script>
+    <script src="/assets/js/store.js" defer></script>
+</head>
+<body class="surface-dark">
+    <a class="skip-link" href="#main">تخطي للمحتوى</a>
+    <header id="site-header"></header>
+    <main id="main" class="section-tight">
+        <div class="container prose" style="text-align:center; display:grid; gap:16px; justify-items:center; padding-block:48px">
+            <h1 class="h2">الصفحة دي مش موجودة</h1>
+            <p class="muted">ممكن اللينك يكون اتكتب غلط أو الصفحة اتنقلت.</p>
+            <div style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center">
+                <a class="btn btn-gold" href="/"><i class="fa-solid fa-house"></i> الصفحة الرئيسية</a>
+                <a class="btn btn-ghost" href="/products"><i class="fa-solid fa-store"></i> كل المنتجات</a>
+                <a class="btn btn-ghost" href="/lightbox"><i class="fa-solid fa-lightbulb"></i> صمّم اللايت بوكس بصورتك</a>
+            </div>
+        </div>
+    </main>
+    <footer id="site-footer"></footer>
+    <script>document.addEventListener('DOMContentLoaded', function () { FK.renderChrome('404'); });</script>
+</body>
+</html>

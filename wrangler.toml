@@ -1,0 +1,5 @@
+# Cloudflare Pages (الموقع نفسه بيتبني بـ: node cf/build.mjs)
+name = "fakret5shba"
+pages_build_output_dir = "dist"
+compatibility_date = "2025-09-01"
+compatibility_flags = ["nodejs_compat"]
