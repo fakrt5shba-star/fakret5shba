@@ -14,12 +14,19 @@
     ];
 
     // الخامات: بنفس القايمة للوحة نفسها وللكتابة اللي عليها (السعر واحد)
+    // الخامات: بنفس القايمة للوحة نفسها وللكتابة اللي عليها (السعر واحد).
+    // الذهبي مراية بدرجات ذهبي لوجو فكرة خشبة (برونزي غامق ← ذهبي ← لمعة فاتحة) بانعكاسات حادة زي المراية.
     G.MATERIALS = [
-        { id: 'gold-mirror', label: 'ذهبي مراية', css: 'linear-gradient(135deg,#8a6a1d 0%,#f6e08a 22%,#c9a13a 45%,#fff0a8 60%,#a77d22 82%,#e9cf72 100%)', solid: '#d4af37', mirror: true },
-        { id: 'silver-mirror', label: 'فضي مراية', css: 'linear-gradient(135deg,#7d8186 0%,#f4f5f7 22%,#b9bdc3 45%,#ffffff 60%,#8c9096 82%,#e5e7ea 100%)', solid: '#c4c8cd', mirror: true },
-        { id: 'acrylic-black', label: 'أكليريك أسود', css: 'linear-gradient(135deg,#0b0b0c,#232326 50%,#0b0b0c)', solid: '#111111' },
-        { id: 'acrylic-white', label: 'أكليريك أبيض', css: 'linear-gradient(135deg,#ffffff,#ecebe6 55%,#ffffff)', solid: '#f4f3ee' },
-        { id: 'acrylic-blue', label: 'أكليريك أزرق', css: 'linear-gradient(135deg,#0d3b8e,#2459c4 50%,#0d3b8e)', solid: '#1c4fb3' }
+        { id: 'gold-mirror', short: 'ذهبي مراية', label: 'أكليريك ذهبي مراية', solid: '#c9a45e', mirror: true,
+          css: 'linear-gradient(118deg,#5f4b2d 0%,#8a6a33 10%,#c9a45e 21%,#f3d790 27%,#fff1c4 29.5%,#e1bd73 32%,#ae8336 41%,#6e5328 50%,#5f4b2d 53%,#9b7638 62%,#d7b26a 72%,#ecca7f 77%,#fadf8f 79%,#c9a45e 85%,#8a6a33 93%,#5f4b2d 100%)' },
+        { id: 'silver-mirror', short: 'فضي مراية', label: 'أكليريك فضي مراية', solid: '#c4c8cd', mirror: true,
+          css: 'linear-gradient(118deg,#55595f 0%,#868b92 10%,#c3c7cc 21%,#eef0f3 27%,#ffffff 29.5%,#dfe2e6 32%,#a3a8ae 41%,#686c72 50%,#55595f 53%,#8f949a 62%,#cdd1d5 72%,#eceef1 77%,#ffffff 79%,#bfc3c8 85%,#80858b 93%,#55595f 100%)' },
+        { id: 'acrylic-black', short: 'أسود', label: 'أكليريك أسود', css: 'linear-gradient(135deg,#0a0a0b,#26262a 48%,#0d0d0e 52%,#0a0a0b)', solid: '#111111' },
+        { id: 'acrylic-white', short: 'أبيض', label: 'أكليريك أبيض', css: 'linear-gradient(135deg,#ffffff,#ecebe6 55%,#ffffff)', solid: '#f4f3ee' },
+        { id: 'acrylic-red', short: 'أحمر', label: 'أكليريك أحمر', css: 'linear-gradient(135deg,#a50d14,#dc2028 48%,#b8121a 52%,#a50d14)', solid: '#d0141c' },
+        { id: 'acrylic-blue', short: 'أزرق', label: 'أكليريك أزرق', css: 'linear-gradient(135deg,#0d4fa6,#2a7ee0 48%,#1462c2 52%,#0d4fa6)', solid: '#1769c9' },
+        { id: 'acrylic-green', short: 'أخضر', label: 'أكليريك أخضر', css: 'linear-gradient(135deg,#0a7232,#1ba650 48%,#0f8a3e 52%,#0a7232)', solid: '#12923f' },
+        { id: 'acrylic-yellow', short: 'أصفر', label: 'أكليريك أصفر', css: 'linear-gradient(135deg,#e3ad00,#ffd426 48%,#f2bf00 52%,#e3ad00)', solid: '#f5c400' }
     ];
 
     // التركيب: دبل فيس في الضهر (من غير زيادة) أو تخريم بمسامير بصمة
@@ -65,10 +72,10 @@
         { id: "wc-both", label: "W.C رجال وسيدات", cat: "حمام", w: 1684, h: 833 },
         { id: "wc-man", label: "W.C رجال", cat: "حمام", w: 1684, h: 833 },
         { id: "wc-woman", label: "W.C سيدات", cat: "حمام", w: 1683, h: 834 },
-        { id: "men-icon", label: "رجال (أيقونة)", cat: "حمام", w: 1684, h: 833 },
-        { id: "women-icon", label: "سيدات (أيقونة)", cat: "حمام", w: 1685, h: 833 },
-        { id: "wc-men-icon", label: "W.C رجال أيقونة", cat: "حمام", w: 1684, h: 833 },
-        { id: "wc-women-icon", label: "W.C سيدات أيقونة", cat: "حمام", w: 1684, h: 833 },
+        { id: "men-icon", label: "رجال (أيقونة)", cat: "حمام", w: 833, h: 1684, portrait: true },
+        { id: "women-icon", label: "سيدات (أيقونة)", cat: "حمام", w: 833, h: 1685, portrait: true },
+        { id: "wc-men-icon", label: "W.C رجال أيقونة", cat: "حمام", w: 833, h: 1684, portrait: true },
+        { id: "wc-women-icon", label: "W.C سيدات أيقونة", cat: "حمام", w: 833, h: 1684, portrait: true },
         { id: "toilet", label: "TOILET", cat: "حمام", w: 1684, h: 833 },
         { id: "washroom", label: "مغسلة", cat: "حمام", w: 1684, h: 833 },
         { id: "exit", label: "Exit", cat: "طوارئ وأمان", w: 1684, h: 834 },
@@ -137,7 +144,13 @@
     G.sizeById = id => G.SIZES.find(s => s.id === id) || G.SIZES[0];
     // مقاس السطر: جاهز من الجدول أو حر (size === 'custom' مع cw/ch بالسنتي)
     G.lineSize = ln => {
-        if (ln.size !== 'custom') { const p = G.sizeById(ln.size); return p.noOrder ? { ...p, price: 0 } : p; }
+        if (ln.size !== 'custom') {
+            const p = G.sizeById(ln.size), r = p.noOrder ? { ...p, price: 0 } : { ...p };
+            // الاتجاه: عرضي (العرض أكبر) أو طولي (الارتفاع أكبر). السعر واحد.
+            const long = Math.max(p.w, p.h), short = Math.min(p.w, p.h);
+            if (ln.orient === 'portrait') { r.w = short; r.h = long; } else if (ln.orient === 'landscape') { r.w = long; r.h = short; }
+            return r;
+        }
         const w = Math.round(Number(ln.cw) * 10) / 10 || G.CUSTOM.min, h = Math.round(Number(ln.ch) * 10) / 10 || G.CUSTOM.min;
         const same = (G.SIZES.find(s => (s.w === w && s.h === h) || (s.w === h && s.h === w)) || {}).id;
         return { id: 'custom', w, h, price: G.customOk(w, h) ? G.priceForArea(w, h) : 0, custom: true, presetId: same };

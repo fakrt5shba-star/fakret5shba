@@ -74,3 +74,16 @@ test('20 fonts: 10 Arabic and 10 English, each with its font file and @font-face
   }
   assert.equal(G.fontById('nope').id, 'cairo');
 });
+
+test('8 materials: gold/silver mirror and 6 acrylic colours', () => {
+  assert.deepEqual(G.MATERIALS.map(m => m.id), ['gold-mirror', 'silver-mirror', 'acrylic-black', 'acrylic-white', 'acrylic-red', 'acrylic-blue', 'acrylic-green', 'acrylic-yellow']);
+  for (const m of G.MATERIALS) { assert.ok(m.short && m.label && m.css && m.solid, m.id); }
+});
+test('orientation swaps preset sizes without changing the price; portrait templates exist', () => {
+  const s = (size, orient) => G.lineSize({ size, orient });
+  assert.deepEqual([s('20x10', 'portrait').w, s('20x10', 'portrait').h], [10, 20]);
+  assert.deepEqual([s('30x40', 'landscape').w, s('30x40', 'landscape').h], [40, 30]);
+  assert.equal(s('20x10', 'portrait').price, 300);
+  assert.equal(G.cartTotal([{ tpl: 'men-icon', size: '20x10', orient: 'portrait', plate: 'acrylic-black', ink: 'gold-mirror', mount: 'tape', qty: 6 }]).discount, 300);
+  assert.ok(G.TEMPLATES.filter(t => t.portrait).every(t => t.h > t.w));
+});

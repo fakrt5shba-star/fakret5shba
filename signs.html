@@ -52,10 +52,10 @@
         .chip { flex: none; border: 1px solid var(--line); background: #0F0F12; color: var(--text); border-radius: 999px; padding: 6px 13px; font-size: .8rem; font-weight: 700; cursor: pointer; font-family: inherit; }
         .chip[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: #1a1408; }
         .tpl-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-height: 330px; overflow-y: auto; padding: 2px; }
-        .tpl { border: 1px solid var(--line); background: #0F0F12; border-radius: var(--r-sm); padding: 6px; cursor: pointer; display: grid; gap: 4px; font-family: inherit; color: var(--text); }
-        .tpl[aria-pressed="true"] { border-color: var(--gold); background: rgba(212,175,55,.1); }
-        .tpl i { display: block; aspect-ratio: 2 / 1; background: var(--gold-2, #e8c15a); -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
-        .tpl span { font-size: .68rem; color: var(--muted); text-align: center; line-height: 1.35; }
+        .tpl { border: 1px solid var(--line); background: var(--tile-bg, #0F0F12); border-radius: var(--r-sm); padding: 6px; cursor: pointer; display: grid; gap: 4px; font-family: inherit; color: var(--text); }
+        .tpl[aria-pressed="true"] { border-color: var(--gold); outline: 2px solid var(--gold); outline-offset: 1px; }
+        .tpl i { display: block; aspect-ratio: 2 / 1; background: var(--tile-ink, #c9a45e); -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
+        .tpl span { font-size: .68rem; color: var(--muted); background: #0F0F12; margin: 0 -6px -6px; padding: 3px 4px; text-align: center; line-height: 1.35; }
         .field-row { display: grid; gap: 6px; }
         .field-row input[type=text], .field-row select { background: #0F0F12; border: 1px solid var(--line); border-radius: var(--r-sm); color: var(--text); padding: 11px 12px; font-family: inherit; font-size: 1rem; width: 100%; }
         .ft-group { display: grid; gap: 6px; margin-top: 6px; }
@@ -81,14 +81,15 @@
         .opt:has(input:checked) { border-color: var(--gold); background: rgba(212,175,55,.08); }
         .opt:has(input:focus-visible) { outline: 3px dashed var(--gold); outline-offset: 2px; }
         .opt b { font-size: .92rem; direction: ltr; }
+        #orients .opt b { direction: rtl; }
         .opt small { color: var(--muted); font-size: .74rem; line-height: 1.5; }
         .opt .p { color: var(--gold-2); font-weight: 800; font-size: .86rem; }
         .opt.start { text-align: start; }
         .opt.start b { direction: rtl; }
-        .swatches { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+        .swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
         .sw { position: relative; display: grid; gap: 5px; justify-items: center; cursor: pointer; font-size: .7rem; text-align: center; line-height: 1.3; font-weight: 700; }
         .sw input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-        .sw i { width: 100%; aspect-ratio: 1; border-radius: 10px; border: 2px solid var(--line); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
+        .sw i { width: 100%; aspect-ratio: 1.6; border-radius: 8px; border: 2px solid var(--line); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
         .sw:has(input:checked) i { border-color: var(--gold); outline: 2px solid var(--gold); outline-offset: 1px; }
         .sw:has(input:focus-visible) i { outline: 3px dashed var(--gold); outline-offset: 2px; }
         .qty-row { display: flex; align-items: center; gap: var(--s3); }
@@ -210,6 +211,7 @@
                     </div>
                     <div class="panel-section">
                         <h2><i class="fa-solid fa-ruler-combined"></i> ٢. المقاس</h2>
+                        <div class="opts two" id="orients" role="radiogroup" aria-label="اتجاه اللوحة"></div>
                         <div class="opts three" id="sizes" role="radiogroup" aria-label="المقاس"></div>
                         <div id="customSize" hidden>
                             <div class="cs-row">
@@ -288,7 +290,7 @@
             const G = window.FK_SIGNS;
             const money = n => Number(n).toLocaleString('en-US') + ' ج.م';
             const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-            const S = { cw: 40, ch: 15, tab: 'ready', tpl: 'wc', text: '', font: 'cairo', size: '20x10', plate: 'acrylic-black', ink: 'gold-mirror', mount: 'tape', nail: 'silver', qty: 1, cat: 'all', q: '', up: null };
+            const S = { orient: 'landscape', cw: 40, ch: 15, tab: 'ready', tpl: 'wc', text: '', font: 'cairo', size: '20x10', plate: 'acrylic-black', ink: 'gold-mirror', mount: 'tape', nail: 'silver', qty: 1, cat: 'all', q: '', up: null };
             const lines = [];
             $('studioWa').href = FK.waLink('السلام عليكم، عايز لوحة إرشادية مش موجودة في الموقع');
             $('customerGov').innerHTML = FK.govOptions();
@@ -315,6 +317,7 @@
                 const maxSide = Math.max(sz.w, sz.h), k = 0.34 + 0.66 * Math.pow(maxSide / 100, 0.55);
                 const scale = Math.min(availW / sz.w, availH / sz.h) * k;
                 const w = Math.round(sz.w * scale), h = Math.round(sz.h * scale);
+                $('tplGrid').style.setProperty('--tile-bg', plate.css); $('tplGrid').style.setProperty('--tile-ink', ink.css);
                 const pl = $('plate'); pl.style.width = w + 'px'; pl.style.height = h + 'px'; pl.style.background = plate.css;
                 $('dimW').textContent = sz.w + ' سم'; $('dimH').textContent = sz.h + ' سم';
                 // الرسمة
@@ -360,9 +363,12 @@
                 $('tplGrid').innerHTML = list.length ? list.map(t => `<button type="button" class="tpl" data-id="${t.id}" aria-pressed="${S.tpl === t.id}" title="${esc(t.label)}"><i style="--m:url(${mUrl(t.id)})"></i><span>${esc(t.label)}</span></button>`).join('')
                     : '<p class="rule-note" style="grid-column:1/-1">مفيش لوحة بالاسم ده. جرّب "اكتب نصك" أو "ارفع تصميمك".</p>';
             }
-            const swHTML = (name, cur) => G.MATERIALS.map(m => `<label class="sw"><input type="radio" name="${name}" value="${m.id}" ${cur === m.id ? 'checked' : ''}><i style="background:${m.css}"></i>${m.label}</label>`).join('');
+            const swHTML = (name, cur) => G.MATERIALS.map(m => `<label class="sw" title="${m.label}"><input type="radio" name="${name}" value="${m.id}" ${cur === m.id ? 'checked' : ''}><i style="background:${m.css}"></i>${m.short}</label>`).join('');
             function renderOptions() {
-                $('sizes').innerHTML = G.ORDERABLE().map(s => `<label class="opt"><input type="radio" name="size" value="${s.id}" ${S.size === s.id ? 'checked' : ''}><b>${s.w} × ${s.h}</b><span class="p">${money(s.price)}</span></label>`).join('') +
+                const rect = (w, h) => `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true" style="vertical-align:middle;margin-inline-start:6px"><rect x="1" y="1" width="${w - 2}" height="${h - 2}" rx="2" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
+                $('orients').innerHTML = `<label class="opt"><input type="radio" name="orient" value="landscape" ${S.orient === 'landscape' ? 'checked' : ''}><b>عرضي ${rect(26, 14)}</b></label><label class="opt"><input type="radio" name="orient" value="portrait" ${S.orient === 'portrait' ? 'checked' : ''}><b>طولي ${rect(14, 26)}</b></label>`;
+                $('orients').hidden = S.size === 'custom';
+                $('sizes').innerHTML = G.ORDERABLE().map(s => ({ ...s, ...G.lineSize({ size: s.id, orient: S.orient }) })).map(s => `<label class="opt"><input type="radio" name="size" value="${s.id}" ${S.size === s.id ? 'checked' : ''}><b>${s.w} × ${s.h}</b><span class="p">${money(s.price)}</span></label>`).join('') +
                     `<label class="opt" style="grid-column:1/-1"><input type="radio" name="size" value="custom" ${S.size === 'custom' ? 'checked' : ''}><b>اكتب مقاسك بنفسك</b><span class="p">السعر بيتغير مع كل سنتي</span></label>`;
                 $('customSize').hidden = S.size !== 'custom';
                 $('plateSw').innerHTML = swHTML('plate', S.plate);
@@ -374,7 +380,7 @@
                 const no = $('nailOpts'); no.hidden = S.mount !== 'nails';
                 no.innerHTML = G.NAILS.map(n => `<label class="opt start"><input type="radio" name="nail" value="${n.id}" ${S.nail === n.id ? 'checked' : ''}><b>${n.label}</b><small>${money(n.unit)} للمسمار · ${money(n.unit * G.NAIL_COUNT)} لـ ${G.NAIL_COUNT} مسامير</small></label>`).join('');
             }
-            function currentLine() { return { tpl: S.tab === 'ready' ? S.tpl : S.tab, size: S.size, cw: S.cw, ch: S.ch, plate: S.plate, ink: G.resolveInk(S.plate, S.ink), mount: S.mount, nail: S.nail, qty: S.qty, text: S.text, font: S.font }; }
+            function currentLine() { return { tpl: S.tab === 'ready' ? S.tpl : S.tab, size: S.size, orient: S.orient, cw: S.cw, ch: S.ch, plate: S.plate, ink: G.resolveInk(S.plate, S.ink), mount: S.mount, nail: S.nail, qty: S.qty, text: S.text, font: S.font }; }
             function sizeReady() { return S.size !== 'custom' || G.customOk(S.cw, S.ch); }
             function designReady() {
                 if (S.tab === 'ready') return !!G.templateById(S.tpl);
@@ -419,6 +425,7 @@
             document.addEventListener('change', e => {
                 const n = e.target.name;
                 if (n === 'size') S.size = e.target.value;
+                else if (n === 'orient') S.orient = e.target.value;
                 else if (n === 'plate') S.plate = e.target.value;
                 else if (n === 'ink') S.ink = e.target.value;
                 else if (n === 'mount') S.mount = e.target.value;
@@ -438,7 +445,7 @@
             $('swapSize').addEventListener('click', () => { const t = $('cw').value; $('cw').value = $('ch').value; $('ch').value = t; readCustom(); });
             $('chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; S.cat = b.dataset.cat; renderTemplates(); });
             $('q').addEventListener('input', e => { S.q = e.target.value; renderTemplates(); });
-            $('tplGrid').addEventListener('click', e => { const b = e.target.closest('.tpl'); if (!b) return; S.tpl = b.dataset.id; renderTemplates(); renderPlate(); updateLinePrice(); });
+            $('tplGrid').addEventListener('click', e => { const b = e.target.closest('.tpl'); if (!b) return; S.tpl = b.dataset.id; S.orient = G.templateById(S.tpl).portrait ? 'portrait' : 'landscape'; renderTemplates(); update(); });
             $('txt').addEventListener('input', e => { S.text = e.target.value.replace(/\n{2,}/g, '\n').split('\n').slice(0, 2).join('\n'); renderPlate(); renderFonts(); });
             document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => {
                 S.tab = b.dataset.tab;
@@ -559,7 +566,7 @@
                     governorate: v('customerGov'), address: `${v('customerGov')} — ${v('customerAddress')}`,
                     cartItems: items, note: [v('orderNotes') || 'لا توجد تفاصيل إضافية', c.discount ? `عرض الـ6 بسعر 5: خصم ${money(c.discount)} (${c.freeCount} هدية)` : ''].filter(Boolean).join(' — '),
                     totalPrice: c.total, subTotal: c.subTotal, shippingFee: null, quantity: c.rows.reduce((n, r) => n + r.qty, 0),
-                    signs: { lines: lines.map(l => ({ tpl: l.tpl, size: l.size, cw: l.size === 'custom' ? l.cw : null, ch: l.size === 'custom' ? l.ch : null, plate: l.plate, ink: l.ink, mount: l.mount, nail: l.mount === 'nails' ? l.nail : null, qty: l.qty, text: l.tpl === 'text' ? l.text : null, font: l.tpl === 'text' ? l.font : null })), discount: c.discount },
+                    signs: { lines: lines.map(l => ({ tpl: l.tpl, size: l.size, orient: l.size === 'custom' ? null : l.orient, cw: l.size === 'custom' ? l.cw : null, ch: l.size === 'custom' ? l.ch : null, plate: l.plate, ink: l.ink, mount: l.mount, nail: l.mount === 'nails' ? l.nail : null, qty: l.qty, text: l.tpl === 'text' ? l.text : null, font: l.tpl === 'text' ? l.font : null })), discount: c.discount },
                     printFile: printOk && upLine ? { key, chunks, w: upLine.up.w, h: upLine.up.h, name: `${ref}-design.jpg` } : null,
                     timestamp: Date.now(), orderState: 'active', source: 'web-v2-signs'
                 };
