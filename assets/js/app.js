@@ -7,6 +7,7 @@
     const CFG = window.FK_CONFIG, O = window.FK_ORDERS, AC = window.FK_AUTH_CHECK;
     if (!firebase.apps.length) firebase.initializeApp(CFG.firebase);
     const auth = firebase.auth(), db = firebase.database();
+    window.FK_APP_STARTED = true;
 
     const $ = s => document.querySelector(s);
     const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -55,7 +56,23 @@
         }
         $('#lBtn').disabled = false;
     });
-    $('#logout').addEventListener('click', () => { if (confirm('تخرج من الحساب؟')) auth.signOut().then(() => location.reload()); });
+    // صاحب الشغل بيدخل لوحة الإدارة بجوجل — نفس الحساب يدخل الأبلكيشن
+    $('#gBtn').addEventListener('click', async () => {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        $('#lMsg').hidden = true; $('#gBtn').disabled = true;
+        try { await auth.signInWithPopup(provider); }
+        catch (err) {
+            const code = (err && err.code) || '';
+            if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') { auth.signInWithRedirect(provider); return; }
+            if (code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request') {
+                $('#lMsg').textContent = code === 'auth/network-request-failed' ? 'مفيش إنترنت. اتأكد من النت وجرب تاني.'
+                    : code === 'auth/unauthorized-domain' ? 'افتح الأبلكيشن من www.fakret5shba.com/m' : 'الدخول بجوجل مانفعش. جرّب تاني أو ادخل باسم المستخدم.';
+                $('#lMsg').hidden = false;
+            }
+        }
+        $('#gBtn').disabled = false;
+    });
+    $('#logout').addEventListener('click',() => { if (confirm('تخرج من الحساب؟')) auth.signOut().then(() => location.reload()); });
 
     setTimeout(() => { if (!$('#boot').hidden) show('#login'); }, 9000);
     auth.onAuthStateChanged(async user => {

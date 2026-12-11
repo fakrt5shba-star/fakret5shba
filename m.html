@@ -42,6 +42,8 @@
         .btn-block { width: 100%; }
         .btn-sm { min-height: 36px; padding: 6px 12px; font-size: 14px; border-radius: 10px; }
         .warn { background: #3a1212; border: 1px solid var(--red); color: #ffd6d6; border-radius: 10px; padding: 12px; font-size: 13px; line-height: 1.7; text-align: right; }
+        .or { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; }
+        .or::before, .or::after { content: ''; flex: 1; border-top: 1px solid var(--line); }
         .note { background: #2a2410; border: 1px solid #6b5a1c; color: #f3e3a8; border-radius: 10px; padding: 10px 12px; font-size: 14px; }
 
         /* الهيكل */
@@ -136,9 +138,12 @@
         <form class="login" id="loginForm" autocomplete="on">
             <img src="/assets/img/brand/logo-192.png" alt="فكرة خشبة" width="72" height="72">
             <h1>طلبات فكرة خشبة</h1>
-            <div class="field"><label for="lUser">اسم المستخدم</label><input class="input" id="lUser" autocomplete="username" autocapitalize="off" spellcheck="false" required></div>
+            <button class="btn btn-gold btn-block" id="gBtn" type="button">الدخول بحساب جوجل</button>
+            <p class="muted small" id="lHint" style="margin:0">صاحب الشغل: نفس الدخول بتاع لوحة الإدارة (جوجل أو اسم المستخدم).<br>الشباب: الاسم والباسورد اللي صاحب الشغل عملهولك.</p>
+            <div class="or">أو باسم المستخدم</div>
+            <div class="field"><label for="lUser">اسم المستخدم</label><input class="input" id="lUser" autocomplete="username" autocapitalize="off" spellcheck="false" dir="ltr" required></div>
             <div class="field"><label for="lPass">كلمة المرور</label><input class="input" id="lPass" type="password" autocomplete="current-password" required></div>
-            <button class="btn btn-gold btn-block" id="lBtn" type="submit">دخول</button>
+            <button class="btn btn-block" id="lBtn" type="submit">دخول</button>
             <div class="warn" id="lMsg" hidden></div>
             <div class="warn" id="persistWarn" hidden></div>
         </form>
@@ -153,5 +158,13 @@
     <div class="sheet" id="sheet" hidden></div>
     <div class="toast" id="toast" role="status" hidden></div>
     <div id="print"></div>
+    <script>
+        // لو ملفات Firebase متحملتش (نت ضعيف أو مقطوع) منفضلش على "جاري الدخول" للأبد
+        setTimeout(function () {
+            var b = document.getElementById('boot');
+            if (window.FK_APP_STARTED || !b || b.hidden) return;
+            b.querySelector('p').innerHTML = 'الصفحة متحملتش كويس — غالبًا النت ضعيف.<br><button class="btn btn-gold" type="button" onclick="location.reload()" style="margin-top:12px">جرّب تاني</button>';
+        }, 10000);
+    </script>
 </body>
 </html>
