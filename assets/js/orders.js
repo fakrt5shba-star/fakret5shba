@@ -169,7 +169,7 @@
         const gov = str(o.governorate, 60);
         let address = str(o.address, 300);
         if (gov && address.startsWith(gov)) address = address.slice(gov.length).replace(/^\s*[—-]\s*/, '');
-        const type = o.orderType === 'quote' ? 'quote' : (o.baseDetails !== undefined || o.doorDetails !== undefined) ? 'studio' : (o.cartItems ? 'cart' : 'other');
+        const type = o.orderType === 'quote' ? 'quote' : o.orderType === 'link' ? 'link' : (o.baseDetails !== undefined || o.doorDetails !== undefined) ? 'studio' : (o.cartItems ? 'cart' : 'other');
         const cn = o.colorNames || {};
         let items;
         if (type === 'studio') {
@@ -186,6 +186,9 @@
                 name: str(i.name, 120), qty: Number(i.qty) || 1,
                 details: [i.option ? `الاختيار: ${str(i.option, 80)}` : '', str(i.note, 200), prices && i.priceText ? `السعر: ${/^\d+(\.\d+)?$/.test(String(i.priceText)) ? money(i.priceText) : str(i.priceText, 40)}` : ''].filter(Boolean)
             }));
+        } else if (type === 'link') {
+            // طلب من لينك الطلب: اللي اتفقنا عليه على واتساب + اللي العميل كتبه بنفسه
+            items = [{ name: str(o.productName || 'طلب', 120), qty: parseInt(o.qty || o.quantity) || 1, details: [str(o.itemDetails, 400)].filter(Boolean) }];
         } else {
             items = [{ name: str(o.productName || 'طلب', 120), qty: parseInt(o.qty || o.quantity) || 1, details: [] }];
         }
@@ -193,7 +196,7 @@
         const deposit = m.deposit || O.suggestDeposit(m.items);
         const src = o.trafficSource || {};
         return {
-            ref: str(o.orderRef, 12), type, typeLabel: { cart: 'طلب من السلة', quote: 'طلب عرض سعر', studio: 'طلب من الاستوديو' }[type] || 'طلب',
+            ref: str(o.orderRef, 12), type, typeLabel: { cart: 'طلب من السلة', quote: 'طلب عرض سعر', studio: 'طلب من الاستوديو', link: 'طلب من لينك' }[type] || 'طلب',
             at: Number(o.timestamp) || Number(o.id) || null,
             name: str(o.customerName || o.name, 80), phone: O.normPhone(o.customerPhone || o.phone), governorate: gov, address,
             items, money: m, priced: m.items > 0, deposit, depositPercent: O.depositPercent(),
@@ -237,6 +240,15 @@
             link ? `━━━━━━━━\n🖨 ورقة الطلب (طباعة / PDF):\n${link}` : ''
         ].filter(Boolean).join('\n');
     };
+    // لينك الطلب اللي صاحب الشغل بيبعته للعميل على واتساب (/order?l=...)
+    // الرقم عشوائي 16 حرف عشان محدش يخمّن لينكات غيره
+    O.makeLinkId = () => {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789', a = new Uint32Array(16);
+        root.crypto.getRandomValues(a);
+        return Array.from(a, n => chars[n % chars.length]).join('');
+    };
+    O.isLinkId = id => /^[A-Za-z0-9]{16}$/.test(String(id || ''));
+    O.orderLinkUrl = id => `${CFG.siteUrl || ''}/order${id ? '?l=' + encodeURIComponent(id) : ''}`;
     O.sheetUrl = key => `${CFG.siteUrl || ''}/m?o=${encodeURIComponent(key)}`;
 
     O.templateForStatus = status => ({ new: 'confirm', confirmed: 'deposit_reminder', deposit_paid: 'deposit_received', in_production: 'ready', ready: 'shipped', shipped: 'thanks', delivered: 'thanks' }[status] || 'confirm');

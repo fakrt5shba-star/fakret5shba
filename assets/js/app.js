@@ -187,7 +187,8 @@
         return `<div class="chips">${chips}</div>
             <input class="input" id="q" type="search" placeholder="دوّر بالاسم أو الموبايل أو رقم الطلب" autocomplete="off">
             ${help}
-            ${S.loaded ? (list.length ? list.slice(0, 200).map(([id, o]) => orderCard(id, o)).join('') : '<div class="empty">مفيش طلبات هنا</div>') : '<div class="empty">جاري التحميل…</div>'}`;
+            ${S.loaded ? (list.length ? list.slice(0, 200).map(([id, o]) => orderCard(id, o)).join('') : '<div class="empty">مفيش طلبات هنا</div>') : '<div class="empty">جاري التحميل…</div>'}
+            <button class="btn btn-gold fab" type="button" data-act="new-link">🔗 لينك طلب</button>`;
     }
     function orderCard(id, o) {
         const sh = O.orderSheet(o), st = sh.status, claim = claimFor(o), m = sh.money;
@@ -251,6 +252,8 @@
         else if (o.kind === 'work') html = workSheetHTML(o.id);
         else if (o.kind === 'task-new') html = taskFormHTML(o);
         else if (o.kind === 'member-new') html = memberFormHTML();
+        else if (o.kind === 'link-new') html = linkFormHTML();
+        else if (o.kind === 'link-done') html = linkDoneHTML(o);
         $('#sheet').innerHTML = html || '<div class="center"><div>الطلب ده مش موجود<br><button class="btn" data-act="close">رجوع</button></div></div>';
     }
     const sheetTop = title => `<header class="top"><button class="x" type="button" data-act="close" aria-label="رجوع">→</button><h1>${title}</h1><span></span></header>`;
@@ -443,6 +446,10 @@
             }
             else if (act === 'new-task') openSheet({ kind: 'task-new', orderId: a.dataset.order || '' });
             else if (act === 'new-member') openSheet({ kind: 'member-new' });
+            else if (act === 'new-link') openSheet({ kind: 'link-new' });
+            else if (act === 'link-copy') copy(S.open.url);
+            else if (act === 'link-share') share('طلب فكرة خشبة', linkMessage(S.open));
+            else if (act === 'link-plain') { const url = O.orderLinkUrl(''); S.open = { kind: 'link-done', url, title: '' }; renderSheet(); }
             else if (act === 'del-task') { if (confirm('تمسح المهمة دي؟')) await db.ref('tasks/' + a.dataset.id).remove(); }
             else if (act === 'member-toggle') {
                 const uid = a.dataset.uid, m = S.team[uid]; if (!m) return;
@@ -501,6 +508,13 @@
                     status: 'todo', createdAt: Date.now(), createdBy: S.me.name
                 });
                 toast('المهمة اتضافت ✔'); back();
+            } else if (kind === 'link') {
+                const title = String(d.title || '').trim(); if (!title) { toast('اكتب اللي اتفقتوا عليه'); return; }
+                const num = v => String(v || '').trim() === '' ? null : (parseFloat(String(v).replace(/[٠-٩]/g, x => '٠١٢٣٤٥٦٧٨٩'.indexOf(x))) || null);
+                const lid = O.makeLinkId();
+                const entry = { title: title.slice(0, 120), details: String(d.details || '').trim().slice(0, 400) || null, qty: Math.max(1, parseInt(d.qty) || 1), price: num(d.price), createdAt: Date.now(), createdBy: S.me.name };
+                await db.ref('orderLinks/' + lid).set(entry);
+                S.editing = false; S.open = { kind: 'link-done', id: lid, url: O.orderLinkUrl(lid), title: entry.title }; renderSheet();
             } else if (kind === 'member') {
                 await addMember(String(d.name || '').trim(), String(d.username || '').trim().toLowerCase(), String(d.password || ''));
                 toast('الحساب اتعمل ✔ ابعتله الاسم والباسورد', 4000); back();
@@ -552,6 +566,38 @@
             ${members.length ? '' : '<div class="note small">لسه مضفتش حد من الشباب — ضيفهم من تبويب "الفريق".</div>'}
             <button class="btn btn-gold" type="submit">ضيف المهمة</button>
         </form></div>`;
+    }
+
+    // ---------- لينك الطلب: العميل يكتب بياناته وعنوانه بنفسه ----------
+    function linkFormHTML() {
+        return `${sheetTop('لينك طلب لعميل')}<div class="view">
+            <div class="note small">اكتب اللي اتفقت عليه مع العميل على واتساب، وابعتله اللينك. هو يكتب اسمه ورقمه وعنوانه، والطلب يوصلك هنا كامل من غير ما تكتب حاجة تاني.</div>
+            <form data-form="link" class="box">
+                <div class="field"><label>اتفقتوا على إيه</label><input class="input" name="title" required maxlength="120" placeholder="مثلًا: لوحة نيون باسم المحل 60×30"></div>
+                <div class="field"><label>تفاصيل (اختياري)</label><textarea class="input" name="details" maxlength="400" placeholder="الكلام، الألوان، المقاس…"></textarea></div>
+                <div class="grid2">
+                    <div class="field"><label>الكمية</label><input class="input" name="qty" inputmode="numeric" value="1"></div>
+                    <div class="field"><label>السعر (اختياري)</label><input class="input" name="price" inputmode="decimal" placeholder="من غير الشحن"></div>
+                </div>
+                <button class="btn btn-gold" type="submit">اعمل اللينك</button>
+            </form>
+            <button class="btn btn-sm" type="button" data-act="link-plain">أو لينك عام من غير تفاصيل (العميل يكتب طلبه بنفسه)</button>
+        </div>`;
+    }
+    const linkMessage = l => `أهلًا! عشان نسجل طلبك${l.title ? ` (${l.title})` : ''}، اكتب اسمك ورقمك وعنوانك بالتفصيل من هنا:\n${l.url}`;
+    function linkDoneHTML(l) {
+        return `${sheetTop('اللينك جاهز')}<div class="view">
+            <div class="box">
+                ${l.title ? `<div class="name">${esc(l.title)}</div>` : '<div class="muted small">لينك عام: العميل يكتب طلبه وبياناته بنفسه.</div>'}
+                <div class="input" dir="ltr" style="word-break:break-all; user-select:all">${esc(l.url)}</div>
+                <div class="grid2">
+                    <button class="btn" type="button" data-act="link-copy">📋 انسخ اللينك</button>
+                    <button class="btn btn-green" type="button" data-act="link-share">💬 ابعته للعميل</button>
+                </div>
+                <div class="muted small">لما العميل يسجل، الطلب هيظهر في «مستني العربون» بعلامة «طلب من لينك».</div>
+            </div>
+            <button class="btn" type="button" data-act="close">رجوع</button>
+        </div>`;
     }
 
     // ---------- الفريق ----------
