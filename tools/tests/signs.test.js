@@ -7,7 +7,7 @@ const line = (o = {}) => Object.assign({ tpl: 'wc', size: '20x10', plate: 'acryl
 test('size prices match the agreed table', () => {
   const p = id => G.lineTotal(line({ size: id })).total;
   assert.equal(p('20x10'), 300); assert.equal(p('30x20'), 550); assert.equal(p('30x40'), 900);
-  assert.equal(p('50x60'), 1800); assert.equal(p('100x70'), 3500);
+  assert.equal(p('50x60'), 1800); assert.equal(p('100x70'), 0); assert.equal(G.priceForArea(100, 70), 3500);
 });
 test('nails add 4 x the nail price; colour of plate/ink never changes the price', () => {
   const p = nail => G.lineTotal(line({ mount: 'nails', nail })).total;
@@ -47,10 +47,11 @@ test('custom size: price follows the table and changes with every cm', () => {
   for (let w = 20; w <= 120; w++) { const p = G.priceForArea(w, 30); assert.ok(p >= prev, w); prev = p; }
   assert.ok(G.priceForArea(41, 15) > G.priceForArea(40, 15));
   assert.equal(G.priceForArea(5, 5), 100);
-  assert.equal(G.priceForArea(200, 100), 10000);
+  assert.equal(G.priceForArea(200, 100), 10000);   // الحساب شغال بره الحدود، بس الطلب بيترفض
 });
 test('custom size limits and line price/promo', () => {
-  assert.equal(G.customOk(4, 20), false); assert.equal(G.customOk(250, 20), false); assert.equal(G.customOk(240, 120), true); assert.equal(G.customOk(240, 121), false);
+  assert.equal(G.customOk(4, 20), false); assert.equal(G.customOk(60, 50), true); assert.equal(G.customOk(50, 60), true); assert.equal(G.customOk(61, 50), false); assert.equal(G.customOk(60, 51), false); assert.equal(G.customOk(100, 70), false);
+  assert.ok(!G.ORDERABLE().some(s => s.id === '100x70'));
   const l = (o) => Object.assign({ tpl: 'wc', size: 'custom', cw: 40, ch: 15, plate: 'acrylic-black', ink: 'gold-mirror', mount: 'tape', nail: 'silver', qty: 1 }, o);
   assert.equal(G.lineTotal(l()).total, G.priceForArea(40, 15));
   assert.equal(G.lineTotal(l({ mount: 'nails', nail: 'gold' })).total, G.priceForArea(40, 15) + 120);
