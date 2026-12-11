@@ -366,7 +366,8 @@
         { href: '/products', label: 'المنتجات', key: 'products' },
         { href: '/categories', label: 'الأقسام', key: 'categories' },
         { href: '/business', label: 'حلول الشركات', key: 'business' },
-        { href: '/index2', label: 'استوديو التصميم', key: 'studio' }
+        { href: '/index2', label: 'استوديو التصميم', key: 'studio' },
+        { href: '/lightbox', label: 'لايت بوكس بصورتك', key: 'lightbox' }
     ];
     const brand = `<a class="brand" href="/" aria-label="فكرة خشبة — الرئيسية">
         <img src="/assets/img/brand/logo-192.png" alt="" width="44" height="44">
