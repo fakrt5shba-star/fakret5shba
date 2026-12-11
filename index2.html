@@ -161,6 +161,12 @@
         .modal-box .field input, .modal-box .field select, .modal-box .field textarea { background: var(--white); color: var(--ink); border-color: var(--line-light); }
         .modal-head { display: flex; justify-content: space-between; align-items: center; }
 
+        .oc-work { padding-block: var(--s6) var(--s7); border-top: 1px solid var(--line); display: grid; gap: var(--s2); }
+        .oc-work h2 { font-size: 1.25rem; }
+        .oc-work p { color: var(--muted); font-size: .9rem; }
+        .oc-work figure { margin: var(--s2) 0 0; max-width: 520px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-sm); overflow: hidden; }
+        .oc-work img { display: block; width: 100%; height: auto; }
+        .oc-work figcaption { padding: 8px 10px; font-size: .76rem; color: var(--muted); }
         @media (max-width: 960px) {
             .studio { grid-template-columns: 1fr; gap: var(--s4); padding-top: var(--s3); }
             .studio-stage { position: sticky; top: var(--header-h); z-index: 5; background: var(--bg); padding-block: var(--s2); }
@@ -271,6 +277,11 @@
                 </div>
             </section>
         </div>
+        <section class="container oc-work" aria-labelledby="ocWorkTitle">
+            <h2 id="ocWorkTitle">من الورشة</h2>
+            <p>لوح Open / Closed اتنفّذت عندنا بألوان مختلفة. لوحتك بتتعمل بنفس الخامات اللي بتختارها هنا.</p>
+            <figure><img src="/assets/img/work/open-closed-workshop.jpg" alt="لوح Open / Closed بألوان مختلفة: ذهبي، أسود، أحمر وأخضر" width="720" height="720" loading="lazy"><figcaption>ذهبي مراية، أسود، أحمر وأخضر · قص ليزر</figcaption></figure>
+        </section>
     </main>
 
     <footer id="site-footer"></footer>

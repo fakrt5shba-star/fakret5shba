@@ -36,9 +36,28 @@
     G.MIN_UPLOAD_SIDE = 600;        // أقل ضلع للصورة المرفوعة (بيكسل)
 
     // خطوط الكتابة الحرة. هنضيف هنا خطوط الورشة بعد ما تتبعت.
+    // خطوط «اكتب نصك»: 10 عربي و10 إنجليزي (Google Fonts، ملفاتها في /assets/fonts/signs و@font-face في sign-fonts.css)
     G.FONTS = [
-        { id: 'cairo', label: 'Cairo (عربي وإنجليزي)', css: "'Cairo', sans-serif", weight: 800 },
-        { id: 'sans', label: 'Sans (إنجليزي)', css: "Arial, 'Helvetica Neue', sans-serif", weight: 800 }
+        { id: 'cairo', label: 'Cairo', lang: 'ar', css: "'FKS Cairo', sans-serif", weight: 700 },
+        { id: 'tajawal', label: 'Tajawal', lang: 'ar', css: "'FKS Tajawal', sans-serif", weight: 800 },
+        { id: 'almarai', label: 'Almarai', lang: 'ar', css: "'FKS Almarai', sans-serif", weight: 800 },
+        { id: 'alexandria', label: 'Alexandria', lang: 'ar', css: "'FKS Alexandria', sans-serif", weight: 700 },
+        { id: 'changa', label: 'Changa', lang: 'ar', css: "'FKS Changa', sans-serif", weight: 700 },
+        { id: 'lalezar', label: 'Lalezar', lang: 'ar', css: "'FKS Lalezar', sans-serif", weight: 400 },
+        { id: 'reem-kufi', label: 'Reem Kufi', lang: 'ar', css: "'FKS Reem Kufi', sans-serif", weight: 700 },
+        { id: 'el-messiri', label: 'El Messiri', lang: 'ar', css: "'FKS El Messiri', sans-serif", weight: 700 },
+        { id: 'aref-ruqaa', label: 'Aref Ruqaa', lang: 'ar', css: "'FKS Aref Ruqaa', sans-serif", weight: 700 },
+        { id: 'noto-naskh-arabic', label: 'Noto Naskh Arabic', lang: 'ar', css: "'FKS Noto Naskh Arabic', sans-serif", weight: 700 },
+        { id: 'montserrat', label: 'Montserrat', lang: 'en', css: "'FKS Montserrat', 'FKS Cairo', sans-serif", weight: 800 },
+        { id: 'poppins', label: 'Poppins', lang: 'en', css: "'FKS Poppins', 'FKS Cairo', sans-serif", weight: 700 },
+        { id: 'oswald', label: 'Oswald', lang: 'en', css: "'FKS Oswald', 'FKS Cairo', sans-serif", weight: 600 },
+        { id: 'bebas-neue', label: 'Bebas Neue', lang: 'en', css: "'FKS Bebas Neue', 'FKS Cairo', sans-serif", weight: 400 },
+        { id: 'anton', label: 'Anton', lang: 'en', css: "'FKS Anton', 'FKS Cairo', sans-serif", weight: 400 },
+        { id: 'archivo-black', label: 'Archivo Black', lang: 'en', css: "'FKS Archivo Black', 'FKS Cairo', sans-serif", weight: 400 },
+        { id: 'allerta-stencil', label: 'Allerta Stencil', lang: 'en', css: "'FKS Allerta Stencil', 'FKS Cairo', sans-serif", weight: 400 },
+        { id: 'saira-stencil-one', label: 'Saira Stencil One', lang: 'en', css: "'FKS Saira Stencil One', 'FKS Cairo', sans-serif", weight: 400 },
+        { id: 'stardos-stencil', label: 'Stardos Stencil', lang: 'en', css: "'FKS Stardos Stencil', 'FKS Cairo', sans-serif", weight: 700 },
+        { id: 'big-shoulders-stencil', label: 'Big Shoulders Stencil', lang: 'en', css: "'FKS Big Shoulders Stencil', 'FKS Cairo', sans-serif", weight: 800 }
     ];
 
     G.TEMPLATES = [
