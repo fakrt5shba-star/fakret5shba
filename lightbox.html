@@ -26,7 +26,8 @@
         /* الحيطة اللي اللايت بوكس متعلق عليها */
         .lb-scene { position: relative; height: clamp(320px, 44vw, 540px); border-radius: var(--r-lg); border: 1px solid var(--line); overflow: hidden;
             background: radial-gradient(ellipse 75% 70% at 50% 42%, #B3B5B8 0%, #9A9CA0 55%, #7F8286 100%);
-            display: grid; place-items: center; perspective: 1400px; transition: background .4s; }
+            display: grid; place-items: center; perspective: 1400px; transition: background .4s;
+            padding: var(--lb-top, 46px) 32px var(--lb-bottom, 30px); box-sizing: border-box; }
         .night .lb-scene { background: radial-gradient(ellipse 75% 70% at 50% 42%, #3B3D41 0%, #2B2C30 55%, #1C1D20 100%); }
         .lb-box { position: relative; width: 160px; height: 240px; transform-style: preserve-3d; transition: width .45s var(--ease), height .45s var(--ease);
             box-shadow: 0 14px 34px rgba(0,0,0,.35), 0 0 46px rgba(255,255,255,.28); border-radius: 2px; touch-action: none; }
@@ -59,10 +60,14 @@
         .night .lb-dim { color: #d8d8d8; }
         .lb-dim.w { top: calc(100% + 6px); left: 50%; transform: translateX(-50%); }
         .lb-dim.h { top: 50%; right: calc(100% + 6px); transform: translateY(-50%); writing-mode: vertical-rl; }
-        .lb-caption { position: absolute; top: 44px; left: 50%; transform: translateX(-50%); max-width: 92%; text-align: center; background: rgba(0,0,0,.72); color: #fff;
-            padding: 6px 14px; border-radius: 999px; font-size: .86rem; font-weight: 700; z-index: 5; opacity: 0; transition: opacity .25s; pointer-events: none; }
+        /* كلام خطوات الفتح: سطر واحد في الشريط اللي فوق، وبيصغر لوحده على الشاشات الضيقة */
+        .lb-caption { position: absolute; top: 9px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 20px);
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; background: rgba(0,0,0,.72); color: #fff;
+            padding: 5px 14px; border-radius: 999px; font-size: clamp(.74rem, 3.4vw, .92rem); font-weight: 700; line-height: 1.5; z-index: 5; opacity: 0; transition: opacity .25s; pointer-events: none; }
         .lb-caption.show { opacity: 1; }
         .lb-night { position: absolute; top: 10px; inset-inline-end: 10px; z-index: 5; display: inline-flex; align-items: center; gap: 6px; background: rgba(0,0,0,.55); color: #fff; padding: 5px 12px; border-radius: 999px; font-size: .8rem; font-weight: 700; cursor: pointer; }
+        .lb-night { transition: opacity .2s; }
+        .lb-scene.is-animating .lb-night { opacity: 0; pointer-events: none; transition: none; }
         .lb-night input { accent-color: var(--gold); width: 16px; height: 16px; margin: 0; }
         .lb-under { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); flex-wrap: wrap; }
         .lb-hint { font-size: .78rem; color: var(--muted); }
@@ -246,7 +251,10 @@
             function layout() {
                 const d = L.dims(S.size, S.orient);
                 const r = scene.getBoundingClientRect();
-                const scale = Math.min((r.width - 64) / 100, (r.height - 70) / 100); // 100 سم (أكبر ضلع) يملا الحيطة
+                const cs = getComputedStyle(scene);
+                const availW = r.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+                const availH = r.height - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+                const scale = Math.min(availW / 100, availH / 100); // 100 سم (أكبر ضلع) يملا المساحة اللي بين الشريطين
                 const w = Math.round(d.w * scale), h = Math.round(d.h * scale);
                 box.style.width = w + 'px'; box.style.height = h + 'px';
                 const bar = S.type === 'easy' ? Math.max(7, Math.round(3 * scale)) : Math.max(3, Math.round(0.7 * scale));
@@ -418,11 +426,11 @@
                 await wait(1200);
             }
             $('play').addEventListener('click', async () => {
-                if (animating) return; animating = true; $('play').disabled = true;
+                if (animating) return; animating = true; $('play').disabled = true; scene.classList.add('is-animating');
                 FK.track('lightbox_play', { type: S.type });
                 try { await (S.type === 'easy' ? playEasy() : playMagnetic()); } catch (e) { }
                 print.getAnimations().forEach(a => a.cancel());
-                say(''); animating = false; $('play').disabled = false;
+                say(''); animating = false; $('play').disabled = false; scene.classList.remove('is-animating');
             });
 
             // ---------- الطلب ----------
