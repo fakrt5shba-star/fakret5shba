@@ -476,3 +476,12 @@ body:has(dialog[open]) { overflow: hidden; }
   .oc-promo-buy { gap: 10px 14px; }
   .oc-promo-cta { width: 100%; }
 }
+
+/* إعلان استوديو اللايت بوكس تحت إعلان Open / Closed */
+.lb-promo { background: linear-gradient(90deg, #17181b, #20232a 55%, #17181b); border-block-end-color: #3a3f4a; }
+.lb-promo-art { background: radial-gradient(ellipse 75% 70% at 50% 42%, #2c3038 0%, #1f2228 60%, #15171b 100%); }
+.lb-frame { display: block; width: min(100%, 220px); aspect-ratio: 2 / 3; padding: 7px; border-radius: 4px; background: linear-gradient(180deg, #2b2b2b, #0e0e0e); box-shadow: 0 0 0 1px #000, 0 0 38px rgb(255 244 214 / 35%), 0 12px 22px rgb(0 0 0 / 45%); }
+.lb-frame img { width: 100%; height: 100%; object-fit: cover; border-radius: 1px; filter: brightness(1.12) saturate(1.05); }
+.studio-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 1070px) { .nav-main a { font-size: 13px; } }
+@media (max-width: 680px) { .lb-frame { width: min(60%, 170px); } }
