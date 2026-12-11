@@ -1007,6 +1007,29 @@
             database.ref('orders/' + orderId).update(updates);
             syncTracking(o, { status, ['history/' + status]: now });
         }
+        // تحميل ملف طباعة اللايت بوكس: متخزن حتت في printFiles/<key> وبنجمعه هنا
+        async function downloadPrintFile(key, btn) {
+            const old = btn.innerHTML;
+            btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> بيحمّل…';
+            try {
+                const snap = await database.ref('printFiles/' + key).once('value');
+                const f = snap.val();
+                if (!f || !f.meta || !f.c) throw new Error('missing');
+                const parts = Array.isArray(f.c) ? f.c : Object.keys(f.c).sort((a, b) => a - b).map(k => f.c[k]);
+                if (parts.length !== Number(f.meta.chunks)) throw new Error('incomplete');
+                const bin = atob(parts.join('')), arr = new Uint8Array(bin.length);
+                for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+                const url = URL.createObjectURL(new Blob([arr], { type: 'image/jpeg' }));
+                const a = document.createElement('a');
+                a.href = url; a.download = `${String(f.meta.orderRef || key).replace(/[^\w-]/g, '')}-print.jpg`;
+                document.body.appendChild(a); a.click(); a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 10000);
+                btn.innerHTML = '<i class="fa-solid fa-check"></i> اتحمّل';
+            } catch (e) {
+                btn.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> الملف مش موجود أو ناقص — اطلبه من العميل';
+            }
+            setTimeout(() => { btn.disabled = false; btn.innerHTML = old; }, 4000);
+        }
         // أزرار التبويبات القديمة (إلغاء / خلصان / استرجاع) بقت بتغيّر الحالة كمان
         function updateOrderState(orderId, newState) {
             const o = findOrder(orderId); if (!o) return;
@@ -1250,6 +1273,10 @@
                         productsHtml += `<div style="color:#aaa; font-size:13px;">${escAdmin(order.productName || 'منتج غير معروف')}</div>`;
                     }
                 }
+                // طلبات استوديو اللايت بوكس: ملف الطباعة اللي العميل رفعه
+                if (order.printFile && /^[\w-]+$/.test(String(order.printFile.key || ''))) {
+                    productsHtml += `<button class="action-btn-order" style="margin-top:10px" onclick="downloadPrintFile('${escAdmin(order.printFile.key)}', this)"><i class="fa-solid fa-download"></i> تحميل ملف الطباعة (${escAdmin(order.printFile.w)}×${escAdmin(order.printFile.h)})</button>`;
+                }
                 productsHtml += `</div>`;
 
                 // Build Action Buttons
@@ -1338,6 +1365,8 @@
             const o = findOrder(orderId), updates = { ['orders/' + orderId]: null };
             if (o && O.isRef(o.orderRef)) updates['tracking/' + o.orderRef] = null;
             database.ref().update(updates);
+            // ملف طباعة اللايت بوكس بيتمسح لوحده عشان مياخدش مساحة (كتابة لوحدها عشان لو فشلت متوقفش الحذف)
+            if (o && o.printFile && /^[\w-]+$/.test(String(o.printFile.key || ''))) database.ref('printFiles/' + o.printFile.key).remove().catch(() => { });
         }
     </script>
 </body>
