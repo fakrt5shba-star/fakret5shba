@@ -143,6 +143,102 @@
             build: o => `أهلًا ${firstName(o)}، طلبك رقم ${o.orderRef || ''} وصلك؟ نتمنى يكون عجبك!\nلو تقدر ابعتلنا صورته في مكانه أو رأيك في كلمتين، ده بيفرق معانا جدًا. ولو حبيت تطلب تاني إحنا موجودين.`
         }
     ];
+    // ---------- حالة الطلب (طلبات قديمة وجديدة) — نفس منطق لوحة الإدارة ----------
+    O.orderStatus = o => {
+        if (typeof o.status === 'string' && (O.statusIndex(o.status) >= 0 || o.status === 'canceled')) return o.status;
+        if (o.orderState === 'canceled') return 'canceled';
+        const f = o.statusFlags || (o.status && typeof o.status === 'object' ? o.status : {});
+        if (f.truck) return 'shipped';
+        if (f.camera || f.cam) return 'ready';
+        if (f.pen) return 'in_production';
+        return 'new';
+    };
+    // التحديثات اللي بتتكتب في orders/<id> لما الحالة تتغير
+    O.statusUpdates = (status, now = Date.now()) => {
+        const i = O.statusIndex(status);
+        return {
+            status, ['statusHistory/' + status]: now,
+            statusFlags: { pen: i >= O.statusIndex('in_production'), camera: i >= O.statusIndex('ready'), truck: i >= O.statusIndex('shipped') },
+            orderState: status === 'delivered' ? 'completed' : status === 'canceled' ? 'canceled' : 'active'
+        };
+    };
+
+    // ---------- ورقة الطلب: كل التفاصيل في شكل واحد (واتساب، طباعة، PDF، بوسطة) ----------
+    const str = (v, max = 300) => String(v == null ? '' : v).replace(/\s+\n/g, '\n').trim().slice(0, max);
+    O.orderSheet = (o, { prices = true } = {}) => {
+        const gov = str(o.governorate, 60);
+        let address = str(o.address, 300);
+        if (gov && address.startsWith(gov)) address = address.slice(gov.length).replace(/^\s*[—-]\s*/, '');
+        const type = o.orderType === 'quote' ? 'quote' : (o.baseDetails !== undefined || o.doorDetails !== undefined) ? 'studio' : (o.cartItems ? 'cart' : 'other');
+        const cn = o.colorNames || {};
+        let items;
+        if (type === 'studio') {
+            items = [{
+                name: 'لوحة 3D مفتوح/مغلق', qty: parseInt(o.qty || o.quantity) || 1,
+                details: [
+                    `القاعدة: ${str(o.baseDetails, 80)}${cn.base ? ` — ${cn.base}، كلامها ${cn.baseText || ''}` : ''}`,
+                    `الباب: ${str(o.doorDetails, 80)}${cn.door ? ` — ${cn.door}، كلامه ${cn.doorText || ''}` : ''}`,
+                    `الإضاءة: ${o.isLight ? 'مضيئة' + (o.lightColor ? ' — ' + str(o.lightColor, 30) : '') : 'من غير إضاءة'}`
+                ]
+            }];
+        } else if (Array.isArray(o.cartItems) || (o.cartItems && typeof o.cartItems === 'object')) {
+            items = (Array.isArray(o.cartItems) ? o.cartItems : Object.values(o.cartItems)).filter(Boolean).slice(0, 30).map(i => ({
+                name: str(i.name, 120), qty: Number(i.qty) || 1,
+                details: [i.option ? `الاختيار: ${str(i.option, 80)}` : '', str(i.note, 200), prices && i.priceText ? `السعر: ${/^\d+(\.\d+)?$/.test(String(i.priceText)) ? money(i.priceText) : str(i.priceText, 40)}` : ''].filter(Boolean)
+            }));
+        } else {
+            items = [{ name: str(o.productName || 'طلب', 120), qty: parseInt(o.qty || o.quantity) || 1, details: [] }];
+        }
+        const m = O.orderMoney(o);
+        const deposit = m.deposit || O.suggestDeposit(m.items);
+        const src = o.trafficSource || {};
+        return {
+            ref: str(o.orderRef, 12), type, typeLabel: { cart: 'طلب من السلة', quote: 'طلب عرض سعر', studio: 'طلب من الاستوديو' }[type] || 'طلب',
+            at: Number(o.timestamp) || Number(o.id) || null,
+            name: str(o.customerName || o.name, 80), phone: O.normPhone(o.customerPhone || o.phone), governorate: gov, address,
+            items, money: m, priced: m.items > 0, deposit, depositPercent: O.depositPercent(),
+            notes: str(o.note || o.notes, 600).replace(/^لا توجد تفاصيل إضافية$/, ''), vip: !!o.vip,
+            promo: o.promoCode ? `${str(o.promoCode, 30)}${o.promoDiscount ? ` (−${money(o.promoDiscount)})` : ''}` : '',
+            source: src.source && src.source !== 'direct' ? [src.source, src.campaign].filter(Boolean).map(x => str(x, 40)).join(' / ') : '',
+            status: O.orderStatus(o)
+        };
+    };
+    // نسخة الورشة من الطلب (work/<id>): كل اللي الشباب محتاجينه من غير أي أسعار أو فلوس
+    O.workEntry = (o, now = Date.now()) => {
+        const sh = O.orderSheet(o, { prices: false });
+        return {
+            ref: sh.ref || null, typeLabel: sh.typeLabel, name: sh.name, phone: sh.phone, governorate: sh.governorate, address: sh.address,
+            items: sh.items, notes: sh.notes.replace(/\s*·\s*المصدر:.*$/, ''), vip: sh.vip, status: sh.status, createdAt: sh.at || now, activatedAt: now
+        };
+    };
+    // المحتوى اللي بيتكتب في بوليصة بوسطة
+    O.bostaText = sh => [
+        `الاسم: ${sh.name}`, `الموبايل: ${sh.phone}`, `المحافظة: ${sh.governorate}`, `العنوان: ${sh.address || sh.governorate}`,
+        `المحتوى: ${sh.items.map(i => i.name + (i.qty > 1 ? ` × ${i.qty}` : '')).join(' + ').slice(0, 150)}`,
+        `رقم الطلب: ${sh.ref}`, 'التحصيل: 0 (مدفوع مقدمًا)'
+    ].join('\n');
+    // نص الطلب كامل (رسالة واتساب لصاحب الشغل / مشاركة مع الشباب)
+    O.orderText = (o, { link } = {}) => {
+        const sh = O.orderSheet(o), m = sh.money;
+        const itemLines = sh.items.map(i => `• ${i.name}${i.qty > 1 ? ` × ${i.qty}` : ''}` + i.details.map(d => `\n   ${d}`).join('')).join('\n');
+        const moneyLines = sh.priced
+            ? [`💰 الإجمالي: ${money(m.items)}${m.shipping != null ? ` + شحن ${money(m.shipping)}` : ' (من غير الشحن)'}`, sh.deposit ? `💳 العربون${sh.depositPercent ? ` ${sh.depositPercent}%` : ''}: ${money(sh.deposit)}` : '']
+            : ['💰 السعر: بيتحدد في مكالمة التأكيد'];
+        return [
+            `🛎 ${sh.typeLabel} جديد ${sh.ref}${sh.vip ? ' ⚡ VIP' : ''}`,
+            `👤 ${sh.name}`, `📞 ${sh.phone}  wa.me/${O.waPhone(sh.phone)}`,
+            `📍 ${sh.governorate}${sh.address ? ' — ' + sh.address : ''}`,
+            '━━━━━━━━', '🧾 الطلب:', itemLines,
+            ...moneyLines,
+            sh.promo ? `🏷 كود الخصم: ${sh.promo}` : '',
+            sh.notes ? `📝 ملاحظات: ${sh.notes}` : '',
+            sh.source ? `📣 جاي من: ${sh.source}` : '',
+            '━━━━━━━━', '📦 لبوسطة:', O.bostaText(sh),
+            link ? `━━━━━━━━\n🖨 ورقة الطلب (طباعة / PDF):\n${link}` : ''
+        ].filter(Boolean).join('\n');
+    };
+    O.sheetUrl = key => `${CFG.siteUrl || ''}/m?o=${encodeURIComponent(key)}`;
+
     O.templateForStatus = status => ({ new: 'confirm', confirmed: 'deposit_reminder', deposit_paid: 'deposit_received', in_production: 'ready', ready: 'shipped', shipped: 'thanks', delivered: 'thanks' }[status] || 'confirm');
     O.waPhone = raw => { let p = String(raw || '').replace(/\D/g, '').replace(/^0+/, ''); if (!p.startsWith('20')) p = '20' + p; return p; };
     O.waLinkTo = (phone, text) => `https://wa.me/${O.waPhone(phone)}?text=${encodeURIComponent(text)}`;

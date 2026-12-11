@@ -48,8 +48,10 @@
             // تنفيذ VIP مستعجل: اختيار للعميل من غير سعر تلقائي — السعر بيتحدد حسب كمية الشغل
             vip: { label: 'تنفيذ VIP مستعجل (يومين لـ ٣ أيام)', note: 'سعر الـ VIP بيتحدد حسب كمية الشغل وهنبلغك بيه قبل التنفيذ' }
         },
-        // استوديو لوحة Open / Closed (/index2): السعر الأصلي، وخصم اللي بيصمم بنفسه — للقطعة الواحدة
-        studio: { price: 750, designDiscount: 150 },
+        // استوديو لوحة Open / Closed (/index2) — للقطعة الواحدة
+        // litPrice: المضيئة · unlitPrice: من غير إضاءة · designDiscount: خصم اللي بيصمم بنفسه
+        // discountUntil: الخصم بيقف لوحده في الميعاد ده (توقيت القاهرة). فاضي = الخصم شغال على طول
+        studio: { litPrice: 1250, unlitPrice: 750, designDiscount: 150, discountUntil: '2027-01-11T00:00:00+02:00' },
         socials: {
             facebook: 'https://www.facebook.com/fkrt.khshbh',
             instagram: 'https://www.instagram.com/fakrt5shba',
