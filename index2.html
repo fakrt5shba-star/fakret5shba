@@ -416,9 +416,22 @@
             }
             const colorLabel = name => ST.colorById(pick(name)).label;
             const isLit = () => (document.querySelector('input[name="litChoice"]:checked') || {}).value !== 'unlit';
+            // صورة مصغّرة مسطّحة للقطعة بألوانها وكلامها الحالي
+            function thumbHTML() {
+                const W = 480, H = 70, root = document.documentElement.style, v = n => root.getPropertyValue(n) || '#888';
+                const base = $('signBase'), door = $('signDoor'), mL = document.querySelector('.mount-left'), mR = document.querySelector('.mount-right');
+                const box = (el, bg, inner, extra) => `<div style="position:absolute;left:${(el.offsetLeft / W * 100).toFixed(2)}%;top:${(el.offsetTop / H * 100).toFixed(2)}%;width:${(el.offsetWidth / W * 100).toFixed(2)}%;height:${(el.offsetHeight / H * 100).toFixed(2)}%;background:${bg};border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.35),inset 0 0 0 1px rgba(0,0,0,.12);display:flex;align-items:center;justify-content:space-around;overflow:hidden;font-weight:800;${extra || ''}">${inner || ''}</div>`;
+                const word = t => `<span style="font-size:clamp(11px,4.2vw,22px);white-space:nowrap">${FK.esc(t)}</span>`;
+                const lit = isLit() ? `box-shadow:0 0 14px ${v('--glow')},0 1px 3px rgba(0,0,0,.35);` : '';
+                return `<div aria-hidden="true" style="position:relative;width:100%;max-width:300px;aspect-ratio:${W}/${H};margin:0 auto;direction:ltr;font-family:'FK Sign','Cairo',Arial,sans-serif;background:#B3B5B8;border-radius:8px;padding:0">
+                    ${box(mL, v('--mount-bg'))}${box(mR, v('--mount-bg'))}
+                    ${box(base, v('--base-bg'), word($('fLeft').textContent) + word($('fRight').textContent), 'color:' + v('--base-text') + ';' + lit)}
+                    ${box(door, v('--door-bg'), word(doorWord() || ''), 'color:' + v('--door-text') + ';')}
+                </div>`;
+            }
             function summaryHTML() {
                 const sw = name => `<span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${ST.colorById(pick(name)).hex};border:1px solid #888;vertical-align:middle"></span>`;
-                return `<div>القاعدة: <b>${FK.esc($('wordRight').value)} / ${FK.esc($('wordLeft').value)}</b> ${sw('baseColor')} ${sw('baseTextColor')} <span class="muted">(${colorLabel('baseColor')} وكلامها ${colorLabel('baseTextColor')})</span></div>
+                return `<div style="margin-bottom:10px">${thumbHTML()}</div><div>القاعدة: <b>${FK.esc($('wordRight').value)} / ${FK.esc($('wordLeft').value)}</b> ${sw('baseColor')} ${sw('baseTextColor')} <span class="muted">(${colorLabel('baseColor')} وكلامها ${colorLabel('baseTextColor')})</span></div>
                     <div>الباب: <b>${FK.esc(doorWord() || 'بدون كلام')}</b> ${sw('doorColor')} ${sw('doorTextColor')} <span class="muted">(${colorLabel('doorColor')} وكلامه ${colorLabel('doorTextColor')})</span></div>
                     <div>الإضاءة: <b>${isLit() ? 'مضيئة — ' + ST.lightById(pick('lightColor')).label : 'من غير إضاءة'}</b></div>`;
             }
