@@ -8,7 +8,7 @@ const root = path.join(__dirname, '..', '..');
 const read = f => fs.readFileSync(path.join(root, f), 'utf8');
 
 // يشغّل config.js و store.js في متصفح وهمي بسيط ويرجع FK
-function loadStore({ pixelId = '', pathname = '/' } = {}) {
+function loadStore({ pixelId = '', pathname = '/' } = {}) {  // pixelId '' = مقفول
   const inserted = [], listeners = {};
   const el = () => ({ style: {}, classList: { add() { }, remove() { }, toggle() { } }, setAttribute() { }, appendChild() { }, addEventListener() { }, querySelector: () => null, querySelectorAll: () => [] });
   const document = {
@@ -29,7 +29,7 @@ function loadStore({ pixelId = '', pathname = '/' } = {}) {
   win.window = win; win.globalThis = win; win.self = win;
   const ctx = vm.createContext(win);
   vm.runInContext(read('assets/js/config.js'), ctx);
-  if (pixelId) win.FK_CONFIG.metaPixelId = pixelId;
+  win.FK_CONFIG.metaPixelId = pixelId;
   vm.runInContext(read('assets/js/store.js'), ctx);
   return { FK: win.FK, win, inserted, listeners };
 }
@@ -89,6 +89,11 @@ test('pixel: with an ID it loads, sends PageView and studio ViewContent, and map
   const click = listeners.click.find(Boolean);
   click({ target: { closest: () => ({ href: 'https://wa.me/201094324500' }) } });
   assert.equal(q().at(-1)[1], 'Contact');
+});
+
+test('pixel: the ID in config.js is a valid numeric Meta Pixel ID or empty', () => {
+  const id = require('../../assets/js/config.js').metaPixelId;
+  assert.match(String(id), /^(\d{8,20})?$/);
 });
 
 test('pixel: a bad ID is ignored', () => {
