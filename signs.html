@@ -29,7 +29,8 @@
         .sg-plate { position: relative; box-shadow: 0 14px 30px rgba(0,0,0,.32), 0 2px 4px rgba(0,0,0,.25); border-radius: 3px; transition: width .35s var(--ease), height .35s var(--ease); overflow: hidden; }
         .sg-plate::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(125deg, rgba(255,255,255,.22), rgba(255,255,255,0) 38%, rgba(255,255,255,0) 70%, rgba(255,255,255,.10)); }
         .sg-art { position: absolute; inset: 9%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; -webkit-mask-size: contain; mask-size: contain; }
-        .sg-text { position: absolute; inset: 9%; display: grid; place-items: center; text-align: center; line-height: 1.15; overflow: hidden; word-break: break-word; white-space: pre-line; }
+        .sg-text { position: absolute; inset: 9%; display: grid; place-items: center; text-align: center; line-height: 1.2; overflow: hidden; white-space: pre; }
+        .sg-text span { display: inline-block; }
         .sg-text.mirror { color: transparent; -webkit-background-clip: text; background-clip: text; }
         .sg-img { position: absolute; inset: 6%; width: 88%; height: 88%; object-fit: contain; }
         .sg-nail { position: absolute; border-radius: 50%; box-shadow: inset 0 1px 2px rgba(255,255,255,.55), 0 1px 2px rgba(0,0,0,.5); z-index: 2; }
@@ -57,6 +58,13 @@
         .tpl span { font-size: .68rem; color: var(--muted); text-align: center; line-height: 1.35; }
         .field-row { display: grid; gap: 6px; }
         .field-row input[type=text], .field-row select { background: #0F0F12; border: 1px solid var(--line); border-radius: var(--r-sm); color: var(--text); padding: 11px 12px; font-family: inherit; font-size: 1rem; width: 100%; }
+        .ft-group { display: grid; gap: 6px; margin-top: 6px; }
+        .ft-group > b { font-size: .8rem; color: var(--gold); }
+        .ft-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+        .ft { border: 1px solid var(--line); background: #0F0F12; color: var(--text); border-radius: var(--r-sm); padding: 8px 6px 6px; cursor: pointer; display: grid; gap: 2px; text-align: center; font-family: inherit; min-height: 64px; }
+        .ft[aria-pressed="true"] { border-color: var(--gold); background: rgba(212,175,55,.1); }
+        .ft span { font-size: 1.15rem; line-height: 1.3; color: var(--gold-2, #e8c15a); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .ft small { font-size: .66rem; color: var(--muted); direction: ltr; }
         .upload { display: grid; gap: var(--s2); justify-items: center; text-align: center; border: 2px dashed #3a3a42; border-radius: var(--r); padding: var(--s4); }
         .upload.has-img { border-style: solid; border-color: var(--line); }
         .check { display: flex; gap: 8px; align-items: flex-start; font-size: .8rem; line-height: 1.6; color: var(--text); cursor: pointer; }
@@ -144,6 +152,7 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js" defer></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js" defer></script>
     <script src="/assets/js/config.js" defer></script>
+    <link rel="stylesheet" href="/assets/css/sign-fonts.css">
     <script src="/assets/js/signs.js" defer></script>
     <script src="/assets/js/orders.js" defer></script>
     <script src="/assets/js/store.js" defer></script>
@@ -184,7 +193,9 @@
                         <div id="tabText" hidden>
                             <div class="field-row"><label for="txt" class="rule-note">اكتب اللي عايزه على اللوحة (سطرين حد أقصى)</label>
                                 <textarea id="txt" rows="2" maxlength="60" placeholder="مثلًا: مكتب المحاسبة" style="background:#0F0F12;border:1px solid var(--line);border-radius:var(--r-sm);color:var(--text);padding:11px 12px;font-family:inherit;font-size:1rem;width:100%;resize:none"></textarea>
-                                <label for="fontSel" class="rule-note">الخط</label><select id="fontSel"></select>
+                                <span class="rule-note" id="fontLbl">اختار الخط (اكتب بالعربي واختار خط عربي، أو بالإنجليزي واختار خط إنجليزي)</span>
+                                <div class="ft-group"><b>خطوط عربي</b><div class="ft-grid" id="ftAr" role="group" aria-label="خطوط عربي"></div></div>
+                                <div class="ft-group"><b>خطوط إنجليزي</b><div class="ft-grid" id="ftEn" role="group" aria-label="خطوط إنجليزي"></div></div>
                             </div>
                         </div>
                         <div id="tabUpload" hidden>
@@ -281,7 +292,17 @@
             const lines = [];
             $('studioWa').href = FK.waLink('السلام عليكم، عايز لوحة إرشادية مش موجودة في الموقع');
             $('customerGov').innerHTML = FK.govOptions();
-            $('fontSel').innerHTML = G.FONTS.map(f => `<option value="${f.id}">${esc(f.label)}</option>`).join('');
+            const AR_RE = /[\u0600-\u06FF]/, EN_RE = /[A-Za-z0-9]/;
+            function renderFonts() {
+                const t = S.text.trim().split('\n')[0].slice(0, 18);
+                const sample = f => (f.lang === 'ar' ? (AR_RE.test(t) ? t : 'مكتب المدير') : (EN_RE.test(t) && !AR_RE.test(t) ? t : 'OFFICE 1'));
+                const tile = f => `<button type="button" class="ft" data-font="${f.id}" aria-pressed="${S.font === f.id}"><span style="font-family:${esc(f.css)};font-weight:${f.weight}">${esc(sample(f))}</span><small>${esc(f.label)}</small></button>`;
+                $('ftAr').innerHTML = G.FONTS.filter(f => f.lang === 'ar').map(tile).join('');
+                $('ftEn').innerHTML = G.FONTS.filter(f => f.lang === 'en').map(tile).join('');
+            }
+            renderFonts();
+            ['ftAr', 'ftEn'].forEach(id => $(id).addEventListener('click', e => { const b = e.target.closest('.ft'); if (!b) return; S.font = b.dataset.font; renderFonts(); renderPlate(); }));
+            const fontsSeen = new Set();
             const mUrl = id => `/assets/img/signs/${id}.webp`;
 
             // ---------- المعاينة ----------
@@ -304,13 +325,18 @@
                     // ما تكبرش اللوحة الطويلة جدًا: نسبة الرسمة محفوظة بـ contain
                     host.appendChild(a);
                 } else if (S.tab === 'text') {
-                    const f = G.fontById(S.font), a = document.createElement('div'); a.className = 'sg-text' + (ink.mirror ? ' mirror' : '');
-                    a.textContent = S.text || 'اكتب نصك';
+                    const f = G.fontById(S.font), a = document.createElement('div'), sp = document.createElement('span');
+                    a.className = 'sg-text' + (ink.mirror ? ' mirror' : '');
+                    sp.textContent = S.text || 'اكتب نصك'; a.appendChild(sp);
                     a.style.fontFamily = f.css; a.style.fontWeight = f.weight;
-                    a.style.fontSize = Math.max(10, Math.round(h * 0.28)) + 'px';
                     if (ink.mirror) a.style.backgroundImage = ink.css; else a.style.color = ink.solid;
                     if (!S.text) a.style.opacity = .35;
                     host.appendChild(a);
+                    // الكلام بيصغر لحد ما يدخل في اللوحة
+                    let fs = Math.max(10, Math.round(h * 0.42)); a.style.fontSize = fs + 'px';
+                    for (let k = 0; k < 40 && fs > 8 && (sp.offsetWidth > a.clientWidth || sp.offsetHeight > a.clientHeight); k++) { fs = Math.floor(fs * 0.92); a.style.fontSize = fs + 'px'; }
+                    // أول مرة الخط يتحمّل نرسم تاني بمقاسه الحقيقي
+                    if (document.fonts && !fontsSeen.has(f.id)) { fontsSeen.add(f.id); document.fonts.load(`${f.weight} 20px ${f.css.split(',')[0]}`).then(() => renderPlate()).catch(() => { }); }
                 } else if (S.tab === 'upload') {
                     if (S.up) { const im = document.createElement('img'); im.className = 'sg-img'; im.alt = 'تصميمك'; im.src = S.up.preview; host.appendChild(im); }
                     else { const a = document.createElement('div'); a.className = 'sg-text'; a.style.color = ink.solid; a.style.opacity = .45; a.style.fontWeight = 800; a.style.fontSize = Math.max(10, Math.round(h * .14)) + 'px'; a.textContent = 'ارفع تصميمك'; host.appendChild(a); }
@@ -365,7 +391,7 @@
                 let inner = '';
                 if (G.templateById(ln.tpl)) inner = `<i style="--m:url(${mUrl(ln.tpl)});background:${ink.css}"></i>`;
                 else if (ln.tpl === 'upload' && ln.up) inner = `<img src="${ln.up.preview}" alt="">`;
-                else inner = `<b style="color:${ink.solid}">${esc((ln.text || '').slice(0, 14))}</b>`;
+                else { const f = G.fontById(ln.font); inner = `<b style="color:${ink.solid};font-family:${esc(f.css)};font-weight:${f.weight}">${esc((ln.text || '').slice(0, 14))}</b>`; }
                 return `<span class="th" style="background:${plate.css}">${inner}</span>`;
             }
             function renderCart() {
@@ -397,7 +423,6 @@
                 else if (n === 'ink') S.ink = e.target.value;
                 else if (n === 'mount') S.mount = e.target.value;
                 else if (n === 'nail') S.nail = e.target.value;
-                else if (e.target.id === 'fontSel') S.font = e.target.value;
                 else if (e.target.id === 'rights') { renderPlate(); return; }
                 else return;
                 if (n === 'plate') S.ink = G.resolveInk(S.plate, S.ink);
@@ -414,7 +439,7 @@
             $('chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; S.cat = b.dataset.cat; renderTemplates(); });
             $('q').addEventListener('input', e => { S.q = e.target.value; renderTemplates(); });
             $('tplGrid').addEventListener('click', e => { const b = e.target.closest('.tpl'); if (!b) return; S.tpl = b.dataset.id; renderTemplates(); renderPlate(); updateLinePrice(); });
-            $('txt').addEventListener('input', e => { S.text = e.target.value.replace(/\n{3,}/g, '\n\n'); renderPlate(); });
+            $('txt').addEventListener('input', e => { S.text = e.target.value.replace(/\n{2,}/g, '\n').split('\n').slice(0, 2).join('\n'); renderPlate(); renderFonts(); });
             document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => {
                 S.tab = b.dataset.tab;
                 document.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-selected', x === b));

@@ -509,3 +509,36 @@ html[dir="rtl"] .signs-float { inset-inline-start: auto; inset-inline-end: 0; bo
 .signs-float:hover { background: #483928; }
 .signs-float:focus-visible { outline: 3px dashed #e0bf81; outline-offset: 2px; }
 @media (max-width: 960px) { .signs-float { inset-block-start: auto; inset-block-end: 92px; padding: 8px 9px; flex-direction: row; } .signs-float span { writing-mode: horizontal-tb; font-size: 12px; } }
+
+/* أول الصفحة الرئيسية: الثلاث استوديوهات جنب بعض */
+.studios { color: var(--cream); background: linear-gradient(180deg, #1b1915, #231e17); border-block-end: 1px solid #4a3e2c; padding-block: 20px 24px; }
+.studios-head { display: grid; gap: 8px; justify-items: start; margin-block-end: 16px; }
+.wrap .studios-head h2 { margin: 0; font-size: clamp(20px, 2.4vw, 32px); line-height: 1.3; font-weight: 900; }
+.studios-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.studio-card { display: flex; flex-direction: column; overflow: hidden; border: 1px solid #4a3e2c; border-radius: 12px; background: #27221a; color: inherit; text-decoration: none; transition: border-color .2s, transform .2s; }
+.studio-card:hover { border-color: #c6a66b; transform: translateY(-2px); }
+.studio-card:focus-visible { outline: 3px dashed #e0bf81; outline-offset: 3px; }
+.sc-img { display: block; aspect-ratio: 4 / 3; overflow: hidden; background: #111; }
+.sc-img img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.sc-body { flex: 1; display: grid; align-content: start; gap: 6px; padding: 14px 16px 16px; }
+.sc-title { font-size: 19px; font-weight: 900; line-height: 1.35; }
+.sc-title bdi { color: #e0bf81; }
+.sc-text { color: var(--muted); font-size: 14px; line-height: 1.6; }
+.sc-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 7px; color: #cfc6b8; font-size: 13px; }
+.sc-price s { color: #a39c90; }
+.sc-price strong { color: #f1d9a6; font-size: 20px; font-weight: 900; }
+.sc-price em { align-self: center; padding: 1px 8px; border-radius: 999px; background: #1E8E3E; color: #fff; font-size: 11px; font-style: normal; font-weight: 800; }
+.sc-cta { justify-self: start; display: inline-flex; align-items: center; gap: 6px; min-height: 42px; margin-block-start: 4px; padding-inline: 16px; border-radius: 999px; background: #c6a66b; color: #1a1408; font-size: 14px; font-weight: 800; }
+@media (max-width: 760px) {
+  .studios { padding-block: 14px 16px; }
+  .studios-head { margin-block-end: 12px; }
+  .studios-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .studio-card { flex-direction: row; }
+  .sc-img { flex: none; width: 36%; aspect-ratio: auto; min-height: 136px; }
+  .sc-body { gap: 3px; padding: 10px 12px 12px; }
+  .sc-title { font-size: 16px; }
+  .sc-text { font-size: 12.5px; line-height: 1.5; }
+  .sc-price strong { font-size: 17px; }
+  .sc-cta { min-height: 36px; padding-inline: 12px; font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) { .studio-card { transition: none; } .studio-card:hover { transform: none; } }

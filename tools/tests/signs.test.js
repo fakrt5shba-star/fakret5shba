@@ -58,3 +58,19 @@ test('custom size limits and line price/promo', () => {
   assert.equal(G.cartTotal([l({ cw: 20, ch: 10, qty: 6 })]).discount, 300);
   assert.equal(G.cartTotal([l({ qty: 6 })]).discount, 0);
 });
+
+test('20 fonts: 10 Arabic and 10 English, each with its font file and @font-face', () => {
+  const fs = require('node:fs'), path = require('node:path');
+  const css = fs.readFileSync(path.join(__dirname, '../../assets/css/sign-fonts.css'), 'utf8');
+  assert.equal(G.FONTS.length, 20);
+  assert.equal(G.FONTS.filter(f => f.lang === 'ar').length, 10);
+  assert.equal(G.FONTS.filter(f => f.lang === 'en').length, 10);
+  assert.equal(new Set(G.FONTS.map(f => f.id)).size, 20);
+  for (const f of G.FONTS) {
+    const fam = f.css.split(',')[0].replace(/'/g, '');
+    assert.ok(css.includes(`font-family:'${fam}'`), f.id);
+    const sub = f.lang === 'ar' ? 'arabic' : 'latin';
+    assert.ok(fs.existsSync(path.join(__dirname, '../../assets/fonts/signs', `${f.id}-${sub}-${f.weight}-normal.woff2`)), f.id);
+  }
+  assert.equal(G.fontById('nope').id, 'cairo');
+});
