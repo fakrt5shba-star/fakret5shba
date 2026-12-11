@@ -501,3 +501,11 @@ body:has(dialog[open]) { overflow: hidden; }
 .mobile-socials a { color: var(--gold); border-color: var(--line); }
 @media (max-width: 860px) { .follow-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 380px) { .follow-grid { grid-template-columns: 1fr; } }
+
+/* أيقونة اللوح الإرشادية على الجنب */
+.signs-float { position: fixed; inset-inline-start: 0; inset-block-start: 46%; z-index: 790; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 7px; color: #f8e2b3; background: #252019; border: 1px solid #826840; border-inline-start: 0; border-radius: 0 12px 12px 0; box-shadow: 0 6px 20px #231a1330; font-size: 11px; font-weight: 800; line-height: 1.2; text-decoration: none; writing-mode: horizontal-tb; }
+html[dir="rtl"] .signs-float { inset-inline-start: auto; inset-inline-end: 0; border-radius: 12px 0 0 12px; border-inline-start: 1px solid #826840; border-inline-end: 0; }
+.signs-float span { writing-mode: vertical-rl; letter-spacing: 0; }
+.signs-float:hover { background: #483928; }
+.signs-float:focus-visible { outline: 3px dashed #e0bf81; outline-offset: 2px; }
+@media (max-width: 960px) { .signs-float { inset-block-start: auto; inset-block-end: 92px; padding: 8px 9px; flex-direction: row; } .signs-float span { writing-mode: horizontal-tb; font-size: 12px; } }

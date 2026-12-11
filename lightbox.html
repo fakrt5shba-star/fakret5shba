@@ -304,7 +304,9 @@
 
             function summaryHTML() {
                 const t = L.typeById(S.type), d = L.dims(S.size, S.orient), f = fitOf(S.size);
-                return `<div>النوع: <b>${t.label}</b></div>
+                const pr = $('print'), cs = getComputedStyle(pr), frame = t.id === 'magnetic' ? '#cfcfcf' : '#111';
+                const thumb = S.file ? `<div aria-hidden="true" style="display:flex;justify-content:center;margin-bottom:10px"><div style="aspect-ratio:${d.w}/${d.h};height:${d.h >= d.w ? 150 : Math.round(150 * d.h / d.w * (d.w / d.h > 1.6 ? 1.2 : 1) + 40)}px;max-width:100%;border:5px solid ${frame};border-radius:4px;box-shadow:0 3px 10px rgba(0,0,0,.3);background-color:#fff;background-image:url('${S.previewUrl}');background-size:${cs.backgroundSize};background-position:${cs.backgroundPosition};background-repeat:no-repeat"></div></div>` : '';
+                return `${thumb}<div>النوع: <b>${t.label}</b></div>
                     <div>المقاس: <b><span dir="ltr">${d.w} × ${d.h}</span> سم</b> (${S.orient === 'portrait' ? 'طولي' : 'عرضي'})</div>
                     <div>الطباعة: <b>${S.file ? `صورتك (${S.imgW}×${S.imgH}) — ${qLabel(f.pxPerCm)}` : 'لسه مرفعتش صورة'}</b></div>
                     ${S.extra ? `<div>طباعة إضافية: <b>أيوه</b></div>` : ''}`;
