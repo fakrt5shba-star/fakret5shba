@@ -153,8 +153,8 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js" defer></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js" defer></script>
     <script src="/assets/js/config.js" defer></script>
-    <link rel="stylesheet" href="/assets/css/sign-fonts.css">
-    <script src="/assets/js/signs.js" defer></script>
+    <link rel="stylesheet" href="/assets/css/sign-fonts.css?v=20261211c">
+    <script src="/assets/js/signs.js?v=20261211c" defer></script>
     <script src="/assets/js/orders.js" defer></script>
     <script src="/assets/js/store.js" defer></script>
 </head>
@@ -305,7 +305,7 @@
             renderFonts();
             ['ftAr', 'ftEn'].forEach(id => $(id).addEventListener('click', e => { const b = e.target.closest('.ft'); if (!b) return; S.font = b.dataset.font; renderFonts(); renderPlate(); }));
             const fontsSeen = new Set();
-            const mUrl = id => `/assets/img/signs/${id}.webp`;
+            const mUrl = id => `/assets/img/signs/${id}.webp?v=${G.ASSET_V || 1}`;
 
             // ---------- المعاينة ----------
             function renderPlate() {
