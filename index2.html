@@ -178,10 +178,10 @@
     </style>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js" defer></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js" defer></script>
-    <script src="/assets/js/config.js" defer></script>
+    <script src="/assets/js/config.js?v=20261212" defer></script>
     <script src="/assets/js/studio.js" defer></script>
     <script src="/assets/js/orders.js" defer></script>
-    <script src="/assets/js/store.js" defer></script>
+    <script src="/assets/js/store.js?v=20261212" defer></script>
 </head>
 <body class="surface-dark">
     <a class="skip-link" href="#main">تخطي للمحتوى</a>
@@ -295,7 +295,9 @@
                 <div class="field"><label for="customerName">الاسم بالكامل</label><input id="customerName" autocomplete="name" required><span class="field-error">اكتب اسمك</span></div>
                 <div class="field"><label for="customerPhone">رقم الموبايل</label><input id="customerPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" dir="ltr" style="text-align:right" required><span class="field-error">اكتب رقم موبايل مصري صحيح</span></div>
                 <div class="field"><label for="customerGov">المحافظة</label><select id="customerGov" required></select><span class="field-error">اختار المحافظة</span></div>
-                <div class="field"><label for="customerAddress">العنوان بالتفصيل</label><input id="customerAddress" autocomplete="street-address" placeholder="المنطقة، الشارع، رقم العمارة" required><span class="field-error">اكتب العنوان</span></div>
+                <div class="field"><label for="customerArea">المنطقة / الحي</label><input id="customerArea" maxlength="120" placeholder="مثال: مدينة نصر، الحي السابع" required><span class="field-error">اكتب المنطقة أو الحي</span></div>
+                <div class="field"><label for="customerStreet">اسم الشارع</label><input id="customerStreet" maxlength="120" placeholder="مثال: شارع مكرم عبيد" required><span class="field-error">اكتب اسم الشارع بالحروف (مش أرقام بس)</span></div>
+                <div class="field"><label for="customerBuilding">رقم العمارة والدور أو علامة مميزة</label><input id="customerBuilding" maxlength="120" placeholder="مثال: عمارة 12 الدور 3، جنب صيدلية ..." required><span class="field-error">اكتب رقم العمارة أو علامة مميزة جنبك</span></div>
                 <div class="field"><label for="orderQuantity">عدد القطع</label><input id="orderQuantity" type="number" inputmode="numeric" value="1" min="1" required><span class="field-error">العدد لازم يكون 1 أو أكتر</span></div>
                 <div class="field"><label for="orderNotes">ملاحظات <span class="muted">(اختياري)</span></label><input id="orderNotes" placeholder="أي ملاحظات خاصة بالتصميم أو التوصيل"></div>
                 <div id="orderMsg" aria-live="assertive"></div>
@@ -532,7 +534,7 @@
             $('orderForm').addEventListener('submit', function (e) {
                 e.preventDefault();
                 const v = id => $(id).value.trim();
-                const checks = [['customerName', !!v('customerName')], ['customerPhone', FK.isValidPhone(v('customerPhone'))], ['customerGov', !!v('customerGov')], ['customerAddress', v('customerAddress').length >= 5], ['orderQuantity', parseInt(v('orderQuantity')) >= 1]];
+                const checks = [['customerName', !!v('customerName')], ['customerPhone', FK.isValidPhone(v('customerPhone'))], ['customerGov', !!v('customerGov')], ...FK.addressChecks('customer', v), ['orderQuantity', parseInt(v('orderQuantity')) >= 1]];
                 let first = null;
                 checks.forEach(([id, ok]) => { $(id).closest('.field').classList.toggle('has-error', !ok); if (!ok && !first) first = id; });
                 if (first) { $(first).focus(); return; }
@@ -547,7 +549,7 @@
                 const orderData = {
                     id: orderId, orderRef: ref, timestamp: orderId,
                     name: v('customerName'), phone: FK.normalizePhone(v('customerPhone')),
-                    governorate: v('customerGov'), address: `${v('customerGov')} — ${v('customerAddress')}`,
+                    governorate: v('customerGov'), address: `${v('customerGov')} — ${FK.addressText(FK.addressParts('customer', v))}`, addressParts: FK.addressParts('customer', v),
                     qty: v('orderQuantity'), notes: [parseInt(v('orderQuantity')) > 1 ? `العدد: ${v('orderQuantity')}` : '', v('orderNotes')].filter(Boolean).join(' — '),
                     baseDetails: `${$('wordRight').value} / ${$('wordLeft').value}`,
                     baseColor: hex('baseColor'), baseTextColor: hex('baseTextColor'),

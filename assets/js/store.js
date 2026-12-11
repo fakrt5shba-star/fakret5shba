@@ -16,7 +16,43 @@
     FK.waLink = (text, number) => `https://wa.me/${number || CFG.whatsappSales}?text=${encodeURIComponent(text || '')}`;
     FK.qs = (k) => new URLSearchParams(location.search).get(k);
     // نقطة واحدة لأحداث التحليلات — لا ترسل لأي أداة حاليًا ولا تحتوي بيانات شخصية
-    FK.track = (event, params) => { (window.fkEvents = window.fkEvents || []).push({ event, ...(params || {}), t: Date.now() }); };
+    // كل حدث بيتسجل هنا، ولو بيكسل ميتا شغال بيتبعت له بالاسم القياسي بتاعه
+    const PIXEL_EVENTS = { view_item: 'ViewContent', add_to_cart: 'AddToCart', begin_checkout: 'InitiateCheckout', purchase_request: 'Lead', generate_lead: 'Lead', search: 'Search' };
+    FK.track = (event, params) => {
+        (window.fkEvents = window.fkEvents || []).push({ event, ...(params || {}), t: Date.now() });
+        try {
+            const name = PIXEL_EVENTS[event];
+            if (!name || typeof window.fbq !== 'function') return;
+            const p = params || {}, data = {};
+            if (p.item_id) { data.content_ids = [String(p.item_id)]; data.content_type = 'product'; }
+            if (Number(p.value) > 0) { data.value = Number(p.value); data.currency = 'EGP'; }
+            if (p.lead_type) data.content_category = String(p.lead_type);
+            if (p.search_term) data.search_string = String(p.search_term).slice(0, 100);
+            window.fbq('track', name, data);
+        } catch (e) { }
+    };
+
+    // ---------- بيكسل ميتا (Meta Pixel) ----------
+    // رقم البيكسل في مكان واحد: metaPixelId في assets/js/config.js. لو فاضي مفيش أي كود لميتا بيتحمل.
+    // PageView في كل صفحة · ViewContent في صفحات الاستوديو والمنتج · AddToCart · InitiateCheckout
+    // Lead لما الطلب يتسجل · Contact لما حد يدوس على أي زرار واتساب · Search
+    FK.initPixel = () => {
+        const id = String(CFG.metaPixelId || '').trim();
+        if (!/^\d{8,20}$/.test(id) || window.fbq) return false;
+        /* Meta Pixel base code */
+        !function (f, b, e, v, n, t, s) { if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments) }; if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = []; t = b.createElement(e); t.async = !0; t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s) }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+        window.fbq('init', id);
+        window.fbq('track', 'PageView');
+        const page = location.pathname.replace(/\.html$/, '').replace(/\/+$/, '') || '/';
+        const studios = { '/index2': ['open-closed-3d', 'استوديو لوحة Open/Closed'], '/lightbox': ['lightbox', 'استوديو اللايت بوكس'], '/signs': ['signs', 'استوديو اللوحة الإرشادية'] };
+        if (studios[page]) window.fbq('track', 'ViewContent', { content_ids: [studios[page][0]], content_name: studios[page][1], content_type: 'product', content_category: 'studio' });
+        document.addEventListener('click', e => {
+            const a = e.target && e.target.closest && e.target.closest('a[href*="wa.me/"], a[href*="api.whatsapp.com"], a[href^="whatsapp:"]');
+            if (a) { try { window.fbq('track', 'Contact', { content_name: 'whatsapp', content_category: page }); } catch (err) { } }
+        }, true);
+        return true;
+    };
+    try { FK.initPixel(); } catch (e) { }
 
     // مصدر الزيارة (أول لمسة، بيفضل 30 يوم): من utm_source أو ?from= أو الـ referrer — مفيهوش أي بيانات شخصية
     FK.getSource = () => {
@@ -51,6 +87,25 @@
     FK.makeRef = () => window.FK_ORDERS ? FK_ORDERS.makeRef() : 'FK-' + Date.now().toString(36).toUpperCase().slice(-6);
 
     FK.GOVERNORATES = ['القاهرة', 'الجيزة', 'الإسكندرية', 'القليوبية', 'الشرقية', 'الدقهلية', 'الغربية', 'المنوفية', 'البحيرة', 'كفر الشيخ', 'دمياط', 'بورسعيد', 'الإسماعيلية', 'السويس', 'الفيوم', 'بني سويف', 'المنيا', 'أسيوط', 'سوهاج', 'قنا', 'الأقصر', 'أسوان', 'البحر الأحمر', 'الوادي الجديد', 'مطروح', 'شمال سيناء', 'جنوب سيناء'];
+    // ---------- العنوان بالتفصيل (إجباري في كل فورم طلب) ----------
+    // تلات خانات: المنطقة، اسم الشارع، رقم العمارة أو علامة مميزة. الطلب ميكملش من غيرهم.
+    FK.ADDRESS_PARTS = [
+        { key: 'Area', label: 'المنطقة / الحي', placeholder: 'مثال: مدينة نصر، الحي السابع', error: 'اكتب المنطقة أو الحي' },
+        { key: 'Street', label: 'اسم الشارع', placeholder: 'مثال: شارع مكرم عبيد', error: 'اكتب اسم الشارع بالحروف (مش أرقام بس)' },
+        { key: 'Building', label: 'رقم العمارة والدور أو علامة مميزة', placeholder: 'مثال: عمارة 12 الدور 3، جنب صيدلية ...', error: 'اكتب رقم العمارة أو علامة مميزة جنبك' }
+    ];
+    const hasLetter = s => /[A-Za-z\u0600-\u06FF]/.test(s);
+    FK.addressPartOk = (key, raw) => {
+        const s = String(raw || '').trim();
+        if (key === 'Building') return s.length >= 1;
+        return s.length >= 3 && hasLetter(s);
+    };
+    FK.addressFieldsHTML = (prefix, values = {}, fieldClass = '') => FK.ADDRESS_PARTS.map(p =>
+        `<div class="field${fieldClass ? ' ' + fieldClass : ''}"><label for="${prefix}${p.key}">${p.label}</label><input id="${prefix}${p.key}" maxlength="120" placeholder="${p.placeholder}" value="${esc(values[p.key.toLowerCase()] || '')}" required><span class="field-error">${p.error}</span></div>`).join('');
+    // get(id) بترجع قيمة الخانة
+    FK.addressParts = (prefix, get) => ({ area: String(get(prefix + 'Area') || '').trim(), street: String(get(prefix + 'Street') || '').trim(), building: String(get(prefix + 'Building') || '').trim() });
+    FK.addressChecks = (prefix, get) => FK.ADDRESS_PARTS.map(p => [prefix + p.key, FK.addressPartOk(p.key, get(prefix + p.key))]);
+    FK.addressText = parts => [parts.area, parts.street, parts.building].map(s => String(s || '').trim()).filter(Boolean).join('، ');
     FK.govOptions = (selected) => '<option value="">اختار المحافظة</option>' + FK.GOVERNORATES.map(g => `<option ${g === selected ? 'selected' : ''}>${g}</option>`).join('');
 
     // ---------- التصنيفات الموحدة (راجع PRODUCT_AUDIT.md) ----------
@@ -514,7 +569,7 @@
     };
 
     // ---------- درج السلة وإتمام الطلب ----------
-    let step = 'cart', appliedPromo = null, customer = { name: '', phone: '', gov: '', address: '', note: '', vip: false };
+    let step = 'cart', appliedPromo = null, customer = { name: '', phone: '', gov: '', area: '', street: '', building: '', note: '', vip: false };
     let drawer;
     function buildDrawer() {
         if (document.getElementById('cartDrawer')) return;
@@ -648,7 +703,7 @@
                     <div class="field"><label for="cName">الاسم بالكامل</label><input id="cName" autocomplete="name" value="${esc(customer.name)}" required><span class="field-error">اكتب اسمك</span></div>
                     <div class="field"><label for="cPhone">رقم الموبايل</label><input id="cPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" dir="ltr" style="text-align:right" value="${esc(customer.phone)}" required><span class="field-error">اكتب رقم موبايل مصري صحيح (11 رقم يبدأ بـ 01)</span></div>
                     <div class="field"><label for="cGov">المحافظة</label><select id="cGov" required>${FK.govOptions(customer.gov)}</select><span class="field-error">اختار المحافظة</span></div>
-                    <div class="field"><label for="cAddress">العنوان بالتفصيل</label><input id="cAddress" autocomplete="street-address" placeholder="المنطقة، الشارع، رقم العمارة" value="${esc(customer.address)}" required><span class="field-error">اكتب العنوان</span></div>
+                    ${FK.addressFieldsHTML('c', customer)}
                     <div class="field"><label for="cNote">ملاحظات على الطلب <span class="muted">(اختياري)</span></label><textarea id="cNote" rows="2">${esc(customer.note)}</textarea></div>
                     ${FK.vipHTML('cVip', customer.vip || cart.some(i => i.vip))}
                 </form>`;
@@ -665,7 +720,7 @@
                 <dl class="review-list">
                     <div><dt>الاسم</dt><dd>${esc(customer.name)}</dd></div>
                     <div><dt>الموبايل</dt><dd dir="ltr" style="text-align:right">${esc(FK.normalizePhone(customer.phone))}</dd></div>
-                    <div><dt>العنوان</dt><dd>${esc(customer.gov)} — ${esc(customer.address)}</dd></div>
+                    <div><dt>العنوان</dt><dd>${esc(customer.gov)} — ${esc(FK.addressText(customer))}</dd></div>
                     ${customer.note ? `<div><dt>ملاحظات</dt><dd>${esc(customer.note)}</dd></div>` : ''}
                     ${customer.vip ? `<div><dt>التنفيذ</dt><dd><i class="fa-solid fa-bolt"></i> VIP مستعجل — ${esc(CFG.orders.vip.note)}</dd></div>` : ''}
                 </dl>
@@ -708,10 +763,10 @@
     }
     function readDetails() {
         const v = id => (drawer.querySelector('#' + id) || {}).value || '';
-        customer = { name: v('cName').trim(), phone: v('cPhone').trim(), gov: v('cGov'), address: v('cAddress').trim(), note: v('cNote').trim(), vip: !!(drawer.querySelector('#cVip') || {}).checked };
+        customer = { name: v('cName').trim(), phone: v('cPhone').trim(), gov: v('cGov'), ...FK.addressParts('c', v), note: v('cNote').trim(), vip: !!(drawer.querySelector('#cVip') || {}).checked };
     }
     function validateDetails() {
-        const checks = [['cName', !!customer.name], ['cPhone', FK.isValidPhone(customer.phone)], ['cGov', !!customer.gov], ['cAddress', customer.address.length >= 5]];
+        const checks = [['cName', !!customer.name], ['cPhone', FK.isValidPhone(customer.phone)], ['cGov', !!customer.gov], ...FK.addressChecks('c', id => customer[id.slice(1).toLowerCase()])];
         let first = null;
         checks.forEach(([id, ok]) => { const f = drawer.querySelector('#' + id).closest('.field'); f.classList.toggle('has-error', !ok); if (!ok && !first) first = id; });
         if (first) drawer.querySelector('#' + first).focus();
@@ -736,7 +791,8 @@
         const orderData = {
             orderRef: ref,
             customerName: customer.name, customerPhone: FK.normalizePhone(customer.phone),
-            governorate: customer.gov, address: `${customer.gov} — ${customer.address}`,
+            governorate: customer.gov, address: `${customer.gov} — ${FK.addressText(customer)}`,
+            addressParts: { area: customer.area, street: customer.street, building: customer.building },
             cartItems, note: [customer.vip ? '⚡ VIP مستعجل (يومين لـ ٣ أيام) — السعر حسب كمية الشغل' : '', customer.note].filter(Boolean).join('\n') || 'لا توجد تفاصيل إضافية',
             vip: customer.vip,
             totalPrice: t.total, subTotal: t.subtotal,

@@ -17,9 +17,9 @@
     <link rel="stylesheet" href="/assets/css/storefront.css">
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js" defer></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js" defer></script>
-    <script src="/assets/js/config.js" defer></script>
+    <script src="/assets/js/config.js?v=20261212" defer></script>
     <script src="/assets/js/orders.js" defer></script>
-    <script src="/assets/js/store.js" defer></script>
+    <script src="/assets/js/store.js?v=20261212" defer></script>
     <style>
         .agreed { display: grid; gap: 6px; padding: 14px 16px; border: 1px solid rgba(212, 175, 55, 0.45); border-radius: 12px; background: rgba(212, 175, 55, 0.08); }
         .agreed b { font-size: 1.05rem; }
@@ -54,7 +54,9 @@
                     <div class="field"><label for="oPhone">رقم الموبايل</label><input id="oPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" dir="ltr" style="text-align:right" required><span class="field-error">اكتب رقم موبايل مصري صحيح</span></div>
                     <div class="field"><label for="oGov">المحافظة</label><select id="oGov" required></select><span class="field-error">اختار المحافظة</span></div>
                     <div class="field"><label for="oPhone2">رقم تاني للشحن <span class="muted">اختياري</span></label><input id="oPhone2" type="tel" inputmode="tel" placeholder="01xxxxxxxxx" dir="ltr" style="text-align:right"><span class="field-error">الرقم ده مش صحيح</span></div>
-                    <div class="field span-2"><label for="oAddress">العنوان بالتفصيل</label><input id="oAddress" autocomplete="street-address" maxlength="300" placeholder="المنطقة، الشارع، رقم العمارة، الدور، علامة مميزة" required><span class="field-error">اكتب العنوان بالتفصيل عشان الشحن</span></div>
+                    <div class="field"><label for="oArea">المنطقة / الحي</label><input id="oArea" maxlength="120" placeholder="مثال: مدينة نصر، الحي السابع" required><span class="field-error">اكتب المنطقة أو الحي</span></div>
+                    <div class="field"><label for="oStreet">اسم الشارع</label><input id="oStreet" maxlength="120" placeholder="مثال: شارع مكرم عبيد" required><span class="field-error">اكتب اسم الشارع بالحروف (مش أرقام بس)</span></div>
+                    <div class="field span-2"><label for="oBuilding">رقم العمارة والدور أو علامة مميزة</label><input id="oBuilding" maxlength="120" placeholder="مثال: عمارة 12 الدور 3، جنب صيدلية ..." required><span class="field-error">اكتب رقم العمارة أو علامة مميزة جنبك</span></div>
                     <div class="field span-2"><label for="oNote">ملاحظات <span class="muted">اختياري</span></label><textarea id="oNote" rows="2" maxlength="300"></textarea></div>
                     <div class="span-2" id="payNote"></div>
                     <div class="span-2" id="oMsg" aria-live="assertive"></div>
@@ -108,7 +110,7 @@
                     ['oPhone', FK.isValidPhone($('oPhone').value)],
                     ['oGov', !!$('oGov').value],
                     ['oPhone2', !$('oPhone2').value.trim() || FK.isValidPhone($('oPhone2').value)],
-                    ['oAddress', $('oAddress').value.trim().length >= 8]
+                    ...FK.addressChecks('o', id => $(id).value)
                 ];
                 if (!link) checks.unshift(['oItem', $('oItem').value.trim().length >= 3], ['oQty', parseInt($('oQty').value) >= 1]);
                 let first = null;
@@ -136,7 +138,7 @@
                     orderType: 'link', orderRef: ref, linkId: link ? linkId : null,
                     productName: title.slice(0, 120), itemDetails: details.slice(0, 400) || null, quantity: qty,
                     customerName: $('oName').value.trim(), customerPhone: FK.normalizePhone($('oPhone').value),
-                    governorate: gov, address: `${gov} — ${$('oAddress').value.trim()}`,
+                    governorate: gov, address: `${gov} — ${FK.addressText(FK.addressParts('o', id => $(id).value))}`, addressParts: FK.addressParts('o', id => $(id).value),
                     note, totalPrice: price,
                     timestamp: Date.now(), orderState: 'active', source: link ? 'order-link' : 'order-form'
                 };
