@@ -13,7 +13,7 @@
     const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const money = O.money;
     const OWNER_NAME = 'صاحب الشغل';
-    const S = { role: null, uid: null, me: null, orders: {}, work: {}, tasks: {}, team: {}, tracking: {}, tab: null, filter: null, q: '', taskFilter: 'todo', taskWho: 'all', open: null, editing: false, known: null, workKnown: null, taskKnown: null, claimKnown: null, loaded: false };
+    const S = { role: null, uid: null, me: null, orders: {}, work: {}, tasks: {}, team: {}, activity: {}, tracking: {}, tab: null, filter: null, q: '', taskFilter: 'todo', taskWho: 'all', open: null, editing: false, known: null, workKnown: null, taskKnown: null, claimKnown: null, loaded: false };
 
     // ---------- أدوات صغيرة ----------
     const toast = (msg, ms = 2600) => { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, ms); };
@@ -172,6 +172,7 @@
         S.filter = isOwner() ? 'waiting' : 'mine';
         $('#who').textContent = S.me.name;
         show('#main'); renderTabs(); render(); startListeners();
+        logActivity('دخل الأبلكيشن');
         if (AL.sound) audioCtx(); updateSoundHint(); keepAwake();
         if (LS.get('fk_guide_' + S.role) !== '1') { LS.set('fk_guide_' + S.role, '1'); setTimeout(() => openSheet({ kind: 'help' }), 700); }
         setTimeout(() => AC.sessionSaved(CFG.firebase.apiKey).then(ok => { if (!ok) toast('المتصفح ده مش بيحفظ الدخول — هتحتاج الباسورد كل مرة.', 6000); }), 2000);
@@ -203,6 +204,7 @@
                 S.claimKnown = claims; rerender();
             }, onErr);
             db.ref('team').on('value', snap => { S.team = snap.val() || {}; rerender(); }, onErr);
+            db.ref('activity').limitToLast(500).on('value', snap => { S.activity = snap.val() || {}; rerender(); }, onErr);
         }
         db.ref('work').on('value', snap => {
             const next = snap.val() || {};
@@ -436,6 +438,7 @@
         else if (o.kind === 'member-done') html = memberDoneHTML(o);
         else if (o.kind === 'member-link') html = memberLinkHTML(o);
         else if (o.kind === 'team-setup') html = teamSetupHTML();
+        else if (o.kind === 'member-activity') html = memberActivityHTML(o.uid);
         $('#sheet').innerHTML = html || '<div class="center"><div>الطلب ده مش موجود<br><button class="btn" data-act="close">رجوع</button></div></div>';
     }
     const sheetTop = title => `<header class="top"><button class="x" type="button" data-act="close" aria-label="رجوع">→</button><h1>${title}</h1><span></span></header>`;
@@ -611,7 +614,7 @@
                 ${step(2, 'دوس «Generate new private key» ← «Generate key»', 'هينزل ملف JSON. ما تبعتهوش لحد.')}
                 ${step(3, 'افتح متغيرات Vercel', '<a href="https://vercel.com/fakrt5shba-7423s-projects/fakret5shba/settings/environment-variables" target="_blank" rel="noopener">Vercel ← Settings ← Environment Variables</a>')}
                 ${step(4, 'ضيف متغير اسمه FIREBASE_SERVICE_ACCOUNT', 'وفي الـ Value الصق كل اللي في ملف الـ JSON، وعلّم Production ودوس Save.')}
-                ${step(5, 'قول لـ Claude «خلصت»', 'هيعيد نشر الموقع، وبعدها «ضيف حد» هيشتغل على طول.')}
+                ${step(5, 'من Deployments في Vercel دوس «Redeploy» على آخر نشر', 'بعد ما النشر يخلص، «ضيف حد» هيشتغل على طول.')}
             </div>
             <button class="btn" type="button" data-act="close">تمام</button></div>`;
     }
@@ -669,6 +672,13 @@
         if (!S.work[id]) up[`work/${id}`] = Object.assign(O.workEntry(next, now), { status: st, hasTracking });
         return up;
     }
+    // سجل اللي الشباب بيعملوه (صاحب الشغل بس اللي يقراه). لو فشل مايوقفش الشغل.
+    function logActivity(what, ref) {
+        if (isOwner() || !S.uid || !S.me) return;
+        const entry = { uid: S.uid, name: String(S.me.name || '').slice(0, 40), what: String(what).slice(0, 140), at: Date.now() };
+        if (ref) entry.ref = String(ref).slice(0, 40);
+        try { db.ref('activity').push(entry).catch(() => { }); } catch (e) { }
+    }
     async function teamSetStatus(id, status) {
         const w = S.work[id], now = Date.now();
         const up = {
@@ -677,6 +687,7 @@
         };
         if (w.ref && w.hasTracking) { up[`tracking/${w.ref}/status`] = status; up[`tracking/${w.ref}/history/${status}`] = now; up[`tracking/${w.ref}/updatedAt`] = now; }
         await db.ref().update(up);
+        logActivity('غيّر حالة الطلب لـ «' + ((O.statusById(status) || {}).label || status) + '»', w.ref);
     }
 
     // ---------- الأفعال ----------
@@ -760,6 +771,14 @@
                 if (m.active && !confirm(`تقفل حساب ${m.name}؟ مش هيقدر يدخل الأبلكيشن.`)) { render(); return; }
                 await db.ref('team/' + uid + '/active').set(!m.active);
             }
+            else if (act === 'member-activity') { const uid = a.dataset.uid; if (S.team[uid]) openSheet({ kind: 'member-activity', uid }); }
+            else if (act === 'member-delete') {
+                const uid = a.dataset.uid, m = S.team[uid]; if (!m) return;
+                if (!confirm(`تمسح حساب ${m.name} خالص؟ مش هيقدر يدخل تاني، والحساب مش هيرجع. لو عايز توقفه بس، دوس «اقفل الحساب».`)) return;
+                try { await teamApi({ action: 'delete', uid }); }
+                catch (er) { if (er.code === 'not-configured') { openSheet({ kind: 'team-setup' }); return; } throw er; }
+                toast(`حساب ${m.name} اتمسح ✔`, 3500);
+            }
         } catch (err) { console.warn(err); toast('ماتحفظش — اتأكد من النت وجرب تاني'); }
     });
     document.addEventListener('change', async e => {
@@ -770,7 +789,9 @@
         }
         if (t.matches('[data-task-toggle]')) {
             const tid = t.dataset.taskToggle, done = t.checked;
-            await db.ref('tasks/' + tid).update({ status: done ? 'done' : 'todo', doneAt: done ? Date.now() : null, doneBy: done ? S.me.name : null }).catch(() => { t.checked = !done; toast('ماتحفظش'); });
+            const task = S.tasks[tid] || {};
+            await db.ref('tasks/' + tid).update({ status: done ? 'done' : 'todo', doneAt: done ? Date.now() : null, doneBy: done ? S.me.name : null })
+                .then(() => logActivity((done ? 'خلّص المهمة: ' : 'رجّع المهمة لسه: ') + (task.title || ''), task.orderRef), () => { t.checked = !done; toast('ماتحفظش'); });
         }
         if (t.id === 'taskWho') { S.taskWho = t.value; render(); }
         if (t.id === 'workPhoto' && S.open && t.files && t.files[0]) {
@@ -926,9 +947,19 @@
                     <span class="pill ${m.active ? 'shipped' : 'canceled'}">${m.active ? 'شغال' : 'مقفول'}</span></div>
                     <div class="muted small">مهام مفتوحة: ${open}</div>
                     <div class="actions">${m.username ? `<button class="btn btn-sm" type="button" data-act="member-pass" data-uid="${esc(uid)}">🔑 باسورد جديد</button>` : ''}<button class="btn btn-sm" type="button" data-act="member-link" data-uid="${esc(uid)}">📩 لينك دخول</button>
-                    <button class="btn btn-sm full ${m.active ? 'btn-red' : ''}" type="button" data-act="member-toggle" data-uid="${esc(uid)}">${m.active ? 'اقفل الحساب' : 'افتح الحساب تاني'}</button></div></div>`;
+                    <button class="btn btn-sm" type="button" data-act="member-activity" data-uid="${esc(uid)}">📋 اللي عمله</button>
+                    <button class="btn btn-sm full ${m.active ? 'btn-red' : ''}" type="button" data-act="member-toggle" data-uid="${esc(uid)}">${m.active ? 'اقفل الحساب' : 'افتح الحساب تاني'}</button>
+                    <button class="btn btn-sm full" type="button" data-act="member-delete" data-uid="${esc(uid)}">🗑 امسح الحساب خالص</button></div></div>`;
             }).join('') : '<div class="empty">لسه مفيش حد من الشباب</div>'}
             <button class="btn btn-gold fab" type="button" data-act="new-member">＋ ضيف حد</button>`;
+    }
+    function memberActivityHTML(uid) {
+        const m = S.team[uid] || {};
+        const list = entries(S.activity).filter(([, a]) => a && a.uid === uid).sort((a, b) => (b[1].at || 0) - (a[1].at || 0)).slice(0, 80);
+        return `${sheetTop('اللي عمله ' + esc(m.name || ''))}<div class="view">
+            <div class="note small">هنا كل اللي ${esc(m.name || 'الشاب')} عمله في الأبلكيشن: دخوله، وتغيير حالة الطلبات، والمهام اللي خلّصها. الباسورد نفسه محدش يقدر يشوفه، بس تقدر تعمله باسورد جديد.</div>
+            ${list.length ? list.map(([, a]) => `<div class="box"><div class="row"><span class="grow">${esc(a.what)}</span>${a.ref ? `<span class="ref">${esc(a.ref)}</span>` : ''}</div><div class="muted small">${esc(ago(a.at))}</div></div>`).join('') : '<div class="empty">لسه مفيش حاجة متسجلة. السجل بيبدأ من أول مرة يدخل بعد التحديث ده.</div>'}
+            <button class="btn" type="button" data-act="close">رجوع</button></div>`;
     }
     const memberFormHTML = () => `${sheetTop('حساب جديد')}<div class="view"><form data-form="member" class="box" autocomplete="off">
         <div class="field"><label>الاسم</label><input class="input" name="name" required maxlength="40" placeholder="مثلًا: محمود"></div>
