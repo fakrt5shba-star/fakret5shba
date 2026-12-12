@@ -17,7 +17,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/assets/css/site.css">
-    <link rel="stylesheet" href="/assets/css/storefront.css?v=20261212c">
+    <link rel="stylesheet" href="/assets/css/storefront.css?v=20261212d">
     <link rel="preload" href="/assets/fonts/sign/montserrat-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/assets/fonts/sign/cairo-arabic-800-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/assets/css/sign-font.css">
@@ -183,7 +183,7 @@
     <script src="/assets/js/config.js?v=20261212b" defer></script>
     <script src="/assets/js/studio.js" defer></script>
     <script src="/assets/js/orders.js?v=20261212c" defer></script>
-    <script src="/assets/js/store.js?v=20261212c" defer></script>
+    <script src="/assets/js/store.js?v=20261212d" defer></script>
 </head>
 <body class="surface-dark">
     <a class="skip-link" href="#main">تخطي للمحتوى</a>
@@ -315,6 +315,7 @@
             const root = document.documentElement, appBody = $('appBody');
             const signWrapper = $('signWrapper'), rotateWrapper = $('rotateWrapper'), sceneContainer = $('sceneContainer'), signDoor = $('signDoor');
             const ST = window.FK_STUDIO, O = window.FK_ORDERS;
+            FK.watermark($('sceneContainer')); FK.mountExtras($('orderForm'));
             const DEFAULTS = { wordRight: 'مفتوح', wordLeft: 'OPEN', doorAction: 'PULL', customLine1: '', customLine2: '' };
             const DEFAULT_PICKS = { baseColor: 'white', baseTextColor: 'black', doorColor: 'white', doorTextColor: 'black', lightColor: 'warm' };
             $('customerGov').innerHTML = FK.govOptions();
@@ -595,6 +596,7 @@
 
             $('orderForm').addEventListener('submit', function (e) {
                 e.preventDefault();
+                if (FK.isBot()) return;
                 const v = id => $(id).value.trim();
                 const checks = [['customerName', !!v('customerName')], ['customerPhone', FK.isValidPhone(v('customerPhone'))], ['customerGov', !!v('customerGov')], ...FK.addressChecks('customer', v), ['orderQuantity', parseInt(v('orderQuantity')) >= 1]];
                 let first = null;
@@ -612,7 +614,7 @@
                     id: orderId, orderRef: ref, timestamp: orderId,
                     name: v('customerName'), phone: FK.normalizePhone(v('customerPhone')),
                     governorate: v('customerGov'), address: `${v('customerGov')} — ${FK.addressText(FK.addressParts('customer', v))}`, addressParts: FK.addressParts('customer', v),
-                    qty: v('orderQuantity'), notes: [parseInt(v('orderQuantity')) > 1 ? `العدد: ${v('orderQuantity')}` : '', v('orderNotes')].filter(Boolean).join(' — '),
+                    qty: v('orderQuantity'), notes: [parseInt(v('orderQuantity')) > 1 ? `العدد: ${v('orderQuantity')}` : '', v('orderNotes'), FK.extraNote()].filter(Boolean).join(' — '),
                     baseDetails: `${$('wordRight').value} / ${$('wordLeft').value}`,
                     baseColor: hex('baseColor'), baseTextColor: hex('baseTextColor'),
                     doorDetails: doorWord() || 'بدون كلام', doorColor: hex('doorColor'), doorTextColor: hex('doorTextColor'),

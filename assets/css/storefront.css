@@ -587,3 +587,13 @@ html[dir="rtl"] .signs-float { inset-inline-start: auto; inset-inline-end: 0; bo
   .store-mobile-nav { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 2px 14px; padding-block: 7px 15px; }
   .store-mobile-nav > a:not(.action) { display: flex; align-items: center; min-height: 44px; border-bottom: 1px solid var(--line-dark); font-size: 14px; }
 }
+/* علامة مائية على معاينات الاستوديو */
+.fk-mark-host { position: relative; }
+.fk-mark { position: absolute; inset: 0; z-index: 30; pointer-events: none; display: grid; place-items: center; }
+.fk-mark img { width: min(32%, 170px); opacity: .1; filter: grayscale(1); }
+.fk-mark span { position: absolute; top: 8px; inset-inline-start: 10px; font-size: 11px; font-weight: 800; color: rgba(0,0,0,.35); text-shadow: 0 1px 0 rgba(255,255,255,.25); }
+.night .fk-mark span, .surface-dark .lb-scene.dark .fk-mark span { color: rgba(255,255,255,.35); }
+/* تفاصيل زيادة في فورم الطلب */
+.fk-extras { display: grid; gap: 10px; }
+.fk-ex-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.fk-hp { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; overflow: hidden; }

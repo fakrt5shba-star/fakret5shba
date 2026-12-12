@@ -84,6 +84,32 @@
         return p;
     };
     FK.isValidPhone = raw => /^01[0125]\d{8}$/.test(FK.normalizePhone(raw));
+    // علامة مائية بلوجو فكرة خشبة على معاينات الاستوديو (السكرين شوت وتسجيل الشاشة يبان إنها من عندنا)
+    FK.watermark = host => {
+        if (!host || host.querySelector('.fk-mark')) return;
+        host.classList.add('fk-mark-host');
+        const m = document.createElement('div'); m.className = 'fk-mark'; m.setAttribute('aria-hidden', 'true');
+        m.innerHTML = '<img src="/assets/img/brand/logo-192.png" alt=""><span>فكرة خشبة · fakret5shba.com</span>';
+        host.appendChild(m);
+    };
+    // تفاصيل زيادة في فورم الطلب (محتاجها إمتى، أنسب وقت نكلمك، تركيب) + خانة مخفية ضد البوتات
+    FK.mountExtras = form => {
+        if (!form || form.querySelector('.fk-extras')) return;
+        const notes = form.querySelector('#orderNotes'), at = notes ? notes.closest('.field') : form.querySelector('[type=submit]');
+        const box = document.createElement('div'); box.className = 'fk-extras';
+        box.innerHTML = `<div class="fk-ex-row">
+                <div class="field"><label for="fkNeedBy">محتاجها قبل يوم؟ <span class="muted">(اختياري)</span></label><input id="fkNeedBy" type="date"></div>
+                <div class="field"><label for="fkContact">أنسب وقت نكلمك <span class="muted">(اختياري)</span></label><select id="fkContact"><option value="">أي وقت</option><option>الصبح</option><option>الضهر</option><option>بالليل</option></select></div>
+            </div>
+            <label class="check"><input type="checkbox" id="fkInstall"> <span>عايز تركيب (نتفق على المكان والسعر)</span></label>
+            <div class="fk-hp" aria-hidden="true"><label for="fkWebsite">سيب الخانة دي فاضية</label><input id="fkWebsite" tabindex="-1" autocomplete="off"></div>`;
+        at.parentNode.insertBefore(box, at);
+    };
+    FK.isBot = () => { const h = document.getElementById('fkWebsite') || document.getElementById('hpWebsite'); return !!(h && h.value); };
+    FK.extraNote = () => {
+        const g = id => document.getElementById(id);
+        return [g('fkNeedBy') && g('fkNeedBy').value ? `محتاجها قبل: ${g('fkNeedBy').value}` : '', g('fkContact') && g('fkContact').value ? `أنسب وقت نكلمه: ${g('fkContact').value}` : '', g('fkInstall') && g('fkInstall').checked ? 'عايز تركيب' : ''].filter(Boolean).join(' · ');
+    };
     FK.makeRef = () => window.FK_ORDERS ? FK_ORDERS.makeRef() : 'FK-' + Date.now().toString(36).toUpperCase().slice(-6);
 
     FK.GOVERNORATES = ['القاهرة', 'الجيزة', 'الإسكندرية', 'القليوبية', 'الشرقية', 'الدقهلية', 'الغربية', 'المنوفية', 'البحيرة', 'كفر الشيخ', 'دمياط', 'بورسعيد', 'الإسماعيلية', 'السويس', 'الفيوم', 'بني سويف', 'المنيا', 'أسيوط', 'سوهاج', 'قنا', 'الأقصر', 'أسوان', 'البحر الأحمر', 'الوادي الجديد', 'مطروح', 'شمال سيناء', 'جنوب سيناء'];
