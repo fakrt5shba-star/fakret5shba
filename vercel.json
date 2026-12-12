@@ -52,6 +52,11 @@
       "source": "/n",
       "destination": "/neon",
       "permanent": false
+    },
+    {
+      "source": "/app",
+      "destination": "/m",
+      "permanent": false
     }
   ],
   "rewrites": [

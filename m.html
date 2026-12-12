@@ -94,6 +94,13 @@
         .actions .full { grid-column: 1 / -1; }
         .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
         .check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
+        .fab2 { bottom: calc(env(safe-area-inset-bottom) + 136px); background: var(--card, #1d1b18); }
+        .btn-ghost-l { background: transparent; border: 1px dashed var(--line); }
+        .mo-thumbs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+        .mo-thumbs img { width: 84px; height: 84px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); }
+        .mo-item textarea, .sheet textarea.input { min-height: 70px; resize: vertical; font: inherit; }
+        .req { display: flex; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+        .req:last-child { border-bottom: 0; }
         .check input { width: 22px; height: 22px; accent-color: var(--green); flex: none; margin-top: 2px; }
         .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
         .steps .btn.on { background: var(--gold); color: #111; border-color: var(--gold); }
@@ -190,7 +197,32 @@
             <button class="btn btn-block" id="lBtn" type="submit">دخول</button>
             <div class="warn" id="lMsg" hidden></div>
             <div class="warn" id="persistWarn" hidden></div>
+            <button class="btn btn-block btn-ghost-l" id="regToggle" type="button">👷 من الشباب وأول مرة؟ اعمل حسابك</button>
         </form>
+        <form class="login" id="regForm" autocomplete="off" hidden>
+            <img src="/assets/img/brand/logo-192.png" alt="فكرة خشبة" width="72" height="72">
+            <h1>حساب جديد للشباب</h1>
+            <p class="muted small" style="margin:0">اعمل حسابك، وصاحب الورشة هيوافق عليه من الأبلكيشن بتاعه.</p>
+            <div class="field"><label for="rName">اسمك</label><input class="input" id="rName" maxlength="40" required></div>
+            <div class="field"><label for="rUser">اسم مستخدم بالإنجليزي</label><input class="input" id="rUser" autocapitalize="off" spellcheck="false" dir="ltr" placeholder="mahmoud" maxlength="30" required></div>
+            <div class="field"><label for="rPass">باسورد (6 حروف أو أكتر)</label><input class="input" id="rPass" type="password" autocomplete="new-password" minlength="6" required></div>
+            <button class="btn btn-gold btn-block" id="rBtn" type="submit">اعمل الحساب</button>
+            <div class="warn" id="rMsg" hidden></div>
+            <button class="btn btn-block" id="regBack" type="button">رجوع للدخول</button>
+        </form>
+    </div>
+
+    <div id="pending" class="center" hidden>
+        <div class="login">
+            <img src="/assets/img/brand/logo-192.png" alt="فكرة خشبة" width="72" height="72">
+            <h1>مستني موافقة صاحب الورشة ⏳</h1>
+            <p class="muted small" id="pMsg" style="margin:0">طلبك وصل. أول ما صاحب الورشة يوافق، هتدخل على طول. سيب الصفحة مفتوحة أو ارجعلها بعدين.</p>
+            <div id="pAsk" hidden style="display:grid;gap:10px">
+                <div class="field"><label for="pName">اسمك</label><input class="input" id="pName" maxlength="40"></div>
+                <button class="btn btn-gold btn-block" id="pSend" type="button">ابعت طلب الانضمام</button>
+            </div>
+            <button class="btn btn-block" id="pOut" type="button">خروج</button>
+        </div>
     </div>
 
     <div id="main" hidden>
