@@ -80,7 +80,7 @@ document.addEventListener('DOMContentLoaded', function () {
         sign.className = 'nn-sign ' + (b.clear ? 'nn-back-clear' : 'nn-back-black');
         if (!lines.length || !M) { sign.innerHTML = `<span class="nn-empty">${lines.length ? '…' : 'اكتب الكلام اللي عايزه نيون'}</span>`; $('dimW').textContent = $('dimH').textContent = ''; return; }
         // مقاس الخط في المعاينة عشان النيون ياخد ~80% من العرض
-        const sw = scene.clientWidth - 120, sh = scene.clientHeight - 110;
+        const sw = scene.clientWidth - (scene.clientWidth < 500 ? 80 : 120), sh = scene.clientHeight - (scene.clientHeight < 320 ? 80 : 110);
         const inkWfs = M.inkW / M.k, inkHfs = M.inkH / M.k;
         const fs = Math.max(10, Math.min(FS * sw / inkWfs, FS * sh / inkHfs, 150));
         const pxPerCm = (inkWfs * fs / FS) / D.W, margin = Math.max(4, N.MARGIN_CM * pxPerCm);
@@ -93,6 +93,8 @@ document.addEventListener('DOMContentLoaded', function () {
         $('dimW').textContent = `↔ ${D.W} سم`;
         $('dimH').textContent = `↕ ${D.H} سم`;
     }
+    // الأسعار هنا تقريبية: بتتأكد مع العميل بعد مراجعة التصميم وقبل التنفيذ
+    const APPROX_HTML = '<div class="nn-approx-note" role="note"><i class="fa-solid fa-circle-info"></i> <b>هذه الأسعار ليست إلا أسعار تقريبية.</b> السعر النهائي بنأكده معاك بعد ما نراجع التصميم وقبل التنفيذ.</div>';
     function priceNow() { return D && D.meters ? N.price({ meters: D.meters, backing: S.backing, qty: S.qty }) : null; }
     function renderPrice() {
         const p = priceNow(), chk = N.check(D), b = N.backingById(S.backing);
@@ -104,10 +106,11 @@ document.addEventListener('DOMContentLoaded', function () {
         } else if (D && !chk.ok) warn = esc(chk.msg);
         $('warn').innerHTML = warn;
         if (!p) { $('priceBox').innerHTML = '<span class="st-price-note">اكتب الكلام عشان نحسب السعر</span>'; $('ctaPrice').textContent = ''; $('linePrice').textContent = ''; $('openOrder').disabled = true; return; }
-        $('priceBox').innerHTML = `<span class="st-price-new">${money(p.total)}</span>
+        $('priceBox').innerHTML = `<span class="st-price-new">${money(p.total)} <small class="nn-approx">سعر تقريبي</small></span>
             <span class="st-price-note">${p.meters.toFixed(1)} متر نيون × ${money(p.rate)} للمتر${p.qty > 1 ? ` × ${p.qty} قطع` : ''} · ${esc(b.label)}</span>
-            <span class="st-price-note">السعر بالمتر الطولي من خرطوم النيون نفسه (مش مقاس اليافطة)، والطول محسوب من شكل الحروف (تقريبي)، وبنأكد السعر والشكل معاك قبل التنفيذ. الشحن بيتحدد لما نأكد الأوردر.</span>`;
-        $('ctaPrice').textContent = money(p.total); $('linePrice').textContent = p.qty > 1 ? `${money(p.unit)} للقطعة` : '';
+            ${APPROX_HTML}
+            <span class="st-price-note">السعر بالمتر الطولي من خرطوم النيون نفسه (مش مقاس اليافطة). الشحن بيتحدد لما نأكد الأوردر.</span>`;
+        $('ctaPrice').textContent = `${money(p.total)} تقريبًا`; $('linePrice').textContent = p.qty > 1 ? `${money(p.unit)} للقطعة تقريبًا` : '';
         $('openOrder').disabled = !chk.ok;
     }
     async function update(remeasure) {
@@ -218,7 +221,8 @@ document.addEventListener('DOMContentLoaded', function () {
             { k: 'تخانة الأكريليك', v: `${N.ACRYLIC_MM} ملي` },
             { k: 'مقاس الأكريليك تقريبًا', v: b.shape ? `مقصوص على شكل الكلام بهامش ${N.MARGIN_CM} سم` : `${Math.round(D.W + N.MARGIN_CM * 2)}×${Math.round(D.H + N.MARGIN_CM * 2)} سم` },
             { k: 'التعليق', v: `${m.label} (${m.sub})` },
-            { k: 'سعر المتر', v: money(p.rate) }
+            { k: 'سعر المتر', v: money(p.rate) },
+            { k: 'السعر', v: `${money(p.total)} تقريبي — اتقال للعميل إنه سعر تقريبي ويتأكد قبل التنفيذ` }
         ]).concat(p.qty > 1 ? [{ k: 'العدد', v: `${p.qty} قطع` }] : []);
     }
 
@@ -230,7 +234,7 @@ document.addEventListener('DOMContentLoaded', function () {
         shot = glowImage();
         $('modalSummary').innerHTML = `<img src="${shot}" alt="شكل النيون" style="width:100%;border-radius:8px;margin-bottom:8px">` + specsNow().map(s => `<div>${esc(s.k)}: <b>${esc(s.v)}</b></div>`).join('');
         const p = priceNow();
-        $('modalPrice').innerHTML = `<span class="st-price-new">${money(p.total)}</span><span class="st-price-note">${p.meters.toFixed(1)} متر × ${money(p.rate)}${p.qty > 1 ? ` × ${p.qty}` : ''} · من غير الشحن</span>`;
+        $('modalPrice').innerHTML = `<span class="st-price-new">${money(p.total)} <small class="nn-approx">سعر تقريبي</small></span><span class="st-price-note">${p.meters.toFixed(1)} متر × ${money(p.rate)}${p.qty > 1 ? ` × ${p.qty}` : ''} · من غير الشحن</span>${APPROX_HTML}`;
         modal.classList.add('is-open'); $('customerName').focus();
         FK.track('begin_checkout', { item_id: 'neon' });
     };
@@ -266,15 +270,15 @@ document.addEventListener('DOMContentLoaded', function () {
             neon: { lines, font: S.font, color: S.color, width: D.W, height: D.H, meters: D.meters, backing: S.backing, mount: S.mount, rate: p.rate },
             timestamp: Date.now(), orderState: 'active', source: 'web-v2-neon'
         };
-        FK.submitOrder({ data: orderData, tracking: { type: 'cart', items: [{ name: item.name, qty: item.qty }], total: p.total, estimate: false, shippingFee: null, governorate: v('customerGov') } }).then(() => {
+        FK.submitOrder({ data: orderData, tracking: { type: 'cart', items: [{ name: item.name, qty: item.qty }], total: p.total, estimate: true, shippingFee: null, governorate: v('customerGov') } }).then(() => {
             FK.track('purchase_request', { item_id: 'neon', value: p.total });
             $('orderBox').innerHTML = `
                 <div class="success-box">
                     <div class="check"><i class="fa-solid fa-check"></i></div>
                     <h2 class="h3">طلبك اتسجل بنجاح</h2>
                     <p class="muted">رقم طلبك</p><div class="ref">${esc(ref)}</div>
-                    <p class="small"><b>${money(p.total)}</b> <span class="muted">(من غير الشحن)</span></p>
-                    <p class="muted small">هنكلمك قريب نأكد الشكل والسعر ومصاريف الشحن قبل التنفيذ.</p>
+                    <p class="small"><b>${money(p.total)} تقريبًا</b> <span class="muted">(من غير الشحن)</span></p>
+                    <p class="muted small">ده سعر تقريبي. هنكلمك قريب نأكد الشكل والسعر النهائي ومصاريف الشحن قبل التنفيذ.</p>
                     <a class="btn btn-gold btn-block" href="/track?ref=${encodeURIComponent(ref)}"><i class="fa-solid fa-location-crosshairs"></i> تابع طلبك</a>
                     <a class="btn btn-wa btn-block" target="_blank" rel="noopener" href="${FK.waLink('السلام عليكم، عملت طلب نيون من الموقع ورقمه ' + ref)}"><i class="fa-brands fa-whatsapp"></i> ابعت رقم الطلب على واتساب (اختياري)</a>
                     <button class="btn btn-ghost btn-sm" type="button" onclick="location.reload()">تصميم جديد</button>
