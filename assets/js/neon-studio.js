@@ -145,45 +145,135 @@ document.addEventListener('DOMContentLoaded', function () {
 
     async function measure(suggest) { return S.mode === 'logo' ? measureLogo(suggest) : measureText(); }
 
-    // ---------- رسم نيون اللوجو على كانفاس (المعاينة وصورة الطلب) ----------
+    // ---------- الرسم على كانفاس (المعاينة وصورة الطلب بنفس الشكل بالظبط) ----------
     function fillFor(g, mat, x, y, w, h) {
-        if (!mat.canvas) return mat.id === 'clear' ? 'rgba(255,255,255,.09)' : mat.fill;
+        if (!mat.canvas) return mat.id === 'clear' ? 'rgba(255,255,255,.10)' : mat.fill;
         const gr = g.createLinearGradient(x, y, x + w, y + h);
         mat.canvas.forEach((col, i) => gr.addColorStop(i / (mat.canvas.length - 1), col));
         return gr;
     }
-    function drawLogoNeon(g, X, Y, AW, AH, opts) {
-        const col = N.colorById(S.color), b = N.backingById(backingId()), mat = b.mat;
-        const s = Math.min(AW / M.bw, AH / M.bh), ox = X + (AW - M.bw * s) / 2, oy = Y + (AH - M.bh * s) / 2;
-        const pxPerCm = (M.bw * s) / D.W, margin = Math.max(4, N.MARGIN_CM * pxPerCm), tube = Math.max(1.6, 0.7 * pxPerCm);
-        const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; };
-        const cw = g.canvas.width, ch = g.canvas.height;
-        // الخلفية
+    const hexRgb = h => { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+    const mix = (h1, h2, t) => { const a = hexRgb(h1), b = hexRgb(h2); return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',')})`; };
+    const mkCanvas = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; };
+    // الخلفية المقصوصة على الشكل: بنرسم الشكل بحواف مدورة، وبعدين نعمله تنعيم (blur + threshold) زي قص الـ CNC
+    // عشان النقط والزوايا الصغيرة متطلعش الحرف «مشرشر»، وبعدين نلوّنه بالخامة
+    function paintShape(g, drawMask, mat, clear, box, light) {
+        const cw = g.canvas.width, ch = g.canvas.height, sc = .5, w2 = Math.ceil(cw * sc), h2 = Math.ceil(ch * sc);
+        const a = mkCanvas(w2, h2), ax = a.getContext('2d'); ax.setTransform(sc, 0, 0, sc, 0, 0); drawMask(ax, 0);
+        let body = a, rim;
+        if (typeof ax.filter === 'string') {
+            const bl = mkCanvas(w2, h2), bx = bl.getContext('2d');
+            bx.filter = `blur(${Math.max(1, box.m * sc * .6).toFixed(1)}px)`; bx.drawImage(a, 0, 0); bx.filter = 'none';
+            const src = bx.getImageData(0, 0, w2, h2).data;
+            const thr = T => {
+                const c = mkCanvas(w2, h2), x = c.getContext('2d'), id = x.createImageData(w2, h2), d = id.data, lo = (T - .02) * 255, hi = (T + .02) * 255;
+                for (let i = 3; i < d.length; i += 4) { const v = src[i]; d[i] = v <= lo ? 0 : v >= hi ? 255 : (v - lo) / (hi - lo) * 255; }
+                x.putImageData(id, 0, 0); return c;
+            };
+            body = thr(.44); rim = thr(.3);
+        } else { rim = mkCanvas(w2, h2); const rx = rim.getContext('2d'); rx.setTransform(sc, 0, 0, sc, 0, 0); drawMask(rx, 2); }
+        const tint = (mk, style) => { const c = mkCanvas(cw, ch), x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(mk, 0, 0, cw, ch); x.globalCompositeOperation = 'source-in'; x.fillStyle = style; x.fillRect(0, 0, cw, ch); return c; };
+        g.save();
+        g.shadowColor = clear ? (light ? 'rgba(0,0,0,.12)' : 'rgba(0,0,0,.2)') : (light ? 'rgba(0,0,0,.3)' : 'rgba(0,0,0,.55)');
+        g.shadowBlur = Math.max(8, box.m * .9); g.shadowOffsetY = Math.max(3, box.m * .35);
+        g.drawImage(tint(rim, clear ? (light ? 'rgba(255,255,255,.92)' : 'rgba(255,255,255,.26)') : mat.edge), 0, 0);
+        g.restore();
+        g.drawImage(tint(body, clear ? (light ? 'rgba(255,255,255,.5)' : 'rgba(255,255,255,.07)') : fillFor(g, mat, box.x, box.y, box.w, box.h)), 0, 0);
+    }
+    function paintRect(g, rx, ry, rw, rh, mat, clear, m, light) {
+        const r = Math.min(14, m * .7), path = () => { g.beginPath(); if (g.roundRect) g.roundRect(rx, ry, rw, rh, r); else g.rect(rx, ry, rw, rh); };
+        g.save();
+        g.shadowColor = clear ? (light ? 'rgba(0,0,0,.12)' : 'rgba(0,0,0,.2)') : (light ? 'rgba(0,0,0,.3)' : 'rgba(0,0,0,.55)');
+        g.shadowBlur = Math.max(8, m * .9); g.shadowOffsetY = Math.max(3, m * .35);
+        path(); g.fillStyle = clear ? (light ? 'rgba(255,255,255,.5)' : 'rgba(255,255,255,.07)') : fillFor(g, mat, rx, ry, rw, rh); g.fill(); g.restore();
+        g.save(); path(); g.lineWidth = Math.max(1, m * .06); g.strokeStyle = clear ? (light ? 'rgba(255,255,255,.9)' : 'rgba(255,255,255,.4)') : mat.edge; g.stroke(); g.restore();
+        // مسامير التثبيت في الأركان
+        const sr = Math.max(1.6, m * .16), ins = Math.max(sr * 2.2, m * .45);
+        [[rx + ins, ry + ins], [rx + rw - ins, ry + ins], [rx + ins, ry + rh - ins], [rx + rw - ins, ry + rh - ins]].forEach(([x, y]) => {
+            const gr = g.createRadialGradient(x - sr * .3, y - sr * .3, sr * .1, x, y, sr);
+            gr.addColorStop(0, '#ffffff'); gr.addColorStop(.5, '#c9ccd2'); gr.addColorStop(1, '#6f737a');
+            g.beginPath(); g.arc(x, y, sr, 0, Math.PI * 2); g.fillStyle = gr; g.fill();
+        });
+    }
+    // إضاءة خفيفة على الحيطة ورا اليافطة لما تبقى منوّرة
+    function wallGlow(g, cx, cy, rw, rh, hex, light) {
+        const r = Math.max(rw, rh) * .75, gr = g.createRadialGradient(cx, cy, 0, cx, cy, r);
+        const [R, G, B] = hexRgb(hex);
+        gr.addColorStop(0, `rgba(${R},${G},${B},${light ? .10 : .22})`); gr.addColorStop(1, `rgba(${R},${G},${B},0)`);
+        g.save(); g.fillStyle = gr; g.fillRect(cx - r, cy - r, r * 2, r * 2); g.restore();
+    }
+    // نيون الكلام: بنقيس الحبر الحقيقي ونوسّطه، والخلفية بحواف ناعمة، والنيون بتوهج على 3 طبقات + قلب فاتح
+    function drawTextNeon(g, X, Y, AW, AH, opts) {
+        const lines = linesNow(), f = N.fontById(S.font), col = N.colorById(S.color), b = N.backingById(backingId()), mat = b.mat, light = opts.wall === 'light';
+        if (!lines.length) return;
+        const ref = 100, fontAt = sz => `${f.weight} ${sz}px ${f.css}`;
+        g.save(); g.font = fontAt(ref); g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+        const lh0 = ref * 1.35, met = lines.map(t => { g.direction = N.AR_RE.test(t) ? 'rtl' : 'ltr'; return g.measureText(t); });
+        const asc = m => m.actualBoundingBoxAscent || ref * .8, dsc = m => m.actualBoundingBoxDescent || ref * .2;
+        const left = m => m.actualBoundingBoxLeft != null ? m.actualBoundingBoxLeft : m.width / 2, right = m => m.actualBoundingBoxRight != null ? m.actualBoundingBoxRight : m.width / 2;
+        const top0 = Math.min(...met.map((m, i) => i * lh0 - asc(m))), bot0 = Math.max(...met.map((m, i) => i * lh0 + dsc(m)));
+        const inkW0 = Math.max(...met.map(m => left(m) + right(m))), inkH0 = bot0 - top0;
+        const mr = N.MARGIN_CM / Math.max(1, D.W); // الهامش كنسبة من عرض الحبر
+        const k = Math.min(AW / (inkW0 * (1 + 2 * mr)), AH / (inkH0 + 2 * mr * inkW0));
+        const fs = ref * k, lh = lh0 * k, inkW = inkW0 * k, inkH = inkH0 * k, m = mr * inkW;
+        const cx = X + AW / 2, oy = Y + AH / 2 - inkH / 2 - top0 * k;
+        const P = lines.map((t, i) => { const mm = met[i]; return { t, rtl: N.AR_RE.test(t), x: cx + (left(mm) - right(mm)) * k / 2, y: oy + i * lh, l: cx - (left(mm) + right(mm)) * k / 2, r: cx + (left(mm) + right(mm)) * k / 2, a: asc(mm) * k, d: dsc(mm) * k }; });
+        g.restore();
+        const each = (x, fn) => P.forEach(p => { x.direction = p.rtl ? 'rtl' : 'ltr'; fn(p); });
+        const setFont = x => { x.font = fontAt(fs); x.textAlign = 'center'; x.textBaseline = 'alphabetic'; };
+        const box = { x: cx - inkW / 2 - m, y: Y + AH / 2 - inkH / 2 - m, w: inkW + 2 * m, h: inkH + 2 * m, m };
+        if (opts.on) wallGlow(g, cx, Y + AH / 2, box.w, box.h, col.hex, light);
         if (b.shape) {
-            const mask = mk(M.bw, M.bh), mg = mask.getContext('2d'), id = mg.createImageData(M.bw, M.bh);
-            for (let i = 0; i < M.bw * M.bh; i++) if (M.bin[i]) { id.data[i * 4 + 3] = 255; id.data[i * 4] = id.data[i * 4 + 1] = id.data[i * 4 + 2] = 255; }
-            mg.putImageData(id, 0, 0);
-            const back = mk(cw, ch), bg2 = back.getContext('2d');
-            for (let a = 0; a < 24; a++) { const t = a / 24 * Math.PI * 2; for (const r of [margin, margin * .55]) bg2.drawImage(mask, ox + Math.cos(t) * r, oy + Math.sin(t) * r, M.bw * s, M.bh * s); }
-            bg2.drawImage(mask, ox, oy, M.bw * s, M.bh * s);
-            bg2.globalCompositeOperation = 'source-in'; bg2.fillStyle = fillFor(bg2, mat, ox, oy, M.bw * s, M.bh * s); bg2.fillRect(0, 0, cw, ch);
-            g.save(); if (!b.clear) { g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 14; g.shadowOffsetY = 6; } g.drawImage(back, 0, 0); g.restore();
+            paintShape(g, (x, extra) => {
+                setFont(x); x.lineJoin = 'round'; x.lineCap = 'round'; x.lineWidth = 2 * m + extra * 2; x.strokeStyle = '#000'; x.fillStyle = '#000';
+                each(x, p => { x.strokeText(p.t, p.x, p.y); x.fillText(p.t, p.x, p.y); });
+                // كباري بين الحروف والسطور عشان القطعة تبقى حتة واحدة
+                P.forEach((p, i) => {
+                    const mid = p.y - (p.a - p.d) / 2, th = Math.max(m * .9, Math.min((p.a + p.d) * .55, m * 2)) + extra * 2;
+                    x.lineWidth = th; x.beginPath(); x.moveTo(p.l + th / 2, mid); x.lineTo(p.r - th / 2, mid); x.stroke();
+                    if (i) { const q = P[i - 1], qm = q.y - (q.a - q.d) / 2; x.lineWidth = 2 * m * .9 + extra * 2; x.beginPath(); x.moveTo(cx, qm); x.lineTo(cx, mid); x.stroke(); }
+                });
+            }, mat, b.clear, box, light);
+        } else paintRect(g, box.x, box.y, box.w, box.h, mat, b.clear, m, light);
+        setFont(g);
+        if (opts.on) {
+            const px = Math.max(6, fs * .12), alpha = light ? .55 : .9;
+            g.save(); g.fillStyle = col.hex; g.shadowColor = col.hex;
+            [[px * 4.2, alpha * .7], [px * 2, alpha], [px * .8, 1]].forEach(([bl, al]) => { g.globalAlpha = al; g.shadowBlur = bl; each(g, p => g.fillText(p.t, p.x, p.y)); });
+            g.restore();
+            g.save(); g.fillStyle = mix(col.hex, '#ffffff', .62); g.shadowColor = col.hex; g.shadowBlur = Math.max(2, px * .3); each(g, p => g.fillText(p.t, p.x, p.y)); g.restore();
         } else {
-            const rx = ox - margin, ry = oy - margin, rw = M.bw * s + margin * 2, rh = M.bh * s + margin * 2;
-            g.save(); g.fillStyle = fillFor(g, mat, rx, ry, rw, rh); g.strokeStyle = mat.edge; g.lineWidth = 1.2;
-            if (!b.clear) { g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 16; g.shadowOffsetY = 6; }
-            g.beginPath(); if (g.roundRect) g.roundRect(rx, ry, rw, rh, 10); else g.rect(rx, ry, rw, rh); g.fill(); g.shadowColor = 'transparent'; g.stroke(); g.restore();
+            g.save(); g.fillStyle = mix(col.hex, '#efebe3', .72); g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 3; g.shadowOffsetY = 2; each(g, p => g.fillText(p.t, p.x, p.y)); g.restore();
         }
-        // خرطوم النيون
-        const tubeC = mk(cw, ch), tg = tubeC.getContext('2d'), core = mk(cw, ch), cg = core.getContext('2d');
-        tg.fillStyle = opts.on ? col.hex : 'rgba(235,230,220,.85)'; cg.fillStyle = 'rgba(255,255,255,.75)';
+    }
+    function drawLogoNeon(g, X, Y, AW, AH, opts) {
+        const col = N.colorById(S.color), b = N.backingById(backingId()), mat = b.mat, light = opts.wall === 'light';
+        const mr = N.MARGIN_CM / Math.max(1, D.W);
+        const s = Math.min(AW / (M.bw * (1 + 2 * mr)), AH / (M.bh + 2 * mr * M.bw)), ox = X + (AW - M.bw * s) / 2, oy = Y + (AH - M.bh * s) / 2;
+        const pxPerCm = (M.bw * s) / D.W, margin = Math.max(4, N.MARGIN_CM * pxPerCm), tube = Math.max(1.6, 0.7 * pxPerCm);
+        const box = { x: ox - margin, y: oy - margin, w: M.bw * s + margin * 2, h: M.bh * s + margin * 2, m: margin };
+        if (opts.on) wallGlow(g, ox + M.bw * s / 2, oy + M.bh * s / 2, box.w, box.h, col.hex, light);
+        if (b.shape) {
+            const mask = mkCanvas(M.bw, M.bh), mg = mask.getContext('2d'), id = mg.createImageData(M.bw, M.bh);
+            for (let i = 0; i < M.bw * M.bh; i++) if (M.bin[i]) { id.data[i * 4 + 3] = 255; }
+            mg.putImageData(id, 0, 0);
+            paintShape(g, (x, extra) => {
+                const r0 = margin + extra;
+                for (let a = 0; a < 32; a++) { const t = a / 32 * Math.PI * 2; for (const r of [r0, r0 * .66, r0 * .33]) x.drawImage(mask, ox + Math.cos(t) * r, oy + Math.sin(t) * r, M.bw * s, M.bh * s); }
+                x.drawImage(mask, ox, oy, M.bw * s, M.bh * s);
+            }, mat, b.clear, box, light);
+        } else paintRect(g, box.x, box.y, box.w, box.h, mat, b.clear, margin, light);
+        const cw = g.canvas.width, ch = g.canvas.height;
+        const tubeC = mkCanvas(cw, ch), tg = tubeC.getContext('2d'), core = mkCanvas(cw, ch), cg = core.getContext('2d');
+        tg.fillStyle = opts.on ? col.hex : mix(col.hex, '#efebe3', .72); cg.fillStyle = mix(col.hex, '#ffffff', .62);
         const d = tube, dc = Math.max(1, tube * .45);
         for (let y = 0; y < M.bh; y++) for (let x = 0; x < M.bw; x++) if (M.skel[y * M.bw + x]) {
             const px = ox + (x + .5) * s, py = oy + (y + .5) * s;
-            tg.fillRect(px - d / 2, py - d / 2, d, d); if (opts.on) cg.fillRect(px - dc / 2, py - dc / 2, dc, dc);
+            tg.beginPath(); tg.arc(px, py, d / 2, 0, Math.PI * 2); tg.fill();
+            if (opts.on) { cg.beginPath(); cg.arc(px, py, dc / 2, 0, Math.PI * 2); cg.fill(); }
         }
-        if (opts.on) { g.save(); g.shadowColor = col.hex; for (const bl of [28, 12, 4]) { g.shadowBlur = bl; g.drawImage(tubeC, 0, 0); } g.restore(); g.drawImage(core, 0, 0); }
-        else g.drawImage(tubeC, 0, 0);
+        if (opts.on) { g.save(); g.shadowColor = col.hex; const al = light ? .55 : .9; [[tube * 9, al * .7], [tube * 4, al], [tube * 1.5, 1]].forEach(([bl, a2]) => { g.globalAlpha = a2; g.shadowBlur = bl; g.drawImage(tubeC, 0, 0); }); g.restore(); g.drawImage(core, 0, 0); }
+        else { g.save(); g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 3; g.shadowOffsetY = 2; g.drawImage(tubeC, 0, 0); g.restore(); }
     }
 
     // ---------- المعاينة ----------
@@ -195,26 +285,13 @@ document.addEventListener('DOMContentLoaded', function () {
         sign.className = 'nn-sign' + (b.clear ? ' nn-back-clear' : '');
         const empty = S.mode === 'text' ? (linesNow().length ? '…' : 'اكتب الكلام اللي عايزه نيون') : 'ارفع اللوجو وشوفه نيون';
         if (!M || !D) { sign.innerHTML = `<span class="nn-empty">${empty}</span>`; $('dimW').textContent = $('dimH').textContent = ''; return; }
-        const sw = scene.clientWidth - (scene.clientWidth < 500 ? 80 : 120), sh = scene.clientHeight - (scene.clientHeight < 320 ? 80 : 110);
-        if (M.kind === 'logo') {
-            const cv = document.createElement('canvas'), dpr = Math.min(2, window.devicePixelRatio || 1);
-            cv.width = Math.round(sw * dpr); cv.height = Math.round(sh * dpr); cv.style.width = sw + 'px'; cv.style.height = sh + 'px'; cv.className = 'nn-logo-cv';
-            const g = cv.getContext('2d');
-            const pad = Math.min(cv.width, cv.height) * .08;
-            drawLogoNeon(g, pad, pad, cv.width - pad * 2, cv.height - pad * 2, { on: S.on });
-            sign.replaceChildren(cv);
-        } else {
-            const lines = linesNow();
-            const inkWfs = M.inkW / M.k, inkHfs = M.inkH / M.k;
-            const fs = Math.max(10, Math.min(FS * sw / inkWfs, FS * sh / inkHfs, 150));
-            const pxPerCm = (inkWfs * fs / FS) / D.W, margin = Math.max(4, N.MARGIN_CM * pxPerCm);
-            const body = lines.map(t => `<div dir="auto">${esc(t)}</div>`).join('');
-            const font = `font-family:${f.css};font-weight:${f.weight};font-size:${fs.toFixed(1)}px`;
-            sign.innerHTML = (b.shape
-                ? `<div class="nn-lines nn-shape" aria-hidden="true" style="${font};-webkit-text-stroke-width:${(margin * 2).toFixed(1)}px">${body}</div>`
-                : `<div class="nn-rect" aria-hidden="true" style="inset:${(-margin * .2).toFixed(1)}px ${(-margin).toFixed(1)}px"></div>`)
-                + `<div class="nn-lines nn-text ${S.on ? 'on' : 'off'}" style="${font}">${body}</div>`;
-        }
+        const sw = scene.clientWidth - (scene.clientWidth < 500 ? 56 : 90), sh = scene.clientHeight - (scene.clientHeight < 320 ? 64 : 96);
+        const cv = document.createElement('canvas'), dpr = Math.min(2.5, window.devicePixelRatio || 1);
+        cv.width = Math.round(sw * dpr); cv.height = Math.round(sh * dpr); cv.style.width = sw + 'px'; cv.style.height = sh + 'px'; cv.className = 'nn-logo-cv';
+        cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', M.kind === 'logo' ? 'معاينة نيون اللوجو' : 'معاينة النيون: ' + linesNow().join(' / '));
+        const g = cv.getContext('2d'), pad = Math.min(cv.width, cv.height) * .06;
+        (M.kind === 'logo' ? drawLogoNeon : drawTextNeon)(g, pad, pad, cv.width - pad * 2, cv.height - pad * 2, { on: S.on, wall: S.wall });
+        sign.replaceChildren(cv);
         $('dimW').textContent = `↔ ${D.W} سم`;
         $('dimH').textContent = `↕ ${D.H} سم`;
     }
@@ -318,27 +395,11 @@ document.addEventListener('DOMContentLoaded', function () {
         const bg = g.createRadialGradient(W / 2, H * .45, 40, W / 2, H * .45, W * .7); bg.addColorStop(0, '#2a2622'); bg.addColorStop(1, '#0d0c0b');
         g.fillStyle = bg; g.fillRect(0, 0, W, H);
         if (M.kind === 'logo') {
-            drawLogoNeon(g, W * .1, 40, W * .8, H - 190, { on: true });
+            drawLogoNeon(g, W * .08, 36, W * .84, H - 180, { on: true, wall: 'dark' });
             labelsOn(g, W, H, `${col.label} · لوجو (${S.logoMode === 'center' ? 'على الخطوط' : 'على الحواف'}) · ${b.short}`);
-            return c.toDataURL('image/jpeg', .82);
+            return c.toDataURL('image/jpeg', .84);
         }
-        const lines = linesNow();
-        const inkWfs = M.inkW / M.k, inkHfs = M.inkH / M.k;
-        const fs = Math.min(FS * (W * .74) / inkWfs, FS * (H - 230) / inkHfs);
-        const lh = fs * 1.35, top = H / 2 - lh * lines.length / 2 - 10;
-        const pxPerCm = (inkWfs * fs / FS) / D.W, margin = Math.max(6, N.MARGIN_CM * pxPerCm);
-        g.font = `${f.weight} ${fs}px ${f.css}`; g.textAlign = 'center'; g.textBaseline = 'middle';
-        const each = fn => lines.forEach((t, i) => { g.direction = N.AR_RE.test(t) ? 'rtl' : 'ltr'; fn(t, W / 2, top + lh * (i + .5)); });
-        if (b.shape) { g.lineJoin = 'round'; g.lineWidth = margin * 2; g.strokeStyle = mat.id === 'clear' ? 'rgba(255,255,255,.16)' : (mat.canvas ? fillFor(g, mat, 0, 0, W, H) : mat.stroke); each((t, x, y) => g.strokeText(t, x, y)); }
-        else {
-            const tw = Math.max(...lines.map(t => g.measureText(t).width));
-            const rx = W / 2 - tw / 2 - margin, ry = top - margin * .3, rw = tw + margin * 2, rh = lh * lines.length + margin * .6;
-            g.fillStyle = fillFor(g, mat, rx, ry, rw, rh); g.strokeStyle = mat.edge; g.lineWidth = 1.5;
-            g.beginPath(); if (g.roundRect) g.roundRect(rx, ry, rw, rh, 12); else g.rect(rx, ry, rw, rh); g.fill(); g.stroke();
-        }
-        g.fillStyle = col.hex;
-        [48, 24, 10].forEach(blur => { g.save(); g.shadowColor = col.hex; g.shadowBlur = blur; each((t, x, y) => g.fillText(t, x, y)); g.restore(); });
-        g.fillStyle = '#ffffff'; g.globalAlpha = .55; each((t, x, y) => g.fillText(t, x, y)); g.globalAlpha = 1;
+        drawTextNeon(g, W * .08, 36, W * .84, H - 180, { on: true, wall: 'dark' });
         labelsOn(g, W, H, `${col.label} · ${f.label} · ${b.short}`);
         return c.toDataURL('image/jpeg', .82);
     }
