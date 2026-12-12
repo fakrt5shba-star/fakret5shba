@@ -189,7 +189,7 @@
     FK.optionLabel = (p, opt) => (p.price.kind === 'options' && p.price.options[opt]) ? p.price.options[opt].label : '';
 
     // ---------- الميديا ----------
-    const isGoodSrc = s => typeof s === 'string' && ((s.startsWith('data:') && s.includes(',') && s.length > 100) || /^https?:\/\//.test(s));
+    const isGoodSrc = s => typeof s === 'string' && ((s.startsWith('data:') && s.includes(',') && s.length > 100) || /^https?:\/\//.test(s)) && !(CFG.isBlockedImage && CFG.isBlockedImage(s));
     const isVideo = s => s.startsWith('data:video') || /\.(mp4|webm|ogg)(\?|$)/i.test(s);
     FK.PLACEHOLDER = "data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='400' height='300'><rect width='400' height='300' fill='#16161A'/><text x='200' y='158' font-size='26' text-anchor='middle' fill='#D4AF37' font-family='Cairo,Arial' font-weight='700'>فكرة خشبة</text></svg>");
     FK.photoFailed = img => {
@@ -259,7 +259,7 @@
     const highlightRanks = new Map(highlightOrder.map((order, rank) => [order, rank]));
     FK.isMarketHighlight = p => p.raw.marketCollection === true && highlightRanks.has(p.marketOrder);
     const spotlightDesigns = [
-        '1-02-fashion-lightbox', '2-01-earbuds-wall-lightbox', '1-03-juice-lightbox', '2-06-smartphone-floor-display',
+        '1-02-fashion-lightbox', '1-03-juice-lightbox',
         '1-07-pyramids-neon', '2-03-pouring-coffee-neon', '2-07-countertop-brand-sign', '1-08-acrylic-perfume-stand'
     ];
     const spotlightRanks = new Map(spotlightDesigns.map((key, rank) => [key, rank]));

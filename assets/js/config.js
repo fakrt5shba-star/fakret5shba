@@ -13,6 +13,9 @@
             const key = typeof src === 'string' && src.startsWith(directory) ? src.slice(directory.length) : '';
             return studioPhotos.has(key) ? `${directory}studio-v1/${key.replace(/\.[^.]+$/, '.webp')}` : src;
         },
+        // صور فيها علامات تجارية لشركات تانية (أبل/آيفون/إيربودز) — متتعرضش في أي مكان في الموقع ولا في كتالوج فيسبوك
+        blockedImages: ['market-20261127/2-01-earbuds-wall-lightbox.jpg', 'market-20261127/2-06-smartphone-floor-display.jpg', '1795237750371-0.jpg', '1795237750371-1.jpg', '1795237751371-0.jpg'],
+        isBlockedImage(src) { return typeof src === 'string' && this.blockedImages.some(k => src.endsWith('/media/products/' + k)); },
         marketDesignKey(src) {
             const directory = this.siteUrl + '/media/products/market-20261127/';
             if (typeof src !== 'string' || !src.startsWith(directory)) return '';
