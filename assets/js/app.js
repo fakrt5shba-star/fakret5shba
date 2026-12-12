@@ -100,7 +100,52 @@
     const isOwner = () => S.role === 'owner';
 
     // ---------- الدخول ----------
-    const show = id => ['#boot', '#login', '#main'].forEach(s => { $(s).hidden = s !== id; });
+    const show = id => ['#boot', '#login', '#main', '#pending'].forEach(s => { $(s).hidden = s !== id; });
+    // ---------- حساب جديد للشباب (بيعمله بنفسه وصاحب الشغل يوافق) ----------
+    $('#regToggle').addEventListener('click', () => { $('#loginForm').hidden = true; $('#regForm').hidden = false; $('#rName').focus(); });
+    $('#regBack').addEventListener('click', () => { $('#regForm').hidden = true; $('#loginForm').hidden = false; });
+    let regName = '';
+    $('#regForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const name = $('#rName').value.trim(), un = $('#rUser').value.trim().toLowerCase(), pw = $('#rPass').value;
+        const fail = m => { $('#rMsg').textContent = m; $('#rMsg').hidden = false; };
+        $('#rMsg').hidden = true;
+        if (name.length < 2) return fail('اكتب اسمك');
+        if (!/^[a-z0-9._-]{3,30}$/.test(un)) return fail('اسم المستخدم بالإنجليزي من غير مسافات (3 حروف أو أكتر)');
+        if (pw.length < 6) return fail('الباسورد لازم 6 حروف أو أكتر');
+        $('#rBtn').disabled = true; regName = name;
+        try {
+            const cred = await auth.createUserWithEmailAndPassword(un + '@fakret5shba.com', pw);
+            await db.ref('teamRequests/' + cred.user.uid).set({ name, username: un, at: Date.now() });
+            showPending();
+        } catch (err) {
+            const code = (err && err.code) || '';
+            fail(code === 'auth/email-already-in-use' ? 'اسم المستخدم ده موجود. لو ده حسابك ارجع وادخل بيه، أو اختار اسم تاني.'
+                : code === 'auth/operation-not-allowed' || code === 'auth/admin-restricted-operation' ? 'عمل الحسابات لسه مقفول. قول لصاحب الورشة يفعّله.'
+                : code === 'auth/network-request-failed' ? 'مفيش إنترنت. اتأكد من النت وجرب تاني.' : `الحساب ماتعملش (${code || 'خطأ'}). جرّب تاني.`);
+        }
+        $('#rBtn').disabled = false;
+    });
+    // شاشة الانتظار: بتستنى صاحب الشغل يوافق، وأول ما يوافق بتدخل لوحدها
+    let pendingOn = false;
+    function showPending() {
+        show('#pending');
+        if (pendingOn || !auth.currentUser) return; pendingOn = true;
+        const uid = auth.currentUser.uid;
+        db.ref('team/' + uid).on('value', snap => { const t = snap.val(); if (t && t.active === true) location.reload(); }, () => { });
+        db.ref('teamRequests/' + uid).on('value', snap => {
+            const has = snap.exists();
+            $('#pAsk').hidden = has; $('#pMsg').textContent = has ? 'طلبك وصل. أول ما صاحب الورشة يوافق، هتدخل على طول. سيب الصفحة مفتوحة أو ارجعلها بعدين.' : 'حسابك لسه مش مفعّل. اكتب اسمك وابعت طلب لصاحب الورشة.';
+            if (!has && regName) $('#pName').value = regName;
+        }, () => { $('#pAsk').hidden = false; });
+    }
+    $('#pSend').addEventListener('click', async () => {
+        const name = $('#pName').value.trim(); if (name.length < 2) { toast('اكتب اسمك'); return; }
+        const u = auth.currentUser; if (!u) return;
+        try { await db.ref('teamRequests/' + u.uid).set({ name, username: String(u.email || '').split('@')[0].slice(0, 30), at: Date.now() }); toast('الطلب اتبعت ✔'); }
+        catch (e) { toast('الطلب ماتبعتش — جرّب تاني'); }
+    });
+    $('#pOut').addEventListener('click', () => auth.signOut().then(() => location.reload()));
     $('#loginForm').addEventListener('submit', async e => {
         e.preventDefault();
         const user = $('#lUser').value.trim().toLowerCase(), pass = $('#lPass').value;
@@ -163,10 +208,7 @@
         }
         S.uid = user.uid;
         const role = await detectRole(user);
-        if (!role) {
-            show('#login'); $('#lMsg').textContent = 'الحساب ده مش مفعّل. كلم صاحب الشغل.'; $('#lMsg').hidden = false;
-            auth.signOut(); return;
-        }
+        if (!role) { showPending(); return; }
         S.role = role.role; S.me = role.me;
         S.tab = isOwner() ? 'dash' : 'work';
         S.filter = isOwner() ? 'waiting' : 'mine';
@@ -204,6 +246,11 @@
                 S.claimKnown = claims; rerender();
             }, onErr);
             db.ref('team').on('value', snap => { S.team = snap.val() || {}; rerender(); }, onErr);
+            db.ref('teamRequests').on('value', snap => {
+                const next = snap.val() || {};
+                if (S.reqKnown) Object.keys(next).filter(k => !S.reqKnown.has(k)).forEach(k => alertNew('👋 طلب انضمام من الشباب', (next[k] || {}).name || '', 'req-' + k));
+                S.reqKnown = new Set(Object.keys(next)); S.requests = next; rerender();
+            }, onErr);
             db.ref('activity').limitToLast(500).on('value', snap => { S.activity = snap.val() || {}; rerender(); }, onErr);
         }
         db.ref('work').on('value', snap => {
@@ -235,7 +282,7 @@
         const waiting = isOwner() ? entries(S.orders).filter(([, o]) => O.orderStatus(o) === 'new').length : 0;
         const myTasks = entries(S.tasks).filter(([, t]) => t.assignee === S.uid && t.status !== 'done').length;
         $('#tabs').innerHTML = tabsFor().map(t => {
-            const n = t.id === 'orders' ? waiting : t.id === 'tasks' ? myTasks : 0;
+            const n = t.id === 'orders' ? waiting : t.id === 'tasks' ? myTasks : t.id === 'team' ? Object.keys(S.requests || {}).length : 0;
             return `<button type="button" data-tab="${t.id}" class="${S.tab === t.id ? 'on' : ''}"><b>${t.icon}</b>${t.label}${n ? `<span class="badge">${n}</span>` : ''}</button>`;
         }).join('');
     }
@@ -288,6 +335,7 @@
         }));
         const stat = (go, num, label, cls) => `<button type="button" class="stat ${cls || ''}" data-go="${go}"><b>${num}</b><span>${label}</span></button>`;
         return `${installCard()}
+            <button class="btn btn-gold btn-block" type="button" data-act="new-manual" style="margin-bottom:10px">➕ سجّل أوردر جديد (من الورشة أو التليفون)</button>
             <div class="stats">${stat('orders:all', since(t0), 'طلبات النهارده')}${stat('orders:all', since(t0 - 6 * DAY), 'آخر 7 أيام')}${stat('orders:all', since(m0), 'الشهر ده')}</div>
             <div class="box"><h3>الطلبات دلوقتي</h3>
                 <div class="stats">${stat('orders:waiting', waiting.length, 'مستني العربون', waiting.length ? 'warn-s' : '')}${stat('orders:workshop', workshop.length, 'في الورشة')}${stat('orders:workshop', ready.length, 'جاهز للشحن', ready.length ? 'ok-s' : '')}${stat('orders:shipped', shipped.length, 'في الطريق')}</div>
@@ -334,7 +382,8 @@
             <input class="input" id="q" type="search" placeholder="دوّر بالاسم أو الموبايل أو رقم الطلب" autocomplete="off">
             ${help}
             ${S.loaded ? (list.length ? list.slice(0, 200).map(([id, o]) => orderCard(id, o)).join('') : '<div class="empty">مفيش طلبات هنا</div>') : '<div class="empty">جاري التحميل…</div>'}
-            <button class="btn btn-gold fab" type="button" data-act="new-link">🔗 لينك طلب</button>`;
+            <button class="btn btn-gold fab" type="button" data-act="new-manual">➕ أوردر جديد</button>
+            <button class="btn fab fab2" type="button" data-act="new-link">🔗 لينك طلب</button>`;
     }
     function orderCard(id, o) {
         const sh = O.orderSheet(o), st = sh.status, claim = claimFor(o), m = sh.money;
@@ -438,6 +487,8 @@
         else if (o.kind === 'member-done') html = memberDoneHTML(o);
         else if (o.kind === 'member-link') html = memberLinkHTML(o);
         else if (o.kind === 'team-setup') html = teamSetupHTML();
+        else if (o.kind === 'order-new') html = manualOrderHTML();
+        else if (o.kind === 'mo-done') html = moDoneHTML(o);
         else if (o.kind === 'member-activity') html = memberActivityHTML(o.uid);
         $('#sheet').innerHTML = html || '<div class="center"><div>الطلب ده مش موجود<br><button class="btn" data-act="close">رجوع</button></div></div>';
     }
@@ -607,15 +658,10 @@
             <button class="btn" type="button" data-act="close">تمام</button></div>`;
     }
     function teamSetupHTML() {
-        return `${sheetTop('خطوة واحدة عشان تضيف الشباب')}<div class="view">
-            <div class="note small">عمل الحسابات من الموبايل مقفول في Firebase عشان الأمان، وده كويس. عشان الأبلكيشن يعمل حسابات الشباب بأمان، محتاج مفتاح خدمة مرة واحدة بس (من اللابتوب أسهل):</div>
-            <div class="box">
-                ${step(1, 'افتح إعدادات الخدمة في Firebase', '<a href="https://console.firebase.google.com/project/fekra-store-1d289/settings/serviceaccounts/adminsdk" target="_blank" rel="noopener">Firebase ← Project settings ← Service accounts</a>')}
-                ${step(2, 'دوس «Generate new private key» ← «Generate key»', 'هينزل ملف JSON. ما تبعتهوش لحد.')}
-                ${step(3, 'افتح متغيرات Vercel', '<a href="https://vercel.com/fakrt5shba-7423s-projects/fakret5shba/settings/environment-variables" target="_blank" rel="noopener">Vercel ← Settings ← Environment Variables</a>')}
-                ${step(4, 'ضيف متغير اسمه FIREBASE_SERVICE_ACCOUNT', 'وفي الـ Value الصق كل اللي في ملف الـ JSON، وعلّم Production ودوس Save.')}
-                ${step(5, 'من Deployments في Vercel دوس «Redeploy» على آخر نشر', 'بعد ما النشر يخلص، «ضيف حد» هيشتغل على طول.')}
-            </div>
+        return `${sheetTop('عمل الحسابات لسه مقفول')}<div class="view">
+            <div class="note small">عمل حسابات جديدة مقفول في إعدادات Firebase. لما يتفتح، الشباب يعملوا حساباتهم بنفسهم من <b dir="ltr">fakret5shba.com/app</b> وإنت توافق عليهم من «الفريق».</div>
+            <div class="box">${step(1, 'قول لـ Claude: «فعّل حسابات الشباب»', 'وافتح اللابتوب على أبلكيشن Claude، وهو يفعّلها من غير ما تعمل حاجة.')}
+                ${step(2, 'ابعت للشباب لينك الأبلكيشن', 'كل واحد يعمل حسابه، وتوصلك رنة توافق عليه.')}</div>
             <button class="btn" type="button" data-act="close">تمام</button></div>`;
     }
     function memberDoneHTML(m) {
@@ -735,6 +781,29 @@
             }
             else if (act === 'link-share-member') window.open('https://wa.me/?text=' + encodeURIComponent(linkMsg(S.open)), '_blank', 'noopener');
             else if (act === 'link-copy-member') copy(linkMsg(S.open));
+            else if (act === 'req-ok') {
+                const uid = a.dataset.uid, r = (S.requests || {})[uid]; if (!r) return;
+                await db.ref().update({ ['team/' + uid]: { name: String(r.name || 'فريق').slice(0, 40), username: String(r.username || '').slice(0, 30), active: true, createdAt: Date.now() }, ['teamRequests/' + uid]: null });
+                toast(`${r.name} بقى معاك في الأبلكيشن ✔`, 3500);
+            }
+            else if (act === 'req-no') {
+                const uid = a.dataset.uid, r = (S.requests || {})[uid]; if (!r) return;
+                if (!confirm(`ترفض طلب ${r.name}؟`)) return;
+                await db.ref('teamRequests/' + uid).remove(); toast('اترفض');
+            }
+            else if (act === 'app-share') window.open('https://wa.me/?text=' + encodeURIComponent('ده لينك أبلكيشن الشغل بتاع فكرة خشبة:\nhttps://fakret5shba.com/app\n\nافتحه من موبايلك ودوس «من الشباب وأول مرة؟ اعمل حسابك»، وأنا هوافق عليك. وبعدها نزّله على الشاشة الرئيسية من قايمة المتصفح ← «تثبيت التطبيق».'), '_blank', 'noopener');
+            else if (act === 'app-copy') copy('https://fakret5shba.com/app');
+            else if (act === 'new-manual') { S.mo = { n: 1, photos: {} }; openSheet({ kind: 'order-new' }); }
+            else if (act === 'mo-add-item') {
+                const box = $('#moItems'); if (!box) return;
+                const i = S.mo.n++; box.insertAdjacentHTML('beforeend', moItemHTML(i));
+                const el = box.querySelector(`[data-mo-item="${i}"] input`); if (el) el.focus();
+            }
+            else if (act === 'mo-del-item') { const el = document.querySelector(`[data-mo-item="${a.dataset.i}"]`); if (el) { el.remove(); delete S.mo.photos[a.dataset.i]; moTotals(); } }
+            else if (act === 'mo-photo-del') { const i = a.dataset.i, k = Number(a.dataset.k); (S.mo.photos[i] || []).splice(k, 1); moThumbs(i); }
+            else if (act === 'mo-wa') { const d = S.open; window.open(O.waLinkTo(d.phone, moCustomerMsg(d)), '_blank', 'noopener'); }
+            else if (act === 'mo-open') { const d = S.open; S.open = { kind: 'order', id: d.id }; renderSheet(); }
+            else if (act === 'mo-again') { S.mo = { n: 1, photos: {} }; S.open = { kind: 'order-new' }; renderSheet(); }
             else if (act === 'print') printSheet();
             else if (act === 'share') { const txt = sheetText(false); share('طلب ' + (txt.ref || ''), txt.text); }
             else if (act === 'bosta') copy(O.bostaText(currentSheet(false)));
@@ -794,6 +863,15 @@
                 .then(() => logActivity((done ? 'خلّص المهمة: ' : 'رجّع المهمة لسه: ') + (task.title || ''), task.orderRef), () => { t.checked = !done; toast('ماتحفظش'); });
         }
         if (t.id === 'taskWho') { S.taskWho = t.value; render(); }
+        if (t.matches('[data-mo-photo]') && t.files && t.files.length && S.mo) {
+            const i = t.dataset.moPhoto, list = S.mo.photos[i] = S.mo.photos[i] || [];
+            const files = [...t.files].slice(0, Math.max(0, 2 - list.length)); t.value = '';
+            if (!files.length) { toast('صورتين بالكتير لكل قطعة'); return; }
+            toast('بنجهز الصور…', 1500);
+            for (const f of files) { try { list.push(await photoFromFile(f)); } catch (er) { toast('صورة منهم مانفعتش'); } }
+            moThumbs(i);
+        }
+        if (t.name === 'delivery' && $('#moShip')) $('#moShip').hidden = t.value !== 'ship';
         if (t.id === 'workPhoto' && S.open && t.files && t.files[0]) {
             const id = S.open.id; toast('بنجهز الصورة…');
             try { const url = await photoFromFile(t.files[0]); await db.ref('work/' + id + '/photo').set(url); toast('الصورة وصلت للورشة ✔'); }
@@ -801,7 +879,7 @@
         }
     });
     // لو بتكتب في فورم جوه شاشة الطلب، التحديثات اللي جاية من قاعدة البيانات متمسحش اللي كتبته
-    document.addEventListener('input', e => { if (e.target.closest('#sheet form')) S.editing = true; });
+    document.addEventListener('input', e => { if (e.target.closest('#sheet form')) S.editing = true; if (e.target.closest('[data-form="manual-order"]')) moTotals(); });
     document.addEventListener('input', e => { if (e.target.id === 'q') { S.q = e.target.value.trim(); const pos = e.target.selectionStart; render(); const q = $('#q'); if (q) { q.focus(); try { q.setSelectionRange(pos, pos); } catch (er) { } } } });
     document.addEventListener('toggle', e => { if (e.target.id === 'moneyEdit') S.editing = e.target.open; }, true);
     document.addEventListener('submit', async e => {
@@ -845,6 +923,8 @@
                 const entry = { title: title.slice(0, 120), details: String(d.details || '').trim().slice(0, 400) || null, qty: Math.max(1, parseInt(d.qty) || 1), price: num(d.price), createdAt: Date.now(), createdBy: S.me.name };
                 await db.ref('orderLinks/' + lid).set(entry);
                 S.editing = false; S.open = { kind: 'link-done', id: lid, url: O.orderLinkUrl(lid), title: entry.title }; renderSheet();
+            } else if (kind === 'manual-order') {
+                await saveManualOrder(f);
             } else if (kind === 'member') {
                 const nm = String(d.name || '').trim(), un = String(d.username || '').trim().toLowerCase(), pw = String(d.password || '');
                 try { await teamApi({ action: 'create', name: nm, username: un, password: pw }); }
@@ -938,9 +1018,127 @@
     }
 
     // ---------- الفريق ----------
+    // ---------- أوردر جديد من الورشة / التليفون / الواتساب ----------
+    const CHANNELS = ['الورشة', 'واتساب', 'تليفون', 'فيسبوك', 'إنستجرام', 'تاني'];
+    const GOVS = ['القاهرة', 'الجيزة', 'الإسكندرية', 'القليوبية', 'الشرقية', 'الدقهلية', 'الغربية', 'المنوفية', 'البحيرة', 'كفر الشيخ', 'دمياط', 'بورسعيد', 'الإسماعيلية', 'السويس', 'الفيوم', 'بني سويف', 'المنيا', 'أسيوط', 'سوهاج', 'قنا', 'الأقصر', 'أسوان', 'البحر الأحمر', 'الوادي الجديد', 'مطروح', 'شمال سيناء', 'جنوب سيناء'];
+    const numOf = v => { const n = parseFloat(String(v || '').replace(/[٠-٩]/g, x => '٠١٢٣٤٥٦٧٨٩'.indexOf(x)).replace(/[^\d.]/g, '')); return isFinite(n) ? n : 0; };
+    function moItemHTML(i) {
+        return `<div class="box mo-item" data-mo-item="${i}">
+            <div class="row"><b class="grow">القطعة ${i + 1}</b>${i ? `<button class="btn btn-sm" type="button" data-act="mo-del-item" data-i="${i}" aria-label="امسح القطعة">✕</button>` : ''}</div>
+            <div class="field"><label>إيه المطلوب؟ *</label><input class="input" name="it_desc_${i}" maxlength="120" placeholder="مثلًا: لوحة Open/Closed، يافطة نيون، لوجو 3D"></div>
+            <div class="grid2"><div class="field"><label>العدد</label><input class="input" name="it_qty_${i}" type="number" inputmode="numeric" min="1" value="1"></div>
+                <div class="field"><label>سعر القطعة</label><input class="input" name="it_price_${i}" inputmode="decimal" placeholder="ج.م"></div></div>
+            <div class="grid2"><div class="field"><label>المقاس</label><input class="input" name="it_size_${i}" maxlength="60" placeholder="مثلًا 60×20 سم"></div>
+                <div class="field"><label>الخامة واللون</label><input class="input" name="it_mat_${i}" maxlength="80" placeholder="أكريليك أسود، كتابة دهبي"></div></div>
+            <div class="field"><label>الكلام بالظبط وكل التفاصيل</label><textarea class="input" name="it_det_${i}" rows="3" maxlength="600" placeholder="الكلام اللي هيتكتب بالظبط، الخط، الإضاءة، التثبيت، أي حاجة"></textarea></div>
+            <div class="field"><label>صور القطعة (لحد صورتين)</label><label class="btn btn-sm" style="justify-self:start">📷 صوّر أو اختار من المعرض<input type="file" accept="image/*" data-mo-photo="${i}" multiple hidden></label><div class="mo-thumbs" id="moThumbs${i}"></div></div>
+        </div>`;
+    }
+    function moThumbs(i) {
+        const el = $('#moThumbs' + i); if (!el) return;
+        el.innerHTML = (S.mo.photos[i] || []).map((src, k) => `<span style="position:relative"><img src="${esc(src)}" alt=""><button class="btn btn-sm" type="button" data-act="mo-photo-del" data-i="${i}" data-k="${k}" style="position:absolute;top:2px;left:2px;padding:0 6px">✕</button></span>`).join('');
+    }
+    function moItems(f) {
+        return [...f.querySelectorAll('[data-mo-item]')].map(el => {
+            const i = el.dataset.moItem, g = n => (f.elements[`it_${n}_${i}`] || {}).value || '';
+            return { i, desc: g('desc').trim(), qty: Math.max(1, parseInt(g('qty')) || 1), price: numOf(g('price')), size: g('size').trim(), mat: g('mat').trim(), det: g('det').trim(), photos: (S.mo.photos[i] || []).slice(0, 2) };
+        });
+    }
+    function moTotals() {
+        const f = document.querySelector('[data-form="manual-order"]'); if (!f || !S.mo) return;
+        const sum = moItems(f).reduce((a, x) => a + x.qty * x.price, 0);
+        const total = numOf(f.elements.total.value) || sum, ship = f.elements.delivery.value === 'ship' ? numOf(f.elements.shipping.value) : 0, dep = numOf(f.elements.deposit.value);
+        $('#moSum').textContent = money(sum);
+        $('#moRest').textContent = total ? `الإجمالي ${money(total + ship)} · اندفع ${money(dep)} · الباقي ${money(Math.max(0, total + ship - dep))}` : '';
+    }
+    function manualOrderHTML() {
+        S.mo = S.mo || { n: 1, photos: {} };
+        const team = entries(S.team).filter(([, m]) => m.active);
+        return `${sheetTop('أوردر جديد')}<div class="view"><form data-form="manual-order" autocomplete="off" novalidate>
+            <div class="note small">للأوردرات اللي جاتلك من الورشة أو التليفون أو الواتساب. هيبقى زي أوردرات الموقع بالظبط: يوصل للشباب بالصور والتفاصيل، والعميل يقدر يتابعه.</div>
+            <div class="box"><h3>العميل</h3>
+                <div class="field"><label>الاسم *</label><input class="input" name="name" maxlength="80"></div>
+                <div class="field"><label>الموبايل *</label><input class="input" name="phone" type="tel" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx"></div>
+                <div class="field"><label>الطلب جه منين؟</label><select class="input" name="channel">${CHANNELS.map(c => `<option>${c}</option>`).join('')}</select></div></div>
+            <div id="moItems">${moItemHTML(0)}</div>
+            <button class="btn btn-block" type="button" data-act="mo-add-item">＋ قطعة كمان</button>
+            <div class="box"><h3>التسليم</h3>
+                <label class="check"><input type="radio" name="delivery" value="pickup" checked> <span>استلام من الورشة</span></label>
+                <label class="check"><input type="radio" name="delivery" value="ship"> <span>شحن مع بوسطة</span></label>
+                <div id="moShip" hidden style="display:grid;gap:8px;margin-top:8px">
+                    <div class="field"><label>المحافظة</label><select class="input" name="gov"><option value="">اختار</option>${GOVS.map(g => `<option>${g}</option>`).join('')}</select></div>
+                    <div class="field"><label>العنوان بالتفصيل</label><input class="input" name="addr" maxlength="200" placeholder="المنطقة، الشارع، العمارة والدور"></div>
+                    <div class="field"><label>مصاريف الشحن</label><input class="input" name="shipping" inputmode="decimal" placeholder="ج.م"></div></div>
+                <div class="field" style="margin-top:8px"><label>محتاجها يوم</label><input class="input" type="date" name="needBy"></div></div>
+            <div class="box"><h3>الحساب</h3>
+                <dl class="kv"><dt>إجمالي القطع</dt><dd id="moSum">0 ج.م</dd></dl>
+                <div class="field"><label>الإجمالي المتفق عليه (لو مختلف)</label><input class="input" name="total" inputmode="decimal" placeholder="سيبها فاضية = إجمالي القطع"></div>
+                <div class="grid2"><div class="field"><label>العربون اللي اندفع</label><input class="input" name="deposit" inputmode="decimal" placeholder="0"></div>
+                    <div class="field"><label>اتدفع إزاي</label><select class="input" name="method"><option>كاش</option><option>فودافون كاش</option><option>إنستاباي</option></select></div></div>
+                <div class="muted small" id="moRest"></div>
+                <div class="muted small">لو كتبت عربون، الأوردر هيدخل الورشة على طول.</div></div>
+            ${team.length ? `<div class="box"><h3>مين هيشتغل عليه؟</h3><select class="input" name="who"><option value="">بعدين</option>${team.map(([uid, m]) => `<option value="${esc(uid)}">${esc(m.name)}</option>`).join('')}</select></div>` : ''}
+            <div class="box"><div class="field"><label>ملاحظات</label><textarea class="input" name="notes" rows="2" maxlength="400" placeholder="أي حاجة الشباب لازم يعرفوها"></textarea></div></div>
+            <button class="btn btn-gold btn-block" type="submit">✔ سجّل الأوردر</button>
+        </form></div>`;
+    }
+    async function saveManualOrder(f) {
+        const v = n => String((f.elements[n] || {}).value || '').trim();
+        const name = v('name'), phone = O.normPhone(v('phone'));
+        if (name.length < 2) { toast('اكتب اسم العميل'); f.elements.name.focus(); return; }
+        if (!/^01[0125]\d{8}$/.test(phone)) { toast('اكتب موبايل العميل صح (11 رقم)'); f.elements.phone.focus(); return; }
+        const items = moItems(f).filter(x => x.desc || x.det || x.photos.length);
+        if (!items.length || items.some(x => !x.desc)) { toast('اكتب المطلوب في كل قطعة'); return; }
+        const ship = v('delivery') === 'ship';
+        if (ship && (!v('gov') || v('addr').length < 4)) { toast('اكتب المحافظة والعنوان للشحن'); return; }
+        const sum = items.reduce((a, x) => a + x.qty * x.price, 0), total = numOf(v('total')) || sum, dep = numOf(v('deposit'));
+        const now = Date.now(), ref = O.makeRef(), id = db.ref('orders').push().key;
+        const cartItems = items.map((x, n) => ({
+            name: x.desc.slice(0, 120), qty: x.qty,
+            image: x.photos[0] || null, imageLabel: items.length > 1 ? `القطعة ${n + 1}` : 'صورة القطعة', imageBack: x.photos[1] || null, imageBackLabel: 'صورة تانية',
+            specs: [x.size ? { k: 'المقاس', v: x.size } : null, x.mat ? { k: 'الخامة واللون', v: x.mat } : null, x.det ? { k: 'التفاصيل', v: x.det } : null, x.price ? { k: 'سعر القطعة', v: money(x.price) } : null].filter(Boolean),
+            priceText: x.price ? String(x.price * x.qty) : '', finalPrice: x.price * x.qty
+        }));
+        const who = v('who'), m = who ? S.team[who] : null;
+        let order = {
+            orderRef: ref, customerName: name.slice(0, 80), customerPhone: phone,
+            governorate: ship ? v('gov') : 'استلام من الورشة', address: ship ? `${v('gov')} — ${v('addr').slice(0, 200)}` : 'استلام من الورشة',
+            cartItems, totalPrice: total || 0, subTotal: total || 0, shippingFee: ship && v('shipping') ? numOf(v('shipping')) : null,
+            note: [v('notes'), v('needBy') ? `محتاجها يوم: ${v('needBy')}` : '', `الطلب جه من: ${v('channel')}`].filter(Boolean).join(' — ').slice(0, 600),
+            needBy: v('needBy') || null, channel: v('channel'), delivery: ship ? 'ship' : 'pickup',
+            timestamp: now, orderState: 'active', status: 'new', statusHistory: { new: now }, source: 'workshop-manual', createdBy: OWNER_NAME
+        };
+        const st = dep > 0 ? 'deposit_paid' : 'new';
+        if (dep > 0) {
+            order = nestPatch(order, O.statusUpdates(st, now));
+            order.paid = dep; order.depositAmount = dep;
+            order.payments = { [db.ref().push().key]: { amount: dep, method: v('method').slice(0, 30), from: 'في الورشة', at: now, checkedBy: OWNER_NAME } };
+        }
+        const up = { ['orders/' + id]: order };
+        const hasTracking = await syncTracking(order, {});
+        if (dep > 0) up['work/' + id] = Object.assign(O.workEntry(order, now), { status: st, hasTracking, assignee: who || null, assigneeName: m ? m.name : null });
+        await db.ref().update(up);
+        S.editing = false; S.mo = null;
+        S.open = { kind: 'mo-done', id, ref, name, phone, total: total + (order.shippingFee || 0), dep, st };
+        renderSheet(); toast('الأوردر اتسجل ✔');
+    }
+    const moCustomerMsg = d => `أهلًا ${d.name} 👋\nطلبك اتسجل عند فكرة خشبة ✔\nرقم الطلب: ${d.ref}${d.total ? `\nالإجمالي: ${money(d.total)}` : ''}${d.dep ? `\nاندفع: ${money(d.dep)}\nالباقي: ${money(Math.max(0, d.total - d.dep))}` : ''}\n\nتابع طلبك من هنا:\n${CFG.siteUrl || 'https://fakret5shba.com'}/track?ref=${d.ref}`;
+    function moDoneHTML(d) {
+        return `${sheetTop('الأوردر اتسجل ✔')}<div class="view">
+            <div class="box"><div class="name">${esc(d.name)}</div><dl class="kv"><dt>رقم الطلب</dt><dd dir="ltr" style="text-align:right">${esc(d.ref)}</dd>${d.total ? `<dt>الإجمالي</dt><dd>${money(d.total)}</dd>` : ''}<dt>العربون</dt><dd>${money(d.dep || 0)}</dd><dt>الحالة</dt><dd>${d.st === 'deposit_paid' ? 'دخل الورشة' : 'مستني العربون'}</dd></dl>
+                <div class="muted small">ابعت للعميل رقم الطلب ولينك المتابعة على واتساب.</div>
+                <button class="btn btn-green btn-block" type="button" data-act="mo-wa">💬 ابعت للعميل على واتساب</button></div>
+            <div class="grid2"><button class="btn" type="button" data-act="mo-open">🧾 افتح الأوردر</button><button class="btn" type="button" data-act="mo-again">➕ أوردر تاني</button></div>
+            <button class="btn" type="button" data-act="close">تمام</button></div>`;
+    }
+
     function teamView() {
         const members = entries(S.team).sort((a, b) => (a[1].createdAt || 0) - (b[1].createdAt || 0));
-        return `<div class="note small">كل واحد من الشباب ليه حساب دايم باسمه. بيشوف طلبات الورشة ومهامه بس، ومش بيشوف أي أسعار أو فلوس. لو حد ساب الشغل اقفل حسابه، وبيتقفل في نفس اللحظة.</div>
+        const reqs = entries(S.requests || {}).sort((a, b) => (b[1].at || 0) - (a[1].at || 0));
+        return `${reqs.length ? `<div class="box"><h3>👋 طلبات انضمام (${reqs.length})</h3>${reqs.map(([uid, r]) => `<div class="req"><div class="grow"><b>${esc(r.name || '')}</b><div class="muted small" dir="ltr" style="text-align:right">${esc(r.username || '')}</div></div><button class="btn btn-sm btn-green" type="button" data-act="req-ok" data-uid="${esc(uid)}">✔ وافق</button><button class="btn btn-sm" type="button" data-act="req-no" data-uid="${esc(uid)}">ارفض</button></div>`).join('')}</div>` : ''}
+            <div class="box"><h3>إزاي تضيف حد من الشباب؟</h3><div class="small">ابعتله اللينك ده: <b dir="ltr">fakret5shba.com/app</b><br>يفتحه من موبايله ويدوس «من الشباب وأول مرة؟ اعمل حسابك»، وبعدين توافق عليه من هنا. أو دوس «＋ ضيف حد» وتعمله الحساب بنفسك.</div>
+                <div class="grid2" style="margin-top:8px"><button class="btn btn-green btn-sm" type="button" data-act="app-share">💬 ابعت اللينك</button><button class="btn btn-sm" type="button" data-act="app-copy">📋 انسخ</button></div></div>
+            <div class="note small">كل واحد من الشباب ليه حساب دايم باسمه. بيشوف طلبات الورشة ومهامه بس، ومش بيشوف أي أسعار أو فلوس. لو حد ساب الشغل اقفل حسابه، وبيتقفل في نفس اللحظة.</div>
             ${members.length ? members.map(([uid, m]) => {
                 const open = entries(S.tasks).filter(([, t]) => t.assignee === uid && t.status !== 'done').length;
                 return `<div class="box"><div class="row"><div class="grow"><div class="name">${esc(m.name)}</div><div class="muted small" dir="ltr" style="text-align:right">${esc(m.username || '')}</div></div>
