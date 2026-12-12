@@ -154,7 +154,7 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js" defer></script>
     <script src="/assets/js/config.js?v=20261212b" defer></script>
     <link rel="stylesheet" href="/assets/css/sign-fonts.css?v=20261211c">
-    <script src="/assets/js/signs.js?v=20261212d" defer></script>
+    <script src="/assets/js/signs.js?v=20261212e" defer></script>
     <script src="/assets/js/orders.js?v=20261212c" defer></script>
     <script src="/assets/js/store.js?v=20261212d" defer></script>
 </head>
@@ -224,6 +224,7 @@
                     </div>
                     <div class="panel-section">
                         <h2><i class="fa-solid fa-palette"></i> ٣. لون اللوحة</h2>
+                        <p class="rule-note" id="mmNote"><i class="fa-solid fa-layer-group"></i> كل اللوح أكريليك سُمك <b>2.5 ملي</b>، والأسعار محسوبة على السُمك ده.</p>
                         <div class="swatches" id="plateSw" role="radiogroup" aria-label="لون اللوحة"></div>
                         <h2 style="margin-top:6px"><i class="fa-solid fa-font"></i> لون الكتابة والرسمة</h2>
                         <div class="swatches" id="inkSw" role="radiogroup" aria-label="لون الكتابة"></div>
@@ -602,6 +603,7 @@
                             ? rows.map((t, n) => ({ k: rows.length > 1 ? `الكلام — السطر ${n + 1}` : 'الكلام بالظبط', v: `«${t}»` })).concat({ k: 'الخط', v: G.fontById(ln.font).label })
                             : [{ k: 'الشكل', v: ln.tpl === 'upload' ? 'تصميم العميل (تحويل فيكتور مجاني)' + (printOk ? ' — الملف اتبعت مع الطلب' : ' — ⚠ الملف ماوصلش، اطلبه واتساب') : `لوحة جاهزة «${G.lineLabel(ln)}» زي الصورة بالظبط` }])
                         .concat([
+                            { k: 'سُمك الأكريليك', v: `${G.ACRYLIC_MM} ملي` },
                             { k: 'لون أرضية اللوحة', v: pm.label },
                             { k: ln.tpl === 'text' ? 'لون الكلام' : 'لون الكلام والرسمة', v: im.label },
                             { k: 'التثبيت', v: ln.mount === 'nails' ? `تخريم ${G.nailPlaceText(ln)} + ${G.nailCount(ln) === 2 ? '2 مسمار' : '4 مسامير'} (${G.nailById(ln.nail).label})` : 'دبل فيس (لزق من ورا) من غير تخريم' }
@@ -609,8 +611,8 @@
                     return {
                         id: 'sign-' + ln.tpl, name: `لوحة إرشادية ${sz.w}×${sz.h} سم — ${G.lineLabel(ln)}`, image: lineImgs[i] || '', qty: r.qty,
                         imageLabel: `${lines.length > 1 ? `اللوحة ${i + 1}: ` : ''}${G.lineLabel(ln)}`.slice(0, 60), specs,
-                        option: `${sz.w}×${sz.h} — لوحة ${pm.label} — كتابة ${im.label} — ${ln.mount === 'nails' ? 'تخريم' : 'دبل فيس'}`,
-                        note: `${what} — لوحة ${pm.label} وكتابة ${im.label} — ${mount}`,
+                        option: `${sz.w}×${sz.h} — أكريليك ${G.ACRYLIC_MM} ملي ${pm.label} — كتابة ${im.label} — ${ln.mount === 'nails' ? 'تخريم' : 'دبل فيس'}`,
+                        note: `${what} — لوحة ${pm.label} (أكريليك ${G.ACRYLIC_MM} ملي) وكتابة ${im.label} — ${mount}`,
                         isLink: false, priceText: String(r.total), finalPrice: r.total
                     };
                 });
