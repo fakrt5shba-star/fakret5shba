@@ -28,7 +28,7 @@ document.addEventListener('DOMContentLoaded', function () {
         $('colors').innerHTML = N.COLORS.map(c => `<label class="nn-color" style="--c:${c.hex}"><input type="radio" name="color" value="${c.id}" ${S.color === c.id ? 'checked' : ''}><i></i>${esc(c.label)}</label>`).join('');
     }
     function renderBackings() {
-        $('backings').innerHTML = N.BACKINGS.map(b => `<label class="opt start"><input type="radio" name="backing" value="${b.id}" ${S.backing === b.id ? 'checked' : ''}><b>${esc(b.short)}</b><small>${money(b.rate)} لمتر النيون</small></label>`).join('');
+        $('backings').innerHTML = N.BACKINGS.map(b => `<label class="opt start"><input type="radio" name="backing" value="${b.id}" ${S.backing === b.id ? 'checked' : ''}><b>${esc(b.short)}</b><small>${money(b.rate)} لمتر النيون · ${N.ACRYLIC_MM} ملي</small></label>`).join('');
         $('mounts').innerHTML = N.MOUNTS.map(m => `<label class="opt start"><input type="radio" name="mount" value="${m.id}" ${S.mount === m.id ? 'checked' : ''}><b>${esc(m.label)}</b><small>${esc(m.sub)}</small></label>`).join('');
     }
     function renderSize() {
@@ -106,7 +106,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!p) { $('priceBox').innerHTML = '<span class="st-price-note">اكتب الكلام عشان نحسب السعر</span>'; $('ctaPrice').textContent = ''; $('linePrice').textContent = ''; $('openOrder').disabled = true; return; }
         $('priceBox').innerHTML = `<span class="st-price-new">${money(p.total)}</span>
             <span class="st-price-note">${p.meters.toFixed(1)} متر نيون × ${money(p.rate)} للمتر${p.qty > 1 ? ` × ${p.qty} قطع` : ''} · ${esc(b.label)}</span>
-            <span class="st-price-note">طول النيون محسوب من شكل الحروف (تقريبي)، وبنأكد السعر والشكل معاك قبل التنفيذ. الشحن بيتحدد لما نأكد الأوردر.</span>`;
+            <span class="st-price-note">السعر بالمتر الطولي من خرطوم النيون نفسه (مش مقاس اليافطة)، والطول محسوب من شكل الحروف (تقريبي)، وبنأكد السعر والشكل معاك قبل التنفيذ. الشحن بيتحدد لما نأكد الأوردر.</span>`;
         $('ctaPrice').textContent = money(p.total); $('linePrice').textContent = p.qty > 1 ? `${money(p.unit)} للقطعة` : '';
         $('openOrder').disabled = !chk.ok;
     }
@@ -215,6 +215,7 @@ document.addEventListener('DOMContentLoaded', function () {
             { k: 'ارتفاع السطور', v: D.lines.map((h, i) => `${D.lines.length > 1 ? `سطر ${i + 1}: ` : ''}${h} سم`).join(' · ') },
             { k: 'طول النيون التقريبي', v: `${D.meters.toFixed(2)} متر` },
             { k: 'الخلفية', v: b.label },
+            { k: 'تخانة الأكريليك', v: `${N.ACRYLIC_MM} ملي` },
             { k: 'مقاس الأكريليك تقريبًا', v: b.shape ? `مقصوص على شكل الكلام بهامش ${N.MARGIN_CM} سم` : `${Math.round(D.W + N.MARGIN_CM * 2)}×${Math.round(D.H + N.MARGIN_CM * 2)} سم` },
             { k: 'التعليق', v: `${m.label} (${m.sub})` },
             { k: 'سعر المتر', v: money(p.rate) }
