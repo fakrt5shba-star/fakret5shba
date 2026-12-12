@@ -18,7 +18,9 @@ test('tube length follows the centre of the stroke: bars, rings, slanted lines',
 });
 
 test('price = metres × rate of the backing, rounded to 10, times quantity', () => {
-  assert.deepEqual(N.price({ meters: 2.37, backing: 'clear-shape' }), { unit: 830, total: 830, qty: 1, rate: 350, meters: 2.37 });
+  assert.deepEqual(N.price({ meters: 2.37, backing: 'clear-shape' }), { unit: 1540, total: 1540, qty: 1, rate: 650, meters: 2.37 });
+  assert.equal(N.price({ meters: 5, backing: 'black-shape' }).total, 2500);
+  assert.equal(N.price({ meters: 5, backing: 'clear-rect' }).total, 3250);
   assert.equal(N.price({ meters: 2.37, backing: 'black-rect', qty: 2 }).total, 2380);
   assert.equal(N.price({ meters: 0, backing: 'clear-rect' }).total, 0);
 });

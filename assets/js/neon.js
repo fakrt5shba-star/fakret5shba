@@ -13,11 +13,13 @@
     N.MIN_PRICE = 0;         // أقل سعر للقطعة (0 = مفيش حد أدنى)
     N.ROUND_TO = 10;         // السعر بيتقرّب لأقرب 10 جنيه
 
+    // سعر متر النيون (المتر الطولي من الخرطوم نفسه، مش مقاس اليافطة) — الأكريليك تخانته 8 ملي
+    N.ACRYLIC_MM = 8;
     N.BACKINGS = [
-        { id: 'clear-shape', label: 'أكريليك شفاف مقصوص على شكل الكلام', short: 'شفاف على شكل الكلام', rate: 350, clear: true, shape: true },
-        { id: 'clear-rect', label: 'أكريليك شفاف مستطيل', short: 'شفاف مستطيل', rate: 350, clear: true, shape: false },
-        { id: 'black-shape', label: 'أكريليك أسود مقصوص على شكل الكلام', short: 'أسود على شكل الكلام', rate: 500, clear: false, shape: true },
-        { id: 'black-rect', label: 'أكريليك أسود مستطيل', short: 'أسود مستطيل', rate: 500, clear: false, shape: false }
+        { id: 'clear-shape', label: 'أكريليك شفاف 8 ملي مقصوص على شكل الكلام', short: 'شفاف على شكل الكلام', rate: 650, clear: true, shape: true },
+        { id: 'clear-rect', label: 'أكريليك شفاف 8 ملي مستطيل', short: 'شفاف مستطيل', rate: 650, clear: true, shape: false },
+        { id: 'black-shape', label: 'أكريليك أسود 8 ملي مقصوص على شكل الكلام', short: 'أسود على شكل الكلام', rate: 500, clear: false, shape: true },
+        { id: 'black-rect', label: 'أكريليك أسود 8 ملي مستطيل', short: 'أسود مستطيل', rate: 500, clear: false, shape: false }
     ];
     N.MARGIN_CM = 3; // هامش الأكريليك حوالين النيون
 
