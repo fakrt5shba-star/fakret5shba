@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>صمّم النيون بتاعك | فكرة خشبة</title>
-    <meta name="description" content="اكتب الكلام، اختار خط النيون واللون والمقاس والخلفية، وشوف شكل النيون منوّر وسعره على طول.">
-    <meta name="robots" content="noindex">
+    <title>صمّم يافطة النيون بتاعتك | فكرة خشبة</title>
+    <meta name="description" content="اكتب كلامك أو ارفع اللوجو، اختار خط النيون واللون والمقاس والخلفية، وشوف يافطتك منوّرة وسعرها التقريبي قبل ما تطلب.">
     <link rel="canonical" href="https://fakret5shba.com/neon">
     <meta name="theme-color" content="#141312">
-    <meta property="og:title" content="صمّم النيون بتاعك | فكرة خشبة">
-    <meta property="og:description" content="اكتب الكلام واختار الخط واللون، وشوف السعر على طول.">
+    <meta property="og:title" content="صمّم يافطة النيون بتاعتك | فكرة خشبة">
+    <meta property="og:description" content="اكتب كلامك أو ارفع اللوجو وشوفه نيون منوّر وسعره التقريبي.">
+    <meta property="og:image" content="https://fakret5shba.com/assets/img/work/neon-moka.jpg">
     <meta property="og:url" content="https://fakret5shba.com/neon">
     <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/brand/favicon-32.png">
     <link rel="icon" type="image/png" sizes="192x192" href="/assets/img/brand/logo-192.png">
@@ -18,7 +18,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/assets/css/site.css">
-    <link rel="stylesheet" href="/assets/css/storefront.css">
+    <link rel="stylesheet" href="/assets/css/storefront.css?v=20261212c">
     <link rel="stylesheet" href="/assets/css/neon-fonts.css?v=20261212a">
     <style>
         .studio { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: var(--s6); align-items: start; padding-block: var(--s5) var(--s7); }
@@ -125,12 +125,12 @@
         .nn-scene.light .nn-text.on { text-shadow: 0 0 1px #fff, 0 0 3px var(--nc), 0 0 7px var(--nc), 0 0 14px var(--nc), 0 0 26px var(--nc); }
         .nn-shape { position: absolute; inset: 0; z-index: 1; color: transparent; pointer-events: none; paint-order: stroke fill; }
         .nn-rect { position: absolute; z-index: 0; border-radius: 10px; pointer-events: none; }
-        .nn-back-clear .nn-shape, .nn-back-clear .nn-rect { -webkit-text-stroke-color: rgba(255,255,255,.17); }
-        .nn-back-clear .nn-rect { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.3); box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 24px rgba(0,0,0,.25); }
+        .nn-shape { -webkit-text-stroke-color: var(--bk-stroke); filter: drop-shadow(0 8px 14px rgba(0,0,0,.4)); }
+        .nn-rect { background: var(--bk-fill); border: 1px solid var(--bk-edge); box-shadow: 0 12px 28px rgba(0,0,0,.45); }
+        .nn-back-clear .nn-shape { filter: none; }
+        .nn-back-clear .nn-rect { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 24px rgba(0,0,0,.25); }
         .nn-scene.light .nn-back-clear .nn-shape { -webkit-text-stroke-color: rgba(255,255,255,.55); filter: drop-shadow(0 6px 10px rgba(0,0,0,.18)); }
         .nn-scene.light .nn-back-clear .nn-rect { background: rgba(255,255,255,.35); border-color: rgba(255,255,255,.8); }
-        .nn-back-black .nn-shape { -webkit-text-stroke-color: #0b0b0c; filter: drop-shadow(0 8px 14px rgba(0,0,0,.45)); }
-        .nn-back-black .nn-rect { background: #0b0b0c; border: 1px solid #222; box-shadow: 0 12px 28px rgba(0,0,0,.45); }
         .nn-dim { position: absolute; font-size: .78rem; font-weight: 800; color: rgba(255,255,255,.75); white-space: nowrap; direction: rtl; }
         .nn-scene.light .nn-dim { color: rgba(0,0,0,.6); }
         .nn-dim.w { left: 50%; bottom: 12px; transform: translateX(-50%); }
@@ -165,14 +165,39 @@
             .nn-meta { font-size: .78rem; gap: 2px 10px; }
             .nn-dim.w { bottom: 8px; }
         }
+        .nn-sub { color: var(--muted); font-size: .9rem; line-height: 1.7; margin-top: 4px; max-width: 46ch; }
+        .tabs { display: flex; gap: 6px; margin-bottom: 8px; }
+        .tab { flex: 1; border: 1px solid var(--line); background: #0F0F12; color: var(--text); border-radius: var(--r-sm); padding: 9px 8px; font: inherit; font-weight: 800; font-size: .86rem; cursor: pointer; }
+        .tab[aria-selected="true"] { background: var(--gold); border-color: var(--gold); color: #1a1408; }
+        .nn-upload { display: grid; gap: 8px; justify-items: start; border: 1px dashed var(--line); border-radius: var(--r-sm); padding: 12px; }
+        .nn-logo-cv { display: block; }
+        .nn-sw { width: 100%; height: 26px; border-radius: 6px; border: 1px solid rgba(255,255,255,.18); margin-bottom: 4px; }
+        .nn-how { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; counter-reset: s; }
+        .nn-how li { counter-increment: s; display: grid; gap: 2px; padding: 12px 14px 12px 14px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--card); }
+        .nn-how li b::before { content: counter(s) ". "; color: var(--gold); }
+        .nn-how li span { color: var(--muted); font-size: .88rem; line-height: 1.7; }
+        @media (min-width: 900px) { .nn-how { grid-template-columns: repeat(3, 1fr); } }
+        .nn-faq { display: grid; gap: 8px; }
+        .nn-faq details { border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--card); padding: 10px 14px; }
+        .nn-faq summary { cursor: pointer; font-weight: 800; }
+        .nn-faq p { color: var(--muted); font-size: .9rem; line-height: 1.8; margin: 8px 0 2px; }
+        .nn-mark { position: absolute; inset: 0; z-index: 4; pointer-events: none; display: grid; place-items: center; }
+        .nn-mark img { width: min(34%, 190px); opacity: .1; filter: grayscale(1) brightness(1.6); }
+        .nn-mark span { position: absolute; bottom: 30px; inset-inline-end: 12px; font-size: .7rem; font-weight: 800; color: rgba(255,255,255,.38); letter-spacing: .02em; }
+        .nn-scene.light .nn-mark img { filter: grayscale(1) brightness(.4); opacity: .12; }
+        .nn-scene.light .nn-mark span { color: rgba(0,0,0,.35); }
+        .hp { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; overflow: hidden; }
+        .ex-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .modal-box .opt { background: var(--white); border-color: var(--line-light); color: var(--ink); }
+        .modal-box .opt small { color: var(--ink-2); }
         #txt { width: 100%; background: #0F0F12; border: 1px solid var(--line); border-radius: var(--r-sm); color: var(--text); padding: 11px 12px; font-family: inherit; font-size: 1rem; resize: vertical; line-height: 1.6; box-sizing: border-box; }
     </style>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js" defer></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js" defer></script>
     <script src="/assets/js/config.js?v=20261212b" defer></script>
-    <script src="/assets/js/neon.js?v=20261212b" defer></script>
+    <script src="/assets/js/neon.js?v=20261212c" defer></script>
     <script src="/assets/js/orders.js?v=20261212c" defer></script>
-    <script src="/assets/js/store.js?v=20261212b" defer></script>
+    <script src="/assets/js/store.js?v=20261212c" defer></script>
 </head>
 <body class="surface-dark">
     <a class="skip-link" href="#main">تخطي للمحتوى</a>
@@ -182,7 +207,7 @@
         <div class="container studio" id="appBody">
             <section class="studio-stage" aria-label="معاينة النيون">
                 <div class="stage-head">
-                    <div><span class="eyebrow"><i class="fa-solid fa-lightbulb"></i> استوديو النيون</span><h1 class="h2">صمّم النيون بتاعك</h1></div>
+                    <div><span class="eyebrow"><i class="fa-solid fa-lightbulb"></i> استوديو النيون</span><h1 class="h2">صمّم يافطة النيون بتاعتك</h1><p class="nn-sub">اكتب كلامك أو ارفع اللوجو، واختار الخط واللون والمقاس، وشوف يافطتك منوّرة وسعرها التقريبي قبل ما تطلب.</p></div>
                 </div>
                 <div class="nn-scene dark" id="scene">
                     <div class="nn-tools">
@@ -198,22 +223,43 @@
             <section aria-label="اختيارات النيون">
                 <div class="panel">
                     <div class="panel-section">
-                        <h2><i class="fa-solid fa-pen"></i> ١. اكتب الكلام</h2>
-                        <textarea id="txt" rows="2" maxlength="60" placeholder="اكتب اسمك أو اسم المحل… (3 سطور بالكتير)" aria-label="الكلام اللي هيبقى نيون"></textarea>
-                        <span class="rule-note">كل سطر جديد = سطر في النيون. عربي أو إنجليزي.</span>
+                        <h2><i class="fa-solid fa-pen"></i> ١. كلامك أو اللوجو</h2>
+                        <div class="tabs" role="tablist" aria-label="نوع التصميم">
+                            <button class="tab" role="tab" type="button" data-mode="text" aria-selected="true">اكتب كلام</button>
+                            <button class="tab" role="tab" type="button" data-mode="logo" aria-selected="false">ارفع لوجو أو رسمة</button>
+                        </div>
+                        <div id="modeText">
+                            <textarea id="txt" rows="2" maxlength="60" placeholder="اكتب اسمك أو اسم المحل أو أي جملة… (3 سطور بالكتير)" aria-label="الكلام اللي هيبقى نيون"></textarea>
+                            <span class="rule-note">كل سطر جديد = سطر في اليافطة. عربي أو إنجليزي.</span>
+                        </div>
+                        <div id="modeLogo" hidden>
+                            <div class="nn-upload">
+                                <p class="rule-note" id="logoNote">ارفع اللوجو أو الرسمة (PNG أو JPG). هنحوّلها لمسار نيون ونوريك شكلها منوّرة وسعرها التقريبي، وبنراجع الملف معاك قبل التنفيذ.</p>
+                                <label class="btn btn-gold" for="logoFile"><i class="fa-solid fa-upload"></i> <span id="logoBtn">ارفع اللوجو</span></label>
+                                <input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp" hidden>
+                            </div>
+                            <div id="logoOpts" hidden>
+                                <span class="rule-note">النيون هيمشي فين؟</span>
+                                <div class="opts two" id="logoModes" role="radiogroup" aria-label="مكان النيون على اللوجو"></div>
+                                <label class="check" style="margin-top:6px"><input type="checkbox" id="logoInvert"> <span>الشكل طالع معكوس؟ اعكسه</span></label>
+                            </div>
+                            <label class="check" style="margin-top:8px"><input type="checkbox" id="rights"> <span>أؤكد إن اللوجو ده بتاعي أو عندي إذن أستخدمه.</span></label>
+                            <div id="logoMsg" aria-live="assertive"></div>
+                        </div>
                     </div>
-                    <div class="panel-section">
-                        <h2><i class="fa-solid fa-font"></i> ٢. الخط</h2>
+                    <div class="panel-section" id="fontSec">
+                        <h2><i class="fa-solid fa-font"></i> ٢. اختار خط النيون</h2>
+                        <span class="rule-note">دي الخطوط اللي بنشتغل بيها في النيون.</span>
                         <div class="ft-group"><b>خطوط عربي</b><div class="ft-grid" id="ftAr" role="group" aria-label="خطوط عربي"></div></div>
                         <div class="ft-group"><b>خطوط إنجليزي</b><div class="ft-grid" id="ftEn" role="group" aria-label="خطوط إنجليزي"></div></div>
                         <span class="rule-note" id="fontNote"></span>
                     </div>
                     <div class="panel-section">
-                        <h2><i class="fa-solid fa-palette"></i> ٣. لون النيون</h2>
+                        <h2><i class="fa-solid fa-palette"></i> <span class="step-n">٣.</span> اختار لون النيون</h2>
                         <div class="nn-colors" id="colors" role="radiogroup" aria-label="لون النيون"></div>
                     </div>
                     <div class="panel-section">
-                        <h2><i class="fa-solid fa-ruler-horizontal"></i> ٤. المقاس (عرض النيون)</h2>
+                        <h2><i class="fa-solid fa-ruler-horizontal"></i> <span class="step-n">٤.</span> اختار المقاس (العرض)</h2>
                         <div class="nn-width">
                             <div class="chips" id="presets" role="group" aria-label="مقاسات جاهزة"></div>
                             <div class="nn-width-row"><input type="range" id="wRange" aria-label="العرض بالسنتي"><input type="number" id="wNum" inputmode="numeric" aria-label="العرض بالسنتي"><span class="muted small">سم</span></div>
@@ -221,11 +267,13 @@
                         </div>
                     </div>
                     <div class="panel-section">
-                        <h2><i class="fa-solid fa-layer-group"></i> ٥. الخلفية (الأكريليك)</h2>
-                        <div class="opts two" id="backings" role="radiogroup" aria-label="الخلفية"></div>
+                        <h2><i class="fa-solid fa-vector-square"></i> <span class="step-n">٥.</span> شكل الخلفية</h2>
+                        <div class="opts two" id="shapes" role="radiogroup" aria-label="شكل الخلفية"></div>
+                        <h2 style="margin-top:6px"><i class="fa-solid fa-layer-group"></i> <span class="step-n">٦.</span> خامة الخلفية</h2>
+                        <div class="opts two" id="materials" role="radiogroup" aria-label="خامة الخلفية"></div>
                     </div>
                     <div class="panel-section">
-                        <h2><i class="fa-solid fa-screwdriver-wrench"></i> ٦. التعليق</h2>
+                        <h2><i class="fa-solid fa-screwdriver-wrench"></i> <span class="step-n">٧.</span> طريقة التعليق</h2>
                         <div class="opts two" id="mounts" role="radiogroup" aria-label="التعليق"></div>
                     </div>
                     <div class="panel-section">
@@ -246,12 +294,30 @@
             <h2 id="workTitle">نيون اتنفّذ فعلًا</h2>
             <p class="lead">صور حقيقية من نيون عملناه لمحلات وكافيهات.</p>
             <div class="work-grid">
-                <figure class="wk"><img src="/assets/img/work/neon-moka.jpg" alt="نيون واجهة كافيه" loading="lazy"><figcaption>نيون واجهة كافيه</figcaption></figure>
+                <figure class="wk"><img src="/assets/img/work/neon-moka.jpg" alt="نيون واجهة كافيه" width="1400" height="632" loading="lazy"><figcaption>نيون واجهة كافيه</figcaption></figure>
                 <figure class="wk"><img src="/assets/img/work/neon-beauty-window.jpg" alt="نيون على زجاج صالون" loading="lazy"><figcaption>نيون على زجاج صالون</figcaption></figure>
                 <figure class="wk"><img src="/assets/img/work/neon-salman.jpg" alt="نيون واجهة مطعم" loading="lazy"><figcaption>نيون واجهة مطعم</figcaption></figure>
                 <figure class="wk"><img src="/assets/img/work/neon-ramadan.jpg" alt="حروف مضيئة لزينة رمضان" loading="lazy"><figcaption>حروف مضيئة لزينة رمضان</figcaption></figure>
             </div>
-            <a class="btn btn-gold" href="#appBody" style="margin-top:12px"><i class="fa-solid fa-lightbulb"></i> صمّم النيون بتاعك</a>
+            <a class="btn btn-gold" href="#appBody" style="margin-top:12px"><i class="fa-solid fa-lightbulb"></i> صمّم يافطتك</a>
+        </section>
+        <section class="container work" aria-labelledby="howTitle">
+            <h2 id="howTitle">إزاي بنعمل يافطتك</h2>
+            <ol class="nn-how">
+                <li><b>صمّمها هنا</b><span>اكتب كلامك أو ارفع اللوجو، واختار الخط واللون والمقاس والخلفية.</span></li>
+                <li><b>نراجع معاك</b><span>بنكلمك نأكد الشكل والمقاس والسعر النهائي قبل أي حاجة.</span></li>
+                <li><b>نصنعها ونشحنها</b><span>بتتعمل في ورشتنا وبنشحنها لكل المحافظات مع بوسطة.</span></li>
+            </ol>
+        </section>
+        <section class="container work" aria-labelledby="faqTitle">
+            <h2 id="faqTitle">أسئلة بتتسأل كتير</h2>
+            <div class="nn-faq">
+                <details><summary>السعر بيتحسب إزاي؟</summary><p>بالمتر الطولي من خرطوم النيون نفسه، مش بمقاس اليافطة. الموقع بيقيس طول الخرطوم من شكل الحروف أو اللوجو ويضربه في سعر متر الخلفية اللي اخترتها. <b>الأسعار دي تقريبية</b>، والسعر النهائي بنأكده معاك قبل التنفيذ.</p></details>
+                <details><summary>ينفع أعمل اللوجو بتاعي نيون؟</summary><p>أيوه. اختار «ارفع لوجو أو رسمة» وارفع الملف، وهتشوف شكله نيون منوّر وسعره التقريبي. بنراجع الملف معاك قبل التنفيذ.</p></details>
+                <details><summary>تخانة الأكريليك كام؟</summary><p>الأكريليك الشفاف والأسود تخانته 8 ملي.</p></details>
+                <details><summary>عايز خط مش موجود؟</summary><p>الخطوط اللي هنا هي اللي بنشتغل بيها في النيون. لو عايز خط تاني أو رسمة خاصة، كلمنا واتساب.</p></details>
+                <details><summary>الدفع والشحن؟</summary><p>بتدفع عربون فودافون كاش أو إنستاباي، والباقي عند الاستلام. الشحن لكل المحافظات مع بوسطة، وسعره حسب المكان.</p></details>
+            </div>
         </section>
     </main>
 
@@ -269,13 +335,25 @@
                 <div class="field"><label for="customerArea">المنطقة / الحي</label><input id="customerArea" maxlength="120" placeholder="مثال: مدينة نصر، الحي السابع" required><span class="field-error">اكتب المنطقة أو الحي</span></div>
                 <div class="field"><label for="customerStreet">اسم الشارع</label><input id="customerStreet" maxlength="120" placeholder="مثال: شارع مكرم عبيد" required><span class="field-error">اكتب اسم الشارع</span></div>
                 <div class="field"><label for="customerBuilding">رقم العمارة والدور أو علامة مميزة</label><input id="customerBuilding" maxlength="120" placeholder="مثال: عمارة 12 الدور 3" required><span class="field-error">اكتب رقم العمارة أو علامة مميزة</span></div>
-                <div class="field"><label for="orderNotes">ملاحظات <span class="muted">(اختياري)</span></label><input id="orderNotes" placeholder="مثلًا: مكان التركيب أو المناسبة"></div>
+                <div class="field"><label>اليافطة هتتركب فين؟</label>
+                    <div class="opts two" role="radiogroup" aria-label="مكان اليافطة">
+                        <label class="opt start"><input type="radio" name="place" value="indoor" checked><b>جوّه (داخلي)</b><small>محل، بيت، مكتب</small></label>
+                        <label class="opt start"><input type="radio" name="place" value="outdoor"><b>برّه (خارجي)</b><small>محتاجة حماية من المية، السعر بيتأكد</small></label>
+                    </div></div>
+                <div class="ex-row">
+                    <div class="field"><label for="needBy">محتاجها قبل يوم؟ <span class="muted">(اختياري)</span></label><input id="needBy" type="date"></div>
+                    <div class="field"><label for="contactTime">أنسب وقت نكلمك <span class="muted">(اختياري)</span></label><select id="contactTime"><option value="">أي وقت</option><option>الصبح</option><option>الضهر</option><option>بالليل</option></select></div>
+                </div>
+                <label class="check"><input type="checkbox" id="wantInstall"> <span>عايز تركيب (نتفق على المكان والسعر)</span></label>
+                <label class="check"><input type="checkbox" id="wantRemote"> <span>عايز ريموت للتحكم في الإضاءة (تفتيح وتغميق) — السعر بيتأكد</span></label>
+                <div class="field"><label for="orderNotes">ملاحظات <span class="muted">(اختياري)</span></label><input id="orderNotes" maxlength="400" placeholder="مثلًا: المناسبة، أو مكان التركيب بالظبط"></div>
+                <div class="hp" aria-hidden="true"><label for="hpWebsite">سيب الخانة دي فاضية</label><input id="hpWebsite" tabindex="-1" autocomplete="off"></div>
                 <div id="orderMsg" aria-live="assertive"></div>
                 <button class="btn btn-gold btn-block" type="submit" id="submitOrder">تأكيد وإرسال الطلب</button>
             </form>
         </div>
     </div>
 
-    <script src="/assets/js/neon-studio.js?v=20261212d" defer></script>
+    <script src="/assets/js/neon-studio.js?v=20261212g" defer></script>
 </body>
 </html>

@@ -38,7 +38,7 @@
 .brand span { display: grid; align-content: center; line-height: 1.28; }
 .brand strong { font-size: 22px; font-weight: 900; }
 .brand small { font-family: system-ui, sans-serif; font-size: 8px; letter-spacing: 1.7px; color: var(--gold); font-weight: 700; text-align: right; margin-block-start: 4px; }
-.nav-main { display: flex; align-items: center; gap: clamp(17px, 2.5vw, 42px); white-space: nowrap; }
+.nav-main { display: flex; align-items: center; gap: clamp(12px, 1.5vw, 34px); white-space: nowrap; }
 .nav-main a { position: relative; padding-block: 25px; color: #ece3d5; font-size: 14px; font-weight: 800; }
 .nav-main a:hover, .nav-main a[aria-current="page"] { color: #e0c58c; }
 .nav-main a[aria-current="page"]::after { content: ""; position: absolute; inset-inline: 0; inset-block-end: 12px; height: 1px; background: var(--gold); }
@@ -514,7 +514,8 @@ html[dir="rtl"] .signs-float { inset-inline-start: auto; inset-inline-end: 0; bo
 .studios { color: var(--cream); background: linear-gradient(180deg, #1b1915, #231e17); border-block-end: 1px solid #4a3e2c; padding-block: 20px 24px; }
 .studios-head { display: grid; gap: 8px; justify-items: start; margin-block-end: 16px; }
 .wrap .studios-head h1, .wrap .studios-head h2 { margin: 0; font-size: clamp(20px, 2.4vw, 32px); line-height: 1.3; font-weight: 900; }
-.studios-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.studios-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 1180px) { .studios-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .studio-card { display: flex; flex-direction: column; overflow: hidden; border: 1px solid #4a3e2c; border-radius: 12px; background: #27221a; color: inherit; text-decoration: none; transition: border-color .2s, transform .2s; }
 .studio-card:hover { border-color: #c6a66b; transform: translateY(-2px); }
 .studio-card:focus-visible { outline: 3px dashed #e0bf81; outline-offset: 3px; }
@@ -578,3 +579,11 @@ html[dir="rtl"] .signs-float { inset-inline-start: auto; inset-inline-end: 0; bo
   .pf figcaption { font-size: 12px; padding: 22px 10px 9px; }
 }
 @media (prefers-reduced-motion: reduce) { .pf img { transition: none; } .pf:hover img { transform: none; } }
+/* 8 روابط في الهيدر: نصغّر الخط والمسافات، وتحت 1180 القايمة بتبقى زرار زي الموبايل */
+@media (max-width: 1440px) { .nav-main a { font-size: 13px; } .nav-inner { gap: 18px; } }
+@media (min-width: 901px) and (max-width: 1180px) {
+  .nav-main, .header-quote { display: none; }
+  .menu-trigger { display: inline-grid; }
+  .store-mobile-nav { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 2px 14px; padding-block: 7px 15px; }
+  .store-mobile-nav > a:not(.action) { display: flex; align-items: center; min-height: 44px; border-bottom: 1px solid var(--line-dark); font-size: 14px; }
+}
