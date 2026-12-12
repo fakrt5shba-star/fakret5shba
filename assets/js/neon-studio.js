@@ -34,7 +34,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     function renderBackings() {
         $('shapes').innerHTML = N.SHAPES.map(x => `<label class="opt start"><input type="radio" name="shape" value="${x.id}" ${S.shape === x.id ? 'checked' : ''}><b>${esc(x.label)}</b><small>${x.id === 'shape' ? `الخلفية بتتقص حوالين الكلام بهامش ${N.MARGIN_CM} سم` : 'لوح مستطيل ورا النيون'}</small></label>`).join('');
-        $('materials').innerHTML = N.MATERIALS.map(m => `<label class="opt start"><input type="radio" name="mat" value="${m.id}" ${S.mat === m.id ? 'checked' : ''}><span class="nn-sw" style="background:${m.sw}"></span><b>${esc(m.label)}</b><small>${m.rate != null ? `${money(m.rate)} لمتر النيون${m.mm ? ` · ${m.mm} ملي` : ''}` : 'السعر بنأكده معاك'}</small></label>`).join('');
+        $('materials').innerHTML = N.MATERIALS.map(m => `<label class="opt start"><input type="radio" name="mat" value="${m.id}" ${S.mat === m.id ? 'checked' : ''}><span class="nn-sw" style="background:${m.sw}"></span><b>${esc(m.label)}</b><small data-mat-price="${m.id}">${m.mm ? `${m.mm} ملي` : ''}</small></label>`).join('');
         $('mounts').innerHTML = N.MOUNTS.map(m => `<label class="opt start"><input type="radio" name="mount" value="${m.id}" ${S.mount === m.id ? 'checked' : ''}><b>${esc(m.label)}</b><small>${esc(m.sub)}</small></label>`).join('');
     }
     function renderSize() {
@@ -296,11 +296,20 @@ document.addEventListener('DOMContentLoaded', function () {
         $('dimH').textContent = `↕ ${D.H} سم`;
     }
     // الأسعار هنا تقريبية: بتتأكد مع العميل بعد مراجعة التصميم وقبل التنفيذ
-    const APPROX_HTML = '<div class="nn-approx-note" role="note"><i class="fa-solid fa-circle-info"></i> <b>هذه الأسعار ليست إلا أسعار تقريبية.</b> السعر النهائي بنأكده معاك بعد ما نراجع التصميم وقبل التنفيذ.</div>';
-    function priceNow() { return D && D.meters ? N.price({ meters: D.meters, backing: backingId(), qty: S.qty }) : null; }
+    const APPROX_HTML = '<div class="nn-approx-note" role="note"><i class="fa-solid fa-circle-info"></i> <b>هذه الحسابات تقريبية وسيتم مراجعتها من قبلنا.</b> السعر النهائي بنأكده معاك بعد ما نراجع التصميم وقبل التنفيذ.</div>';
+    function priceNow(backing) { return D && D.meters ? N.price({ meters: D.meters, backing: backing || backingId(), qty: S.qty, W: D.W, H: D.H }) : null; }
+    // سعر تصميم العميل على كل خامة (جنب اسم الخامة)
+    function renderMatPrices() {
+        N.MATERIALS.forEach(m => {
+            const el = document.querySelector(`[data-mat-price="${m.id}"]`); if (!el) return;
+            const p = priceNow(`${m.id}-${S.shape}`);
+            el.textContent = p && !p.quote && p.unit ? `${money(p.unit)} تقريبًا${m.mm ? ` · ${m.mm} ملي` : ''}` : (m.mm ? `${m.mm} ملي` : '');
+        });
+    }
     function canOrder() { const chk = N.check(D); return chk.ok && (S.mode !== 'logo' || (!!S.logo && $('rights').checked)); }
     function renderPrice() {
         const p = priceNow(), chk = N.check(D), b = N.backingById(backingId());
+        renderMatPrices();
         $('meta').innerHTML = D && D.meters ? `<span>المقاس: <b>${D.W}×${D.H} سم</b></span><span>طول النيون: <b>${D.meters.toFixed(1)} متر</b> تقريبًا</span><span>الخلفية: <b>${esc(b.short)}</b></span>` : '';
         let warn = '';
         if (D && chk.small && M) {
@@ -319,9 +328,9 @@ document.addEventListener('DOMContentLoaded', function () {
             $('ctaPrice').textContent = 'السعر بيتأكد'; $('linePrice').textContent = '';
         } else {
             $('priceBox').innerHTML = `<span class="st-price-new">${money(p.total)} <small class="nn-approx">سعر تقريبي</small></span>
-                <span class="st-price-note">${p.meters.toFixed(1)} متر نيون × ${money(p.rate)} للمتر${p.qty > 1 ? ` × ${p.qty} قطع` : ''} · ${esc(b.label)}</span>
+                <span class="st-price-note">حوالي ${p.meters.toFixed(1)} متر نيون · ${esc(b.label)}${p.qty > 1 ? ` · ${money(p.unit)} للقطعة × ${p.qty}` : ''}</span>
                 ${APPROX_HTML}
-                <span class="st-price-note">السعر بالمتر الطولي من خرطوم النيون نفسه (مش مقاس اليافطة).${S.mode === 'logo' ? ' طول نيون اللوجو بيتأكد بعد ما نراجع الملف.' : ''} الشحن بيتحدد لما نأكد الأوردر.</span>`;
+                <span class="st-price-note">السعر محسوب من طول خرطوم النيون، وخامة الخلفية ومقاسها، والكهربا والترانس.${S.mode === 'logo' ? ' طول نيون اللوجو بيتأكد بعد ما نراجع الملف.' : ''} الشحن بيتحدد لما نأكد الأوردر.</span>`;
             $('ctaPrice').textContent = `${money(p.total)} تقريبًا`; $('linePrice').textContent = p.qty > 1 ? `${money(p.unit)} للقطعة تقريبًا` : '';
         }
         $('openOrder').disabled = !canOrder();
@@ -446,7 +455,6 @@ document.addEventListener('DOMContentLoaded', function () {
             { k: 'مكانها', v: x.place === 'outdoor' ? 'برّه (خارجي) — محتاجة حماية من المية، السعر بيتأكد' : 'جوّه (داخلي)' },
             { k: 'التركيب', v: x.install ? 'العميل عايز تركيب — نتفق على المكان والسعر' : 'من غير تركيب' }
         ]).concat(x.remote ? [{ k: 'ريموت', v: 'العميل عايز ريموت للتحكم في الإضاءة — السعر بيتأكد' }] : []).concat(x.when ? [{ k: 'محتاجها قبل', v: x.when }] : []).concat(x.contact ? [{ k: 'أنسب وقت نكلمه', v: x.contact }] : []).concat([
-            { k: 'سعر المتر', v: p.rate != null ? money(p.rate) : 'بيتأكد مع العميل' },
             { k: 'السعر', v: p.quote ? 'بيتأكد مع العميل' : `${money(p.total)} تقريبي — اتقال للعميل إنه سعر تقريبي ويتأكد قبل التنفيذ` }
         ]).concat(p.qty > 1 ? [{ k: 'العدد', v: `${p.qty} قطع` }] : []);
     }
@@ -459,7 +467,7 @@ document.addEventListener('DOMContentLoaded', function () {
         shot = glowImage();
         $('modalSummary').innerHTML = `<img src="${shot}" alt="شكل النيون" style="width:100%;border-radius:8px;margin-bottom:8px">` + specsNow().filter(s => !/^(مكانها|التركيب|محتاجها قبل|أنسب وقت)/.test(s.k)).map(s => `<div>${esc(s.k)}: <b>${esc(s.v)}</b></div>`).join('');
         const p = priceNow();
-        $('modalPrice').innerHTML = (p.quote ? `<span class="st-price-new" style="font-size:1.05rem">السعر بنأكده معاك</span>` : `<span class="st-price-new">${money(p.total)} <small class="nn-approx">سعر تقريبي</small></span><span class="st-price-note">${p.meters.toFixed(1)} متر × ${money(p.rate)}${p.qty > 1 ? ` × ${p.qty}` : ''} · من غير الشحن</span>`) + APPROX_HTML;
+        $('modalPrice').innerHTML = (p.quote ? `<span class="st-price-new" style="font-size:1.05rem">السعر بنأكده معاك</span>` : `<span class="st-price-new">${money(p.total)} <small class="nn-approx">سعر تقريبي</small></span><span class="st-price-note">حوالي ${p.meters.toFixed(1)} متر نيون${p.qty > 1 ? ` · ${money(p.unit)} للقطعة × ${p.qty}` : ''} · من غير الشحن</span>`) + APPROX_HTML;
         modal.classList.add('is-open'); $('customerName').focus();
         FK.track('begin_checkout', { item_id: 'neon' });
     };
@@ -511,7 +519,7 @@ document.addEventListener('DOMContentLoaded', function () {
             governorate: v('customerGov'), address: `${v('customerGov')} — ${FK.addressText(FK.addressParts('customer', v))}`, addressParts: FK.addressParts('customer', v),
             cartItems: [item], note: v('orderNotes') || 'لا توجد تفاصيل إضافية',
             totalPrice: p.quote ? 0 : p.total, subTotal: p.quote ? 0 : p.total, shippingFee: null, quantity: p.qty,
-            neon: { kind: M.kind, lines: M.kind === 'text' ? lines : null, font: M.kind === 'text' ? S.font : null, logoMode: M.kind === 'logo' ? S.logoMode : null, color: S.color, width: D.W, height: D.H, meters: D.meters, backing: backingId(), mount: S.mount, rate: p.rate, place: x.place, install: x.install, remote: x.remote, needBy: x.when || null, contactTime: x.contact || null },
+            neon: { kind: M.kind, lines: M.kind === 'text' ? lines : null, font: M.kind === 'text' ? S.font : null, logoMode: M.kind === 'logo' ? S.logoMode : null, color: S.color, width: D.W, height: D.H, meters: D.meters, backing: backingId(), pricing: p.cost ? Object.assign({ markup: N.COST.markup }, p.cost) : null, mount: S.mount, rate: p.rate, place: x.place, install: x.install, remote: x.remote, needBy: x.when || null, contactTime: x.contact || null },
             printFile: logoOk ? { key, chunks, w: S.logo.fw, h: S.logo.fh, name: `${ref}-logo.jpg` } : null,
             timestamp: Date.now(), orderState: 'active', source: 'web-v2-neon'
         };
@@ -524,7 +532,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     <h2 class="h3">طلبك اتسجل بنجاح</h2>
                     <p class="muted">رقم طلبك</p><div class="ref">${esc(ref)}</div>
                     <p class="small"><b>${p.quote ? 'السعر هنبعتهولك' : money(p.total) + ' تقريبًا'}</b> <span class="muted">(من غير الشحن)</span></p>
-                    <p class="muted small">ده سعر تقريبي. هنكلمك قريب نأكد الشكل والسعر النهائي ومصاريف الشحن قبل التنفيذ.</p>
+                    <p class="muted small">هذه الحسابات تقريبية وسيتم مراجعتها من قبلنا. هنكلمك قريب نأكد الشكل والسعر النهائي ومصاريف الشحن قبل التنفيذ.</p>
                     ${M.kind === 'logo' && !logoOk ? '<div class="notice"><i class="fa-solid fa-circle-info"></i><span>ملف اللوجو ماوصلش مع الطلب بسبب النت. ابعته لنا على واتساب.</span></div>' : ''}
                     <a class="btn btn-gold btn-block" href="/track?ref=${encodeURIComponent(ref)}"><i class="fa-solid fa-location-crosshairs"></i> تابع طلبك</a>
                     <a class="btn btn-wa btn-block" target="_blank" rel="noopener" href="${FK.waLink(waText)}"><i class="fa-brands fa-whatsapp"></i> ابعت رقم الطلب على واتساب${M.kind === 'logo' && !logoOk ? '' : ' (اختياري)'}</a>
