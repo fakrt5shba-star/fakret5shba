@@ -17,7 +17,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/assets/css/site.css">
-    <link rel="stylesheet" href="/assets/css/storefront.css?v=20261212c">
+    <link rel="stylesheet" href="/assets/css/storefront.css?v=20261212d">
     <style>
         .studio { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: var(--s6); align-items: start; padding-block: var(--s5) var(--s7); }
         .studio-stage { position: sticky; top: calc(var(--header-h) + var(--s4)); display: grid; gap: var(--s3); }
@@ -156,7 +156,7 @@
     <link rel="stylesheet" href="/assets/css/sign-fonts.css?v=20261211c">
     <script src="/assets/js/signs.js?v=20261212d" defer></script>
     <script src="/assets/js/orders.js?v=20261212c" defer></script>
-    <script src="/assets/js/store.js?v=20261212c" defer></script>
+    <script src="/assets/js/store.js?v=20261212d" defer></script>
 </head>
 <body class="surface-dark">
     <a class="skip-link" href="#main">تخطي للمحتوى</a>
@@ -294,6 +294,7 @@
             const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
             const S = { orient: 'landscape', cw: 40, ch: 15, tab: 'ready', tpl: 'wc', text: '', font: 'cairo', size: '20x10', plate: 'acrylic-black', ink: 'gold-mirror', mount: 'tape', nail: 'silver', nailCount: 4, qty: 1, cat: 'all', q: '', up: null };
             const lines = [];
+            FK.watermark($('scene')); FK.mountExtras($('orderForm'));
             $('studioWa').href = FK.waLink('السلام عليكم، عايز لوحة إرشادية مش موجودة في الموقع');
             $('customerGov').innerHTML = FK.govOptions();
             const AR_RE = /[\u0600-\u06FF]/, EN_RE = /[A-Za-z0-9]/;
@@ -569,6 +570,7 @@
 
             $('orderForm').addEventListener('submit', async function (e) {
                 e.preventDefault();
+                if (FK.isBot()) return;
                 if (lines.some(l => !G.lineSize(l).price)) { $('orderMsg').innerHTML = '<div class="notice error"><span>فيه لوحة مقاسها أكبر من 50×60 سم. مش بنستقبلها من الموقع، كلمنا واتساب.</span></div>'; return; }
                 const v = id => $(id).value.trim();
                 const checks = [['customerName', !!v('customerName')], ['customerPhone', FK.isValidPhone(v('customerPhone'))], ['customerGov', !!v('customerGov')], ...FK.addressChecks('customer', v)];
@@ -615,7 +617,7 @@
                 const orderData = {
                     orderRef: ref, customerName: v('customerName'), customerPhone: FK.normalizePhone(v('customerPhone')),
                     governorate: v('customerGov'), address: `${v('customerGov')} — ${FK.addressText(FK.addressParts('customer', v))}`, addressParts: FK.addressParts('customer', v),
-                    cartItems: items, note: [v('orderNotes') || 'لا توجد تفاصيل إضافية', c.discount ? `عرض الـ6 بسعر 5: خصم ${money(c.discount)} (${c.freeCount} هدية)` : ''].filter(Boolean).join(' — '),
+                    cartItems: items, note: [v('orderNotes') || 'لا توجد تفاصيل إضافية', FK.extraNote(), c.discount ? `عرض الـ6 بسعر 5: خصم ${money(c.discount)} (${c.freeCount} هدية)` : ''].filter(Boolean).join(' — '),
                     totalPrice: c.total, subTotal: c.subTotal, shippingFee: null, quantity: c.rows.reduce((n, r) => n + r.qty, 0),
                     signs: { lines: lines.map(l => ({ tpl: l.tpl, size: l.size, orient: l.size === 'custom' ? null : l.orient, cw: l.size === 'custom' ? l.cw : null, ch: l.size === 'custom' ? l.ch : null, plate: l.plate, ink: l.ink, mount: l.mount, nail: l.mount === 'nails' ? l.nail : null, nailCount: l.mount === 'nails' ? G.nailCount(l) : null, qty: l.qty, text: l.tpl === 'text' ? l.text : null, font: l.tpl === 'text' ? l.font : null })), discount: c.discount },
                     printFile: printOk && upLine ? { key, chunks, w: upLine.up.w, h: upLine.up.h, name: `${ref}-design.jpg` } : null,

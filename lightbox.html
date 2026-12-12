@@ -17,7 +17,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/assets/css/site.css">
-    <link rel="stylesheet" href="/assets/css/storefront.css?v=20261212c">
+    <link rel="stylesheet" href="/assets/css/storefront.css?v=20261212d">
     <style>
         .studio { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: var(--s6); align-items: start; padding-block: var(--s5) var(--s7); }
         .studio-stage { position: sticky; top: calc(var(--header-h) + var(--s4)); display: grid; gap: var(--s3); }
@@ -144,7 +144,7 @@
     <script src="/assets/js/config.js?v=20261212b" defer></script>
     <script src="/assets/js/lightbox.js" defer></script>
     <script src="/assets/js/orders.js?v=20261212c" defer></script>
-    <script src="/assets/js/store.js?v=20261212c" defer></script>
+    <script src="/assets/js/store.js?v=20261212d" defer></script>
 </head>
 <body class="surface-dark">
     <a class="skip-link" href="#main">تخطي للمحتوى</a>
@@ -242,6 +242,7 @@
             FK.renderChrome('lightbox');
             const $ = id => document.getElementById(id);
             const L = window.FK_LIGHTBOX, O = window.FK_ORDERS;
+            FK.watermark($('scene')); FK.mountExtras($('orderForm'));
             const money = n => Number(n).toLocaleString('en-US') + ' ج.م';
             const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
             const ORIENTS = [{ id: 'portrait', label: 'طولي' }, { id: 'landscape', label: 'عرضي' }];
@@ -506,6 +507,7 @@
 
             $('orderForm').addEventListener('submit', async function (e) {
                 e.preventDefault();
+                if (FK.isBot()) return;
                 const v = id => $(id).value.trim();
                 const checks = [['customerName', !!v('customerName')], ['customerPhone', FK.isValidPhone(v('customerPhone'))], ['customerGov', !!v('customerGov')], ...FK.addressChecks('customer', v), ['orderQuantity', parseInt(v('orderQuantity')) >= 1]];
                 let first = null;
@@ -549,7 +551,7 @@
                     orderRef: ref,
                     customerName: v('customerName'), customerPhone: FK.normalizePhone(v('customerPhone')),
                     governorate: v('customerGov'), address: `${v('customerGov')} — ${FK.addressText(FK.addressParts('customer', v))}`, addressParts: FK.addressParts('customer', v),
-                    cartItems: [item], note: v('orderNotes') || 'لا توجد تفاصيل إضافية',
+                    cartItems: [item], note: [v('orderNotes') || 'لا توجد تفاصيل إضافية', FK.extraNote()].filter(Boolean).join(' — '),
                     totalPrice: p.total, subTotal: p.total, shippingFee: null, quantity: p.qty,
                     lightbox: { type: S.type, size: S.size, orient: S.orient, extraPrint: S.extra, imageW: S.imgW, imageH: S.imgH },
                     printFile: printOk ? { key, chunks, w: files.w, h: files.h, name: `${ref}-${t.en.replace(' ', '')}-${d.w}x${d.h}.jpg` } : null,
