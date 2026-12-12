@@ -546,3 +546,28 @@ html[dir="rtl"] .signs-float { inset-inline-start: auto; inset-inline-end: 0; bo
 
 /* حلول الشركات من غير صورة لحد ما صور جديدة توصل */
 .corporate-band.no-photo { grid-template-columns: minmax(0, 1fr) !important; }
+
+/* من شغلنا: صور شغل حقيقي في الصفحة الرئيسية */
+.portfolio { background: #141210; color: var(--cream); padding-block: 44px 52px; }
+.pf-head { display: grid; gap: 8px; margin-block-end: 22px; }
+.wrap .pf-head h2 { margin: 0; font-size: clamp(22px, 2.6vw, 36px); font-weight: 900; line-height: 1.3; }
+.pf-head p { margin: 0; color: #b9b0a2; }
+.pf-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: clamp(300px, 32vw, 460px); grid-auto-flow: dense; gap: 14px; }
+.pf { position: relative; margin: 0; overflow: hidden; border-radius: 12px; border: 1px solid #3b3226; background: #0d0c0b; }
+.pf.wide { grid-column: span 2; }
+.pf.wide img { object-position: 50% 35%; }
+.pf.top img { object-position: 50% 12%; }
+.pf.fit { background: #0e1520; }
+.pf.fit img { object-fit: contain; }
+.pf.fit:hover img { transform: none; }
+.pf img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
+.pf:hover img { transform: scale(1.03); }
+.pf figcaption { position: absolute; inset-inline: 0; bottom: 0; padding: 26px 14px 12px; background: linear-gradient(0deg, rgba(0,0,0,.78), rgba(0,0,0,0)); color: #f3e8d4; font-size: 14px; font-weight: 800; }
+.pf-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-block-start: 22px; }
+@media (max-width: 760px) {
+  .portfolio { padding-block: 30px 36px; }
+  .pf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 236px; gap: 10px; }
+  .pf.wide { grid-column: span 2; }
+  .pf figcaption { font-size: 12px; padding: 22px 10px 9px; }
+}
+@media (prefers-reduced-motion: reduce) { .pf img { transition: none; } .pf:hover img { transform: none; } }
