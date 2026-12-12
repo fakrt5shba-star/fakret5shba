@@ -23,6 +23,11 @@ test('price = metres × rate of the backing, rounded to 10, times quantity', () 
   assert.equal(N.price({ meters: 5, backing: 'clear-rect' }).total, 3250);
   assert.equal(N.price({ meters: 2.37, backing: 'black-rect', qty: 2 }).total, 2380);
   assert.equal(N.price({ meters: 0, backing: 'clear-rect' }).total, 0);
+  // ذهبي مراية وخشب: السعر لسه بيتأكد مع العميل
+  assert.equal(N.price({ meters: 3, backing: 'gold-shape' }).quote, true);
+  assert.equal(N.price({ meters: 3, backing: 'wood-rect' }).total, null);
+  assert.equal(N.BACKINGS.length, 8);
+  assert.equal(N.backingById('black-rect').label, 'أكريليك أسود 8 ملي مستطيل');
 });
 
 test('real size from the on-screen measure; small letters and tall signs are refused', () => {
@@ -41,4 +46,13 @@ test('fonts are neon fonts only, each with an Arabic fallback; text keeps 3 line
   assert.ok(N.FONTS.length >= 16);
   N.FONTS.forEach(f => assert.match(f.css, /^'FKN [^']+', 'FKN Lemonada', sans-serif$/));
   assert.deepEqual(N.cleanLines('  Hello   world \n\n فكرة \n a \n b'), ['Hello world', 'فكرة', 'a']);
+});
+
+test('logo: neon on the outline of a solid shape, or on the centre of thin lines', () => {
+  const w = 200, h = 200, sq = shape(w, h, (x, y) => x >= 50 && x < 150 && y >= 50 && y < 150);
+  near(N.logoPath(sq, w, h, 'outline').len, 400, 4);
+  assert.equal(N.suggestMode(sq, w, h), 'outline');
+  const ring = shape(w, h, (x, y) => { const r = Math.hypot(x - 100, y - 100); return r > 58 && r < 62; });
+  assert.equal(N.suggestMode(ring, w, h), 'center');
+  near(N.logoPath(ring, w, h, 'center').len, 2 * Math.PI * 60, 4);
 });

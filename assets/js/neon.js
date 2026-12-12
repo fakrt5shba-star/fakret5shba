@@ -13,14 +13,28 @@
     N.MIN_PRICE = 0;         // أقل سعر للقطعة (0 = مفيش حد أدنى)
     N.ROUND_TO = 10;         // السعر بيتقرّب لأقرب 10 جنيه
 
-    // سعر متر النيون (المتر الطولي من الخرطوم نفسه، مش مقاس اليافطة) — الأكريليك تخانته 8 ملي
+    // سعر متر النيون (المتر الطولي من الخرطوم نفسه، مش مقاس اليافطة)
+    // الخلفية = خامة × شكل. الخامة اللي سعرها null: السعر بيتأكد مع العميل (لسه متحددش)
     N.ACRYLIC_MM = 8;
-    N.BACKINGS = [
-        { id: 'clear-shape', label: 'أكريليك شفاف 8 ملي مقصوص على شكل الكلام', short: 'شفاف على شكل الكلام', rate: 650, clear: true, shape: true },
-        { id: 'clear-rect', label: 'أكريليك شفاف 8 ملي مستطيل', short: 'شفاف مستطيل', rate: 650, clear: true, shape: false },
-        { id: 'black-shape', label: 'أكريليك أسود 8 ملي مقصوص على شكل الكلام', short: 'أسود على شكل الكلام', rate: 500, clear: false, shape: true },
-        { id: 'black-rect', label: 'أكريليك أسود 8 ملي مستطيل', short: 'أسود مستطيل', rate: 500, clear: false, shape: false }
+    N.MATERIALS = [
+        { id: 'clear', label: 'أكريليك شفاف', rate: 650, mm: 8, clear: true, fill: 'rgba(255,255,255,.08)', edge: 'rgba(255,255,255,.32)', stroke: 'rgba(255,255,255,.17)', sw: 'linear-gradient(135deg,rgba(255,255,255,.35),rgba(255,255,255,.08))' },
+        { id: 'black', label: 'أكريليك أسود', rate: 500, mm: 8, fill: '#0b0b0c', edge: '#262626', stroke: '#0b0b0c', sw: 'linear-gradient(135deg,#050505,#2a2a2e 50%,#050505)' },
+        { id: 'gold', label: 'أكريليك ذهبي مراية', rate: null, fill: 'linear-gradient(118deg,#6e5328 0%,#c9a45e 22%,#fff1c4 30%,#ae8336 44%,#6e5328 52%,#d7b26a 72%,#fadf8f 80%,#8a6a33 100%)', edge: '#8a6a33', stroke: '#c9a45e', canvas: ['#7a5c2c', '#e8c77d', '#fff1c4', '#b08a3e'], sw: 'linear-gradient(118deg,#6e5328,#c9a45e 30%,#fff1c4 40%,#ae8336 60%,#fadf8f 85%)' },
+        { id: 'wood', label: 'خشب', rate: null, fill: 'repeating-linear-gradient(92deg,#8a5a32 0 7px,#7a4e2a 7px 9px,#946238 9px 17px,#6f4524 17px 18px)', edge: '#4e3018', stroke: '#8a5a32', canvas: ['#6f4524', '#946238', '#8a5a32', '#7a4e2a'], sw: 'repeating-linear-gradient(92deg,#8a5a32 0 5px,#6f4524 5px 7px)' }
     ];
+    N.SHAPES = [
+        { id: 'shape', label: 'مقصوص على شكل الكلام', short: 'على شكل الكلام' },
+        { id: 'rect', label: 'مستطيل', short: 'مستطيل' }
+    ];
+    N.materialById = id => N.MATERIALS.find(m => m.id === id) || N.MATERIALS[0];
+    N.shapeById = id => N.SHAPES.find(x => x.id === id) || N.SHAPES[0];
+    // الخلفية كاملة من الـ id (مثلًا clear-shape أو gold-rect)
+    N.backingById = id => {
+        const [m, sh] = String(id || '').split('-'), mat = N.materialById(m), shp = N.shapeById(sh);
+        return { id: `${mat.id}-${shp.id}`, mat, rate: mat.rate, clear: !!mat.clear, shape: shp.id === 'shape',
+            label: `${mat.label}${mat.mm ? ` ${mat.mm} ملي` : ''} ${shp.label}`, short: `${mat.label.replace('أكريليك ', '')} ${shp.short}` };
+    };
+    N.BACKINGS = [].concat(...N.MATERIALS.map(m => N.SHAPES.map(sh => N.backingById(`${m.id}-${sh.id}`))));
     N.MARGIN_CM = 3; // هامش الأكريليك حوالين النيون
 
     // ---------- المقاس ----------
@@ -75,7 +89,6 @@
     const by = (list, id) => list.find(x => x.id === id) || list[0];
     N.fontById = id => by(N.FONTS, id);
     N.colorById = id => by(N.COLORS, id);
-    N.backingById = id => by(N.BACKINGS, id);
     N.mountById = id => by(N.MOUNTS, id);
 
     N.AR_RE = /[؀-ۿ]/;
@@ -86,6 +99,7 @@
     // ---------- التسعير ----------
     N.price = ({ meters, backing, qty = 1 }) => {
         const b = N.backingById(backing), q = Math.max(1, parseInt(qty) || 1);
+        if (b.rate == null) return { unit: null, total: null, qty: q, rate: null, quote: true, meters: Math.round((Number(meters) || 0) * 100) / 100 };
         const raw = Math.max(0, Number(meters) || 0) * b.rate;
         const unit = Math.max(N.MIN_PRICE, Math.round(raw / N.ROUND_TO) * N.ROUND_TO);
         return { unit, total: unit * q, qty: q, rate: b.rate, meters: Math.round((Number(meters) || 0) * 100) / 100 };
@@ -230,5 +244,22 @@
         for (let i = 0; i < w * h; i++) if (on[i] && !seen[i]) walk(i);
         return total;
     };
+    // حواف شكل مليان (للوجو): كل نقطة حبر جنبها فراغ
+    N.edges = (mask, w, h) => {
+        const e = new Uint8Array(w * h);
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+            const i = y * w + x; if (!mask[i]) continue;
+            if (x === 0 || y === 0 || x === w - 1 || y === h - 1 || !mask[i - 1] || !mask[i + 1] || !mask[i - w] || !mask[i + w]) e[i] = 1;
+        }
+        return e;
+    };
+    // مسار النيون على لوجو: على الحواف (للوجو المليان) أو على نص الخطوط (للرسم الخطي)
+    N.logoPath = (mask, w, h, mode) => {
+        if (mode === 'center') { const r = N.tubeLength(mask, w, h); return { path: r.skeleton, len: r.len, width: r.width }; }
+        const sk = N.skeletonize(N.edges(mask, w, h), w, h);
+        return { path: sk, len: N.traceLength(sk, w, h, null) };
+    };
+    // اقتراح الطريقة: لو الخطوط رفيعة بالنسبة لمقاس اللوجو يبقى على نص الخط
+    N.suggestMode = (mask, w, h) => { const r = N.tubeLength(mask, w, h); return r.width && r.width < 0.035 * Math.max(w, h) ? 'center' : 'outline'; };
     return N;
 });
