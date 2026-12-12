@@ -1,0 +1,232 @@
+// استوديو النيون: الخطوط والألوان والخلفيات والتسعير، وحساب طول خرطوم النيون من شكل الكلام
+// (UMD: window.FK_NEON في المتصفح، و module.exports في الاختبارات)
+(function (root, factory) {
+    const N = factory();
+    if (typeof module === 'object' && module.exports) module.exports = N;
+    else root.FK_NEON = N;
+})(typeof self !== 'undefined' ? self : this, function () {
+    const N = {};
+
+    // ---------- الأسعار (عدّلها من هنا) ----------
+    // سعر المتر الطولي من النيون حسب الخلفية اللي هيتركب عليها
+    N.LENGTH_FACTOR = 1.1;   // +10% للتنيات واللحامات بين الحروف
+    N.MIN_PRICE = 0;         // أقل سعر للقطعة (0 = مفيش حد أدنى)
+    N.ROUND_TO = 10;         // السعر بيتقرّب لأقرب 10 جنيه
+
+    N.BACKINGS = [
+        { id: 'clear-shape', label: 'أكريليك شفاف مقصوص على شكل الكلام', short: 'شفاف على شكل الكلام', rate: 350, clear: true, shape: true },
+        { id: 'clear-rect', label: 'أكريليك شفاف مستطيل', short: 'شفاف مستطيل', rate: 350, clear: true, shape: false },
+        { id: 'black-shape', label: 'أكريليك أسود مقصوص على شكل الكلام', short: 'أسود على شكل الكلام', rate: 500, clear: false, shape: true },
+        { id: 'black-rect', label: 'أكريليك أسود مستطيل', short: 'أسود مستطيل', rate: 500, clear: false, shape: false }
+    ];
+    N.MARGIN_CM = 3; // هامش الأكريليك حوالين النيون
+
+    // ---------- المقاس ----------
+    N.SIZE = { min: 30, max: 200, def: 60, maxHeight: 150, presets: [40, 60, 80, 100, 120, 150] };
+    N.MIN_LINE_CM = 5;   // أصغر ارتفاع لسطر الكلام عشان النيون يتني فيه
+    N.MAX_LINES = 3;
+    N.MAX_CHARS = 60;
+
+    // ---------- الألوان ----------
+    N.COLORS = [
+        { id: 'warm', label: 'أبيض دافي', hex: '#FFD08A' },
+        { id: 'white', label: 'أبيض', hex: '#F4F8FF' },
+        { id: 'pink', label: 'بينك', hex: '#FF4FD8' },
+        { id: 'red', label: 'أحمر', hex: '#FF2B3A' },
+        { id: 'orange', label: 'برتقالي', hex: '#FF8A1F' },
+        { id: 'yellow', label: 'أصفر', hex: '#FFE53D' },
+        { id: 'green', label: 'أخضر', hex: '#36FF6B' },
+        { id: 'ice', label: 'أزرق ثلجي', hex: '#7DF3FF' },
+        { id: 'blue', label: 'أزرق', hex: '#2F7BFF' },
+        { id: 'purple', label: 'بنفسجي', hex: '#B04BFF' }
+    ];
+
+    // ---------- الخطوط (خطوط بتنفع للنيون بس، كلها برخصة مفتوحة) ----------
+    // خط واحد للحرف (مش خطين مفرغين) عشان طول النيون يتحسب صح
+    const AR_FALLBACK = "'FKN Lemonada'";
+    N.FONTS = [
+        { id: 'lemonada', label: 'ليموناضة', name: 'Lemonada', lang: 'ar', weight: 400 },
+        { id: 'marhey', label: 'مرحى', name: 'Marhey', lang: 'ar', weight: 400 },
+        { id: 'vibes', label: 'فايبز', name: 'Vibes', lang: 'ar', weight: 400 },
+        { id: 'reem-kufi', label: 'ريم كوفي', name: 'Reem Kufi', lang: 'ar', weight: 400 },
+        { id: 'el-messiri', label: 'المسيري', name: 'El Messiri', lang: 'ar', weight: 500 },
+        { id: 'aref-ruqaa', label: 'رقعة', name: 'Aref Ruqaa', lang: 'ar', weight: 400 },
+        { id: 'kufam', label: 'كوفام', name: 'Kufam', lang: 'ar', weight: 400 },
+        { id: 'qahiri', label: 'قاهري', name: 'Qahiri', lang: 'ar', weight: 400 },
+        { id: 'tilt-neon', label: 'Tilt Neon', name: 'Tilt Neon', lang: 'en', weight: 400 },
+        { id: 'satisfy', label: 'Satisfy', name: 'Satisfy', lang: 'en', weight: 400 },
+        { id: 'sacramento', label: 'Sacramento', name: 'Sacramento', lang: 'en', weight: 400 },
+        { id: 'pacifico', label: 'Pacifico', name: 'Pacifico', lang: 'en', weight: 400 },
+        { id: 'yellowtail', label: 'Yellowtail', name: 'Yellowtail', lang: 'en', weight: 400 },
+        { id: 'dancing-script', label: 'Dancing Script', name: 'Dancing Script', lang: 'en', weight: 500 },
+        { id: 'great-vibes', label: 'Great Vibes', name: 'Great Vibes', lang: 'en', weight: 400 },
+        { id: 'kaushan-script', label: 'Kaushan Script', name: 'Kaushan Script', lang: 'en', weight: 400 },
+        { id: 'comfortaa', label: 'Comfortaa', name: 'Comfortaa', lang: 'en', weight: 400 },
+        { id: 'quicksand', label: 'Quicksand', name: 'Quicksand', lang: 'en', weight: 500 }
+    ].map(f => Object.assign(f, { css: `'FKN ${f.name}', ${AR_FALLBACK}, sans-serif` }));
+
+    N.MOUNTS = [
+        { id: 'wall', label: 'على الحيطة', sub: 'مسامير بصمة في الأكريليك' },
+        { id: 'chain', label: 'تعليق بسلسلة', sub: 'للفاترينة أو من السقف' }
+    ];
+
+    const by = (list, id) => list.find(x => x.id === id) || list[0];
+    N.fontById = id => by(N.FONTS, id);
+    N.colorById = id => by(N.COLORS, id);
+    N.backingById = id => by(N.BACKINGS, id);
+    N.mountById = id => by(N.MOUNTS, id);
+
+    N.AR_RE = /[؀-ۿ]/;
+    // الكلام: سطور من غير فراغات زيادة، 3 سطور بالكتير
+    N.cleanLines = text => String(text == null ? '' : text).replace(/\r/g, '').split('\n').map(s => s.replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, N.MAX_LINES);
+    N.clampWidth = w => Math.min(N.SIZE.max, Math.max(N.SIZE.min, Math.round(Number(w) || N.SIZE.def)));
+
+    // ---------- التسعير ----------
+    N.price = ({ meters, backing, qty = 1 }) => {
+        const b = N.backingById(backing), q = Math.max(1, parseInt(qty) || 1);
+        const raw = Math.max(0, Number(meters) || 0) * b.rate;
+        const unit = Math.max(N.MIN_PRICE, Math.round(raw / N.ROUND_TO) * N.ROUND_TO);
+        return { unit, total: unit * q, qty: q, rate: b.rate, meters: Math.round((Number(meters) || 0) * 100) / 100 };
+    };
+    // من القياس على الشاشة (بالبيكسل) لمقاسات حقيقية بالسنتي وطول النيون بالمتر
+    N.dims = (m, widthCm) => {
+        const W = N.clampWidth(widthCm), k = m && m.inkW ? W / m.inkW : 0;
+        const H = Math.round(m.inkH * k * 10) / 10;
+        const meters = (m.lenPx * k / 100) * N.LENGTH_FACTOR;
+        const lines = (m.lineH || []).map(h => Math.round(h * k * 10) / 10);
+        const minLine = lines.length ? Math.min(...lines) : 0;
+        return { W, H, meters: Math.round(meters * 100) / 100, lines, minLine, k };
+    };
+    // أصغر عرض يخلي كل السطور أعلى من الحد الأدنى
+    N.minWidthFor = (m, widthCm) => {
+        const d = N.dims(m, widthCm);
+        if (!d.minLine) return N.SIZE.min;
+        return Math.min(N.SIZE.max + 1, Math.ceil(d.W * N.MIN_LINE_CM / d.minLine));
+    };
+    N.check = d => {
+        if (!d || !d.meters) return { ok: false, msg: 'اكتب الكلام اللي عايزه نيون' };
+        if (d.minLine && d.minLine < N.MIN_LINE_CM) return { ok: false, small: true, msg: `الحروف صغيرة على النيون (أصغر سطر ${d.minLine} سم). كبّر العرض أو قلّل الكلام.` };
+        if (d.H > N.SIZE.maxHeight) return { ok: false, msg: `الارتفاع ${d.H} سم أكبر من ${N.SIZE.maxHeight} سم. صغّر العرض أو قلّل السطور، أو كلمنا واتساب.` };
+        return { ok: true, msg: '' };
+    };
+
+    // ---------- طول خرطوم النيون: هيكل الحروف (Zhang–Suen) ----------
+    // bin: Uint8Array (1 = حبر) بعرض w وطول h. بيرجع هيكل بعرض بيكسل واحد على نص كل خط
+    N.skeletonize = (bin, w, h) => {
+        const img = new Uint8Array(bin);
+        const at = (x, y) => (x < 0 || y < 0 || x >= w || y >= h) ? 0 : img[y * w + x];
+        let pts = [];
+        for (let i = 0; i < w * h; i++) if (img[i]) pts.push(i);
+        let changed = true;
+        while (changed) {
+            changed = false;
+            for (let step = 0; step < 2; step++) {
+                const del = [];
+                for (const i of pts) {
+                    if (!img[i]) continue;
+                    const x = i % w, y = (i - x) / w;
+                    const p2 = at(x, y - 1), p3 = at(x + 1, y - 1), p4 = at(x + 1, y), p5 = at(x + 1, y + 1), p6 = at(x, y + 1), p7 = at(x - 1, y + 1), p8 = at(x - 1, y), p9 = at(x - 1, y - 1);
+                    const B = p2 + p3 + p4 + p5 + p6 + p7 + p8 + p9;
+                    if (B < 2 || B > 6) continue;
+                    const A = (!p2 && p3) + (!p3 && p4) + (!p4 && p5) + (!p5 && p6) + (!p6 && p7) + (!p7 && p8) + (!p8 && p9) + (!p9 && p2);
+                    if (A !== 1) continue;
+                    if (step === 0 ? (p2 * p4 * p6 || p4 * p6 * p8) : (p2 * p4 * p8 || p2 * p6 * p8)) continue;
+                    del.push(i);
+                }
+                if (del.length) { changed = true; for (const i of del) img[i] = 0; }
+            }
+            pts = pts.filter(i => img[i]);
+        }
+        // تنضيف أخير: أي نقطة شيلها مش بيقطع الخط (جيرانها كلهم حتة واحدة) ومش طرف، تتشال،
+        // لحد ما الهيكل يبقى بيكسل واحد بالظبط (من غير سلالم أو حتت تخينة)
+        const RING = [[0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]];
+        const simple = (x, y) => {
+            const v = RING.map(([dx, dy]) => at(x + dx, y + dy)), B = v.reduce((a, b) => a + b, 0);
+            if (B < 2) return false;
+            const par = [0, 1, 2, 3, 4, 5, 6, 7], f = k => (par[k] === k ? k : (par[k] = f(par[k])));
+            const join = (a2, b2) => { if (v[a2] && v[b2]) par[f(a2)] = f(b2); };
+            for (let k = 0; k < 8; k++) join(k, (k + 1) % 8);
+            join(0, 2); join(2, 4); join(4, 6); join(6, 0);
+            const roots = new Set(); for (let k = 0; k < 8; k++) if (v[k]) roots.add(f(k));
+            return roots.size === 1;
+        };
+        for (let pass = 0; pass < 6; pass++) {
+            let ch = 0;
+            for (const i of pts) { if (!img[i]) continue; const x = i % w, y = (i - x) / w; if (simple(x, y)) { img[i] = 0; ch++; } }
+            pts = pts.filter(i => img[i]);
+            if (!ch) break;
+        }
+        return img;
+    };
+    // طول الهيكل بالبيكسل (أوزان Kulpa: الجار اللي جنبه 0.948 والمايل 1.343 عشان المنحنيات متتحسبش أطول من الحقيقة)
+    const ORTHO = 0.948, DIAG = 1.343;
+    N.skeletonLength = (sk, w, h) => {
+        let len = 0;
+        const at = (x, y) => (x < 0 || y < 0 || x >= w || y >= h) ? 0 : sk[y * w + x];
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+            if (!sk[y * w + x]) continue;
+            // كل وصلة بتتحسب مرة واحدة: يمين، تحت، وتحت يمين / تحت شمال
+            if (at(x + 1, y)) len += ORTHO;
+            if (at(x, y + 1)) len += ORTHO;
+            if (at(x + 1, y + 1) && !at(x + 1, y) && !at(x, y + 1)) len += DIAG;
+            if (at(x - 1, y + 1) && !at(x - 1, y) && !at(x, y + 1)) len += DIAG;
+        }
+        return len;
+    };
+    // تحويل المسافة (chamfer 3-4): لكل نقطة حبر، بعدها عن أقرب فراغ بالبيكسل
+    N.distance = (bin, w, h) => {
+        const INF = 1e9, d = new Float64Array(w * h);
+        for (let i = 0; i < w * h; i++) d[i] = bin[i] ? INF : 0;
+        const g = (x, y) => (x < 0 || y < 0 || x >= w || y >= h) ? 0 : d[y * w + x];
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+            const i = y * w + x; if (!d[i]) continue;
+            d[i] = Math.min(d[i], g(x - 1, y) + 3, g(x, y - 1) + 3, g(x - 1, y - 1) + 4, g(x + 1, y - 1) + 4);
+        }
+        for (let y = h - 1; y >= 0; y--) for (let x = w - 1; x >= 0; x--) {
+            const i = y * w + x; if (!d[i]) continue;
+            d[i] = Math.min(d[i], g(x + 1, y) + 3, g(x, y + 1) + 3, g(x + 1, y + 1) + 4, g(x - 1, y + 1) + 4);
+        }
+        for (let i = 0; i < w * h; i++) d[i] /= 3;
+        return d;
+    };
+    // طول خط النيون = مساحة الحبر ÷ متوسط تخانة الخط (التخانة من المسافة على الهيكل)
+    N.tubeLength = (bin, w, h) => {
+        const sk = N.skeletonize(bin, w, h), dt = N.distance(bin, w, h);
+        let area = 0, sum = 0, n = 0;
+        for (let i = 0; i < w * h; i++) { if (bin[i]) area++; if (sk[i]) { sum += dt[i]; n++; } }
+        if (!n) return { len: 0, width: 0, skeleton: sk };
+        const width = Math.max(1, 2 * (sum / n) - 1);
+        return { len: N.traceLength(sk, w, h, dt), width, skeleton: sk, skelLen: N.skeletonLength(sk, w, h), areaLen: area / width };
+    };
+    // بيمشي على الهيكل خط خط، ويقيس كل خط بنقط كل 4 بيكسل (عشان التسنين ميطوّلش الطول)،
+    // وبيزود نص التخانة عند كل طرف (الهيكل بيقصر عند أطراف الحروف)
+    N.traceLength = (sk, w, h, dt) => {
+        const on = new Uint8Array(sk), seen = new Uint8Array(w * h), K = 4;
+        const nb = i => { const x = i % w, y = (i - x) / w, out = []; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (!dx && !dy) continue; const X = x + dx, Y = y + dy; if (X >= 0 && Y >= 0 && X < w && Y < h && on[Y * w + X]) out.push(Y * w + X); } return out; };
+        const xy = i => [i % w, (i - i % w) / w];
+        let total = 0;
+        const walk = start => {
+            const path = [start]; seen[start] = 1; let cur = start, prev = -1;
+            for (;;) {
+                const cand = nb(cur).filter(j => !seen[j]);
+                if (!cand.length) break;
+                // كمّل في نفس الاتجاه قد ما تقدر
+                let next = cand[0];
+                if (prev >= 0 && cand.length > 1) {
+                    const [cx, cy] = xy(cur), [px, py] = xy(prev), dx = cx - px, dy = cy - py;
+                    let best = -9; for (const j of cand) { const [jx, jy] = xy(j), sc = (jx - cx) * dx + (jy - cy) * dy; if (sc > best) { best = sc; next = j; } }
+                }
+                seen[next] = 1; path.push(next); prev = cur; cur = next;
+            }
+            let len = 0, last = xy(path[0]);
+            for (let k = K; k < path.length + K - 1; k += K) { const p = xy(path[Math.min(k, path.length - 1)]); len += Math.hypot(p[0] - last[0], p[1] - last[1]); last = p; }
+            const ends = [path[0], path[path.length - 1]].filter(i => nb(i).length === 1);
+            if (path.length > 1) for (const e of ends) len += dt ? Math.max(0, dt[e] - 0.5) : 0;
+            total += len;
+        };
+        for (let i = 0; i < w * h; i++) if (on[i] && !seen[i] && nb(i).length === 1) walk(i);
+        for (let i = 0; i < w * h; i++) if (on[i] && !seen[i]) walk(i);
+        return total;
+    };
+    return N;
+});
