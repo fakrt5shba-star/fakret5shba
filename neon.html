@@ -154,6 +154,17 @@
         .nn-width-row input[type=number] { width: 84px; background: #0F0F12; border: 1px solid var(--line); border-radius: var(--r-sm); color: var(--text); padding: 8px; font: inherit; font-weight: 800; text-align: center; }
         .nn-warn { font-size: .84rem; line-height: 1.7; color: #ffb4a8; }
         .nn-warn button { margin-inline-start: 6px; }
+        .nn-approx { font-size: .72rem; font-weight: 800; color: #1a1408; background: var(--gold); border-radius: 999px; padding: 2px 9px; vertical-align: middle; }
+        .nn-approx-note { font-size: .85rem; line-height: 1.7; color: var(--text); background: rgba(212,175,55,.12); border: 1px solid rgba(212,175,55,.45); border-radius: var(--r-sm); padding: 8px 10px; }
+        .nn-approx-note i { color: var(--gold); }
+        .modal-box .nn-approx-note { color: var(--ink); }
+        @media (max-width: 960px) {
+            .nn-scene { height: clamp(210px, 32vh, 300px); padding: 18px 14px 30px; }
+            .nn-tools { top: 8px; }
+            .nn-tools button { padding: 4px 10px; font-size: .7rem; }
+            .nn-meta { font-size: .78rem; gap: 2px 10px; }
+            .nn-dim.w { bottom: 8px; }
+        }
         #txt { width: 100%; background: #0F0F12; border: 1px solid var(--line); border-radius: var(--r-sm); color: var(--text); padding: 11px 12px; font-family: inherit; font-size: 1rem; resize: vertical; line-height: 1.6; box-sizing: border-box; }
     </style>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js" defer></script>
@@ -265,6 +276,6 @@
         </div>
     </div>
 
-    <script src="/assets/js/neon-studio.js?v=20261212b" defer></script>
+    <script src="/assets/js/neon-studio.js?v=20261212d" defer></script>
 </body>
 </html>
