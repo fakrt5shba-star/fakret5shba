@@ -563,6 +563,13 @@ html[dir="rtl"] .signs-float { inset-inline-start: auto; inset-inline-end: 0; bo
 .pf img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
 .pf:hover img { transform: scale(1.03); }
 .pf figcaption { position: absolute; inset-inline: 0; bottom: 0; padding: 26px 14px 12px; background: linear-gradient(0deg, rgba(0,0,0,.78), rgba(0,0,0,0)); color: #f3e8d4; font-size: 14px; font-weight: 800; }
+.pf-chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-block-end: 16px; scrollbar-width: none; }
+.pf-chips button { flex: none; padding: 8px 16px; border-radius: 999px; border: 1px solid #4a3e2c; background: #1d1a16; color: #e9dfcf; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
+.pf-chips button[aria-pressed="true"] { background: #c6a66b; border-color: #c6a66b; color: #1a1408; }
+.pf-chips button:focus-visible, .pf-more:focus-visible { outline: 3px dashed #e0bf81; outline-offset: 2px; }
+.pf[hidden] { display: none; }
+.pf-more { display: block; margin: 16px auto 0; padding: 11px 26px; border-radius: 999px; border: 1px solid #c6a66b; background: transparent; color: #f1d9a6; font: inherit; font-weight: 800; cursor: pointer; }
+.pf-more[hidden] { display: none; }
 .pf-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-block-start: 22px; }
 @media (max-width: 760px) {
   .portfolio { padding-block: 30px 36px; }

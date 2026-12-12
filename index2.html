@@ -164,7 +164,9 @@
         .oc-work { padding-block: var(--s6) var(--s7); border-top: 1px solid var(--line); display: grid; gap: var(--s2); }
         .oc-work h2 { font-size: 1.25rem; }
         .oc-work p { color: var(--muted); font-size: .9rem; }
-        .oc-work figure { margin: var(--s2) 0 0; max-width: 520px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-sm); overflow: hidden; }
+        .oc-work-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-items: start; }
+        @media (max-width: 760px) { .oc-work-grid { grid-template-columns: 1fr 1fr; } .oc-work-grid figure:last-child { grid-column: 1 / -1; } }
+        .oc-work figure { margin: var(--s2) 0 0; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-sm); overflow: hidden; }
         .oc-work img { display: block; width: 100%; height: auto; }
         .oc-work figcaption { padding: 8px 10px; font-size: .76rem; color: var(--muted); }
         @media (max-width: 960px) {
@@ -278,9 +280,9 @@
             </section>
         </div>
         <section class="container oc-work" aria-labelledby="ocWorkTitle">
-            <h2 id="ocWorkTitle">من الورشة</h2>
-            <p>لوح Open / Closed اتنفّذت عندنا بألوان مختلفة. لوحتك بتتعمل بنفس الخامات اللي بتختارها هنا.</p>
-            <figure><img src="/assets/img/work/open-closed-workshop.jpg" alt="لوح Open / Closed بألوان مختلفة: ذهبي، أسود، أحمر وأخضر" width="720" height="720" loading="lazy"><figcaption>ذهبي مراية، أسود، أحمر وأخضر · قص ليزر</figcaption></figure>
+            <h2 id="ocWorkTitle">من شغلنا</h2>
+            <p>لوحة متركّبة عند عميل، ولوح اتنفّذت عندنا بألوان مختلفة. لوحتك بتتعمل بنفس الخامات اللي بتختارها هنا.</p>
+            <div class="oc-work-grid"><figure><img src="/assets/img/work/oc-shop-open.jpg" alt="لوحة Open / Closed متركّبة على باب محل عطور: «مفتوح»" width="1050" height="1400" loading="lazy"><figcaption>متركّبة على باب محل · «مفتوح»</figcaption></figure><figure><img src="/assets/img/work/oc-shop-prayer.jpg" alt="نفس اللوحة والباب مقفول: «مغلق للصلاة»" width="1050" height="1400" loading="lazy"><figcaption>زقّ الباب · «مغلق للصلاة»</figcaption></figure><figure><img src="/assets/img/work/open-closed-workshop.jpg" alt="لوح Open / Closed بألوان مختلفة: ذهبي، أسود، أحمر وأخضر" width="720" height="720" loading="lazy"><figcaption>ذهبي مراية، أسود، أحمر وأخضر · قص ليزر</figcaption></figure></div>
         </section>
     </main>
 
