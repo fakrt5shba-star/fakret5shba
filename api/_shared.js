@@ -13,7 +13,7 @@ async function loadProducts() {
 }
 
 // كل صور المنتج الصالحة بالترتيب (الرئيسية ثم الإضافية)
-const productImages = p => [p.image, ...toArr(p.extraImages)].filter(s => isHttps(s) || isDataImage(s));
+const productImages = p => [p.image, ...toArr(p.extraImages)].filter(s => (isHttps(s) || isDataImage(s)) && !(CFG.isBlockedImage && CFG.isBlockedImage(s)));
 
 // نفس قواعد السعر اللي في assets/js/store.js
 function parsePrice(rawPrice, rawDiscount) {
