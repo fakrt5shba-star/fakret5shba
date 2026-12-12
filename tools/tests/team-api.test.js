@@ -91,3 +91,21 @@ test('create: permanent username/password account by the owner only', async () =
   assert.equal((await call({ action: 'password', uid: 'NEWUID123', password: 'new12345' }, H)).status, 200);
   assert.equal((await call({ action: 'password', uid: 'NOPE9999', password: 'new12345' }, H)).status, 404);
 });
+
+test('delete: owner only; removes the login and the team entry', async () => {
+  process.env.FIREBASE_SERVICE_ACCOUNT = JSON.stringify(SA); handler._test.reset();
+  const db = { team: { MEMBER77: { name: 'سيد', active: true } } }; const calls = mockFetch(db); const H = { authorization: 'Bearer ' + 'x'.repeat(40) };
+  const realFetch = global.fetch;
+  global.fetch = async (url, opts = {}) => {
+    if (url.includes('/accounts:delete')) { calls.push([url, 'AUTH-DELETE', JSON.parse(opts.body).localId]); return { ok: true, status: 200, json: async () => ({}) }; }
+    if (opts.method === 'DELETE') { const m = /\.app\/(.+)\.json\?/.exec(url); const ks = m[1].split('/'); let o = db; ks.slice(0, -1).forEach(k => { o = o[k]; }); delete o[ks[ks.length - 1]]; return { ok: true, status: 200, json: async () => null }; }
+    return realFetch(url, opts);
+  };
+  assert.equal((await call({ action: 'delete', uid: 'MEMBER77' })).status, 401);
+  assert.equal((await call({ action: 'delete', uid: 'OWNER1' }, H)).body.error, 'self');
+  assert.equal((await call({ action: 'delete', uid: 'NOPE9999' }, H)).status, 404);
+  const r = await call({ action: 'delete', uid: 'MEMBER77' }, H);
+  assert.equal(r.status, 200);
+  assert.ok(calls.some(c => c[1] === 'AUTH-DELETE' && c[2] === 'MEMBER77'));
+  assert.equal(db.team.MEMBER77, undefined);
+});

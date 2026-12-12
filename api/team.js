@@ -13,6 +13,7 @@
 //        من غير uid: بيعمل حساب جديد + team/<uid>. ومع uid: لينك دخول جديد لنفس الشخص.
 //        بيرجّع { ok, uid, link } — اللينك صالح مرة واحدة لمدة 48 ساعة.
 //   { action: 'join', code }          — الشاب بيفتح اللينك ← بيرجّع { ok, token } (custom token)
+//   { action: 'delete', uid }         — صاحب الشغل: يمسح الحساب خالص (الدخول + team/<uid>)، وسجل اللي عمله بيفضل
 const CFG = require('../assets/js/config.js');
 const FB = CFG.firebase;
 const INVITE_MS = 48 * 3600 * 1000;
@@ -143,6 +144,20 @@ module.exports = async (req, res) => {
             catch (e) { if (/EMAIL_EXISTS/.test(e.msg)) return json(res, 409, { ok: false, error: 'username-taken' }); throw e; }
             await dbPut('team/' + uid, at, { name, username, active: true, createdAt: Date.now() });
             return json(res, 200, { ok: true, uid, username });
+        }
+        if (body.action === 'delete') {
+            const owner = await ownerUid(req);
+            if (!owner) return json(res, 401, { ok: false, error: 'not-owner' });
+            const uid = String(body.uid || '');
+            if (!UID_RE.test(uid)) return json(res, 400, { ok: false, error: 'bad-uid' });
+            if (uid === owner) return json(res, 400, { ok: false, error: 'self' });
+            const at = await accessToken(sa);
+            if (!(await dbGet('team/' + uid, at))) return json(res, 404, { ok: false, error: 'no-member' });
+            try { await adminAuth(at, ':delete', { localId: uid }); }
+            catch (e) { if (!/USER_NOT_FOUND/.test(e.msg)) throw e; }
+            const r = await fetch(dbUrl('team/' + uid, at), { method: 'DELETE' });
+            if (!r.ok) throw new Error('db ' + r.status);
+            return json(res, 200, { ok: true, uid });
         }
         if (body.action === 'invite') {
             const owner = await ownerUid(req);
