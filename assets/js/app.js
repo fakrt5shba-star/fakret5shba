@@ -356,9 +356,11 @@
 
     // ---------- صور الطلب ----------
     const imgOk = v => O.imgOk ? O.imgOk(v) : typeof v === 'string' && /^(https:|data:image\/)/.test(v);
-    const imagesOf = (items, photo) => [photo, ...(items || []).map(i => i && i.image)].filter(imgOk).slice(0, 8);
+    // صور القطعة بعناوينها (الوش والظهر، أو القطعة 1، 2…) + الصورة اللي صاحب الشغل رفعها
+    const picsOf = i => { if (!i) return []; const l = Array.isArray(i.images) ? i.images : (i.images && typeof i.images === 'object' ? Object.values(i.images) : []); return l.length ? l : [{ src: i.image }]; };
+    const imagesOf = (items, photo) => [photo ? { src: photo, label: 'صورة من صاحب الشغل' } : null, ...(items || []).flatMap(picsOf)].filter(x => x && imgOk(x.src)).slice(0, 8);
     const thumb = src => src ? `<span class="thumb"><img src="${esc(src)}" alt="" loading="lazy"></span>` : '<span class="thumb none">🖼</span>';
-    const gallery = (imgs, title) => imgs.length ? `<div class="box"><h3>${title || 'شكل القطعة'}</h3><div class="gallery">${imgs.map(src => `<a href="${esc(src)}" target="_blank" rel="noopener" data-img><img src="${esc(src)}" alt="صورة القطعة المطلوبة"></a>`).join('')}</div></div>` : '';
+    const gallery = (imgs, title) => imgs.length ? `<div class="box"><h3>${title || 'شكل القطعة'}</h3><div class="gallery">${imgs.map(im => `<a href="${esc(im.src)}" target="_blank" rel="noopener" data-img><img src="${esc(im.src)}" alt="${esc(im.label || 'صورة القطعة المطلوبة')}">${im.label ? `<span class="cap">${esc(im.label)}</span>` : ''}</a>`).join('')}</div><div class="muted small">دوس على الصورة تكبر</div></div>` : '';
     async function photoFromFile(file) {
         const url = URL.createObjectURL(file);
         try {
@@ -396,7 +398,7 @@
     }
     function workCard(id, w) {
         const items = (w.items || []).map(i => esc(i.name) + (i.qty > 1 ? ` × ${i.qty}` : '')).join('، ');
-        return `<div class="card with-thumb" data-open-work="${esc(id)}">${thumb(imagesOf(w.items, w.photo)[0])}<div class="grow">
+        return `<div class="card with-thumb" data-open-work="${esc(id)}">${thumb((imagesOf(w.items, w.photo)[0] || {}).src)}<div class="grow">
             <div class="row"><span class="ref">${esc(w.ref || '—')}</span><span class="muted small grow">${esc(ago(w.activatedAt))}</span>${statusPill(w.status)}</div>
             <div class="name">${esc(w.name)}${w.vip ? ' ⚡ مستعجل' : ''}</div>
             <div class="small">${items}</div>
@@ -443,7 +445,9 @@
         <dl class="kv"><dt>الموبايل</dt><dd dir="ltr" style="text-align:right">${esc(phone)}</dd><dt>المحافظة</dt><dd>${esc(sh.governorate)}</dd><dt>العنوان</dt><dd>${esc(sh.address || '—')}</dd></dl>
         <div class="grid2"><a class="btn btn-sm" href="tel:${esc(phone)}">📞 اتصال</a><a class="btn btn-sm" target="_blank" rel="noopener" href="https://wa.me/${esc(O.waPhone(phone))}">💬 واتساب</a></div>
     </div>`;
-    const itemsBox = sh => `<div class="box"><h3>الطلب</h3>${sh.items.map(i => `<div class="item"><b>${esc(i.name)}${i.qty > 1 ? ` × ${i.qty}` : ''}</b>${(i.details || []).map(d => `<small>${esc(d)}</small>`).join('')}</div>`).join('')}
+    // كل تفصيلة في سطر: البند يمين والقيمة جنبه (لون الأرضية: أبيض، لون الكلام: أسود…)
+    const specHTML = d => { d = String(d || ''); const k = d.indexOf(': '); return k > 0 && k < 45 ? `<div class="spec"><span>${esc(d.slice(0, k))}</span><b>${esc(d.slice(k + 2))}</b></div>` : `<small>${esc(d)}</small>`; };
+    const itemsBox = sh => `<div class="box"><h3>الطلب بالتفصيل</h3>${sh.items.map(i => `<div class="item"><b>${esc(i.name)}${i.qty > 1 ? ` × ${i.qty}` : ''}</b>${(i.details || []).map(specHTML).join('')}</div>`).join('')}
         ${sh.notes ? `<div class="note small">📝 ${esc(sh.notes)}</div>` : ''}</div>`;
     const docButtons = kind => `<div class="actions">
         <button class="btn" type="button" data-act="print">🖨 طباعة / PDF</button>
@@ -968,7 +972,7 @@
         $('#print').innerHTML = `<div class="row" style="display:flex;justify-content:space-between;align-items:baseline"><h2>فكرة خشبة — ${esc(sh.typeLabel)}</h2><div class="p-ref">${esc(sh.ref)}</div></div>
             <div>${esc(fmtDate(sh.at))}${sh.vip ? ' · <b>⚡ مستعجل VIP</b>' : ''}</div>
             <div class="p-box"><h3>العميل</h3><div class="p-big">${esc(sh.name)}</div><div dir="ltr" style="text-align:right">${esc(sh.phone)}</div><div>${esc(sh.governorate)}${sh.address ? ' — ' + esc(sh.address) : ''}</div></div>
-            <div class="p-box"><h3>المطلوب</h3>${sh.items.map(i => `<div class="p-item"><b>${esc(i.name)}${i.qty > 1 ? ` × ${i.qty}` : ''}</b>${(i.details || []).map(d => `<small>${esc(d)}</small>`).join('')}</div>`).join('')}
+            <div class="p-box"><h3>المطلوب</h3>${sh.items.map(i => `<div class="p-item"><b>${esc(i.name)}${i.qty > 1 ? ` × ${i.qty}` : ''}</b>${(() => { const ims = picsOf(i).filter(x => x && imgOk(x.src)).slice(0, 2); return ims.length ? `<div class="p-imgs">${ims.map(im => `<figure class="p-img"><img src="${esc(im.src)}" alt="">${im.label ? `<figcaption>${esc(im.label)}</figcaption>` : ''}</figure>`).join('')}</div>` : ''; })()}${(i.details || []).map(d => { d = String(d || ''); const k = d.indexOf(': '); return k > 0 && k < 45 ? `<div class="p-spec"><span>${esc(d.slice(0, k))}:</span> <b>${esc(d.slice(k + 2))}</b></div>` : `<small>${esc(d)}</small>`; }).join('')}</div>`).join('')}
                 ${sh.notes ? `<div class="p-item"><b>ملاحظات:</b> ${esc(sh.notes)}</div>` : ''}</div>
             ${withPrices && sh.priced ? `<div class="p-box"><h3>الحساب</h3>الإجمالي: ${money(m.items)}${m.shipping != null ? ` · الشحن: ${money(m.shipping)}` : ''}<br>اندفع: ${money(m.paid)} · الباقي: ${money(m.remaining)}</div>` : ''}
             <div class="p-box"><h3>بيانات الشحن (بوسطة)</h3>${esc(O.bostaText(sh)).replace(/\n/g, '<br>')}</div>

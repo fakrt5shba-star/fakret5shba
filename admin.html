@@ -12,7 +12,7 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
     <script src="/assets/js/config.js"></script>
-    <script src="/assets/js/orders.js"></script>
+    <script src="/assets/js/orders.js?v=20261212c"></script>
     <script src="/assets/js/auth-check.js"></script>
     <meta name="robots" content="noindex, nofollow">
 
@@ -1264,6 +1264,7 @@
                                     <div class="prod-name">لوحة 3D (مفتوح/مغلق) ${lightBadge}</div>
                                     <div class="prod-note">قاعدة: ${escAdmin(order.baseDetails || '')} | باب: ${escAdmin(order.doorDetails || '')}${order.qty && order.qty > 1 ? ` | العدد: ${escAdmin(order.qty)}` : ''}</div>
                                     ${colorsLine}
+                                    ${(() => { try { const O = window.FK_ORDERS, it = O.orderSheet(order, { prices: false }).items[0] || {}; return `${(it.images || []).length ? `<div style="display:flex;gap:6px;margin:6px 0;flex-wrap:wrap">${it.images.map(im => `<a href="${escAdmin(im.src)}" target="_blank" rel="noopener" style="flex:1;min-width:140px;text-decoration:none"><img src="${escAdmin(im.src)}" alt="" style="width:100%;border-radius:6px;border:1px solid #333"><div class="prod-note" style="text-align:center">${escAdmin(im.label || '')}</div></a>`).join('')}</div>` : ''}${(it.details || []).map(d => `<div class="prod-note">• ${escAdmin(d)}</div>`).join('')}`; } catch (e) { return ''; } })()}
                                 </div>
                             </div>
                             <div class="prod-price">${m.items ? m.items + ' ج.م' : 'السعر لسه'}</div>

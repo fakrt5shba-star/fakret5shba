@@ -182,7 +182,7 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js" defer></script>
     <script src="/assets/js/config.js?v=20261212b" defer></script>
     <script src="/assets/js/studio.js" defer></script>
-    <script src="/assets/js/orders.js" defer></script>
+    <script src="/assets/js/orders.js?v=20261212c" defer></script>
     <script src="/assets/js/store.js?v=20261212b" defer></script>
 </head>
 <body class="surface-dark">
@@ -443,31 +443,64 @@
                     ${box(door, v('--door-bg'), word(doorWord() || ''), 'color:' + v('--door-text') + ';')}
                 </div>`;
             }
-            // نفس الصورة المصغّرة بس كملف صورة بيتبعت مع الطلب، عشان الورشة تشوف القطعة المطلوبة
-            function previewImage() {
+            // صورتين للورشة مع الطلب: الوش (من برّه) والظهر (من جوّه). كل صورة فيها القطعة متركّبة،
+            // وتحتها كل حتة لوحدها (القاعدة بكلامها كله والباب) ومكتوب جنبها لون الأرضية ولون الكلام
+            function faceImage(side) {
                 try {
-                    const W = 480, H = 70, k = 2, c = document.createElement('canvas'); c.width = W * k; c.height = H * k;
-                    const g = c.getContext('2d'), root = document.documentElement.style, v = n => (root.getPropertyValue(n) || '#888').trim() || '#888';
-                    const base = $('signBase'), door = $('signDoor'), mL = document.querySelector('.mount-left'), mR = document.querySelector('.mount-right');
-                    g.scale(k, k); g.fillStyle = '#B3B5B8'; g.fillRect(0, 0, W, H);
-                    const box = (el, bg, glow) => {
-                        const r = { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight };
-                        g.save(); g.shadowColor = glow || 'rgba(0,0,0,.35)'; g.shadowBlur = glow ? 14 : 3; g.shadowOffsetY = glow ? 0 : 1;
-                        g.fillStyle = bg; g.beginPath(); if (g.roundRect) g.roundRect(r.x, r.y, r.w, r.h, 4); else g.rect(r.x, r.y, r.w, r.h); g.fill(); g.restore();
-                        return r;
+                    const back = side === 'back', W = 520, H = 420, k = 1.6, c = document.createElement('canvas'); c.width = W * k; c.height = H * k;
+                    const g = c.getContext('2d'); g.scale(k, k);
+                    const col = name => ST.colorById(pick(name)), lit = isLit(), glow = ST.lightById(pick('lightColor')).hex;
+                    const baseBg = col('baseColor').hex, baseInk = col('baseTextColor').hex, doorBg = col('doorColor').hex, doorInk = col('doorTextColor').hex;
+                    const SIGN = "'FK Sign','Cairo',Arial,sans-serif", UI = "'Cairo','FK Sign',Arial,sans-serif";
+                    const wR = $('wordRight').value, wL = $('wordLeft').value, lines = doorLines(), custom = isCustomDoor();
+                    // من برّه: يمين = الكلمة اليمين. من جوّه: الكلام بيتعكس (اليمين يبقى شمال)
+                    const leftWord = back ? wR : wL, rightWord = back ? wL : wR;
+                    const rect = (x, y, w, h, fill, opt) => {
+                        opt = opt || {}; g.save();
+                        if (opt.glow) { g.shadowColor = opt.glow; g.shadowBlur = 16; } else if (opt.shadow) { g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 4; g.shadowOffsetY = 1.5; }
+                        g.fillStyle = fill; g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, opt.r || 4); else g.rect(x, y, w, h); g.fill(); g.restore();
+                        if (opt.edge) { g.save(); g.strokeStyle = 'rgba(0,0,0,.28)'; g.lineWidth = 1; g.beginPath(); if (g.roundRect) g.roundRect(x + .5, y + .5, w - 1, h - 1, opt.r || 4); else g.rect(x + .5, y + .5, w - 1, h - 1); g.stroke(); g.restore(); }
                     };
-                    const text = (t, cx, cy, maxW, color) => {
-                        let sz = 22; const font = () => { g.font = `800 ${sz}px 'FK Sign','Cairo',Arial,sans-serif`; }; font();
-                        while (sz > 8 && g.measureText(t).width > maxW) { sz--; font(); }
-                        g.fillStyle = color; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, cx, cy);
+                    const fitWord = (t, cx, cy, maxW, maxH, color, start, stroke) => {
+                        if (!t) return; let sz = start; const font = () => { g.font = `800 ${sz}px ${SIGN}`; }; font();
+                        while (sz > 7 && (g.measureText(t).width > maxW || sz > maxH)) { sz--; font(); }
+                        g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = color;
+                        if (stroke) { g.lineJoin = 'round'; g.strokeStyle = color; g.lineWidth = Math.max(1, sz * 0.1); g.strokeText(t, cx, cy); }
+                        g.fillText(t, cx, cy);
                     };
-                    box(mL, v('--mount-bg')); box(mR, v('--mount-bg'));
-                    const b = box(base, v('--base-bg'), isLit() ? v('--glow') : null);
-                    text($('fLeft').textContent, b.x + b.w * .25, b.y + b.h / 2, b.w * .44, v('--base-text'));
-                    text($('fRight').textContent, b.x + b.w * .75, b.y + b.h / 2, b.w * .44, v('--base-text'));
-                    const d = box(door, v('--door-bg'));
-                    text(doorWord() || '', d.x + d.w / 2, d.y + d.h / 2, d.w * .9, v('--door-text'));
-                    return c.toDataURL('image/jpeg', .88);
+                    const doorText = (x, y, w, h) => {
+                        if (!lines.length) return;
+                        const n = lines.length, lh = (h - 12) / n;
+                        lines.forEach((t, i) => fitWord(t, x + w / 2, y + 6 + lh * (i + .5), w - 24, lh * .82, doorInk, n > 1 ? 30 : 40, custom));
+                    };
+                    const baseWords = (x, y) => {
+                        fitWord(leftWord, x + 100, y + 35, 172, 40, baseInk, 36);
+                        fitWord(rightWord, x + 340, y + 35, 172, 40, baseInk, 36);
+                    };
+                    const label = (t, x, y, opt) => {
+                        opt = opt || {}; g.save(); g.direction = 'rtl'; g.textAlign = opt.align || 'center'; g.textBaseline = 'middle';
+                        g.font = `${opt.weight || 700} ${opt.size || 13}px ${UI}`; g.fillStyle = opt.color || '#222'; g.fillText(t, x, y); g.restore();
+                    };
+                    // العنوان
+                    g.fillStyle = '#16140f'; g.fillRect(0, 0, W, 36);
+                    label(back ? 'الظهر — من جوّه المحل' : 'الوش — من برّه (اللي الزبون بيشوفه)', W / 2, 18, { color: '#E7C779', size: 15, weight: 800 });
+                    // القطعة متركّبة على الحيطة
+                    g.fillStyle = '#B3B5B8'; g.fillRect(0, 36, W, 112);
+                    const ox = 20, oy = 36 + 21, doorX = back ? 260 : 20;
+                    rect(ox + 0, oy - 7, 20, 84, baseBg, { shadow: true, edge: true }); rect(ox + 460, oy - 7, 20, 84, baseBg, { shadow: true, edge: true });
+                    rect(ox + 20, oy, 440, 70, baseBg, lit ? { glow } : { shadow: true }); baseWords(ox + 20, oy);
+                    rect(ox + doorX, oy - 5, 200, 80, doorBg, { shadow: true, edge: true }); doorText(ox + doorX, oy - 5, 200, 80);
+                    // كل حتة لوحدها
+                    g.fillStyle = '#F4F2EC'; g.fillRect(0, 148, W, H - 148);
+                    label('كل حتة لوحدها (عشان الكلام اللي تحت الباب يبان)', W - 14, 166, { align: 'right', size: 12, color: '#666', weight: 600 });
+                    rect(40, 180, 440, 70, baseBg, { edge: true }); baseWords(40, 180);
+                    label(`القاعدة — لون الأرضية: ${col('baseColor').label} · لون الكلام: ${col('baseTextColor').label}`, W / 2, 266, { size: 14, weight: 800 });
+                    rect(160, 284, 200, 80, doorBg, { edge: true }); doorText(160, 284, 200, 80);
+                    label(`الباب — لون الأرضية: ${col('doorColor').label} · لون الكلام: ${lines.length ? col('doorTextColor').label : 'من غير كلام'}`, W / 2, 380, { size: 14, weight: 800 });
+                    label(`الإضاءة: ${lit ? 'مضيئة — لون الإضاءة ' + ST.lightById(pick('lightColor')).label : 'من غير إضاءة'}`, W / 2, 404, { size: 13, weight: 700, color: lit ? '#8a5a00' : '#555' });
+                    const png = c.toDataURL('image/png'), jpg = c.toDataURL('image/jpeg', .86);
+                    const out = png.length <= jpg.length ? png : jpg;
+                    return out.length <= 250000 ? out : c.toDataURL('image/jpeg', .7);
                 } catch (e) { return null; }
             }
             function summaryHTML() {
@@ -585,7 +618,15 @@
                     doorDetails: doorWord() || 'بدون كلام', doorColor: hex('doorColor'), doorTextColor: hex('doorTextColor'),
                     colorNames: { base: colorLabel('baseColor'), baseText: colorLabel('baseTextColor'), door: colorLabel('doorColor'), doorText: colorLabel('doorTextColor') },
                     lightColor: light || null,
-                    previewImage: previewImage(),
+                    previewImage: faceImage('front'), previewBack: faceImage('back'),
+                    // كل حتة بكلامها ولونها بالظبط (للورشة)
+                    ocSpec: {
+                        front: { right: $('wordRight').value, left: $('wordLeft').value }, back: { right: $('wordLeft').value, left: $('wordRight').value },
+                        baseColor: colorLabel('baseColor'), baseText: colorLabel('baseTextColor'),
+                        doorKind: isCustomDoor() ? 'custom' : ($('doorAction').value === 'NONE' ? 'none' : 'word'), doorLines: doorLines(),
+                        doorColor: colorLabel('doorColor'), doorText: colorLabel('doorTextColor'),
+                        font: 'Cairo ExtraBold للعربي · Montserrat ExtraBold للإنجليزي والروسي'
+                    },
                     // السعر بعد خصم التصميم × العدد. الكلام المخصص على الباب: صاحب الشغل بيحدد السعر النهائي
                     price: p.customPending ? '' : p.total, listPrice: p.list, designDiscount: p.discount,
                     isLight: isLight, paid: '', status: { pen: false, cam: false, truck: false },

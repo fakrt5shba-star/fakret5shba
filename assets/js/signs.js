@@ -32,6 +32,14 @@
 
     // التركيب: دبل فيس في الضهر (من غير زيادة) أو تخريم بمسامير بصمة
     G.NAIL_COUNT = 4;
+    // عدد المسامير: 4 في الأركان، أو 2 بس (يمين وشمال في النص، وفي الطولي فوق وتحت)
+    G.NAIL_COUNTS = [4, 2];
+    G.nailCount = ln => Number(ln && ln.nailCount) === 2 ? 2 : 4;
+    // أماكن المسامير على لوحة عرضها w وطولها h (off = البعد عن الحرف)
+    G.nailSpots = (ln, w, h, off) => G.nailCount(ln) === 2
+        ? (h > w ? [[w / 2, off], [w / 2, h - off]] : [[off, h / 2], [w - off, h / 2]])
+        : [[off, off], [w - off, off], [off, h - off], [w - off, h - off]];
+    G.nailPlaceText = ln => G.nailCount(ln) === 2 ? (G.lineSize(ln).h > G.lineSize(ln).w ? 'فوق وتحت في النص' : 'يمين وشمال في النص') : 'في الـ4 أركان';
     G.NAILS = [
         { id: 'silver', label: 'مسمار بصمة فضي', unit: 10, solid: '#c4c8cd' },
         { id: 'silver-tall', label: 'مسمار بصمة فضي (ارتفاع أكتر من 4 سم)', unit: 20, solid: '#c4c8cd', tall: true },
@@ -170,7 +178,7 @@
     // سعر سطر واحد (قطعة × عدد). الدبل فيس من غير زيادة، والتخريم = 4 مسامير.
     G.lineUnit = ln => {
         const base = G.lineSize(ln).price;
-        const nails = ln.mount === 'nails' ? G.NAIL_COUNT * G.nailById(ln.nail).unit : 0;
+        const nails = ln.mount === 'nails' ? G.nailCount(ln) * G.nailById(ln.nail).unit : 0;
         return { base, nails, unit: base + nails };
     };
     G.lineTotal = ln => {

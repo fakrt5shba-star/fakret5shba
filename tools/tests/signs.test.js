@@ -87,3 +87,15 @@ test('orientation swaps preset sizes without changing the price; portrait templa
   assert.equal(G.cartTotal([{ tpl: 'men-icon', size: '20x10', orient: 'portrait', plate: 'acrylic-black', ink: 'gold-mirror', mount: 'tape', qty: 6 }]).discount, 300);
   assert.ok(G.TEMPLATES.filter(t => t.portrait).every(t => t.h > t.w));
 });
+
+test('nails: customer can pick 2 or 4; price follows the count, default stays 4', () => {
+  const t = o => G.lineTotal(line(Object.assign({ mount: 'nails', nail: 'silver' }, o))).total;
+  const base = G.lineTotal(line()).total, unit = G.nailById('silver').unit;
+  assert.equal(t({}), base + 4 * unit);
+  assert.equal(t({ nailCount: 2 }), base + 2 * unit);
+  assert.equal(t({ nailCount: 7 }), base + 4 * unit);
+  assert.equal(G.nailSpots({ nailCount: 2 }, 200, 100, 10).length, 2);
+  assert.deepEqual(G.nailSpots({ nailCount: 2 }, 200, 100, 10), [[10, 50], [190, 50]]);
+  assert.deepEqual(G.nailSpots({ nailCount: 2 }, 100, 200, 10), [[50, 10], [50, 190]]);
+  assert.equal(G.nailSpots({}, 200, 100, 10).length, 4);
+});

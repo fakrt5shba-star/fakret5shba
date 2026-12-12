@@ -154,8 +154,8 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js" defer></script>
     <script src="/assets/js/config.js?v=20261212b" defer></script>
     <link rel="stylesheet" href="/assets/css/sign-fonts.css?v=20261211c">
-    <script src="/assets/js/signs.js?v=20261211c" defer></script>
-    <script src="/assets/js/orders.js" defer></script>
+    <script src="/assets/js/signs.js?v=20261212d" defer></script>
+    <script src="/assets/js/orders.js?v=20261212c" defer></script>
     <script src="/assets/js/store.js?v=20261212b" defer></script>
 </head>
 <body class="surface-dark">
@@ -292,7 +292,7 @@
             const G = window.FK_SIGNS;
             const money = n => Number(n).toLocaleString('en-US') + ' ج.م';
             const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-            const S = { orient: 'landscape', cw: 40, ch: 15, tab: 'ready', tpl: 'wc', text: '', font: 'cairo', size: '20x10', plate: 'acrylic-black', ink: 'gold-mirror', mount: 'tape', nail: 'silver', qty: 1, cat: 'all', q: '', up: null };
+            const S = { orient: 'landscape', cw: 40, ch: 15, tab: 'ready', tpl: 'wc', text: '', font: 'cairo', size: '20x10', plate: 'acrylic-black', ink: 'gold-mirror', mount: 'tape', nail: 'silver', nailCount: 4, qty: 1, cat: 'all', q: '', up: null };
             const lines = [];
             $('studioWa').href = FK.waLink('السلام عليكم، عايز لوحة إرشادية مش موجودة في الموقع');
             $('customerGov').innerHTML = FK.govOptions();
@@ -349,9 +349,11 @@
                 // المسامير
                 const nailOn = S.mount === 'nails', nl = G.nailById(S.nail);
                 const nd = Math.max(5, Math.round(Math.min(w, h) * (nl.tall ? .055 : .042))), off = Math.max(6, Math.round(Math.min(w, h) * .07));
+                const spots = G.nailSpots({ nailCount: S.nailCount }, w, h, off + nd / 2);
                 document.querySelectorAll('.sg-nail').forEach((el, i) => {
-                    el.style.display = nailOn ? 'block' : 'none'; el.style.width = el.style.height = nd + 'px'; el.style.background = nl.solid;
-                    el.style.left = (i % 2 ? w - off - nd : off) + 'px'; el.style.top = (i < 2 ? off : h - off - nd) + 'px';
+                    const sp = spots[i];
+                    el.style.display = nailOn && sp ? 'block' : 'none'; el.style.width = el.style.height = nd + 'px'; el.style.background = nl.solid;
+                    if (sp) { el.style.left = (sp[0] - nd / 2) + 'px'; el.style.top = (sp[1] - nd / 2) + 'px'; }
                 });
                 $('matNote').textContent = `لوحة ${plate.label} · كتابة ${ink.label}`;
             }
@@ -378,11 +380,15 @@
                 $('colorNote').textContent = S.plate === S.ink ? 'اللوحة والكتابة بنفس اللون مش هيبانوا، فغيّرنا لون الكتابة لأقرب لون واضح.' : 'السعر واحد لكل الألوان.';
                 $('mounts').innerHTML = `
                     <label class="opt start"><input type="radio" name="mount" value="tape" ${S.mount === 'tape' ? 'checked' : ''}><b>دبل فيس في الضهر</b><small>من غير زيادة</small></label>
-                    <label class="opt start"><input type="radio" name="mount" value="nails" ${S.mount === 'nails' ? 'checked' : ''}><b>تخريم + ${G.NAIL_COUNT} مسامير بصمة</b><small>اللوحة بتتخرم</small></label>`;
+                    <label class="opt start"><input type="radio" name="mount" value="nails" ${S.mount === 'nails' ? 'checked' : ''}><b>تخريم + مسامير بصمة</b><small>اللوحة بتتخرم · 2 أو 4 مسامير</small></label>`;
                 const no = $('nailOpts'); no.hidden = S.mount !== 'nails';
-                no.innerHTML = G.NAILS.map(n => `<label class="opt start"><input type="radio" name="nail" value="${n.id}" ${S.nail === n.id ? 'checked' : ''}><b>${n.label}</b><small>${money(n.unit)} للمسمار · ${money(n.unit * G.NAIL_COUNT)} لـ ${G.NAIL_COUNT} مسامير</small></label>`).join('');
+                const nc = G.nailCount({ nailCount: S.nailCount });
+                no.innerHTML = `<div class="sg-sub" style="width:100%;font-weight:800;margin:2px 0">عدد المسامير</div>` +
+                    G.NAIL_COUNTS.map(k => `<label class="opt start"><input type="radio" name="nailCount" value="${k}" ${nc === k ? 'checked' : ''}><b>${k === 4 ? '4 مسامير' : '2 مسمار بس'}</b><small>${k === 4 ? 'في الـ4 أركان' : 'يمين وشمال في النص (في الطولي فوق وتحت)'}</small></label>`).join('') +
+                    `<div class="sg-sub" style="width:100%;font-weight:800;margin:6px 0 2px">نوع المسمار</div>` +
+                    G.NAILS.map(n => `<label class="opt start"><input type="radio" name="nail" value="${n.id}" ${S.nail === n.id ? 'checked' : ''}><b>${n.label}</b><small>${money(n.unit)} للمسمار · ${money(n.unit * nc)} لـ ${nc === 2 ? '2 مسمار' : '4 مسامير'}</small></label>`).join('');
             }
-            function currentLine() { return { tpl: S.tab === 'ready' ? S.tpl : S.tab, size: S.size, orient: S.orient, cw: S.cw, ch: S.ch, plate: S.plate, ink: G.resolveInk(S.plate, S.ink), mount: S.mount, nail: S.nail, qty: S.qty, text: S.text, font: S.font }; }
+            function currentLine() { return { tpl: S.tab === 'ready' ? S.tpl : S.tab, size: S.size, orient: S.orient, cw: S.cw, ch: S.ch, plate: S.plate, ink: G.resolveInk(S.plate, S.ink), mount: S.mount, nail: S.nail, nailCount: G.nailCount({ nailCount: S.nailCount }), qty: S.qty, text: S.text, font: S.font }; }
             function sizeReady() { return S.size !== 'custom' || G.customOk(S.cw, S.ch); }
             function designReady() {
                 if (S.tab === 'ready') return !!G.templateById(S.tpl);
@@ -407,7 +413,7 @@
                 $('cartSec').hidden = !lines.length;
                 $('cartList').innerHTML = lines.map((ln, i) => {
                     const r = c.rows[i], sz = G.lineSize(ln);
-                    return `<div class="cart-line">${thumbHTML(ln)}<div><b>${esc(G.lineLabel(ln))}</b><small>${sz.w}×${sz.h} سم · ${esc(G.materialById(ln.plate).label)} + ${esc(G.materialById(ln.ink).label)}<br>${ln.mount === 'nails' ? `تخريم + ${G.NAIL_COUNT} ${esc(G.nailById(ln.nail).label)}` : 'دبل فيس'} · ${r.qty > 1 ? `${money(r.unit)} × ${r.qty} = ` : ''}${money(r.total)}</small></div><button class="rm" type="button" data-rm="${i}" aria-label="شيل اللوحة دي"><i class="fa-solid fa-trash"></i></button></div>`;
+                    return `<div class="cart-line">${thumbHTML(ln)}<div><b>${esc(G.lineLabel(ln))}</b><small>${sz.w}×${sz.h} سم · ${esc(G.materialById(ln.plate).label)} + ${esc(G.materialById(ln.ink).label)}<br>${ln.mount === 'nails' ? `تخريم + ${G.nailCount(ln)} ${esc(G.nailById(ln.nail).label)}` : 'دبل فيس'} · ${r.qty > 1 ? `${money(r.unit)} × ${r.qty} = ` : ''}${money(r.total)}</small></div><button class="rm" type="button" data-rm="${i}" aria-label="شيل اللوحة دي"><i class="fa-solid fa-trash"></i></button></div>`;
                 }).join('');
                 const small = G.sizeById(G.PROMO.size);
                 $('promoBox').innerHTML = c.freeCount
@@ -432,6 +438,7 @@
                 else if (n === 'ink') S.ink = e.target.value;
                 else if (n === 'mount') S.mount = e.target.value;
                 else if (n === 'nail') S.nail = e.target.value;
+                else if (n === 'nailCount') S.nailCount = Number(e.target.value) === 2 ? 2 : 4;
                 else if (e.target.id === 'rights') { renderPlate(); return; }
                 else return;
                 if (n === 'plate') S.ink = G.resolveInk(S.plate, S.ink);
@@ -543,7 +550,7 @@
                 } else if (ln.tpl === 'upload' && ln.up) contain(await loadImg(ln.up.preview), g);
                 if (ln.mount === 'nails') {
                     const nl = G.nailById(ln.nail), r = Math.max(4, Math.min(w, h) * .035), off = Math.min(w, h) * .08;
-                    g.fillStyle = nl.solid; [[off, off], [w - off, off], [off, h - off], [w - off, h - off]].forEach(([x, y]) => { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); });
+                    g.fillStyle = nl.solid; G.nailSpots(ln, w, h, off).forEach(([x, y]) => { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); });
                 }
                 return c.toDataURL('image/jpeg', .85);
             }
@@ -583,10 +590,23 @@
                 const lineImgs = await Promise.all(lines.map((ln, i) => i < 8 ? lineImage(ln).catch(() => null) : null));
                 const items = lines.map((ln, i) => {
                     const r = c.rows[i], sz = G.lineSize(ln), pm = G.materialById(ln.plate), im = G.materialById(ln.ink);
-                    const mount = ln.mount === 'nails' ? `تخريم + ${G.NAIL_COUNT} ${G.nailById(ln.nail).label} (${money(G.NAIL_COUNT * G.nailById(ln.nail).unit)})` : 'دبل فيس';
+                    const mount = ln.mount === 'nails' ? `تخريم + ${G.nailCount(ln)} ${G.nailById(ln.nail).label} ${G.nailPlaceText(ln)} (${money(G.nailCount(ln) * G.nailById(ln.nail).unit)})` : 'دبل فيس';
                     const what = ln.tpl === 'upload' ? 'تصميم العميل (تحويل فيكتور مجاني)' + (printOk ? ' — الملف اتبعت مع الطلب' : ' — ⚠ الملف ماوصلش، اطلبه واتساب') : ln.tpl === 'text' ? `نص: "${ln.text}" — خط ${G.fontById(ln.font).label}` : `لوحة جاهزة: ${G.lineLabel(ln)}`;
+                    // تفاصيل الورشة سطر سطر: المقاس، الكلام بالظبط، الخط، لون الأرضية، لون الكلام، التثبيت
+                    const orientTxt = sz.w === sz.h ? 'مربعة' : (sz.w > sz.h ? 'عرضي' : 'طولي');
+                    const rows = ln.tpl === 'text' ? String(ln.text || '').split('\n').map(t => t.trim()).filter(Boolean) : [];
+                    const specs = [{ k: 'المقاس', v: `${sz.w}×${sz.h} سم (العرض × الارتفاع) — ${orientTxt}` }]
+                        .concat(ln.tpl === 'text'
+                            ? rows.map((t, n) => ({ k: rows.length > 1 ? `الكلام — السطر ${n + 1}` : 'الكلام بالظبط', v: `«${t}»` })).concat({ k: 'الخط', v: G.fontById(ln.font).label })
+                            : [{ k: 'الشكل', v: ln.tpl === 'upload' ? 'تصميم العميل (تحويل فيكتور مجاني)' + (printOk ? ' — الملف اتبعت مع الطلب' : ' — ⚠ الملف ماوصلش، اطلبه واتساب') : `لوحة جاهزة «${G.lineLabel(ln)}» زي الصورة بالظبط` }])
+                        .concat([
+                            { k: 'لون أرضية اللوحة', v: pm.label },
+                            { k: ln.tpl === 'text' ? 'لون الكلام' : 'لون الكلام والرسمة', v: im.label },
+                            { k: 'التثبيت', v: ln.mount === 'nails' ? `تخريم ${G.nailPlaceText(ln)} + ${G.nailCount(ln) === 2 ? '2 مسمار' : '4 مسامير'} (${G.nailById(ln.nail).label})` : 'دبل فيس (لزق من ورا) من غير تخريم' }
+                        ]).concat(r.qty > 1 ? [{ k: 'العدد', v: `${r.qty} قطع من نفس اللوحة` }] : []);
                     return {
                         id: 'sign-' + ln.tpl, name: `لوحة إرشادية ${sz.w}×${sz.h} سم — ${G.lineLabel(ln)}`, image: lineImgs[i] || '', qty: r.qty,
+                        imageLabel: `${lines.length > 1 ? `اللوحة ${i + 1}: ` : ''}${G.lineLabel(ln)}`.slice(0, 60), specs,
                         option: `${sz.w}×${sz.h} — لوحة ${pm.label} — كتابة ${im.label} — ${ln.mount === 'nails' ? 'تخريم' : 'دبل فيس'}`,
                         note: `${what} — لوحة ${pm.label} وكتابة ${im.label} — ${mount}`,
                         isLink: false, priceText: String(r.total), finalPrice: r.total
@@ -597,7 +617,7 @@
                     governorate: v('customerGov'), address: `${v('customerGov')} — ${FK.addressText(FK.addressParts('customer', v))}`, addressParts: FK.addressParts('customer', v),
                     cartItems: items, note: [v('orderNotes') || 'لا توجد تفاصيل إضافية', c.discount ? `عرض الـ6 بسعر 5: خصم ${money(c.discount)} (${c.freeCount} هدية)` : ''].filter(Boolean).join(' — '),
                     totalPrice: c.total, subTotal: c.subTotal, shippingFee: null, quantity: c.rows.reduce((n, r) => n + r.qty, 0),
-                    signs: { lines: lines.map(l => ({ tpl: l.tpl, size: l.size, orient: l.size === 'custom' ? null : l.orient, cw: l.size === 'custom' ? l.cw : null, ch: l.size === 'custom' ? l.ch : null, plate: l.plate, ink: l.ink, mount: l.mount, nail: l.mount === 'nails' ? l.nail : null, qty: l.qty, text: l.tpl === 'text' ? l.text : null, font: l.tpl === 'text' ? l.font : null })), discount: c.discount },
+                    signs: { lines: lines.map(l => ({ tpl: l.tpl, size: l.size, orient: l.size === 'custom' ? null : l.orient, cw: l.size === 'custom' ? l.cw : null, ch: l.size === 'custom' ? l.ch : null, plate: l.plate, ink: l.ink, mount: l.mount, nail: l.mount === 'nails' ? l.nail : null, nailCount: l.mount === 'nails' ? G.nailCount(l) : null, qty: l.qty, text: l.tpl === 'text' ? l.text : null, font: l.tpl === 'text' ? l.font : null })), discount: c.discount },
                     printFile: printOk && upLine ? { key, chunks, w: upLine.up.w, h: upLine.up.h, name: `${ref}-design.jpg` } : null,
                     timestamp: Date.now(), orderState: 'active', source: 'web-v2-signs'
                 };

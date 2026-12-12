@@ -167,6 +167,36 @@
     const str = (v, max = 300) => String(v == null ? '' : v).replace(/\s+\n/g, '\n').trim().slice(0, max);
     // صورة القطعة اللي تتعرض للشباب: لينك https أو صورة data صغيرة (أقل من ~250KB)
     O.imgOk = v => typeof v === 'string' && (/^https:\/\/[^\s"'<>]{4,600}$/.test(v) || (/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v) && v.length <= 260000));
+    // صور القطعة (وش وظهر) بعناوينها، وتفاصيلها سطر سطر «البند: القيمة»
+    const picList = pairs => pairs.filter(([src]) => O.imgOk(src)).map(([src, label]) => ({ src, label }));
+    const specList = v => (Array.isArray(v) ? v : (v && typeof v === 'object' ? Object.values(v) : []))
+        .filter(x => x && (x.k || x.v)).slice(0, 16).map(x => `${str(x.k, 60)}: ${str(x.v, 220)}`);
+    const q = t => `«${str(t, 80)}»`;
+    // لوحة Open/Closed: كل حتة بلونها وكلامها بالظبط، الوش والظهر
+    O.ocSpecLines = o => {
+        const sp = o.ocSpec && typeof o.ocSpec === 'object' ? o.ocSpec : null, cn = o.colorNames || {};
+        const light = `الإضاءة: ${o.isLight ? 'مضيئة' + (o.lightColor ? ` — لون الإضاءة ${str(o.lightColor, 30)}` : '') : 'من غير إضاءة'}`;
+        if (!sp) return [
+            `القاعدة: ${str(o.baseDetails, 80)}${cn.base ? ` — أرضيتها ${cn.base}، لون الكلام ${cn.baseText || ''}` : ''}`,
+            `الباب: ${str(o.doorDetails, 80)}${cn.door ? ` — أرضيته ${cn.door}، لون الكلام ${cn.doorText || ''}` : ''}`, light
+        ];
+        const f = sp.front || {}, b = sp.back || {}, lines = (Array.isArray(sp.doorLines) ? sp.doorLines : Object.values(sp.doorLines || {})).map(t => str(t, 60)).filter(Boolean);
+        const door = sp.doorKind === 'none' || !lines.length ? 'من غير كلام'
+            : sp.doorKind === 'custom' ? `كلام مخصص بكونتور — ${lines.map((t, n) => `السطر ${n + 1}: ${q(t)}`).join(' · ')}`
+            : q(lines.join(' / '));
+        return [
+            `الوش (من برّه): يمين ${q(f.right)} — شمال ${q(f.left)}`,
+            `الظهر (من جوّه): يمين ${q(b.right)} — شمال ${q(b.left)}`,
+            `لون أرضية القاعدة: ${str(sp.baseColor, 30)}`,
+            `لون كلام القاعدة: ${str(sp.baseText, 30)}`,
+            `كلام الباب: ${door}${lines.length ? ' (نفس الكلام على الوش والظهر)' : ''}`,
+            `لون أرضية الباب: ${str(sp.doorColor, 30)}`,
+            `لون كلام الباب: ${str(sp.doorText, 30)}`,
+            `الحوامل اللي على الجنبين: ${str(sp.baseColor, 30)} (نفس لون القاعدة)`,
+            light,
+            sp.font ? `الخط: ${str(sp.font, 80)}` : ''
+        ].filter(Boolean);
+    };
     O.orderSheet = (o, { prices = true } = {}) => {
         const gov = str(o.governorate, 60);
         let address = str(o.address, 300);
@@ -175,19 +205,21 @@
         const cn = o.colorNames || {};
         let items;
         if (type === 'studio') {
+            const images = picList([[o.previewImage, 'الوش — من برّه'], [o.previewBack, 'الظهر — من جوّه']]);
             items = [{
-                name: 'لوحة 3D مفتوح/مغلق', qty: parseInt(o.qty || o.quantity) || 1, image: O.imgOk(o.previewImage) ? o.previewImage : null,
-                details: [
-                    `القاعدة: ${str(o.baseDetails, 80)}${cn.base ? ` — ${cn.base}، كلامها ${cn.baseText || ''}` : ''}`,
-                    `الباب: ${str(o.doorDetails, 80)}${cn.door ? ` — ${cn.door}، كلامه ${cn.doorText || ''}` : ''}`,
-                    `الإضاءة: ${o.isLight ? 'مضيئة' + (o.lightColor ? ' — ' + str(o.lightColor, 30) : '') : 'من غير إضاءة'}`
-                ]
+                name: 'لوحة 3D مفتوح/مغلق', qty: parseInt(o.qty || o.quantity) || 1, image: images.length ? images[0].src : null, images,
+                details: O.ocSpecLines(o)
             }];
         } else if (Array.isArray(o.cartItems) || (o.cartItems && typeof o.cartItems === 'object')) {
-            items = (Array.isArray(o.cartItems) ? o.cartItems : Object.values(o.cartItems)).filter(Boolean).slice(0, 30).map(i => ({
-                name: str(i.name, 120), qty: Number(i.qty) || 1, image: O.imgOk(i.image) ? i.image : null,
-                details: [i.option ? `الاختيار: ${str(i.option, 80)}` : '', str(i.note, 200), prices && i.priceText ? `السعر: ${/^\d+(\.\d+)?$/.test(String(i.priceText)) ? money(i.priceText) : str(i.priceText, 40)}` : ''].filter(Boolean)
-            }));
+            items = (Array.isArray(o.cartItems) ? o.cartItems : Object.values(o.cartItems)).filter(Boolean).slice(0, 30).map((i, n, all) => {
+                const specs = specList(i.specs);
+                const images = picList([[i.image, str(i.imageLabel, 60) || (all.length > 1 ? `القطعة ${n + 1}` : 'شكل القطعة')], [i.imageBack, str(i.imageBackLabel, 60) || 'الظهر']]);
+                const price = prices && i.priceText ? `السعر: ${/^\d+(\.\d+)?$/.test(String(i.priceText)) ? money(i.priceText) : str(i.priceText, 40)}` : '';
+                return {
+                    name: str(i.name, 120), qty: Number(i.qty) || 1, image: images.length ? images[0].src : null, images,
+                    details: (specs.length ? specs : [i.option ? `الاختيار: ${str(i.option, 80)}` : '', str(i.note, 200)]).concat(price).filter(Boolean)
+                };
+            });
         } else if (type === 'link') {
             // طلب من لينك الطلب: اللي اتفقنا عليه على واتساب + اللي العميل كتبه بنفسه
             items = [{ name: str(o.productName || 'طلب', 120), qty: parseInt(o.qty || o.quantity) || 1, details: [str(o.itemDetails, 400)].filter(Boolean) }];
@@ -213,7 +245,7 @@
         const sh = O.orderSheet(o, { prices: false });
         return {
             ref: sh.ref || null, typeLabel: sh.typeLabel, name: sh.name, phone: sh.phone, governorate: sh.governorate, address: sh.address,
-            items: sh.items.map((i, n) => (n < 8 ? i : Object.assign({}, i, { image: null }))), notes: sh.notes.replace(/\s*·\s*المصدر:.*$/, ''), vip: sh.vip, status: sh.status, createdAt: sh.at || now, activatedAt: now
+            items: sh.items.map((i, n) => (n < 8 ? Object.assign({}, i, { images: (i.images || []).slice(0, 2) }) : Object.assign({}, i, { image: null, images: [] }))), notes: sh.notes.replace(/\s*·\s*المصدر:.*$/, ''), vip: sh.vip, status: sh.status, createdAt: sh.at || now, activatedAt: now
         };
     };
     // المحتوى اللي بيتكتب في بوليصة بوسطة

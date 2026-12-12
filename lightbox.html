@@ -143,7 +143,7 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js" defer></script>
     <script src="/assets/js/config.js?v=20261212b" defer></script>
     <script src="/assets/js/lightbox.js" defer></script>
-    <script src="/assets/js/orders.js" defer></script>
+    <script src="/assets/js/orders.js?v=20261212c" defer></script>
     <script src="/assets/js/store.js?v=20261212b" defer></script>
 </head>
 <body class="surface-dark">
@@ -529,6 +529,14 @@
                 const item = {
                     id: 'lightbox-' + S.type, name: `لايت بوكس ${t.label} ${d.w}×${d.h} سم`, image: files ? files.thumb : '', qty: p.qty,
                     option: `${t.label} — ${d.w}×${d.h} — ${orientLabel}`,
+                    imageLabel: 'شكل الطباعة على اللايت بوكس',
+                    specs: [
+                        { k: 'النوع', v: `${t.label} (${t.en})` },
+                        { k: 'المقاس', v: `${d.w}×${d.h} سم (العرض × الارتفاع) — ${orientLabel}` },
+                        { k: 'الطباعة', v: 'شامل أول طباعة' + (S.extra ? ` + طباعة إضافية من نفس الصورة` : '') },
+                        { k: 'ملف الطباعة', v: printOk ? `اتبعت مع الطلب (${files.w}×${files.h} بيكسل)` : '⚠ ماوصلش — اطلبه من العميل على واتساب' },
+                        { k: 'صورة العميل الأصلية', v: `${S.imgW}×${S.imgH} بيكسل` }
+                    ].concat(p.qty > 1 ? [{ k: 'العدد', v: `${p.qty} قطع` }] : []),
                     note: [
                         `${t.label} (${t.en}) — ${d.w}×${d.h} سم ${orientLabel} — شامل أول طباعة`,
                         S.extra ? `+ طباعة إضافية من نفس الصورة (${money(p.extra)} للقطعة)` : '',
