@@ -415,19 +415,21 @@
     }
     // المساحة بالمتر المربع من العرض والارتفاع بالسنتيمتر (للمنتجات اللي سعرها لكل م²)
     FK.areaM2 = dims => dims && dims.w > 0 && dims.h > 0 ? (dims.w * dims.h) / 10000 : 0;
-    FK.addToCart = (productId, qty, note, opt, dims, vip) => {
+    FK.addToCart = (productId, qty, note, opt, dims, vip, design) => {
         const p = FK.productById(productId);
+        design = design ? String(design) : null;
+        const d = design && FK.catalogByProduct ? FK.catalogByProduct(productId, design) : null;
         if (p?.price.bySize) return;
         qty = Math.max(1, parseInt(qty) || 1);
         opt = (opt === undefined || opt === null || opt === '') ? null : Number(opt);
         dims = dims && dims.w > 0 && dims.h > 0 ? { w: Math.round(dims.w), h: Math.round(dims.h) } : null;
         const sameDims = i => (!i.dims && !dims) || (i.dims && dims && i.dims.w === dims.w && i.dims.h === dims.h);
         vip = !!vip;
-        const existing = cart.find(i => i.id === String(productId) && (i.note || '') === (note || '') && (i.opt ?? null) === opt && sameDims(i) && !!i.vip === vip);
-        if (existing) existing.qty += qty; else cart.push(Object.assign({ id: String(productId), qty, note: note || '', opt }, dims ? { dims } : {}, vip ? { vip: true } : {}));
+        const existing = cart.find(i => i.id === String(productId) && (i.note || '') === (note || '') && (i.opt ?? null) === opt && sameDims(i) && !!i.vip === vip && (i.design || null) === (d ? design : null));
+        if (existing) existing.qty += qty; else cart.push(Object.assign({ id: String(productId), qty, note: note || '', opt }, dims ? { dims } : {}, vip ? { vip: true } : {}, d ? { design } : {}));
         saveCart();
         FK.track('add_to_cart', { item_id: String(productId), quantity: qty });
-        FK.toast(`اتضاف للسلة: ${p ? p.name : ''}`, 'fa-cart-shopping', { label: 'افتح السلة', onClick: () => FK.openCart() });
+        FK.toast(`اتضاف للسلة: ${d ? d.name : (p ? p.name : '')}`, 'fa-cart-shopping', { label: 'افتح السلة', onClick: () => FK.openCart() });
     };
 
     // ---------- Toast ----------
@@ -578,7 +580,8 @@
         // أيقونة على الجنب لاستوديو اللوح الإرشادية (مش بتظهر في صفحة الاستوديو نفسها)
         if (!document.querySelector('.signs-float') && active !== 'signs') {
             const sg = document.createElement('a');
-            sg.className = 'signs-float';
+            // في صفحات التصميم على الموبايل بتغطي أزرار الاستوديو، فبتستخبى هناك
+            sg.className = 'signs-float' + (['studio', 'lightbox', 'neon'].includes(active) ? ' signs-float--studio' : '');
             sg.href = '/signs';
             sg.setAttribute('aria-label', 'صفحة اللوحة الإرشادية');
             sg.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M5 6h11l3 3-3 3H5zM19 15H8l-3 3 3 3h11z"/></svg><span>اللوحة الإرشادية</span>';
@@ -643,7 +646,10 @@
             // سعر لكل م² + مقاس: سعر القطعة = سعر المتر × المساحة
             const unit = area ? Math.round(FK.unitPrice(p, item.opt) * area) : FK.unitPrice(p, item.opt);
             const label = area ? `${item.dims.w} × ${item.dims.h} سم` : FK.optionLabel(p, item.opt);
-            return { item, index, p, unit, total: unit * item.qty, label, displayName: label ? `${p.name} — ${label}` : p.name };
+            // لو العميل اختار تصميم معين (من الماركت)، السلة والطلب يظهروا باسم التصميم وصورته
+            const d = item.design && FK.catalogByProduct ? FK.catalogByProduct(p.id, item.design) : null;
+            const name = d ? d.name : p.name, photo = d ? (d.marketPhoto || d.cover || p.cover) : p.cover;
+            return { item, index, p, d, unit, total: unit * item.qty, label, photo, displayName: label ? `${name} — ${label}` : name };
         });
     }
     function totals() {
@@ -698,7 +704,7 @@
             const t = totals();
             body.innerHTML = t.lines.map(l => !l.p ? `<div class="cart-item"><img src="${FK.PLACEHOLDER}" alt=""><div><div class="ci-name">منتج لم يعد متاحًا</div></div><button class="icon-btn" type="button" data-remove="${l.index}" aria-label="حذف"><i class="fa-solid fa-trash"></i></button></div>` : `
                 <div class="cart-item">
-                    <img src="${esc(CFG.productPhoto(l.p.cover) || FK.PLACEHOLDER)}" alt="">
+                    <img src="${esc(CFG.productPhoto(l.photo) || FK.PLACEHOLDER)}" alt="${esc(l.displayName)}">
                     <div>
                         <div class="ci-name">${esc(l.displayName)}</div>
                         ${l.item.vip ? '<div class="ci-note"><i class="fa-solid fa-bolt"></i> VIP مستعجل</div>' : ''}
@@ -804,7 +810,7 @@
         btn.classList.add('is-loading'); msg.innerHTML = '';
         const t = totals(), ref = FK.makeRef();
         const cartItems = t.lines.filter(l => l.p).map(l => ({
-            id: l.p.id, name: l.displayName, image: l.p.cover || '', qty: l.item.qty,
+            id: l.p.id, name: l.displayName, image: l.photo || l.p.cover || '', qty: l.item.qty,
             option: l.label || null,
             note: [
                 l.item.dims && l.p.price.unit ? `المقاس ${l.item.dims.w} × ${l.item.dims.h} سم = ${FK.areaM2(l.item.dims).toFixed(2)} ${l.p.price.unit} (سعر مبدئي)` : '',
