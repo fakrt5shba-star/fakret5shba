@@ -102,22 +102,9 @@ document.addEventListener('DOMContentLoaded', function () {
     // ---------- اللوجو: نطلّع شكله ومسار النيون عليه ----------
     function logoMask() {
         const L = S.logo; if (!L) return null;
-        const { data, w, h, alpha } = L;
-        const full = new Uint8Array(w * h);
-        if (alpha) { for (let i = 0; i < w * h; i++) full[i] = data[i * 4 + 3] > 128 ? 1 : 0; }
-        else {
-            // لون الخلفية = متوسط ألوان الإطار، والشكل = أي حاجة بعيدة عنه
-            let r = 0, g = 0, b = 0, n = 0;
-            const add = i => { r += data[i * 4]; g += data[i * 4 + 1]; b += data[i * 4 + 2]; n++; };
-            for (let x = 0; x < w; x++) { add(x); add((h - 1) * w + x); }
-            for (let y = 0; y < h; y++) { add(y * w); add(y * w + w - 1); }
-            r /= n; g /= n; b /= n;
-            for (let i = 0; i < w * h; i++) { const d = Math.abs(data[i * 4] - r) + Math.abs(data[i * 4 + 1] - g) + Math.abs(data[i * 4 + 2] - b); full[i] = d > 90 ? 1 : 0; }
-        }
-        let on = 0; for (let i = 0; i < w * h; i++) on += full[i];
-        const inv = S.invert !== (on > w * h * 0.8);
-        if (inv) for (let i = 0; i < w * h; i++) full[i] = full[i] ? 0 : 1;
-        return crop(full, w, h);
+        // الرسمة نفسها (الكلام والأشكال) من غير الخلفية، والنقط الصغيرة بتتشال
+        const r = N.logoInk(L.data, L.w, L.h, { alpha: L.alpha, invert: S.invert });
+        return crop(r.bin, L.w, L.h);
     }
     function measureLogo(suggest) {
         const cut = logoMask(); if (!cut) return null;
@@ -281,7 +268,7 @@ document.addEventListener('DOMContentLoaded', function () {
             tg.beginPath(); tg.arc(px, py, d / 2, 0, Math.PI * 2); tg.fill();
             if (opts.on) { cg.beginPath(); cg.arc(px, py, dc / 2, 0, Math.PI * 2); cg.fill(); }
         }
-        if (opts.on) { g.save(); g.shadowColor = col.hex; const al = light ? .55 : .9; [[tube * 9, al * .7], [tube * 4, al], [tube * 1.5, 1]].forEach(([bl, a2]) => { g.globalAlpha = a2; g.shadowBlur = bl; g.drawImage(tubeC, 0, 0); }); g.restore(); g.drawImage(core, 0, 0); }
+        if (opts.on) { g.save(); g.shadowColor = col.hex; const al = light ? .55 : .9; [[tube * 4.2, al * .7], [tube * 2, al], [tube * .8, 1]].forEach(([bl, a2]) => { g.globalAlpha = a2; g.shadowBlur = bl; g.drawImage(tubeC, 0, 0); }); g.restore(); g.drawImage(core, 0, 0); }
         else { g.save(); g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 3; g.shadowOffsetY = 2; g.drawImage(tubeC, 0, 0); g.restore(); }
         return box;
     }

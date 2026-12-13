@@ -296,6 +296,73 @@
         }
         return e;
     };
+    // شكل اللوجو من الصورة: بنفصل الرسمة نفسها (الكلام والأشكال) عن الخلفية، حتى لو الخلفية
+    // ملمس أو لوجو دايرة مقفولة فيها رسمة، وبنشيل النقط الصغيرة عشان النيون يمشي على الرسمة بس
+    const otsu = (vals, n) => {
+        const hist = new Float64Array(766); let tot = 0, sum = 0;
+        for (let i = 0; i < n; i++) { hist[vals[i]]++; tot++; sum += vals[i]; }
+        let wB = 0, sB = 0, best = -1, T = 0;
+        for (let t = 0; t < 766; t++) {
+            wB += hist[t]; if (!wB) continue; const wF = tot - wB; if (!wF) break;
+            sB += t * hist[t]; const mB = sB / wB, mF = (sum - sB) / wF, v = wB * wF * (mB - mF) * (mB - mF);
+            if (v > best) { best = v; T = t; }
+        }
+        return T;
+    };
+    const median = arr => { if (!arr.length) return 0; const a = Array.from(arr).sort((p, q) => p - q); return a[a.length >> 1]; };
+    // يشيل الحتت الصغيرة (من لون معيّن) اللي أصغر من minA، ولو edge=false مايلمسش الحتت اللي على حرف الصورة
+    const dropSmall = (m, w, h, val, minA, keepEdge) => {
+        const seen = new Uint8Array(w * h), st = new Int32Array(w * h);
+        for (let s0 = 0; s0 < w * h; s0++) {
+            if (seen[s0] || m[s0] !== val) continue;
+            let top = 0, n = 0, edge = false; st[top++] = s0; seen[s0] = 1; const comp = [];
+            while (top) {
+                const i = st[--top], x = i % w, y = (i - x) / w; comp.push(i); n++;
+                if (x === 0 || y === 0 || x === w - 1 || y === h - 1) edge = true;
+                for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+                    if (val === 0 && dx && dy) continue; // الفراغ 4 اتجاهات بس
+                    const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= w || Y >= h) continue;
+                    const j = Y * w + X; if (!seen[j] && m[j] === val) { seen[j] = 1; st[top++] = j; }
+                }
+            }
+            if (n < minA && !(keepEdge && edge)) for (const i of comp) m[i] = val ? 0 : 1;
+        }
+    };
+    N.logoInk = (data, w, h, opt) => {
+        opt = opt || {};
+        const n = w * h, ink = new Uint8Array(n);
+        let transparent = 0; for (let i = 0; i < n; i++) if (data[i * 4 + 3] < 200) transparent++;
+        const alpha = opt.alpha != null ? opt.alpha : transparent > n * 0.05;
+        const solid = new Uint8Array(n); for (let i = 0; i < n; i++) solid[i] = alpha ? (data[i * 4 + 3] > 128 ? 1 : 0) : 1;
+        // اللون المرجعي = الخلفية: إطار الصورة لو مفيش شفافية، أو اللون الغالب جوه الشكل لو فيه
+        const R = [], G = [], B = [];
+        const take = i => { R.push(data[i * 4]); G.push(data[i * 4 + 1]); B.push(data[i * 4 + 2]); };
+        if (!alpha) { for (let x = 0; x < w; x++) { take(x); take((h - 1) * w + x); } for (let y = 0; y < h; y++) { take(y * w); take(y * w + w - 1); } }
+        else { const step = Math.max(1, Math.floor(n / 40000)); for (let i = 0; i < n; i += step) if (solid[i]) take(i); }
+        const r0 = median(R), g0 = median(G), b0 = median(B);
+        const idx = [], d = new Uint16Array(n);
+        for (let i = 0; i < n; i++) if (solid[i]) { d[i] = Math.abs(data[i * 4] - r0) + Math.abs(data[i * 4 + 1] - g0) + Math.abs(data[i * 4 + 2] - b0); idx.push(d[i]); }
+        if (!idx.length) return { bin: ink, w, h, alpha, mode: 'empty' };
+        const T = Math.min(110, Math.max(60, otsu(idx, idx.length)));
+        let far = 0, fs = 0, ns = 0; for (let i = 0; i < n; i++) if (solid[i]) { if (d[i] > T) { far++; fs += d[i]; } else ns += d[i]; }
+        const farMean = far ? fs / far : 0, nearMean = idx.length - far ? ns / (idx.length - far) : 0, share = far / idx.length;
+        // لو شفاف وجواه لونين واضحين (زي لوجو دايرة فيها رسمة) ناخد الرسمة؛ لو لون واحد ناخد الشكل كله
+        let mode;
+        if (alpha && !(share > 0.02 && share < 0.65 && farMean - nearMean > 80)) { mode = 'shape'; for (let i = 0; i < n; i++) ink[i] = solid[i]; }
+        else { mode = alpha ? 'inner' : 'drawing'; for (let i = 0; i < n; i++) ink[i] = solid[i] && d[i] > T ? 1 : 0; }
+        let on = 0; for (let i = 0; i < n; i++) on += ink[i];
+        if ((!!opt.invert) !== (on > n * 0.8)) for (let i = 0; i < n; i++) ink[i] = solid[i] && !ink[i] ? 1 : 0;
+        // تنعيم بسيط (أغلبية 3×3) يشيل تسنين الـ JPG
+        const sm = new Uint8Array(n);
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+            let c = 0, t = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; t++; c += ink[Y * w + X]; }
+            sm[y * w + x] = c * 2 > t ? 1 : 0;
+        }
+        const minA = Math.max(8, Math.round(n * 0.00012));
+        dropSmall(sm, w, h, 1, minA, false);   // نقط ملمس ودوشة
+        dropSmall(sm, w, h, 0, minA, true);    // خروم صغيرة جوه الرسمة
+        return { bin: sm, w, h, alpha, mode, threshold: T };
+    };
     // مسار النيون على لوجو: على الحواف (للوجو المليان) أو على نص الخطوط (للرسم الخطي)
     N.logoPath = (mask, w, h, mode) => {
         if (mode === 'center') { const r = N.tubeLength(mask, w, h); return { path: r.skeleton, len: r.len, width: r.width }; }

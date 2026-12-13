@@ -79,3 +79,38 @@ test('logo: neon on the outline of a solid shape, or on the centre of thin lines
   assert.equal(N.suggestMode(ring, w, h), 'center');
   near(N.logoPath(ring, w, h, 'center').len, 2 * Math.PI * 60, 4);
 });
+
+// صورة RGBA من دالة لون لكل نقطة
+const rgba = (w, h, f) => { const d = new Uint8Array(w * h * 4); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) d.set(f(x, y), (y * w + x) * 4); return d; };
+const count = (bin, f, w) => { let n = 0; for (let i = 0; i < bin.length; i++) if (bin[i] && (!f || f(i % w, (i - i % w) / w))) n++; return n; };
+
+test('logo ink: the drawing on a textured background, not the texture', () => {
+  let seed = 7; const rnd = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+  const w = 300, h = 200, ring = (x, y) => x >= 50 && x < 250 && y >= 50 && y < 150 && !(x >= 60 && x < 240 && y >= 60 && y < 140);
+  const r = N.logoInk(rgba(w, h, (x, y) => { if (ring(x, y)) return [212, 170, 80, 255]; const n = Math.round(rnd() * 50 - 25); return [40 + n, 34 + n, 28 + n, 255]; }), w, h);
+  assert.equal(r.mode, 'drawing');
+  const inRing = count(r.bin, ring, w), all = count(r.bin);
+  assert.ok(inRing > 0.95 * (200 * 100 - 180 * 80), `ring kept: ${inRing}`);
+  assert.ok(all - inRing < 50, `texture dropped, stray ${all - inRing}`);
+});
+
+test('logo ink: a round badge with art inside lights the art, not the whole disc', () => {
+  const w = 300, h = 300, disc = (x, y) => Math.hypot(x - 150, y - 150) < 140, art = (x, y) => (x >= 110 && x < 190 && y >= 120 && y < 135) || Math.abs(Math.hypot(x - 150, y - 150) - 100) < 5;
+  const r = N.logoInk(rgba(w, h, (x, y) => !disc(x, y) ? [0, 0, 0, 0] : art(x, y) ? [220, 180, 90, 255] : [25, 22, 20, 255]), w, h);
+  assert.equal(r.mode, 'inner');
+  assert.ok(count(r.bin) < 0.3 * Math.PI * 140 * 140, 'not the whole disc');
+  let artN = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (art(x, y)) artN++;
+  assert.ok(count(r.bin, art, w) > 0.9 * artN, 'art kept');
+  const N2 = N.logoPath(r.bin, w, h, 'outline').len; assert.ok(N2 > 2 * Math.PI * 100, 'neon follows the inner ring and bar');
+});
+
+test('logo ink: a one-colour transparent icon keeps its whole silhouette; tiny specks on white are dropped', () => {
+  const w = 200, h = 200, sq = (x, y) => x >= 40 && x < 160 && y >= 40 && y < 160;
+  const r = N.logoInk(rgba(w, h, (x, y) => sq(x, y) ? [30, 120, 220, 255] : [0, 0, 0, 0]), w, h);
+  assert.equal(r.mode, 'shape');
+  near(count(r.bin), 120 * 120, 2);
+  const speck = (x, y) => (x === 10 && y === 10) || (x === 190 && y === 15);
+  const r2 = N.logoInk(rgba(w, h, (x, y) => sq(x, y) || speck(x, y) ? [20, 20, 20, 255] : [255, 255, 255, 255]), w, h);
+  assert.equal(count(r2.bin, speck, w), 0);
+  near(count(r2.bin), 120 * 120, 2);
+});
