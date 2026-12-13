@@ -329,3 +329,7 @@ html[data-theme="light"] .st-price-box { border-color: var(--t-line-2); }
 html[data-theme="light"] body { --gold-2: var(--t-gold-text); }
 html[data-theme="light"] :is(.ft, .tpl) { --gold-2: #e8c15a; }
 html[data-theme="light"] .field-row :is(input[type=text], select) { background: var(--t-field); border-color: var(--t-line-2); color: var(--t-text); }
+
+/* ===== Light mode: studio text boxes and chips that were hard-coded near-black ===== */
+html[data-theme="light"] :is(.dz-field input[type=text], .dz-field select, .wl-row input[type=number], #txt, .ai-what input, .ai-prompt) { background: var(--t-field) !important; border-color: var(--t-line-2) !important; color: var(--t-text) !important; }
+html[data-theme="light"] .chip:not([aria-pressed="true"]) { background: var(--t-card-2); }
