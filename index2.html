@@ -136,6 +136,14 @@
         .modal-box .summary b { color: var(--ink); }
         .modal-box .summary .muted, .modal-box .st-price-note, .modal-box .st-price-old { color: var(--ink-2); }
 
+        .oc-review { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 12px; }
+        .oc-review figure { margin: 0; background: var(--card, #16140f); border: 1px solid var(--line, #333); border-radius: 10px; overflow: hidden; }
+        .oc-review img { display: block; width: 100%; height: auto; }
+        .oc-review figcaption { padding: 6px 8px; font-size: .82rem; font-weight: 800; text-align: center; color: var(--gold, #E7C779); }
+        .oc-review-note { grid-column: 1 / -1; font-size: .88rem; line-height: 1.6; margin: 0; }
+        .oc-confirm { display: flex; gap: 8px; align-items: flex-start; font-weight: 700; font-size: .92rem; cursor: pointer; }
+        .oc-confirm input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--gold, #c9a45e); flex: none; }
+        @media (max-width: 420px) { .oc-review { grid-template-columns: 1fr; } }
         .door-slider { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: var(--s3) var(--s4); display: grid; gap: var(--s1); }
         .door-slider label { font-size: 0.85rem; font-weight: 700; color: var(--muted); }
         .door-slider input { width: 100%; direction: ltr; accent-color: var(--gold); }
@@ -181,8 +189,8 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js" defer></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js" defer></script>
     <script src="/assets/js/config.js?v=20261212b" defer></script>
-    <script src="/assets/js/studio.js" defer></script>
-    <script src="/assets/js/orders.js?v=20261212c" defer></script>
+    <script src="/assets/js/studio.js?v=20261213oc" defer></script>
+    <script src="/assets/js/orders.js?v=20261213oc" defer></script>
     <script src="/assets/js/store.js?v=20261213px" defer></script>
     <link rel="stylesheet" href="/assets/css/theme.css?v=20261213i">
     <script src="/assets/js/theme.js?v=20261213i"></script>
@@ -251,13 +259,14 @@
                     <div class="panel-section">
                         <h2><i class="fa-solid fa-door-open"></i> الباب المتحرك</h2>
                         <div class="ctl-grid">
-                            <div class="field full"><label for="doorAction">نص الباب</label><select id="doorAction"></select></div>
+                            <div class="field full"><label for="doorAction">كلام الباب من برّه (الوش)</label><select id="doorAction"></select></div>
                             <div class="field full" id="customInputDiv" style="display:none">
                                 <label for="customLine1">السطر الأول (مثلًا اسمك أو اسم المحل)</label>
                                 <input type="text" id="customLine1" maxlength="20" placeholder="اكتب هنا…">
                                 <label for="customLine2" style="margin-top:8px">السطر التاني <span class="muted">(اختياري، مثلًا رقم التليفون)</span></label>
                                 <input type="text" id="customLine2" maxlength="20" placeholder="01xxxxxxxxx">
                             </div>
+                            <div class="field full"><label for="doorBack">كلام الباب من جوّه (الضهر)</label><select id="doorBack"></select><span class="swatch-note" id="doorBackNote">الباب ليه وشين: عادة لو برّه «اسحب» يبقى جوّه «ادفع». لو عايز نفس الكلمة على الناحيتين اختارها هنا.</span></div>
                             <div class="field full"><span class="lbl" id="doorTextColorLbl">لون كتابة الباب</span><div class="swatches" id="doorTextColorGroup" role="radiogroup" aria-labelledby="doorTextColorLbl"></div><span class="swatch-note" id="doorTextColorNote"></span></div>
                         </div>
                     </div>
@@ -293,6 +302,7 @@
     <div class="modal" id="orderModal" role="dialog" aria-modal="true" aria-labelledby="orderTitle">
         <div class="modal-box" id="orderBox">
             <div class="modal-head"><h2 class="h3" id="orderTitle">تأكيد بيانات الطلب</h2><button class="icon-btn" type="button" id="closeOrder" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button></div>
+            <div class="oc-review" id="modalReview" aria-label="راجع الوش والضهر"></div>
             <div class="summary" id="modalSummary" style="color:var(--ink-2); background:var(--white); border:1px solid var(--line-light); border-radius:8px; padding:12px"></div>
             <div class="st-price-box" id="modalPrice" aria-live="polite"></div>
             <form id="orderForm" novalidate style="display:grid; gap:12px">
@@ -304,6 +314,7 @@
                 <div class="field"><label for="customerBuilding">رقم العمارة والدور أو علامة مميزة</label><input id="customerBuilding" maxlength="120" placeholder="مثال: عمارة 12 الدور 3، جنب صيدلية ..." required><span class="field-error">اكتب رقم العمارة أو علامة مميزة جنبك</span></div>
                 <div class="field"><label for="orderQuantity">عدد القطع</label><input id="orderQuantity" type="number" inputmode="numeric" value="1" min="1" required><span class="field-error">العدد لازم يكون 1 أو أكتر</span></div>
                 <div class="field"><label for="orderNotes">ملاحظات <span class="muted">(اختياري)</span></label><input id="orderNotes" placeholder="أي ملاحظات خاصة بالتصميم أو التوصيل"></div>
+                <div class="field"><label class="oc-confirm"><input type="checkbox" id="reviewOk" required><span>راجعت الوش (من برّه) والضهر (من جوّه) والكلام مظبوط</span></label><span class="field-error">راجع صورة الوش والضهر فوق وعلّم هنا</span></div>
                 <div id="orderMsg" aria-live="assertive"></div>
                 <button class="btn btn-gold btn-block" type="submit" id="submitOrder">تأكيد وإرسال الطلب</button>
             </form>
@@ -318,7 +329,8 @@
             const signWrapper = $('signWrapper'), rotateWrapper = $('rotateWrapper'), sceneContainer = $('sceneContainer'), signDoor = $('signDoor');
             const ST = window.FK_STUDIO, O = window.FK_ORDERS;
             FK.watermark($('sceneContainer')); FK.mountExtras($('orderForm'));
-            const DEFAULTS = { wordRight: 'مفتوح', wordLeft: 'OPEN', doorAction: 'PULL', customLine1: '', customLine2: '' };
+            const DEFAULTS = { wordRight: 'مفتوح', wordLeft: 'OPEN', doorAction: 'PULL', doorBack: 'PUSH', customLine1: '', customLine2: '' };
+            let backTouched = false; // العميل اختار كلام الضهر بنفسه؟ لو لأ بيتبع الوش (اسحب ↔ ادفع)
             const DEFAULT_PICKS = { baseColor: 'white', baseTextColor: 'black', doorColor: 'white', doorTextColor: 'black', lightColor: 'warm' };
             $('customerGov').innerHTML = FK.govOptions();
 
@@ -329,6 +341,7 @@
             };
             fillSelect('wordRight', ST.BASE_WORDS); fillSelect('wordLeft', ST.BASE_WORDS);
             fillSelect('doorAction', ST.DOOR_WORDS, [{ value: 'CUSTOM', label: 'كلام مخصص: اسمك ورقمك أو أي كلمة (بكونتور)' }, { value: 'NONE', label: 'بدون كلام' }]);
+            fillSelect('doorBack', [{ value: ST.DOOR_SAME, label: 'نفس كلام الوش' }].concat(ST.DOOR_WORDS), [{ value: 'NONE', label: 'بدون كلام' }]);
             Object.entries(DEFAULTS).forEach(([k, v]) => { $(k).value = v; }); // نفس البداية القديمة: مفتوح / OPEN والباب PULL
 
             // أزرار الألوان الأربعة والإضاءة
@@ -369,9 +382,8 @@
                 });
             }
             function fitDoor() {
-                const isCustom = $('doorAction').value === 'CUSTOM';
                 document.querySelectorAll('.dText').forEach(el => {
-                    const lines = el.querySelectorAll('.dLine').length, start = isCustom ? (lines > 1 ? 32 : 42) : 40;
+                    const isCustom = el.classList.contains('contour-effect'), lines = el.querySelectorAll('.dLine').length, start = isCustom ? (lines > 1 ? 32 : 42) : 40;
                     el.classList.toggle('two-lines', lines > 1);
                     // الكونتور بيرفع مع الخط الصغير والسطرين، عشان السطور متلزقش في بعض
                     const strokeFor = px => lines > 1 ? Math.max(0.6, px * 0.05) : Math.max(1, px * 0.085);
@@ -392,13 +404,22 @@
             const isCustomDoor = () => $('doorAction').value === 'CUSTOM';
             function doorLines() { const a = $('doorAction').value; return a === 'CUSTOM' ? ST.customLines($('customLine1').value, $('customLine2').value) : (a === 'NONE' ? [] : [a]); }
             function doorWord() { return doorLines().join(' / '); }
+            // كلام الباب من جوّه (الضهر)
+            const backSame = () => $('doorBack').value === ST.DOOR_SAME;
+            function backLines() { return ST.backLines($('doorBack').value, doorLines()); }
+            function backWord() { return backLines().join(' / '); }
+            const backCustom = () => backSame() && isCustomDoor();
             function updateDoor() {
                 const isCustom = isCustomDoor(), lines = doorLines();
+                if (!backTouched) $('doorBack').value = ST.backDefault($('doorAction').value);
+                const bLines = backLines();
                 $('customInputDiv').style.display = isCustom ? 'flex' : 'none';
-                document.querySelectorAll('.dText').forEach(el => {
-                    el.replaceChildren(...lines.map(t => { const s = document.createElement('span'); s.className = 'dLine'; s.textContent = t; return s; }));
-                    el.classList.toggle('contour-effect', isCustom && lines.length > 0);
-                });
+                const put = (el, ls, contour) => {
+                    el.replaceChildren(...ls.map(t => { const s = document.createElement('span'); s.className = 'dLine'; s.textContent = t; return s; }));
+                    el.classList.toggle('contour-effect', contour && ls.length > 0);
+                };
+                put(signDoor.querySelector('.front .dText'), lines, isCustom);
+                put(signDoor.querySelector('.back .dText'), bLines, backCustom());
                 fitDoor(); updateSummary();
             }
             // الكلام عمره ما يبقى نفس لون الحتة اللي عليه: اللون ده بيتقفل، ولو كان مختار بيتغير لوحده
@@ -455,7 +476,7 @@
                     const col = name => ST.colorById(pick(name)), lit = isLit(), glow = ST.lightById(pick('lightColor')).hex;
                     const baseBg = col('baseColor').hex, baseInk = col('baseTextColor').hex, doorBg = col('doorColor').hex, doorInk = col('doorTextColor').hex;
                     const SIGN = "'FK Sign','Cairo',Arial,sans-serif", UI = "'Cairo','FK Sign',Arial,sans-serif";
-                    const wR = $('wordRight').value, wL = $('wordLeft').value, lines = doorLines(), custom = isCustomDoor();
+                    const wR = $('wordRight').value, wL = $('wordLeft').value, lines = back ? backLines() : doorLines(), custom = back ? backCustom() : isCustomDoor();
                     // من برّه: يمين = الكلمة اليمين. من جوّه: الكلام بيتعكس (اليمين يبقى شمال)
                     const leftWord = back ? wR : wL, rightWord = back ? wL : wR;
                     const rect = (x, y, w, h, fill, opt) => {
@@ -506,10 +527,18 @@
                     return out.length <= 250000 ? out : c.toDataURL('image/jpeg', .7);
                 } catch (e) { return null; }
             }
+            // مراجعة قبل تأكيد الطلب: صورة الوش وصورة الضهر زي ما هيتعملوا بالظبط
+            function reviewHTML() {
+                const fig = (side, cap) => { const src = faceImage(side); return `<figure>${src ? `<img src="${src}" alt="${cap}">` : ''}<figcaption>${cap}</figcaption></figure>`; };
+                const f = doorWord() || 'بدون كلام', b = backWord() || 'بدون كلام';
+                return fig('front', 'الوش — من برّه') + fig('back', 'الضهر — من جوّه') +
+                    `<p class="oc-review-note">راجع الناحيتين: كلام الباب من برّه <b>«${FK.esc(f)}»</b> ومن جوّه <b>«${FK.esc(b)}»</b>${f === b && doorLines().length ? ' (نفس الكلام على الناحيتين)' : ''}. لو عايز تغيّر حاجة اقفل وعدّل التصميم.</p>`;
+            }
             function summaryHTML() {
                 const sw = name => `<span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${ST.colorById(pick(name)).hex};border:1px solid #888;vertical-align:middle"></span>`;
                 return `<div style="margin-bottom:10px">${thumbHTML()}</div><div>القاعدة: <b>${FK.esc($('wordRight').value)} / ${FK.esc($('wordLeft').value)}</b> ${sw('baseColor')} ${sw('baseTextColor')} <span class="muted">(${colorLabel('baseColor')} وكلامها ${colorLabel('baseTextColor')})</span></div>
-                    <div>الباب: <b>${FK.esc(doorWord() || 'بدون كلام')}</b> ${sw('doorColor')} ${sw('doorTextColor')} <span class="muted">(${colorLabel('doorColor')} وكلامه ${colorLabel('doorTextColor')})</span></div>
+                    <div>الباب من برّه (الوش): <b>${FK.esc(doorWord() || 'بدون كلام')}</b> ${sw('doorColor')} ${sw('doorTextColor')} <span class="muted">(${colorLabel('doorColor')} وكلامه ${colorLabel('doorTextColor')})</span></div>
+                    <div>الباب من جوّه (الضهر): <b>${FK.esc(backWord() || 'بدون كلام')}</b>${doorWord() && doorWord() === backWord() ? ' <span class="muted">(نفس الكلام على الناحيتين)</span>' : ''}</div>
                     <div>الإضاءة: <b>${isLit() ? 'مضيئة — ' + ST.lightById(pick('lightColor')).label : 'من غير إضاءة'}</b></div>`;
             }
             // السعر: الأصلي متشطب عليه + بعد خصم التصميم، ويتضرب في العدد
@@ -528,7 +557,7 @@
                 const p = ST.price({ qty: 1, custom: isCustomDoor(), lit: isLit() });
                 return ['السلام عليكم، عندي سؤال عن لوحة Open / Closed اللي صممتها على الموقع:',
                     `القاعدة: ${$('wordRight').value} / ${$('wordLeft').value} (${colorLabel('baseColor')} وكلامها ${colorLabel('baseTextColor')})`,
-                    `الباب: ${doorWord() || 'بدون كلام'} (${colorLabel('doorColor')} وكلامه ${colorLabel('doorTextColor')})`,
+                    `الباب من برّه (الوش): ${doorWord() || 'بدون كلام'} · من جوّه (الضهر): ${backWord() || 'بدون كلام'} (${colorLabel('doorColor')} وكلامه ${colorLabel('doorTextColor')})`,
                     `الإضاءة: ${isLit() ? 'مضيئة — ' + ST.lightById(pick('lightColor')).label : 'من غير إضاءة'}`,
                     `السعر المعروض: ${O.money(p.unit)} للقطعة${p.customPending ? ' + سعر الكلام المخصص' : ''} (من غير الشحن)`].join('\n');
             }
@@ -538,6 +567,7 @@
 
             ['wordRight', 'wordLeft'].forEach(id => $(id).addEventListener('change', updateTexts));
             $('doorAction').addEventListener('change', updateDoor);
+            $('doorBack').addEventListener('change', () => { backTouched = true; updateDoor(); });
             ['customLine1', 'customLine2'].forEach(id => $(id).addEventListener('input', updateDoor));
             document.querySelectorAll('.swatch input').forEach(i => i.addEventListener('change', e => updateColors(e.target.name)));
             $('lightMode').addEventListener('change', function () { appBody.classList.toggle('light-mode-active', this.checked); updateSummary(); });
@@ -576,6 +606,7 @@
 
             $('resetView').onclick = () => { rotX = 0; rotY = 0; rotateWrapper.style.transform = 'rotateX(0deg) rotateY(0deg)'; $('doorSlider').value = 0; signDoor.style.transform = 'translateX(0px)'; };
             $('resetDesign').onclick = () => {
+                backTouched = false;
                 Object.entries(DEFAULTS).forEach(([k, v]) => $(k).value = v);
                 document.querySelectorAll('.swatch-note').forEach(n => { n.textContent = ''; });
                 Object.entries(DEFAULT_PICKS).forEach(([k, v]) => setPick(k, v));
@@ -589,7 +620,7 @@
             const modal = $('orderModal');
             const updateModalPrice = () => { $('modalPrice').innerHTML = priceHTML($('orderQuantity').value); };
             $('orderQuantity').addEventListener('input', updateModalPrice);
-            const openModal = () => { $('modalSummary').innerHTML = summaryHTML(); updateModalPrice(); modal.classList.add('is-open'); $('customerName').focus(); FK.track('begin_checkout', { item_id: 'open-closed-3d' }); };
+            const openModal = () => { $('modalReview').innerHTML = reviewHTML(); $('reviewOk').checked = false; $('reviewOk').closest('.field').classList.remove('has-error'); $('modalSummary').innerHTML = summaryHTML(); updateModalPrice(); modal.classList.add('is-open'); $('customerName').focus(); FK.track('begin_checkout', { item_id: 'open-closed-3d' }); };
             const closeModal = () => { modal.classList.remove('is-open'); $('openOrder').focus(); };
             $('openOrder').onclick = openModal;
             $('closeOrder').onclick = closeModal;
@@ -600,7 +631,7 @@
                 e.preventDefault();
                 if (FK.isBot()) return;
                 const v = id => $(id).value.trim();
-                const checks = [['customerName', !!v('customerName')], ['customerPhone', FK.isValidPhone(v('customerPhone'))], ['customerGov', !!v('customerGov')], ...FK.addressChecks('customer', v), ['orderQuantity', parseInt(v('orderQuantity')) >= 1]];
+                const checks = [['customerName', !!v('customerName')], ['customerPhone', FK.isValidPhone(v('customerPhone'))], ['customerGov', !!v('customerGov')], ...FK.addressChecks('customer', v), ['orderQuantity', parseInt(v('orderQuantity')) >= 1], ['reviewOk', $('reviewOk').checked]];
                 let first = null;
                 checks.forEach(([id, ok]) => { $(id).closest('.field').classList.toggle('has-error', !ok); if (!ok && !first) first = id; });
                 if (first) { $(first).focus(); return; }
@@ -619,7 +650,7 @@
                     qty: v('orderQuantity'), notes: [parseInt(v('orderQuantity')) > 1 ? `العدد: ${v('orderQuantity')}` : '', v('orderNotes'), FK.extraNote()].filter(Boolean).join(' — '),
                     baseDetails: `${$('wordRight').value} / ${$('wordLeft').value}`,
                     baseColor: hex('baseColor'), baseTextColor: hex('baseTextColor'),
-                    doorDetails: doorWord() || 'بدون كلام', doorColor: hex('doorColor'), doorTextColor: hex('doorTextColor'),
+                    doorDetails: `برّه: ${doorWord() || 'بدون كلام'} — جوّه: ${backWord() || 'بدون كلام'}`, doorColor: hex('doorColor'), doorTextColor: hex('doorTextColor'),
                     colorNames: { base: colorLabel('baseColor'), baseText: colorLabel('baseTextColor'), door: colorLabel('doorColor'), doorText: colorLabel('doorTextColor') },
                     lightColor: light || null,
                     previewImage: faceImage('front'), previewBack: faceImage('back'),
@@ -628,6 +659,7 @@
                         front: { right: $('wordRight').value, left: $('wordLeft').value }, back: { right: $('wordLeft').value, left: $('wordRight').value },
                         baseColor: colorLabel('baseColor'), baseText: colorLabel('baseTextColor'),
                         doorKind: isCustomDoor() ? 'custom' : ($('doorAction').value === 'NONE' ? 'none' : 'word'), doorLines: doorLines(),
+                        doorBackKind: backCustom() ? 'custom' : (backLines().length ? 'word' : 'none'), doorBackLines: backLines(), reviewedBothSides: true,
                         doorColor: colorLabel('doorColor'), doorText: colorLabel('doorTextColor'),
                         font: 'Cairo ExtraBold للعربي · Montserrat ExtraBold للإنجليزي والروسي'
                     },
