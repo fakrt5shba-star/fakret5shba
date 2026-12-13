@@ -18,37 +18,111 @@
     // نقطة واحدة لأحداث التحليلات — لا ترسل لأي أداة حاليًا ولا تحتوي بيانات شخصية
     // كل حدث بيتسجل هنا، ولو بيكسل ميتا شغال بيتبعت له بالاسم القياسي بتاعه
     const PIXEL_EVENTS = { view_item: 'ViewContent', add_to_cart: 'AddToCart', begin_checkout: 'InitiateCheckout', purchase_request: 'Lead', generate_lead: 'Lead', search: 'Search' };
+    // كل استوديو ليه id واسم ثابتين بيتبعتوا مع كل حدث في صفحته، عشان جمهور كل استوديو يتعمل في Events Manager
+    // لو اتضاف استوديو جديد: سطر واحد هنا بالمسار بتاعه
+    FK.STUDIOS = {
+        '/index2': ['open-closed-3d', 'استوديو لوحة Open/Closed'], '/lightbox': ['lightbox', 'استوديو اللايت بوكس'],
+        '/signs': ['signs', 'استوديو اللوحة الإرشادية'], '/neon': ['neon', 'استوديو النيون'],
+        '/fabric': ['fabric-stand', 'استوديو ستاند الفابريك'], '/textile': ['textile-wall', 'استوديو التكستايل'],
+        '/wall': ['wall-letters', 'استوديو الحروف على الحيطة'], '/house': ['house-plate', 'استوديو لوحة بيتك'],
+        '/print': ['print', 'استوديو الطباعة']
+    };
+    FK.pagePath = () => (location.pathname.replace(/\.html$/, '').replace(/\/+$/, '') || '/');
+    FK.studioInfo = () => { const s = FK.STUDIOS[FK.pagePath()]; return s ? { id: s[0], name: s[1] } : null; };
+    // بيانات الاستوديو اللي بتتبعت لميتا (فاضية برا الاستوديوهات)
+    const studioData = (extra) => {
+        const st = FK.studioInfo();
+        const d = st ? { content_ids: [st.id], content_name: st.name, content_type: 'product', content_category: 'studio' } : {};
+        return Object.assign(d, extra || {});
+    };
+    // كل نداء لميتا بيعدي من هنا. ?pixel_debug=1 في أي لينك بيظهر شريط صغير بالأحداث اللي اتبعتت (للتجربة بس، مش بيظهر للعملاء)
+    let dbgBox = null; const dbgWait = [];
+    const dbgOn = () => { try { if (FK.qs('pixel_debug') === '1') sessionStorage.setItem('fk_pxdbg', '1'); if (FK.qs('pixel_debug') === '0') sessionStorage.removeItem('fk_pxdbg'); return sessionStorage.getItem('fk_pxdbg') === '1'; } catch (e) { return false; } };
+    const dbgLog = (line) => {
+        if (!dbgOn()) return;
+        if (!document.body) { if (!dbgWait.length) document.addEventListener('DOMContentLoaded', () => dbgWait.splice(0).forEach(dbgLog)); dbgWait.push(line); return; }
+        if (!dbgBox) {
+            dbgBox = document.createElement('div');
+            dbgBox.id = 'fkPixelDebug';
+            dbgBox.setAttribute('dir', 'ltr');
+            dbgBox.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:99999;max-width:min(92vw,420px);max-height:40vh;overflow:auto;background:#111;color:#9f9;font:12px/1.5 monospace;padding:8px 10px;border-radius:8px;opacity:.92;pointer-events:none';
+            document.body.appendChild(dbgBox);
+            const lib = () => { const ok = typeof window.fbq === 'function' && typeof window.fbq.callMethod === 'function'; dbgLog(ok ? 'fbevents.js loaded OK' : 'fbevents.js NOT loaded (blocked?)'); };
+            setTimeout(lib, 4000);
+        }
+        const row = document.createElement('div'); row.textContent = line; dbgBox.appendChild(row);
+    };
+    FK.fbq = (...args) => {
+        window.fbq(...args);
+        try { const d = args[2] || {}; dbgLog(args[0] + ' ' + args[1] + (d.content_ids ? ' [' + d.content_ids.join(',') + ']' : '') + (d.variant ? ' ' + d.variant : '') + (d.value ? ' ' + d.value + ' ' + d.currency : '')); } catch (e) { }
+    };
     FK.track = (event, params) => {
         (window.fkEvents = window.fkEvents || []).push({ event, ...(params || {}), t: Date.now() });
         try {
             const name = PIXEL_EVENTS[event];
             if (!name || typeof window.fbq !== 'function') return;
-            const p = params || {}, data = {};
-            if (p.item_id) { data.content_ids = [String(p.item_id)]; data.content_type = 'product'; }
+            const p = params || {}, data = studioData();
+            if (p.item_id) {
+                // جوه الاستوديو: id الاستوديو ثابت، والنوع المختار (مثلًا lightbox-easy) بيروح variant
+                if (data.content_ids) { if (String(p.item_id) !== data.content_ids[0]) data.variant = String(p.item_id); }
+                else { data.content_ids = [String(p.item_id)]; data.content_type = 'product'; }
+            }
             if (Number(p.value) > 0) { data.value = Number(p.value); data.currency = 'EGP'; }
             if (p.lead_type) data.content_category = String(p.lead_type);
             if (p.search_term) data.search_string = String(p.search_term).slice(0, 100);
-            window.fbq('track', name, data);
+            FK.fbq('track', name, data);
         } catch (e) { }
+    };
+    // "السعر المعروض: 1,250 ج.م" في رسالة واتساب الاستوديو → 1250
+    FK.priceFromWa = (href) => {
+        try {
+            const text = decodeURIComponent((String(href).split('text=')[1] || '').split('&')[0]);
+            const m = toLatinDigits(text).match(/السعر المعروض:\s*([\d,٬.]+)/);
+            const n = m ? Number(m[1].replace(/[,٬]/g, '')) : 0;
+            return n > 0 ? n : 0;
+        } catch (e) { return 0; }
     };
 
     // ---------- بيكسل ميتا (Meta Pixel) ----------
     // رقم البيكسل في مكان واحد: metaPixelId في assets/js/config.js. لو فاضي مفيش أي كود لميتا بيتحمل.
-    // PageView في كل صفحة · ViewContent في صفحات الاستوديو والمنتج · AddToCart · InitiateCheckout
-    // Lead لما الطلب يتسجل · Contact لما حد يدوس على أي زرار واتساب · Search
+    // PageView في كل صفحة · ViewContent لما حد يفتح استوديو · CustomizeProduct أول ما يبدأ يصمم
+    // AddToCart · InitiateCheckout · Lead لما الطلب يتسجل · Contact لما حد يدوس واتساب (ومعاه السعر لو الاستوديو عارضه) · Search
     FK.initPixel = () => {
         const id = String(CFG.metaPixelId || '').trim();
         if (!/^\d{8,20}$/.test(id) || window.fbq) return false;
         /* Meta Pixel base code */
         !function (f, b, e, v, n, t, s) { if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments) }; if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = []; t = b.createElement(e); t.async = !0; t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s) }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
-        window.fbq('init', id);
-        window.fbq('track', 'PageView');
-        const page = location.pathname.replace(/\.html$/, '').replace(/\/+$/, '') || '/';
-        const studios = { '/index2': ['open-closed-3d', 'استوديو لوحة Open/Closed'], '/lightbox': ['lightbox', 'استوديو اللايت بوكس'], '/signs': ['signs', 'استوديو اللوحة الإرشادية'], '/neon': ['neon', 'استوديو النيون'], '/fabric': ['fabric-stand', 'استوديو ستاند الفابريك'], '/textile': ['textile-wall', 'استوديو التكستايل'], '/wall': ['wall-letters', 'استوديو الحروف على الحيطة'] };
-        if (studios[page]) window.fbq('track', 'ViewContent', { content_ids: [studios[page][0]], content_name: studios[page][1], content_type: 'product', content_category: 'studio' });
+        FK.fbq('init', id);
+        FK.fbq('track', 'PageView');
+        const st = FK.studioInfo();
+        if (st) {
+            FK.fbq('track', 'ViewContent', studioData());
+            // أول ما العميل يلمس أي اختيار في التصميم (مرة واحدة في الزيارة للصفحة) — مش الهيدر ولا الفوتر ولا شباك الطلب
+            let customized = false;
+            const SKIP = 'header, footer, nav, #site-header, #site-footer, .modal, .modal-box, dialog, [role="dialog"], [class*="fkh-"], a[href]';
+            const onDesign = (e) => {
+                if (customized) return;
+                const t = e.target;
+                if (!t || !t.closest || t.closest(SKIP)) return;
+                if (e.type === 'click' && !t.closest('button, [role="button"], label, input, select, .swatch, [data-value], [data-tpl], [data-color]')) return;
+                customized = true;
+                (window.fkEvents = window.fkEvents || []).push({ event: 'customize_product', studio: st.id, t: Date.now() });
+                try { FK.fbq('track', 'CustomizeProduct', studioData()); } catch (err) { }
+            };
+            ['input', 'change', 'click'].forEach(type => document.addEventListener(type, onDesign, true));
+        }
         document.addEventListener('click', e => {
             const a = e.target && e.target.closest && e.target.closest('a[href*="wa.me/"], a[href*="api.whatsapp.com"], a[href^="whatsapp:"]');
-            if (a) { try { window.fbq('track', 'Contact', { content_name: 'whatsapp', content_category: page }); } catch (err) { } }
+            if (!a) return;
+            // الاستوديوهات بتحدّث رسالة واتساب (التصميم والسعر) وقت الضغطة نفسها، فبنقرا اللينك بعدها
+            setTimeout(() => {
+                try {
+                    const value = FK.priceFromWa(a.href);
+                    const data = studioData(st ? {} : { content_name: 'whatsapp', content_category: FK.pagePath() });
+                    if (value) { data.value = value; data.currency = 'EGP'; }
+                    FK.fbq('track', 'Contact', data);
+                } catch (err) { }
+            }, 0);
         }, true);
         return true;
     };
