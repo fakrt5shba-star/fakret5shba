@@ -173,17 +173,17 @@ document.addEventListener('DOMContentLoaded', function () {
         g.save();
         g.shadowColor = clear ? (light ? 'rgba(0,0,0,.06)' : 'rgba(0,0,0,.08)') : (light ? 'rgba(0,0,0,.3)' : 'rgba(0,0,0,.55)');
         g.shadowBlur = Math.max(8, box.m * .9); g.shadowOffsetY = Math.max(3, box.m * .35);
-        g.drawImage(tint(rim, clear ? (light ? 'rgba(255,255,255,.35)' : 'rgba(255,255,255,.12)') : mat.edge), 0, 0);
+        g.drawImage(tint(rim, clear ? (light ? 'rgba(255,255,255,.35)' : 'rgba(255,255,255,.07)') : mat.edge), 0, 0);
         g.restore();
-        g.drawImage(tint(body, clear ? (light ? 'rgba(255,255,255,.07)' : 'rgba(255,255,255,.025)') : fillFor(g, mat, box.x, box.y, box.w, box.h)), 0, 0);
+        g.drawImage(tint(body, clear ? (light ? 'rgba(255,255,255,.07)' : 'rgba(255,255,255,.015)') : fillFor(g, mat, box.x, box.y, box.w, box.h)), 0, 0);
     }
     function paintRect(g, rx, ry, rw, rh, mat, clear, m, light) {
         const r = Math.min(14, m * .7), path = () => { g.beginPath(); if (g.roundRect) g.roundRect(rx, ry, rw, rh, r); else g.rect(rx, ry, rw, rh); };
         g.save();
         g.shadowColor = clear ? (light ? 'rgba(0,0,0,.06)' : 'rgba(0,0,0,.08)') : (light ? 'rgba(0,0,0,.3)' : 'rgba(0,0,0,.55)');
         g.shadowBlur = Math.max(8, m * .9); g.shadowOffsetY = Math.max(3, m * .35);
-        path(); g.fillStyle = clear ? (light ? 'rgba(255,255,255,.07)' : 'rgba(255,255,255,.025)') : fillFor(g, mat, rx, ry, rw, rh); g.fill(); g.restore();
-        g.save(); path(); g.lineWidth = Math.max(1, m * (mat.goldTrim ? .22 : .06)); g.strokeStyle = clear ? (light ? 'rgba(255,255,255,.4)' : 'rgba(255,255,255,.16)') : mat.edge; g.stroke(); g.restore();
+        path(); g.fillStyle = clear ? (light ? 'rgba(255,255,255,.07)' : 'rgba(255,255,255,.015)') : fillFor(g, mat, rx, ry, rw, rh); g.fill(); g.restore();
+        g.save(); path(); g.lineWidth = Math.max(1, m * (mat.goldTrim ? .22 : .06)); g.strokeStyle = clear ? (light ? 'rgba(255,255,255,.4)' : 'rgba(255,255,255,.09)') : mat.edge; g.stroke(); g.restore();
         // مسامير التثبيت في الأركان
         const sr = Math.max(1.6, m * .16), ins = Math.max(sr * 2.2, m * .45);
         [[rx + ins, ry + ins], [rx + rw - ins, ry + ins], [rx + ins, ry + rh - ins], [rx + rw - ins, ry + rh - ins]].forEach(([x, y]) => {

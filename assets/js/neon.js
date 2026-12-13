@@ -396,6 +396,12 @@
             const lab = N.components.lastLabels;
             for (let i = 0; i < n; i++) if (sm[i] && !keep.has(lab[i])) sm[i] = 0;
         }
+        else if (detailed && mode !== 'inner') {
+            // صورة فوتوغرافيا: نشيل النقط والانعكاسات الصغيرة ونسيب الكلام والأشكال الواضحة
+            const keep = new Set(), lab = N.components.lastLabels;
+            comps.forEach((c, k) => { if (c.area >= Math.max(minA, n * 0.0007)) keep.add(k); });
+            for (let i = 0; i < n; i++) if (sm[i] && !keep.has(lab[i])) sm[i] = 0;
+        }
         return { bin: sm, w, h, alpha, mode, threshold: T, pieces, colors, simplified, detailed };
     };
     // الشكل من غير خروم: أي فراغ مقفول جوه الرسمة بيتملي (عشان لوح الخلفية يبقى قطعة واحدة)
