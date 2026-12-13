@@ -335,7 +335,13 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     // الأسعار هنا تقريبية: بتتأكد مع العميل بعد مراجعة التصميم وقبل التنفيذ
     const APPROX_HTML = '<div class="nn-approx-note" role="note"><i class="fa-solid fa-circle-info"></i> <b>هذه الحسابات تقريبية وسيتم مراجعتها من قبلنا.</b> السعر النهائي بنأكده معاك بعد ما نراجع التصميم وقبل التنفيذ.</div>';
-    function priceNow(backing) { return D && D.meters ? N.price({ meters: D.meters, backing: backing || backingId(), qty: S.qty, W: D.W, H: D.H }) : null; }
+    // صاحب المحل طلب نشيل الأسعار من الاستوديو لحد ما الأسعار الجديدة تتأكد: كل سعر بيبقى «بنأكده معاك»
+    const HIDE_PRICES = true;
+    function priceNow(backing) {
+        if (!(D && D.meters)) return null;
+        const p = N.price({ meters: D.meters, backing: backing || backingId(), qty: S.qty, W: D.W, H: D.H });
+        return HIDE_PRICES ? { ...p, unit: null, total: null, rate: null, quote: true } : p;
+    }
     // سعر تصميم العميل على كل خامة (جنب اسم الخامة)
     function renderMatPrices() {
         N.MATERIALS.forEach(m => {

@@ -139,12 +139,14 @@
         const raw = (P.base + neonPart + boardPart) * P.factor;
         return { meters: Math.round(m * 100) / 100, area: Math.round(area * 1000) / 1000, base: P.base, neon: Math.round(neonPart), board: Math.round(boardPart), factor: P.factor, cost: Math.round(raw) };
     };
+    // أقل سعر: الخامة ممكن يبقى ليها أقل سعر خاص بيها (min)، وإلا أقل سعر العام
+    N.minFor = b => (b && b.mat && b.mat.min != null) ? b.mat.min : N.PRICING.minPrice;
     N.price = ({ meters, backing, qty = 1, W, H }) => {
         const b = N.backingById(backing), q = Math.max(1, parseInt(qty) || 1), mm = Math.round((Number(meters) || 0) * 100) / 100;
         if (b.mat.ref == null) return { unit: null, total: null, qty: q, rate: null, quote: true, meters: mm };
         if (!(Number(meters) > 0)) return { unit: 0, total: 0, qty: q, rate: b.rate, meters: 0 };
         const c = N.cost({ meters, backing, W, H }), P = N.PRICING;
-        const unit = Math.max(P.minPrice, Math.ceil(c.cost / P.roundTo) * P.roundTo);
+        const unit = Math.max(N.minFor(b), Math.ceil(c.cost / P.roundTo) * P.roundTo);
         return { unit, total: unit * q, qty: q, rate: b.rate, meters: mm, cost: c };
     };
     // من القياس على الشاشة (بالبيكسل) لمقاسات حقيقية بالسنتي وطول النيون بالمتر
