@@ -5,10 +5,12 @@ document.addEventListener('DOMContentLoaded', function () {
     const N = window.FK_NEON;
     const money = n => Number(n).toLocaleString('en-US') + ' ج.م';
     const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    const S = { mode: 'text', text: 'فكرة خشبة', font: 'lemonada', color: 'pink', width: N.SIZE.def, mat: 'clear', shape: 'shape', mount: 'wall', on: true, scene: 'brick', qty: 1, logo: null, logoMode: 'outline', invert: false };
+    const S = { mode: 'text', text: 'فكرة خشبة', font: 'lemonada', color: 'pink', width: N.SIZE.def, mat: 'clear', shape: 'shape', mount: 'wall', gold: false, on: true, scene: 'brick', qty: 1, logo: null, logoMode: 'outline', invert: false };
     const FS = 120; // مقاس الخط اللي بنقيس بيه (بيكسل)
     let M = null, D = null, measuring = 0;
-    const backingId = () => `${S.mat}-${S.shape}`;
+    const backingId = () => `${S.mat}-${S.shape}${S.gold && N.materialById(S.mat).gold ? '-gold' : ''}`;
+    // التطعيم الدهبي بيظهر بس مع الخامات اللي بيتلزق عليها (الأسود والخشب)
+    const renderGold = () => { const ok = !!N.materialById(S.mat).gold; $('goldWrap').hidden = !ok; $('goldInlay').checked = ok && S.gold; };
 
     $('studioWa').href = FK.waLink('السلام عليكم، عايز نيون مخصوص (لوجو أو رسمة)');
     $('customerGov').innerHTML = FK.govOptions();
@@ -188,7 +190,7 @@ document.addEventListener('DOMContentLoaded', function () {
         g.shadowColor = clear ? (light ? 'rgba(0,0,0,.12)' : 'rgba(0,0,0,.2)') : (light ? 'rgba(0,0,0,.3)' : 'rgba(0,0,0,.55)');
         g.shadowBlur = Math.max(8, m * .9); g.shadowOffsetY = Math.max(3, m * .35);
         path(); g.fillStyle = clear ? (light ? 'rgba(255,255,255,.16)' : 'rgba(255,255,255,.07)') : fillFor(g, mat, rx, ry, rw, rh); g.fill(); g.restore();
-        g.save(); path(); g.lineWidth = Math.max(1, m * .06); g.strokeStyle = clear ? (light ? 'rgba(255,255,255,.65)' : 'rgba(255,255,255,.4)') : mat.edge; g.stroke(); g.restore();
+        g.save(); path(); g.lineWidth = Math.max(1, m * (mat.goldTrim ? .22 : .06)); g.strokeStyle = clear ? (light ? 'rgba(255,255,255,.65)' : 'rgba(255,255,255,.4)') : mat.edge; g.stroke(); g.restore();
         // مسامير التثبيت في الأركان
         const sr = Math.max(1.6, m * .16), ins = Math.max(sr * 2.2, m * .45);
         [[rx + ins, ry + ins], [rx + rw - ins, ry + ins], [rx + ins, ry + rh - ins], [rx + rw - ins, ry + rh - ins]].forEach(([x, y]) => {
@@ -408,7 +410,8 @@ document.addEventListener('DOMContentLoaded', function () {
         const n = e.target.name;
         if (n === 'color') S.color = e.target.value;
         else if (n === 'shape') S.shape = e.target.value;
-        else if (n === 'mat') S.mat = e.target.value;
+        else if (n === 'mat') { S.mat = e.target.value; renderGold(); }
+        else if (e.target.id === 'goldInlay') S.gold = e.target.checked;
         else if (n === 'mount') S.mount = e.target.value;
         else if (n === 'logoMode') { S.logoMode = e.target.value; update(true); return; }
         else if (e.target.id === 'logoInvert') { S.invert = e.target.checked; update(true); return; }
@@ -586,7 +589,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // لينك مباشر للوجو: /neon?logo=1 يفتح على رفع اللوجو
     if (/[?&]logo=1/.test(location.search)) S.mode = 'logo';
-    renderScenes(); renderFonts(); renderColors(); renderBackings(); renderSize(); renderMode();
+    renderScenes(); renderFonts(); renderColors(); renderBackings(); renderGold(); renderSize(); renderMode();
     update(true);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { renderFonts(); if (S.mode === 'text') update(true); });
 });

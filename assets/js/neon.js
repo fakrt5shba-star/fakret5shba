@@ -32,10 +32,10 @@
     N.MATERIALS = [
         { id: 'clear', label: 'أكريليك شفاف', ref: 6000, mm: 8, clear: true, fill: 'rgba(255,255,255,.08)', edge: 'rgba(255,255,255,.32)', stroke: 'rgba(255,255,255,.17)', sw: 'linear-gradient(135deg,rgba(255,255,255,.35),rgba(255,255,255,.08))' },
         { id: 'clear10', label: 'أكريليك شفاف', ref: 7500, mm: 10, clear: true, fill: 'rgba(255,255,255,.08)', edge: 'rgba(255,255,255,.32)', stroke: 'rgba(255,255,255,.17)', sw: 'linear-gradient(135deg,rgba(255,255,255,.35),rgba(255,255,255,.08))' },
-        { id: 'black', label: 'أكريليك أسود', ref: 6000, mm: 8, fill: '#0b0b0c', edge: '#262626', stroke: '#0b0b0c', sw: 'linear-gradient(135deg,#050505,#2a2a2e 50%,#050505)' },
-        { id: 'black10', label: 'أكريليك أسود', ref: 7500, mm: 10, fill: '#0b0b0c', edge: '#262626', stroke: '#0b0b0c', sw: 'linear-gradient(135deg,#050505,#2a2a2e 50%,#050505)' },
+        { id: 'black', label: 'أكريليك أسود', ref: 6000, mm: 8, gold: true, fill: '#0b0b0c', edge: '#262626', stroke: '#0b0b0c', sw: 'linear-gradient(135deg,#050505,#2a2a2e 50%,#050505)' },
+        { id: 'black10', label: 'أكريليك أسود', ref: 7500, mm: 10, gold: true, fill: '#0b0b0c', edge: '#262626', stroke: '#0b0b0c', sw: 'linear-gradient(135deg,#050505,#2a2a2e 50%,#050505)' },
         { id: 'woodacr', label: 'خشب + أكريليك', ref: 2500, spec: 'خشب 6 ملي + أكريليك 2.5 ملي', fill: 'repeating-linear-gradient(92deg,#8a5a32 0 7px,#7a4e2a 7px 9px,#946238 9px 17px,#6f4524 17px 18px)', edge: 'rgba(255,255,255,.55)', stroke: '#8a5a32', canvas: ['#6f4524', '#946238', '#8a5a32', '#7a4e2a'], sw: 'linear-gradient(135deg,rgba(255,255,255,.55),rgba(255,255,255,.12) 30%,transparent 31%),repeating-linear-gradient(92deg,#8a5a32 0 5px,#6f4524 5px 7px)' },
-        { id: 'wood', label: 'خشب', ref: 1700, fill: 'repeating-linear-gradient(92deg,#8a5a32 0 7px,#7a4e2a 7px 9px,#946238 9px 17px,#6f4524 17px 18px)', edge: '#4e3018', stroke: '#8a5a32', canvas: ['#6f4524', '#946238', '#8a5a32', '#7a4e2a'], sw: 'repeating-linear-gradient(92deg,#8a5a32 0 5px,#6f4524 5px 7px)' }
+        { id: 'wood', label: 'خشب', ref: 1700, gold: true, fill: 'repeating-linear-gradient(92deg,#8a5a32 0 7px,#7a4e2a 7px 9px,#946238 9px 17px,#6f4524 17px 18px)', edge: '#4e3018', stroke: '#8a5a32', canvas: ['#6f4524', '#946238', '#8a5a32', '#7a4e2a'], sw: 'repeating-linear-gradient(92deg,#8a5a32 0 5px,#6f4524 5px 7px)' }
     ];
     N.SHAPES = [
         { id: 'shape', label: 'مقصوص على شكل الكلام', short: 'على شكل الكلام' },
@@ -57,10 +57,13 @@
     N.materialById = id => N.MATERIALS.find(m => m.id === id) || N.MATERIALS[0];
     N.shapeById = id => N.SHAPES.find(x => x.id === id) || N.SHAPES[0];
     // الخلفية كاملة من الـ id (مثلًا clear-shape أو black-rect)
+    // تطعيم ذهبي مراية: لوح رفيع بيتلزق على الأسود أو الخشب للزينة، ملوش سعر لوحده (السعر سعر الخلفية)
+    N.GOLD = { label: 'تطعيم ذهبي مراية', short: 'ذهبي', spec: 'أكريليك ذهبي مراية رفيع بيتلزق على الخلفية للزينة', edge: '#d4ad5f', stroke: '#c9a45e' };
     N.backingById = id => {
-        const [m, sh] = String(id || '').split('-'), mat = N.materialById(m), shp = N.shapeById(sh);
-        return { id: `${mat.id}-${shp.id}`, mat, rate: mat.ref, clear: !!mat.clear, shape: shp.id === 'shape',
-            label: `${mat.label}${mat.mm ? ` ${mat.mm} ملي` : ''} ${shp.label}`, short: `${mat.label.replace('أكريليك ', '')}${mat.mm && mat.mm !== 8 ? ` ${mat.mm} ملي` : ''} ${shp.short}` };
+        const [m, sh, gd] = String(id || '').split('-'), base = N.materialById(m), shp = N.shapeById(sh), gold = gd === 'gold' && !!base.gold;
+        const mat = gold ? Object.assign({}, base, { edge: N.GOLD.edge, stroke: N.GOLD.stroke, goldTrim: true }) : base;
+        return { id: `${mat.id}-${shp.id}${gold ? '-gold' : ''}`, mat, gold, rate: mat.ref, clear: !!mat.clear, shape: shp.id === 'shape',
+            label: `${mat.label}${mat.mm ? ` ${mat.mm} ملي` : ''} ${shp.label}${gold ? ` + ${N.GOLD.label}` : ''}`, short: `${mat.label.replace('أكريليك ', '')}${mat.mm && mat.mm !== 8 ? ` ${mat.mm} ملي` : ''} ${shp.short}${gold ? ` + ${N.GOLD.short}` : ''}` };
     };
     N.BACKINGS = [].concat(...N.MATERIALS.map(m => N.SHAPES.map(sh => N.backingById(`${m.id}-${sh.id}`))));
     N.MARGIN_CM = 3; // هامش الأكريليك حوالين النيون

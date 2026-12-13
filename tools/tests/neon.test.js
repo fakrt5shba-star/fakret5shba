@@ -42,6 +42,15 @@ test('price: base + neon length share + board area share, calibrated to the owne
   assert.equal(N.BACKINGS.length, 12);
   assert.equal(N.backingById('black-rect').label, 'أكريليك أسود 8 ملي مستطيل');
   assert.equal(N.backingById('clear10-shape').label, 'أكريليك شفاف 10 ملي مقصوص على شكل الكلام');
+  // التطعيم الدهبي: على الأسود والخشب بس، ومش بيغيّر السعر
+  assert.equal(at('wood-rect-gold'.split('-')[0], 5, 100, 50), 1700);
+  assert.equal(N.price({ meters: 5, backing: 'wood-rect-gold', W: 100, H: 50 }).unit, 1700);
+  assert.equal(N.price({ meters: 5, backing: 'black-shape-gold', W: 100, H: 50 }).unit, 6000);
+  assert.equal(N.backingById('black-rect-gold').label, 'أكريليك أسود 8 ملي مستطيل + تطعيم ذهبي مراية');
+  assert.equal(N.backingById('black-rect-gold').mat.edge, N.GOLD.edge);
+  assert.equal(N.backingById('clear-rect-gold').id, 'clear-rect');
+  assert.equal(N.backingById('woodacr-shape-gold').gold, false);
+  assert.equal(N.materialById('black').edge, '#262626');
 });
 
 test('real size from the on-screen measure; small letters and tall signs are refused', () => {
