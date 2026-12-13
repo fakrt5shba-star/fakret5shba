@@ -215,10 +215,25 @@
     G.lineOk = ln => G.isClear(ln) ? G.clearOk(ln.cw, ln.ch, ln.mm) : !!G.lineSize(ln).price;
     G.lightOkMm = mm => G.CLEAR.light.mms.includes(Number(mm));
     // سعر الإضاءة لمقاس وسُمك (مقرّب لأقرب 5). null لو السُمك ما بينوّرش أو المقاس بره الحدود.
-    G.lightPrice = (ln) => {
-        const L = G.CLEAR.light, mm = Number(ln.mm);
+    // سعر اللوحة المنوّرة كاملة (بالمسمارين الفضي) من جدول صاحب المحل
+    G.litTotal = (ln) => {
+        const mm = Number(ln.mm);
         if (!G.lightOkMm(mm) || !G.clearOk(ln.cw, ln.ch, mm)) return null;
-        return Math.round((L.fixed[mm] + L.perCm * 2 * (Number(ln.cw) + Number(ln.ch))) / 5) * 5;
+        const pts = G.CLEAR.light.lit[mm], a = Number(ln.cw) * Number(ln.ch);
+        let p;
+        if (a <= pts[0][0]) p = pts[0][1];
+        else {
+            let i = 1; while (i < pts.length - 1 && pts[i][0] < a) i++;
+            const [a0, p0] = pts[i - 1], [a1, p1] = pts[i];
+            p = p0 + (p1 - p0) * (a - a0) / (a1 - a0);
+        }
+        return Math.round(p / 5) * 5;
+    };
+    // سعر الإضاءة نفسها = المنوّرة كاملة − (اللوحة + المسمارين الفضي)
+    G.lightPrice = (ln) => {
+        const t = G.litTotal(ln);
+        if (t == null) return null;
+        return t - G.clearPlatePrice(Number(ln.cw), Number(ln.ch), ln.mm) - G.CLEAR.screws * G.nailById('silver').unit;
     };
     G.lightText = ln => !ln.light ? 'من غير إضاءة' : `إضاءة 12 فولت — ${G.lightById(ln.lightColor).label}`;
 
@@ -256,8 +271,13 @@
         screws: 2,
         // الإضاءة 12 فولت: بتتعمل في 6 و8 ملي بس، وسعرها بيزيد مع المقاس (شريط الليد على محيط اللوحة).
         // صاحب المحل (13 ديسمبر): المنوّرة 30×20 بالمسمارين الفضي = 955 في الـ6 ملي و1200 في الـ8 ملي.
-        // الإضاءة = ثابت حسب السُمك + 2 جنيه لكل سنتي من المحيط، فالـ30×20 (محيط 100) = 700 للـ6 و890 للـ8.
-        light: { mms: [6, 8], fixed: { 6: 500, 8: 690 }, perCm: 2 },
+        // أسعار المنوّرة من صاحب المحل (13 ديسمبر، مؤقتاً): سعر اللوحة كاملة بالإضاءة والمسمارين الفضي.
+        // [المساحة بالسنتي المربع، السعر]: 30×20، 60×40، 100×70. بين النقط خط مستقيم حسب المساحة،
+        // وأصغر من 30×20 بنفس سعر الـ30×20، وأكبر من 100×70 بنفس زيادة آخر خط.
+        light: { mms: [6, 8], lit: {
+            6: [[600, 1200], [2400, 2000], [7000, 4200]],
+            8: [[600, 1500], [2400, 2300], [7000, 6500]]
+        } },
         quickSizes: [[20, 10], [30, 20], [40, 30], [60, 40], [80, 60], [100, 70], [120, 80]]
     };
     G.LIGHTS = [
