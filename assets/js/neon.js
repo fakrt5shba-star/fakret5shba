@@ -46,11 +46,11 @@
     // wallCm = عرض الصورة كلها بالسنتي (من مقاس الكنبة/السرير/الطوب)، و ax/ay مكان نص اليافطة في الصورة
     N.SCENES = [
         { id: 'brick', label: 'حيطة طوب', tone: 'dark', wallCm: 280, ax: .5, ay: .42 },
-        { id: 'living', label: 'ليفينج', tone: 'light', wallCm: 465, ax: .5, ay: .4 },
-        { id: 'cafe', label: 'كافيه', tone: 'dark', wallCm: 275, ax: .5, ay: .48 },
-        { id: 'bedroom', label: 'أوضة نوم', tone: 'light', wallCm: 455, ax: .5, ay: .38 },
+        { id: 'living', label: 'ليفينج', tone: 'light', wallCm: 465, ax: .5, ay: .4, keepY: .78 },
+        { id: 'cafe', label: 'كافيه', tone: 'dark', wallCm: 275, ax: .5, ay: .48, keepY: .86 },
+        { id: 'bedroom', label: 'أوضة نوم', tone: 'light', wallCm: 455, ax: .5, ay: .38, keepY: .72 },
         { id: 'leaves', label: 'حيطة ورق شجر', tone: 'dark' },
-        { id: 'blush', label: 'فرح وتصوير', tone: 'light', wallCm: 340, ax: .5, ay: .42 },
+        { id: 'blush', label: 'فرح وتصوير', tone: 'light', wallCm: 340, ax: .5, ay: .42, keepY: .8 },
         { id: 'concrete', label: 'خرسانة', tone: 'dark' },
         { id: 'black', label: 'أسود', tone: 'dark' }
     ].map(x => Object.assign(x, { img: `/assets/img/neon-scenes/${x.id}.webp`, thumb: `/assets/img/neon-scenes/${x.id}-t.webp` }));

@@ -307,7 +307,9 @@ document.addEventListener('DOMContentLoaded', function () {
         const W = scene.clientWidth, H = scene.clientHeight;
         if (!sc.wallCm || !D) { scene.style.backgroundSize = ''; scene.style.backgroundPosition = ''; return null; }
         const cover = Math.max(W / IMG.w, H / IMG.h), pxcm = IMG.w / sc.wallCm;
-        const s = Math.min(cover * 2.6, Math.max(cover, (sw * .5) / (D.W * pxcm)));
+        // أقصى تكبير بحيث العفش (الكنبة/السرير/الكاونتر) يفضل باين تحت اليافطة
+        const keepMax = sc.keepY ? (H * .52) / ((sc.keepY - sc.ay) * IMG.h) : Infinity;
+        const s = Math.max(cover, Math.min(cover * 2.2, keepMax, (sw * .5) / (D.W * pxcm)));
         const iw = IMG.w * s, ih = IMG.h * s, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
         const ox = clamp(W / 2 - sc.ax * iw, W - iw, 0), oy = clamp(H * .44 - sc.ay * ih, H - ih, 0);
         scene.style.backgroundSize = `${iw}px ${ih}px`; scene.style.backgroundPosition = `${ox}px ${oy}px`;
