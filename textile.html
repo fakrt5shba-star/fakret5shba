@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>صمّم لوحة التكستايل (الفابريك) بمقاسك | فكرة خشبة</title>
-    <meta name="description" content="افتح المساحة اللي عايزها لحد 6 متر × 3 متر، حط اللوجو بتاعك واكتب كلامك أو ارفع تصميمك، وشوفه على الحيطة والسعر قدامك: 6,000 ج.م لكل 6 متر مربع، من غير الشحن والتوريد والتركيب.">
+    <meta name="description" content="افتح المساحة اللي عايزها لحد 6 متر × 3 متر، حط اللوجو بتاعك واكتب كلامك أو ارفع تصميمك، وشوفه على الحيطة والسعر قدامك: 6,000 ج.م للمتر المربع، من غير الشحن والتوريد والتركيب.">
     <link rel="canonical" href="https://fakret5shba.com/textile">
     <meta name="theme-color" content="#141312">
     <meta property="og:title" content="صمّم لوحة التكستايل (الفابريك) بمقاسك | فكرة خشبة">
@@ -77,7 +77,7 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js" defer></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js" defer></script>
     <script src="/assets/js/config.js?v=20261212b" defer></script>
-    <script src="/assets/js/fabric.js?v=20261213a" defer></script>
+    <script src="/assets/js/fabric.js?v=20261213p" defer></script>
     <script src="/assets/js/orders.js?v=20261212c" defer></script>
     <script src="/assets/js/store.js?v=20261213b" defer></script>
     <script src="/assets/js/fabric-ui.js?v=20261213a" defer></script>
@@ -359,7 +359,7 @@
             function renderOptions() {
                 $('presets').innerHTML = PRESETS.map(([w, h]) => `<button type="button" data-w="${w}" data-h="${h}" aria-pressed="${S.w === w && S.h === h}">${w / 100} × ${h / 100} m</button>`).join('');
                 const p = F.wallPrice({ w: S.w, h: S.h, qty: 1 });
-                $('areaLine').innerHTML = `المساحة <b>${p.m2.toLocaleString('en-US')} متر مربع</b> × ${money(F.PER_M2)} للمتر = <b>${money(p.total)}</b> <span class="muted">(6 متر مربع بـ ${money(F.WALL.priceFor6m2)} · من غير الشحن والتوريد والتركيب)</span>`;
+                $('areaLine').innerHTML = `المساحة <b>${p.m2.toLocaleString('en-US')} متر مربع</b> × ${money(F.PER_M2)} للمتر = <b>${money(p.total)}</b> <span class="muted">(من غير الشحن والتوريد والتركيب)</span>`;
                 $('frames').innerHTML = F.FRAMES.map(f => `<label class="opt"><input type="radio" name="frame" value="${f.id}" ${S.frame === f.id ? 'checked' : ''}><b>${f.label}</b><small>${f.desc}</small></label>`).join('');
                 $('logoPos').innerHTML = POS.map(o => `<label class="opt" style="text-align:center;padding:8px 4px"><input type="radio" name="logoPos" value="${o.id}" ${S.logoPos === o.id ? 'checked' : ''}><b style="font-size:.82rem">${o.label}</b></label>`).join('');
                 $('bgSw').innerHTML = BG.map(c => `<button type="button" data-bg="${c}" style="background:${c}" aria-label="خلفية ${c}" aria-pressed="${S.bg === c}"></button>`).join('') + `<input type="color" id="bgCustom" value="${S.bg}" aria-label="لون خلفية تاني">`;
