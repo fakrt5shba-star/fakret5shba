@@ -98,7 +98,8 @@
 .wa-float.fkh-wa:focus-visible,.fkh-help:focus-visible,.fkh-x:focus-visible,.fkh-btn:focus-visible,.fkh-item:focus-visible{outline:3px dashed #e0bf81;outline-offset:3px}
 .fkh-wa .fkh-wa-label{display:none}
 @media (min-width:961px){.wa-float.fkh-wa{width:auto!important;padding-inline:16px 18px}.fkh-wa .fkh-wa-label{display:inline}}
-@media (max-width:960px){.has-sticky-buy .wa-float.fkh-wa{bottom:96px;inset-block-end:96px}}
+/* شريط الشراء في صفحة المنتج مش ثابت على الموبايل، فالزرار يفضل تحت ومايغطيش تاب «اللوحة الإرشادية» */
+@media (max-width:960px){.has-sticky-buy .wa-float.fkh-wa{bottom:13px;inset-block-end:13px}}
 .fkh-help{position:fixed;z-index:820;display:inline-flex;align-items:center;gap:6px;height:40px;padding-inline:12px;border-radius:999px;border:1px solid #826840;background:#252019;color:#f8e2b3;font:800 13px/1 'Cairo',system-ui,sans-serif;box-shadow:0 6px 18px #231a1330;cursor:pointer}
 .fkh-help:hover{background:#483928}
 .fkh-help b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#c6a66b;color:#211913;font-size:13px}

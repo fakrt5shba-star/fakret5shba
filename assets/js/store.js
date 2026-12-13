@@ -581,7 +581,7 @@
         if (!document.getElementById('fkHelperJs')) {
             const h = document.createElement('script');
             h.id = 'fkHelperJs';
-            h.src = '/assets/js/helper.js?v=20261213a';
+            h.src = '/assets/js/helper.js?v=20261213b';
             h.dataset.page = active || '';
             document.body.appendChild(h);
         }
