@@ -88,12 +88,12 @@
         { id: "wc-women-icon", label: "W.C سيدات أيقونة", cat: "حمام", w: 833, h: 1684, portrait: true },
         { id: "toilet", label: "TOILET", cat: "حمام", w: 1684, h: 833 },
         { id: "washroom", label: "مغسلة", cat: "حمام", w: 1684, h: 833 },
-        { id: "exit", label: "Exit", cat: "طوارئ وأمان", w: 1684, h: 834 },
-        { id: "no-smoking", label: "ممنوع التدخين", cat: "طوارئ وأمان", w: 1684, h: 834 },
-        { id: "no-shoes", label: "ممنوع الدخول بالحذاء", cat: "طوارئ وأمان", w: 1684, h: 833 },
-        { id: "cctv", label: "المكان مراقب بالكاميرات", cat: "طوارئ وأمان", w: 1684, h: 833 },
-        { id: "keep-clean", label: "حافظ على نظافة المكان", cat: "طوارئ وأمان", w: 1684, h: 833 },
-        { id: "waste-room", label: "غرفة النفايات", cat: "طوارئ وأمان", w: 1684, h: 834 },
+        { id: "exit", label: "Exit", cat: "لوائح طوارئ", w: 1684, h: 834 },
+        { id: "no-smoking", label: "ممنوع التدخين", cat: "تحذير وممنوعات", w: 1684, h: 834 },
+        { id: "no-shoes", label: "ممنوع الدخول بالحذاء", cat: "تحذير وممنوعات", w: 1684, h: 833 },
+        { id: "cctv", label: "المكان مراقب بالكاميرات", cat: "تحذير وممنوعات", w: 1684, h: 833 },
+        { id: "keep-clean", label: "حافظ على نظافة المكان", cat: "تحذير وممنوعات", w: 1684, h: 833 },
+        { id: "waste-room", label: "غرفة النفايات", cat: "تحذير وممنوعات", w: 1684, h: 834 },
         { id: "idara", label: "الإدارة", cat: "مكاتب", w: 1686, h: 828 },
         { id: "reception-ar", label: "الاستقبال", cat: "مكاتب", w: 1686, h: 829 },
         { id: "reception-en", label: "Reception", cat: "مكاتب", w: 1684, h: 833 },
@@ -128,7 +128,75 @@
         { id: "room1", label: "ROOM 1 / قاعة 1", cat: "أرقام", w: 1684, h: 833 },
         { id: "room2", label: "ROOM 2 / قاعة 2", cat: "أرقام", w: 1684, h: 834 }
     ];
-    G.CATEGORIES = ["حمام", "طوارئ وأمان", "مكاتب", "ضيافة", "عيادات", "أرقام"];
+    // لوح «أيقونة + كلام»: الأيقونة من مكتبة الأيقونات (sign-icons.js) والكلام بخط القاهرة، عربي وتحته إنجليزي
+    const C = (id, icon, label, en, cat, k) => ({ id: 'i-' + id, icon, label, text: label, en, cat, k: k || '', w: 1684, h: 833 });
+    G.TEMPLATES.push(
+        C('fire-ext', 'fire-ext', 'طفاية حريق', 'FIRE EXTINGUISHER', 'لوائح طوارئ', 'طفايه'),
+        C('fire-alarm', 'fire-alarm', 'إنذار حريق', 'FIRE ALARM', 'لوائح طوارئ', 'جرس انذار'),
+        C('fire-hose', 'fire-hose', 'خرطوم حريق', 'FIRE HOSE', 'لوائح طوارئ'),
+        C('exit', 'exit', 'مخرج طوارئ', 'EMERGENCY EXIT', 'لوائح طوارئ', 'exit مخرج'),
+        C('assembly', 'assembly', 'نقطة تجمع', 'ASSEMBLY POINT', 'لوائح طوارئ', 'تجمع'),
+        C('first-aid', 'first-aid', 'إسعافات أولية', 'FIRST AID', 'لوائح طوارئ', 'اسعافات اسعاف'),
+        C('emergency-phone', 'emergency-phone', 'هاتف الطوارئ', 'EMERGENCY PHONE', 'لوائح طوارئ', 'تليفون'),
+        C('break-glass', 'break-glass', 'اكسر الزجاج عند الطوارئ', 'BREAK GLASS', 'لوائح طوارئ', 'زجاج'),
+        C('no-elevator', 'no-elevator', 'لا تستخدم المصعد عند الحريق', 'DO NOT USE LIFT', 'لوائح طوارئ', 'اسانسير مصعد'),
+        C('stairs', 'stairs', 'سلم الطوارئ', 'EMERGENCY STAIRS', 'لوائح طوارئ', 'سلم درج'),
+        C('no-smoking', 'no-smoking', 'ممنوع التدخين', 'NO SMOKING', 'تحذير وممنوعات', 'سجاير'),
+        C('smoking', 'smoking', 'مكان التدخين', 'SMOKING AREA', 'تحذير وممنوعات', 'سجاير'),
+        C('cctv', 'cctv', 'المكان مراقب بالكاميرات', 'CCTV IN OPERATION', 'تحذير وممنوعات', 'كاميرا كاميرات camera'),
+        C('voltage', 'voltage', 'خطر كهرباء', 'DANGER HIGH VOLTAGE', 'تحذير وممنوعات', 'كهربا'),
+        C('wet-floor', 'wet-floor', 'احترس أرضية مبللة', 'CAUTION WET FLOOR', 'تحذير وممنوعات', 'مبلولة زحلقة'),
+        C('hot', 'hot', 'احترس سطح ساخن', 'CAUTION HOT SURFACE', 'تحذير وممنوعات', 'سخن'),
+        C('no-phone', 'no-phone', 'ممنوع استخدام الموبايل', 'NO MOBILE PHONES', 'تحذير وممنوعات', 'تليفون موبايل'),
+        C('no-food', 'no-food', 'ممنوع الأكل والشرب', 'NO FOOD OR DRINKS', 'تحذير وممنوعات', 'اكل شرب'),
+        C('staff-only', 'staff-only', 'ممنوع الدخول لغير العاملين', 'STAFF ONLY', 'تحذير وممنوعات', 'دخول'),
+        C('no-entry', 'no-entry', 'ممنوع الدخول', 'NO ENTRY', 'تحذير وممنوعات', 'دخول'),
+        C('no-photo', 'no-photo', 'ممنوع التصوير', 'NO PHOTOGRAPHY', 'تحذير وممنوعات', 'كاميرا camera photo'),
+        C('no-pets', 'no-pets', 'ممنوع دخول الحيوانات', 'NO PETS', 'تحذير وممنوعات', 'كلاب قطط'),
+        C('quiet', 'quiet', 'برجاء الهدوء', 'QUIET PLEASE', 'تحذير وممنوعات', 'هدوء صوت'),
+        C('no-touch', 'no-touch', 'ممنوع اللمس', 'DO NOT TOUCH', 'تحذير وممنوعات', 'لمس'),
+        C('trash', 'trash', 'سلة المهملات', 'TRASH', 'خدمات', 'زبالة جردل'),
+        C('wifi', 'wifi', 'واي فاي مجاني', 'FREE WI-FI', 'خدمات', 'wifi نت انترنت'),
+        C('parking', 'parking', 'موقف سيارات', 'PARKING', 'خدمات', 'جراج ركن'),
+        C('elevator', 'elevator', 'المصعد', 'ELEVATOR', 'خدمات', 'اسانسير'),
+        C('wheelchair', 'wheelchair', 'ذوي الهمم', 'ACCESSIBLE', 'خدمات', 'كرسي متحرك احتياجات'),
+        C('water', 'water', 'مياه شرب', 'DRINKING WATER', 'خدمات', 'مية ماية'),
+        C('info', 'info', 'الاستعلامات', 'INFORMATION', 'خدمات', 'استعلامات'),
+        C('money', 'money', 'الخزينة', 'CASHIER', 'خدمات', 'خزنة فلوس'),
+        C('pill', 'pill', 'الصيدلية', 'PHARMACY', 'خدمات', 'صيدليه دوا'),
+        C('clock', 'clock', 'غرفة الانتظار', 'WAITING ROOM', 'خدمات', 'انتظار'),
+        C('box', 'box', 'المخزن', 'STORE', 'خدمات', 'مخزن'),
+        C('sink', 'sink', 'مكان الوضوء', 'ABLUTION', 'خدمات', 'وضوء حوض'),
+        C('baby', 'baby', 'غرفة الأطفال', 'BABY ROOM', 'خدمات', 'اطفال بيبي')
+    );
+    G.CATEGORIES = ["حمام", "لوائح طوارئ", "تحذير وممنوعات", "خدمات", "مكاتب", "ضيافة", "عيادات", "أرقام"];
+    // الكلام الطويل بيتقسم سطرين عند أقرب مسافة للنص
+    G.twoLines = t => {
+        t = String(t || ''); if (t.length <= 14 || !t.includes(' ')) return t;
+        let best = -1; for (let i = 0; i < t.length; i++) if (t[i] === ' ' && (best < 0 || Math.abs(i - t.length / 2) < Math.abs(best - t.length / 2))) best = i;
+        return t.slice(0, best) + '\n' + t.slice(best + 1);
+    };
+    // البحث: الاسم والإنجليزي والكلمات المساعدة
+    G.templateMatch = (t, q) => { q = String(q || '').trim().toLowerCase(); return !q || [t.label, t.id, t.en || '', t.k || ''].some(x => x.toLowerCase().includes(q)); };
+
+    // ---------- مكان الرسمة والأيقونات على اللوحة ----------
+    // الرسمة جوه هامش 9% من كل ناحية. الأيقونة الجانبية مربع على اليمين أو الشمال، والرسمة الأساسية بتصغر عشان تسيبلها مكان.
+    G.artLayout = (w, h, side) => {
+        const X = w * .09, Y = h * .09, IW = w * .82, IH = h * .82;
+        const s = Math.min(IH * .9, IW * .24), gap = s * .14, sq = x => ({ x, y: Y + (IH - s) / 2, w: s, h: s });
+        const r = side && side.r ? sq(X + IW - s) : null, l = side && side.l ? sq(X) : null;
+        const x0 = X + (l ? s + gap : 0), x1 = X + IW - (r ? s + gap : 0);
+        return { main: { x: x0, y: Y, w: x1 - x0, h: IH }, r, l };
+    };
+    // لوحة «أيقونة + كلام»: الأيقونة على اليمين والكلام جنبها، ولو المكان ضيق (طولي) الأيقونة فوق والكلام تحتها
+    G.composedLayout = b => {
+        if (b.w / b.h < 1.25) {
+            const si = Math.min(b.w * .8, b.h * .55), g = b.h * .05;
+            return { stack: true, icon: { x: b.x + (b.w - si) / 2, y: b.y, w: si, h: si }, text: { x: b.x, y: b.y + si + g, w: b.w, h: b.h - si - g } };
+        }
+        const si = Math.min(b.h, b.w * .34), g = si * .14;
+        return { stack: false, icon: { x: b.x + b.w - si, y: b.y + (b.h - si) / 2, w: si, h: si }, text: { x: b.x, y: b.y, w: b.w - si - g, h: b.h } };
+    };
 
     // مقاس حر: السعر بيتحسب من المساحة بالسنتي، وبيتغير مع كل سنتي. بين نقط الجدول فوق بنحسب خط مستقيم،
     // وتحت الأصغر بـ1.5 ج للسنتي المربع (بحد أدنى 100)، وفوق الأكبر بـ0.5 ج للسنتي المربع.
@@ -240,6 +308,15 @@
     G.lineLabel = ln => {
         const t = ln.tpl === 'text' ? 'نص: ' + (ln.text || '') : ln.tpl === 'upload' ? 'تصميم العميل' : (G.templateById(ln.tpl) || {}).label || ln.tpl;
         return t;
+    };
+    // تفاصيل لوحة «أيقونة + كلام» للورشة
+    G.tplDetail = ln => { const t = G.templateById(ln && ln.tpl); return t && t.icon ? ` (أيقونة + كلام «${t.text}»${t.en ? ` وتحته «${t.en}»` : ''})` : ''; };
+    // الأيقونات الجانبية (بتتحط مع اللوحة الجاهزة أو النص، مش مع التصميم المرفوع). من غير زيادة في السعر.
+    G.sideIcons = ln => ln && ln.tpl !== 'upload' ? { r: ln.iconR || null, l: ln.iconL || null } : { r: null, l: null };
+    G.sideIconsText = (ln, nameOf) => {
+        const si = G.sideIcons(ln), n = id => (nameOf ? nameOf(id) : id) || id, p = [];
+        if (si.r) p.push('يمين: ' + n(si.r)); if (si.l) p.push('شمال: ' + n(si.l));
+        return p.join(' — ');
     };
 
     // ---------- لوحة أكريليك شفاف للشركات ----------
