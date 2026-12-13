@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>حروفك الأكريليك على حيطتك | فكرة خشبة</title>
-    <meta name="description" content="صوّر حيطتك، واكتب جملتك بلون الأكريليك والخط اللي يعجبك، أو ارفع اللوجو، وشوفها متركّبة على حيطتك مطفية ومنوّرة، وسعرها التقريبي قبل ما تطلب.">
+    <title>كلمات تحفيزية وحروف أكريليك على حيطتك | فكرة خشبة</title>
+    <meta name="description" content="اكتب كلمة أو جملة تحفيزية زي Successful أو Dream Big أو سلوجان شركتك، واختار ذهبي مراية أو كذا لون أكريليك، وشوفها على صورة حيطتك بسعرها التقريبي قبل ما تطلب.">
     <link rel="canonical" href="https://fakret5shba.com/wall">
     <meta name="theme-color" content="#141312">
     <meta property="og:title" content="حروفك الأكريليك على حيطتك | فكرة خشبة">
-    <meta property="og:description" content="صوّر حيطتك واكتب جملتك أو ارفع اللوجو، وشوفها أكريليك 3D على حيطتك.">
+    <meta property="og:description" content="كلمات تحفيزية وسلوجان شركتك حروف أكريليك على حيطتك: ذهبي مراية أو كذا لون، وشوفها على صورة حيطتك.">
     <meta property="og:image" content="https://fakret5shba.com/assets/img/work/letters-together.jpg">
     <meta property="og:url" content="https://fakret5shba.com/wall">
     <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/brand/favicon-32.png">
@@ -177,11 +177,22 @@
         .nn-sw { width: 100%; height: 22px; border-radius: 6px; border: 1px solid rgba(255,255,255,.18); margin-bottom: 4px; }
         .nn-approx { font-size: .72rem; font-weight: 800; color: #1a1408; background: var(--gold); border-radius: 999px; padding: 2px 9px; vertical-align: middle; }
         .ex-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        /* جمل تحفيزية جاهزة + لون لكل سطر */
+        .wl-ph-h { margin-top: 6px; }
+        .wl-phrases { flex-wrap: wrap; overflow: visible; }
+        .wl-phrases .chip.is-active, .wl-phrases .chip[aria-pressed="true"] { border-color: var(--gold); }
+        .wl-lcs { display: grid; gap: 10px; }
+        .wl-lc { display: grid; gap: 6px; }
+        .wl-lc-t { font-size: .84rem; }
+        .wl-lc-t small { color: var(--muted); font-weight: 600; }
+        .wl-sws { display: flex; flex-wrap: wrap; gap: 8px; }
+        .wl-sw { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--line); cursor: pointer; padding: 0; box-shadow: inset 0 0 0 2px rgba(0,0,0,.25); }
+        .wl-sw[aria-checked="true"] { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold), inset 0 0 0 2px rgba(0,0,0,.25); }
     </style>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js" defer></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js" defer></script>
     <script src="/assets/js/config.js?v=20261212b" defer></script>
-    <script src="/assets/js/wall.js?v=20261213i" defer></script>
+    <script src="/assets/js/wall.js?v=20261213m" defer></script>
     <script src="/assets/js/orders.js?v=20261212c" defer></script>
     <script src="/assets/js/store.js?v=20261213px" defer></script>
     <link rel="stylesheet" href="/assets/css/theme.css?v=20261213i">
@@ -195,7 +206,7 @@
         <div class="container studio" id="appBody">
             <section class="studio-stage" aria-label="معاينة الحروف على الحيطة">
                 <div class="stage-head">
-                    <div><span class="eyebrow"><i class="fa-solid fa-camera"></i> استوديو الحروف على الحيطة</span><h1 class="h2">شوف حروفك الأكريليك على حيطتك</h1><p class="wl-sub">صوّر حيطتك، واكتب جملتك بلون الأكريليك والخط اللي يعجبك، أو ارفع اللوجو، وشوفها متركّبة مطفية ومنوّرة وسعرها التقريبي قبل ما تطلب.</p></div>
+                    <div><span class="eyebrow"><i class="fa-solid fa-camera"></i> استوديو الحروف على الحيطة</span><h1 class="h2">كلمات تحفيزية وحروف أكريليك على حيطتك</h1><p class="wl-sub">اكتب الكلمة اللي بتحفّزك أو سلوجان شركتك، زي Successful أو Dream Big، بالخط اللي يعجبك، بذهبي مراية أو بكذا لون، وشوفها على صورة حيطتك قبل ما تطلب.</p></div>
                 </div>
                 <div class="wl-scene" id="scene">
                     <div class="wl-tools">
@@ -238,6 +249,8 @@
                         <div id="modeText">
                             <textarea id="txt" rows="2" maxlength="120" placeholder="اكتب الجملة اللي عايزها على الحيطة… (3 سطور بالكتير)" aria-label="الكلام اللي هيتعمل حروف أكريليك"></textarea>
                             <span class="rule-note">كل سطر جديد = سطر حروف على الحيطة. عربي أو إنجليزي.</span>
+                            <span class="rule-note wl-ph-h">أو اختار جملة تحفيزية وعدّل فيها براحتك:</span>
+                            <div class="chips wl-phrases" id="phrases" role="group" aria-label="جمل تحفيزية جاهزة"></div>
                         </div>
                         <div id="modeLogo" hidden>
                             <div class="nn-upload">
@@ -266,6 +279,8 @@
                     <div class="panel-section" id="colorSec">
                         <h2><i class="fa-solid fa-palette"></i> <span class="step-n">٤.</span> لون الأكريليك</h2>
                         <div class="wl-colors" id="colors" role="radiogroup" aria-label="لون الأكريليك"></div>
+                        <label class="check" id="multiRow"><input type="checkbox" id="multi"> <span>عايز كذا لون؟ لون مختلف لكل سطر</span></label>
+                        <div class="wl-lcs" id="lineCols" hidden></div>
                         <label class="check" id="inlayRow"><input type="checkbox" id="inlay"> <span>تطعيم بأكريليك ذهبي مراية فوق اللون</span></label>
                     </div>
                     <div class="panel-section" id="logoBaseSec" hidden>
@@ -363,6 +378,6 @@
         </div>
     </div>
 
-    <script src="/assets/js/wall-studio.js?v=20261213i" defer></script>
+    <script src="/assets/js/wall-studio.js?v=20261213m" defer></script>
 </body>
 </html>

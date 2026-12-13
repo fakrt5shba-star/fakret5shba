@@ -32,6 +32,12 @@
     ].map(([id, label, lang, weight]) => ({ id, label, lang, weight, css: lang === 'ar' ? `'FKS ${label}', sans-serif` : `'FKS ${label}', 'FKS Cairo', sans-serif` }));
     W.DEFAULT_FONT = 'cairo';
 
+    // جمل تحفيزية جاهزة: العميل يختار واحدة ويعدّل فيها براحته (كل \n = سطر حروف جديد)
+    W.PHRASES = [
+        'Successful', 'Dream\nBig', 'Never Give Up', 'Work Hard\nStay Humble', 'Make It\nHappen', 'Stay Focused', 'Good Vibes\nOnly',
+        'النجاح رحلة\nمش محطة', 'اصنع فرقًا', 'ابدأ\nولا تتوقف', 'ثق في نفسك', 'خطوة بخطوة', 'حلمك يستاهل'
+    ];
+
     W.MAX_LINES = 3;
     W.MAX_CHARS = 60;
     W.AR_RE = /[؀-ۿ]/;
@@ -71,13 +77,18 @@
     W.SHEET_PRICE = { 2.5: 2000, 3: 2600, 4: 3000, 6: 5000, 8: 7000, 10: 8000 };   // 2 ملي لسه من غير سعر → بيتأكد
     W.COST = { cut: 1000, labour: 1000, expenses: 500, profit: 0.20, round: 10 };
     W.INLAY = { id: 'gold-mirror', label: 'تطعيم أكريليك ذهبي مراية', sheet: 2000, cut: 1000 };
+    // ألوان السطور: لو العميل اختار لون لكل سطر بيرجع لون كل سطر، وغير كده نفس اللون لكل السطور
+    W.lineColors = (n, base, perLine, multi) => Array.from({ length: Math.max(0, n) }, (_, i) => W.materialById(multi && perLine && perLine[i] || base).id);
+    W.isMultiColor = cols => new Set(cols).size > 1;
     W.round = v => Math.round(v / W.COST.round) * W.COST.round;
-    // o = { wCm, hCm, mm, inlay, lit, qty }
+    // o = { wCm, hCm, mm, inlay, lit, multi, qty }
     W.price = o => {
         const mm = Number(o.mm), qty = Math.max(1, Math.min(50, parseInt(o.qty, 10) || 1));
         const area = Math.max(0, Number(o.wCm) || 0) * Math.max(0, Number(o.hCm) || 0) / 10000;
         if (!area) return { quote: false, total: 0, unit: 0, area: 0, qty };
         if (o.lit) return { quote: true, reason: 'lit', area, qty };
+        // كذا لون في نفس القطعة: سعره لسه ماتأكدش من الورشة → بيتأكد مع العميل
+        if (o.multi) return { quote: true, reason: 'multi', area, qty };
         const sheet = W.SHEET_PRICE[mm];
         if (sheet == null) return { quote: true, reason: 'thickness', area, qty };
         const perSheet = sheet + W.COST.cut + W.COST.labour + W.COST.expenses;
