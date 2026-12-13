@@ -19,7 +19,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/assets/css/site.css">
     <link rel="stylesheet" href="/assets/css/storefront.css?v=20261213b">
-    <link rel="stylesheet" href="/assets/css/fabric.css?v=20261213a">
+    <link rel="stylesheet" href="/assets/css/fabric.css?v=20261213c">
     <style>
         /* المكان اللي الستاند واقف فيه: نهار (مطفي) أو بالليل (منوّر) */
         .st-scene { position: relative; height: clamp(360px, 52vw, 600px); border-radius: var(--r-lg); border: 1px solid var(--line); overflow: hidden;
@@ -77,6 +77,7 @@
     <script src="/assets/js/orders.js?v=20261212c" defer></script>
     <script src="/assets/js/store.js?v=20261213b" defer></script>
     <script src="/assets/js/fabric-ui.js?v=20261213a" defer></script>
+    <script src="/assets/js/seg-fit.js?v=20261213c" defer></script>
 </head>
 <body class="surface-dark">
     <a class="skip-link" href="#main">تخطي للمحتوى</a>
@@ -94,6 +95,16 @@
                     <div class="st-halo" id="halo" aria-hidden="true"></div>
                     <div class="st-person" id="person" aria-hidden="true"><svg viewBox="0 0 40 170" preserveAspectRatio="none"><path d="M20 0a10 10 0 1 1 0 20a10 10 0 1 1 0-20zM9 24h22c4 0 7 3 7 7v46c0 3-2 5-4.5 5S30 80 30 77V45h-1.5v118c0 4-2.5 7-5.5 7s-4.5-3-4.5-7V100h-1v63c0 4-1.5 7-4.5 7s-5.5-3-5.5-7V45H6v32c0 3-1.5 5-4 5S-2 80-2 77V31c0-4 3-7 7-7z" transform="translate(2 0) scale(.9 1)"/></svg><small>170 سم</small></div>
                     <div class="st-rig" id="rig"></div>
+                    <button type="button" class="fit-chip" id="fitChip"><i class="fa-solid fa-hand"></i> فك بإيدك</button>
+                    <div class="fit-ui" id="fitUi" hidden>
+                        <p class="fit-msg" id="fitMsg" aria-live="polite"></p>
+                        <div class="fit-btns">
+                            <button type="button" data-fit="out"><i class="fa-solid fa-up-right-from-square"></i> فكّه</button>
+                            <button type="button" data-fit="in"><i class="fa-solid fa-down-left-and-up-right-to-center"></i> ركّبه</button>
+                            <button type="button" data-fit="done"><i class="fa-solid fa-check"></i> رجّعه 3D</button>
+                        </div>
+                    </div>
+                    <span class="fit-hand" id="fitHand" aria-hidden="true"><i class="fa-solid fa-hand-pointer"></i></span>
                 </div>
                 <div class="stage-tools">
                     <div class="seg" role="group" aria-label="الإضاءة">
@@ -105,7 +116,7 @@
                         <button type="button" data-view="back" aria-pressed="false">الضهر</button>
                         <button type="button" data-view="spin" aria-pressed="false"><i class="fa-solid fa-rotate"></i> لفّه</button>
                     </div>
-                    <span class="stage-hint"><i class="fa-solid fa-hand-pointer"></i> اسحب الستاند بصباعك أو بالماوس عشان تلفّه</span>
+                    <span class="stage-hint" id="stageHint"><i class="fa-solid fa-hand-pointer"></i> اسحب الستاند بصباعك أو بالماوس عشان تلفّه</span>
                 </div>
             </section>
 
@@ -187,6 +198,7 @@
             FK.watermark(scene); FK.mountExtras($('orderForm'));
             $('customerGov').innerHTML = FK.govOptions();
             const backImg = () => (S.same ? S.front : S.back);
+            let FIT = null;
 
             // ---------- الرسم 3D ----------
             // مكعب: 6 وشوش حوالين مركزه. x و y من فوق شمال، z لقدام
@@ -225,6 +237,7 @@
                     rig.appendChild(cuboid('foot', fw, ft, fl, cx - fw / 2, H + gap, 0));
                 });
                 paintFaces(); applyView(false);
+                if (FIT && FIT.on) FIT.setRect(faceRect());
                 // البني آدم على شمال الستاند
                 const person = $('person'), ph = 170 * k, pw = 40 * k;
                 person.style.height = ph + 'px'; person.style.width = pw + 'px';
@@ -240,6 +253,7 @@
                 };
                 set(rig.querySelector('.stand > i.f'), S.front, 'صورة<br>الوش');
                 set(rig.querySelector('.stand > i.k'), backImg(), 'صورة<br>الضهر');
+                if (FIT) FIT.refresh();
             }
             function applyView(smooth) {
                 rig.classList.toggle('smooth', !!smooth);
@@ -251,20 +265,26 @@
 
             // سحب للف
             let drag = null;
-            scene.addEventListener('pointerdown', e => { stopSpin(); drag = { x: e.clientX, y: e.clientY, rx: S.rx, ry: S.ry }; scene.setPointerCapture(e.pointerId); });
+            scene.addEventListener('pointerdown', e => {
+                if (e.target.closest('button')) return;
+                if (FIT && FIT.on) { if (FIT.down(e)) { scene.setPointerCapture(e.pointerId); hideHand(); } return; }
+                stopSpin(); drag = { x: e.clientX, y: e.clientY, rx: S.rx, ry: S.ry }; scene.setPointerCapture(e.pointerId);
+            });
             scene.addEventListener('pointermove', e => {
+                if (FIT && FIT.on) { FIT.move(e); return; }
                 if (!drag) return;
                 S.ry = drag.ry + (e.clientX - drag.x) * 0.45;
                 S.rx = Math.max(-18, Math.min(10, drag.rx - (e.clientY - drag.y) * 0.25));
                 applyView(false); pressView(null);
             });
-            ['pointerup', 'pointercancel'].forEach(ev => scene.addEventListener(ev, () => { drag = null; }));
+            ['pointerup', 'pointercancel'].forEach(ev => scene.addEventListener(ev, () => { drag = null; if (FIT) FIT.up(); }));
 
             // الوش / الضهر / لفّه
             let spin = 0;
             const stopSpin = () => { if (spin) cancelAnimationFrame(spin); spin = 0; };
             const pressView = v => document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
             document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => {
+                if (FIT && FIT.on) exitFit(false);
                 stopSpin(); pressView(b.dataset.view);
                 const near = to => S.ry + ((((to - S.ry) % 360) + 540) % 360 - 180);
                 if (b.dataset.view === 'front') { S.ry = near(0); S.rx = -4; applyView(true); }
@@ -282,6 +302,62 @@
                 $('appBody').classList.toggle('lit', S.lit);
                 document.querySelectorAll('[data-light]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
                 FK.track('fabric_light', { on: S.lit });
+                if (FIT) FIT.refresh();
+            }));
+
+            // ---------- فك وتركيب القماش بالإيد ----------
+            // القماش فيه جلدة سيليكون مخيطة على أطرافه بتدخل في مجرى الفريم الألومنيوم
+            function faceRect() {
+                const f = rig.querySelector('.stand > i.f'), a = f.getBoundingClientRect(), b = scene.getBoundingClientRect();
+                return { x: a.left - b.left, y: a.top - b.top, w: a.width, h: a.height };
+            }
+            let fitWasOut = false, fitTimer = 0;
+            function fitMsg(st) {
+                if (st.out > 0) fitWasOut = true;
+                let m;
+                if (st.full) m = 'القماش اتفك كله. اسحبه لجوه الفريم عشان تركّبه';
+                else if (st.seated) m = fitWasOut ? 'اتركّب ومشدود. والضهر بيتفك ويتركب بنفس الطريقة' : 'امسك القماش واسحبه لبرّه الفريم عشان تفكّه';
+                else m = st.edge ? `الجلدة بتطلع من ${st.edge}. لبرّه تفك، ولجوه ترجّع` : 'لبرّه تفك، ولجوه ترجّع';
+                $('fitMsg').textContent = m;
+                document.querySelector('[data-fit="out"]').disabled = st.full;
+                document.querySelector('[data-fit="in"]').disabled = st.seated;
+            }
+            const hideHand = () => $('fitHand').classList.remove('show');
+            function showHand() {
+                const r = faceRect(), h = $('fitHand');
+                h.style.left = (r.x + r.w * 0.62) + 'px'; h.style.top = (r.y + r.h * 0.42) + 'px';
+                h.style.setProperty('--hx', Math.round(r.w * 0.55) + 'px');
+                h.classList.remove('show'); void h.offsetWidth; h.classList.add('show');
+            }
+            function enterFit() {
+                stopSpin(); pressView(null);
+                S.ry = S.ry + ((((0 - S.ry) % 360) + 540) % 360 - 180); S.rx = 0; applyView(true);
+                fitWasOut = false;
+                clearTimeout(fitTimer);
+                fitTimer = setTimeout(() => {
+                    FIT.enter(faceRect());
+                    scene.classList.add('fitting'); $('fitUi').hidden = false;
+                    scene.setAttribute('aria-label', 'القماش على الفريم: اسحب لبرّه عشان تفك الجلدة، ولجوه عشان تركّبها');
+                    $('stageHint').innerHTML = '<i class="fa-solid fa-hand"></i> اسحب القماش لبرّه يتفك، ولجوه يتركّب';
+                    showHand();
+                }, 650);
+                FK.track('fabric_fit', { action: 'open' });
+            }
+            function exitFit(turn) {
+                clearTimeout(fitTimer);
+                FIT.exit(); FIT.reset(); hideHand();
+                scene.classList.remove('fitting'); $('fitUi').hidden = true;
+                scene.setAttribute('aria-label', 'ستاند الفابريك 3D، اسحب عشان تلفّه');
+                $('stageHint').innerHTML = '<i class="fa-solid fa-hand-pointer"></i> اسحب الستاند بصباعك أو بالماوس عشان تلفّه';
+                if (turn) { S.ry = -28; S.rx = -6; applyView(true); }
+            }
+            FIT = FK_SEG.create({ scene, image: () => S.front, lit: () => S.lit, onChange: fitMsg });
+            $('fitChip').addEventListener('click', enterFit);
+            document.querySelectorAll('[data-fit]').forEach(b => b.addEventListener('click', () => {
+                hideHand();
+                if (b.dataset.fit === 'done') { exitFit(true); return; }
+                FIT.run(b.dataset.fit === 'out' ? 1 : -1);
+                FK.track('fabric_fit', { action: b.dataset.fit });
             }));
 
             // ---------- الاختيارات ----------

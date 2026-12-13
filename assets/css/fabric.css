@@ -92,3 +92,28 @@
     .stage-hint { display: none; }
 }
 @media (max-width: 380px) { .opts.two { grid-template-columns: 1fr; } }
+
+/* فك وتركيب القماش بالإيد (جوه المعاينة) */
+.seg-canvas { position: absolute; inset: 0; z-index: 20; pointer-events: none; opacity: 0; transition: opacity .25s; }
+.seg-canvas.on { opacity: 1; }
+.fitting .stand { visibility: hidden; }
+.fitting .st-badge, .fitting .st-side-label, .fitting .fit-chip { display: none; }
+.fitting.st-scene, .fitting .st-scene { cursor: grab; }
+.fit-chip { position: absolute; bottom: 10px; inset-inline-end: 10px; z-index: 32; display: inline-flex; align-items: center; gap: 7px; border: 0; border-radius: 999px;
+    background: var(--gold); color: #141312; font: inherit; font-weight: 900; font-size: .86rem; padding: 7px 14px; cursor: pointer;
+    box-shadow: 0 0 0 0 rgba(212,175,55,.6); animation: fitPulse 2.2s ease-out infinite; }
+.fit-chip i { font-size: 1rem; transform-origin: 70% 90%; animation: fitWave 2.2s ease-in-out infinite; }
+.fit-chip:focus-visible, .fit-btns button:focus-visible { outline: 3px dashed #fff; outline-offset: 2px; }
+@keyframes fitPulse { 0% { box-shadow: 0 0 0 0 rgba(212,175,55,.55); } 70% { box-shadow: 0 0 0 12px rgba(212,175,55,0); } 100% { box-shadow: 0 0 0 0 rgba(212,175,55,0); } }
+@keyframes fitWave { 0%, 60%, 100% { transform: rotate(0); } 15% { transform: rotate(-16deg); } 30% { transform: rotate(12deg); } 45% { transform: rotate(-8deg); } }
+.fit-msg { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 32; margin: 0; width: max-content; max-width: calc(100% - 20px);
+    background: rgba(0,0,0,.72); color: #fff; padding: 6px 14px; border-radius: 12px; font-size: .8rem; font-weight: 800; line-height: 1.6; text-align: center; pointer-events: none; }
+.fit-btns { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); z-index: 32; display: flex; gap: 6px; }
+.fit-btns button { border: 0; border-radius: 999px; font: inherit; font-weight: 900; font-size: .8rem; padding: 7px 13px; cursor: pointer; background: rgba(0,0,0,.72); color: #fff; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.fit-btns button[data-fit="done"] { background: var(--gold); color: #141312; }
+.fit-btns button:disabled { opacity: .45; cursor: default; }
+.fit-hand { position: absolute; z-index: 33; pointer-events: none; font-size: 1.9rem; color: #fff; filter: drop-shadow(0 2px 4px rgba(0,0,0,.6)); opacity: 0; }
+.fit-hand.show { animation: fitHand 1.8s ease-in-out 3; }
+@keyframes fitHand { 0% { opacity: 0; transform: translate(0, 0) scale(1); } 15% { opacity: 1; transform: translate(0, 0) scale(.85); } 70% { opacity: 1; transform: translate(var(--hx, 46px), 0) scale(.85); } 100% { opacity: 0; transform: translate(var(--hx, 46px), 0) scale(1); } }
+.fit-ui[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .fit-chip, .fit-chip i, .fit-hand.show { animation: none; } .fit-hand.show { opacity: 1; } }
