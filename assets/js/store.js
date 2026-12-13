@@ -453,8 +453,8 @@
         { href: '/lightbox', label: 'لايت بوكس بصورتك', key: 'lightbox' },
         { href: '/signs', label: 'صفحة اللوحة الإرشادية', key: 'signs' },
         { href: '/neon', label: 'صمّم النيون', key: 'neon' },
-        { href: '/fabric', label: 'ستاند فابريك مضيء', key: 'fabric' },
-        { href: '/textile', label: 'تكستايل بمقاسك', key: 'textile' }
+        { href: '/fabric', label: 'ستاند فابريك مضيء', key: 'fabric', mobileOnly: true },
+        { href: '/textile', label: 'تكستايل بمقاسك', key: 'textile', mobileOnly: true }
     ];
     const brand = `<a class="brand" href="/" aria-label="فكرة خشبة — الرئيسية">
         <img src="/assets/img/brand/logo-192.png" alt="" width="44" height="44">
@@ -475,7 +475,9 @@
 
     FK.renderChrome = active => {
         const current = key => key === active ? ' aria-current="page"' : '';
-        const navLinks = NAV.map(n => `<a href="${n.href}"${current(n.key)}>${n.label}</a>`).join('');
+        const link = n => `<a href="${n.href}"${current(n.key)}>${n.label}</a>`;
+        // القايمة اللي فوق على الكمبيوتر مفيهاش مكان لكل الاستوديوهات، فالجداد بيظهروا في قايمة الموبايل والفوتر والرئيسية
+        const navLinks = NAV.map(link).join(''), deskLinks = NAV.filter(n => !n.mobileOnly).map(link).join('');
         const header = document.getElementById('site-header');
         if (header) {
             header.className = 'site-header';
@@ -484,7 +486,7 @@
                 <div class="nav-shell">
                     <div class="wrap nav-inner">
                         ${brand}
-                        <nav class="nav-main" aria-label="التنقل الرئيسي">${navLinks}</nav>
+                        <nav class="nav-main" aria-label="التنقل الرئيسي">${deskLinks}</nav>
                         <div class="header-actions">
                             <a class="icon-button" href="/products#search" data-open-search aria-label="بحث">${icon('search', 22)}</a>
                             <button class="icon-button cart-trigger" type="button" data-open-cart aria-label="السلة">${icon('bag', 22)}<span class="cart-count" data-cart-count data-count="0" aria-hidden="true">0</span></button>

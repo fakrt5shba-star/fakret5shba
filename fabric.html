@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>صمّم ستاند الفابريك المضيء وش وظهر | فكرة خشبة</title>
-    <meta name="description" content="ارفع صورة الوش وصورة الضهر وشوف ستاند الفابريك المضيء 3D، منوّر ومطفي. 150×70 ثابت بـ 8,000 ج.م، أو 200×85 بيتطوي بـ 15,000 ج.م، شامل الطباعة.">
+    <meta name="description" content="ارفع صورة الوش وصورة الضهر وشوف ستاند الفابريك المضيء 3D، منوّر ومطفي. 150×70 ثابت بـ 8,000 ج.م، أو 200×85 بيتطوي بـ 15,000 ج.م، شامل الطباعة ومن غير الشحن والتوريد والتركيب.">
     <link rel="canonical" href="https://fakret5shba.com/fabric">
     <meta name="theme-color" content="#141312">
     <meta property="og:title" content="صمّم ستاند الفابريك المضيء وش وظهر | فكرة خشبة">
@@ -45,7 +45,11 @@
             background: repeating-linear-gradient(0deg, rgba(0,0,0,.035) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(0,0,0,.03) 0 1px, transparent 1px 3px),
                 linear-gradient(115deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,0) 40%, rgba(0,0,0,.08) 100%); }
         .lit .stand > i.f, .lit .stand > i.k { filter: brightness(1.12) saturate(1.12) contrast(1.02);
-            box-shadow: inset 0 0 0 1px rgba(255,255,255,.55), inset 0 0 22px rgba(255,255,255,.35), 0 0 46px rgba(255,246,228,.42), 0 0 120px rgba(255,246,228,.18); }
+            box-shadow: inset 0 0 0 1px rgba(255,255,255,.55), inset 0 0 22px rgba(255,255,255,.35); }
+        /* هالة النور حوالين الستاند (عنصر عادي ورا الرسمة 3D) */
+        .st-halo { position: absolute; left: 50%; bottom: var(--floor, 34px); transform: translateX(-50%); pointer-events: none; opacity: 0; transition: opacity .45s;
+            background: radial-gradient(ellipse at 50% 50%, rgba(255,246,228,.34) 0%, rgba(255,246,228,.12) 45%, rgba(255,246,228,0) 70%); }
+        .lit .st-halo { opacity: 1; }
         .lit .stand > i.f::after, .lit .stand > i.k::after { opacity: .18; }
         .face-empty { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 8px; color: #5e5f64; font-weight: 800; font-size: .82rem; line-height: 1.6; }
         .face-empty i { display: block; font-size: 1.4rem; color: #8b8c92; margin-bottom: 4px; }
@@ -60,7 +64,7 @@
         .lit .st-person svg path { fill: #3A3B40; }
         .st-person small { position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%); font-size: .68rem; font-weight: 800; color: #3f4045; white-space: nowrap; }
         .lit .st-person small { color: #9c9da3; }
-        .st-badge { position: absolute; top: 10px; inset-inline-start: 10px; z-index: 31; background: rgba(0,0,0,.6); color: #fff; padding: 4px 12px; border-radius: 999px; font-size: .78rem; font-weight: 800; direction: rtl; }
+        .st-badge { position: absolute; bottom: 10px; inset-inline-start: 10px; z-index: 31; background: rgba(0,0,0,.6); color: #fff; padding: 4px 12px; border-radius: 999px; font-size: .78rem; font-weight: 800; direction: rtl; }
         .st-badge bdi { direction: ltr; }
         .st-side-label { position: absolute; top: 10px; inset-inline-end: 10px; z-index: 31; background: var(--gold); color: #141312; padding: 4px 12px; border-radius: 999px; font-size: .78rem; font-weight: 900; }
         @media (max-width: 960px) { .st-scene { height: clamp(290px, 46vh, 400px); } }
@@ -87,6 +91,7 @@
                 <div class="st-scene" id="scene" role="img" aria-label="ستاند الفابريك 3D، اسحب عشان تلفّه">
                     <span class="st-badge" id="badge"></span>
                     <span class="st-side-label" id="sideLabel">الوش</span>
+                    <div class="st-halo" id="halo" aria-hidden="true"></div>
                     <div class="st-person" id="person" aria-hidden="true"><svg viewBox="0 0 40 170" preserveAspectRatio="none"><path d="M20 0a10 10 0 1 1 0 20a10 10 0 1 1 0-20zM9 24h22c4 0 7 3 7 7v46c0 3-2 5-4.5 5S30 80 30 77V45h-1.5v118c0 4-2.5 7-5.5 7s-4.5-3-4.5-7V100h-1v63c0 4-1.5 7-4.5 7s-5.5-3-5.5-7V45H6v32c0 3-1.5 5-4 5S-2 80-2 77V31c0-4 3-7 7-7z" transform="translate(2 0) scale(.9 1)"/></svg><small>170 سم</small></div>
                     <div class="st-rig" id="rig"></div>
                 </div>
@@ -137,7 +142,7 @@
                     </div>
                 </div>
                 <div class="studio-cta studio-cta-fixed" style="margin-top:16px">
-                    <div class="cta-row"><span class="cta-price" id="ctaPrice"></span><button class="btn btn-gold" type="button" id="openOrder"><i class="fa-solid fa-check"></i> اطلب الستاند ده</button></div>
+                    <div class="cta-row"><span class="cta-price"><span id="ctaPrice"></span><small class="cta-excl">من غير الشحن والتوريد والتركيب</small></span><button class="btn btn-gold" type="button" id="openOrder"><i class="fa-solid fa-check"></i> اطلب الستاند ده</button></div>
                 </div>
                 <a class="btn btn-ghost btn-sm btn-block" id="studioWa" target="_blank" rel="noopener" href="https://wa.me/201094324500" style="margin-top:8px"><i class="fa-brands fa-whatsapp"></i> عندك سؤال؟ كلمنا واتساب</a>
             </section>
@@ -224,6 +229,7 @@
                 const person = $('person'), ph = 170 * k, pw = 40 * k;
                 person.style.height = ph + 'px'; person.style.width = pw + 'px';
                 person.style.left = `calc(50% - ${Math.max(W, D) / 2 + pw + Math.max(28, 30 * k)}px)`;
+                const halo = $('halo'); halo.style.width = (W * 2.4) + 'px'; halo.style.height = (H * 1.5) + 'px'; halo.style.marginBottom = (gap + ft - H * 0.25) + 'px';
                 $('badge').innerHTML = `<bdi>${s.h} × ${s.w}</bdi> سم · ${s.foldable ? 'بيتطوي' : 'ثابت'}`;
             }
             function paintFaces() {
@@ -336,7 +342,7 @@
             function priceHTML(qty) {
                 const p = F.standPrice({ stand: S.stand, qty });
                 return `<div class="st-price-new">${p.qty > 1 ? `${money(p.unit)} × ${p.qty} = ${money(p.total)}` : money(p.total)}</div>
-                    <div class="st-price-note">شامل الطباعة وش وظهر · من غير الشحن</div>`;
+                    <div class="st-price-note">شامل الطباعة وش وظهر · <b>من غير الشحن والتوريد والتركيب</b></div>`;
             }
             const ready = () => !!(S.front && backImg());
             function waText() {
@@ -344,7 +350,7 @@
                 return ['السلام عليكم، عندي سؤال عن ستاند الفابريك المضيء:',
                     `المقاس: ${s.h} × ${s.w} سم (${s.foldable ? 'بيتطوي' : 'ثابت'})`,
                     `الصور: ${ready() ? 'رفعت صورة الوش والضهر على الموقع' : 'لسه معنديش تصميم'}`,
-                    `السعر المعروض: ${money(s.price)} (من غير الشحن)`].join('\n');
+                    `السعر المعروض: ${money(s.price)} (من غير الشحن والتوريد والتركيب)`].join('\n');
             }
             const refreshWa = () => { try { $('studioWa').href = FK.waLink(waText()); } catch (e) { } };
             $('studioWa').addEventListener('click', refreshWa);
@@ -441,9 +447,9 @@
                             <h2 class="h3">طلبك اتسجل بنجاح</h2>
                             <p class="muted">رقم طلبك</p>
                             <div class="ref">${esc(ref)}</div>
-                            <p class="small"><b>${p.qty > 1 ? `${money(p.unit)} × ${p.qty} = ${money(p.total)}` : money(p.total)}</b> <span class="muted">(من غير الشحن)</span></p>
+                            <p class="small"><b>${p.qty > 1 ? `${money(p.unit)} × ${p.qty} = ${money(p.total)}` : money(p.total)}</b> <span class="muted">(من غير الشحن والتوريد والتركيب)</span></p>
                             ${missing.length ? `<div class="notice"><i class="fa-solid fa-circle-info"></i><span>صورة ${esc(missing.join(' و'))} ماوصلتش مع الطلب بسبب النت. ابعتها لنا على واتساب عشان نبدأ الطباعة.</span></div>`
-                                : '<p class="muted small">صورك وصلتنا مع الطلب. هنكلمك قريب لتأكيد الطلب ومصاريف الشحن.</p>'}
+                                : '<p class="muted small">صورك وصلتنا مع الطلب. هنكلمك قريب لتأكيد الطلب ومصاريف الشحن والتوريد والتركيب.</p>'}
                             <a class="btn btn-gold btn-block" href="/track?ref=${encodeURIComponent(ref)}"><i class="fa-solid fa-location-crosshairs"></i> تابع طلبك</a>
                             <a class="btn btn-wa btn-block" target="_blank" rel="noopener" href="${FK.waLink(waMsg)}"><i class="fa-brands fa-whatsapp"></i> ابعت رقم الطلب على واتساب${missing.length ? '' : ' (اختياري)'}</a>
                             <button class="btn btn-ghost btn-sm" type="button" onclick="location.reload()">ستاند جديد</button>

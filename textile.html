@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>صمّم لوحة التكستايل (الفابريك) بمقاسك | فكرة خشبة</title>
-    <meta name="description" content="افتح المساحة اللي عايزها لحد 6 متر × 3 متر، حط اللوجو بتاعك واكتب كلامك أو ارفع تصميمك، وشوفه على الحيطة والسعر قدامك: 6,000 ج.م لكل 6 متر مربع.">
+    <meta name="description" content="افتح المساحة اللي عايزها لحد 6 متر × 3 متر، حط اللوجو بتاعك واكتب كلامك أو ارفع تصميمك، وشوفه على الحيطة والسعر قدامك: 6,000 ج.م لكل 6 متر مربع، من غير الشحن والتوريد والتركيب.">
     <link rel="canonical" href="https://fakret5shba.com/textile">
     <meta name="theme-color" content="#141312">
     <meta property="og:title" content="صمّم لوحة التكستايل (الفابريك) بمقاسك | فكرة خشبة">
@@ -44,7 +44,7 @@
         .tx-person svg { display: block; width: 100%; height: 100%; }
         .tx-person svg path { fill: #5E6167; }
         .tx-person small { position: absolute; bottom: 4px; left: 110%; font-size: .66rem; font-weight: 800; color: #3f4045; white-space: nowrap; }
-        .tx-badge { position: absolute; top: 10px; inset-inline-start: 10px; z-index: 31; background: rgba(0,0,0,.6); color: #fff; padding: 4px 12px; border-radius: 999px; font-size: .78rem; font-weight: 800; }
+        .tx-badge { position: absolute; bottom: 10px; inset-inline-start: 10px; z-index: 31; background: rgba(0,0,0,.6); color: #fff; padding: 4px 12px; border-radius: 999px; font-size: .78rem; font-weight: 800; }
         /* المقاس */
         .size-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); }
         .size-box { display: grid; gap: 6px; }
@@ -170,7 +170,7 @@
                     </div>
                 </div>
                 <div class="studio-cta studio-cta-fixed" style="margin-top:16px">
-                    <div class="cta-row"><span class="cta-price" id="ctaPrice"></span><button class="btn btn-gold" type="button" id="openOrder"><i class="fa-solid fa-check"></i> اطلب اللوحة دي</button></div>
+                    <div class="cta-row"><span class="cta-price"><span id="ctaPrice"></span><small class="cta-excl">من غير الشحن والتوريد والتركيب</small></span><button class="btn btn-gold" type="button" id="openOrder"><i class="fa-solid fa-check"></i> اطلب اللوحة دي</button></div>
                 </div>
                 <a class="btn btn-ghost btn-sm btn-block" id="studioWa" target="_blank" rel="noopener" href="https://wa.me/201094324500" style="margin-top:8px"><i class="fa-brands fa-whatsapp"></i> عندك سؤال؟ كلمنا واتساب</a>
             </section>
@@ -359,7 +359,7 @@
             function renderOptions() {
                 $('presets').innerHTML = PRESETS.map(([w, h]) => `<button type="button" data-w="${w}" data-h="${h}" aria-pressed="${S.w === w && S.h === h}">${w / 100} × ${h / 100} m</button>`).join('');
                 const p = F.wallPrice({ w: S.w, h: S.h, qty: 1 });
-                $('areaLine').innerHTML = `المساحة <b>${p.m2.toLocaleString('en-US')} متر مربع</b> × ${money(F.PER_M2)} للمتر = <b>${money(p.total)}</b> <span class="muted">(6 متر مربع بـ ${money(F.WALL.priceFor6m2)})</span>`;
+                $('areaLine').innerHTML = `المساحة <b>${p.m2.toLocaleString('en-US')} متر مربع</b> × ${money(F.PER_M2)} للمتر = <b>${money(p.total)}</b> <span class="muted">(6 متر مربع بـ ${money(F.WALL.priceFor6m2)} · من غير الشحن والتوريد والتركيب)</span>`;
                 $('frames').innerHTML = F.FRAMES.map(f => `<label class="opt"><input type="radio" name="frame" value="${f.id}" ${S.frame === f.id ? 'checked' : ''}><b>${f.label}</b><small>${f.desc}</small></label>`).join('');
                 $('logoPos').innerHTML = POS.map(o => `<label class="opt" style="text-align:center;padding:8px 4px"><input type="radio" name="logoPos" value="${o.id}" ${S.logoPos === o.id ? 'checked' : ''}><b style="font-size:.82rem">${o.label}</b></label>`).join('');
                 $('bgSw').innerHTML = BG.map(c => `<button type="button" data-bg="${c}" style="background:${c}" aria-label="خلفية ${c}" aria-pressed="${S.bg === c}"></button>`).join('') + `<input type="color" id="bgCustom" value="${S.bg}" aria-label="لون خلفية تاني">`;
@@ -450,12 +450,12 @@
             function priceHTML(qty) {
                 const p = F.wallPrice({ w: S.w, h: S.h, qty });
                 return `<div class="st-price-new">${p.qty > 1 ? `${money(p.unit)} × ${p.qty} = ${money(p.total)}` : money(p.total)}</div>
-                    <div class="st-price-note">${p.m2.toLocaleString('en-US')} م² × ${money(F.PER_M2)} · شامل الطباعة والفريم · من غير الشحن</div>`;
+                    <div class="st-price-note">${p.m2.toLocaleString('en-US')} م² × ${money(F.PER_M2)} · شامل الطباعة والفريم · <b>من غير الشحن والتوريد والتركيب</b></div>`;
             }
             function waText() {
                 const p = F.wallPrice({ w: S.w, h: S.h, qty: 1 });
                 return ['السلام عليكم، عندي سؤال عن لوحة التكستايل:', `المقاس: ${S.w / 100} × ${S.h / 100} متر (${p.m2} م²)`, `الفريم: ${S.frame} سم`,
-                    `التصميم: ${hasDesign() ? 'عملته على الموقع' : 'لسه معنديش تصميم'}`, `السعر المعروض: ${money(p.total)} (من غير الشحن)`].join('\n');
+                    `التصميم: ${hasDesign() ? 'عملته على الموقع' : 'لسه معنديش تصميم'}`, `السعر المعروض: ${money(p.total)} (من غير الشحن والتوريد والتركيب)`].join('\n');
             }
             const refreshWa = () => { try { $('studioWa').href = FK.waLink(waText()); } catch (e) { } };
             $('studioWa').addEventListener('click', refreshWa);
@@ -576,9 +576,9 @@
                             <h2 class="h3">طلبك اتسجل بنجاح</h2>
                             <p class="muted">رقم طلبك</p>
                             <div class="ref">${esc(ref)}</div>
-                            <p class="small"><b>${p.qty > 1 ? `${money(p.unit)} × ${p.qty} = ${money(p.total)}` : money(p.total)}</b> <span class="muted">(من غير الشحن)</span></p>
+                            <p class="small"><b>${p.qty > 1 ? `${money(p.unit)} × ${p.qty} = ${money(p.total)}` : money(p.total)}</b> <span class="muted">(من غير الشحن والتوريد والتركيب)</span></p>
                             ${missing.length ? `<div class="notice"><i class="fa-solid fa-circle-info"></i><span>${esc(missing.join(' و'))} ماوصلش مع الطلب بسبب النت. ابعته لنا على واتساب عشان نبدأ.</span></div>`
-                                : '<p class="muted small">التصميم وصلنا مع الطلب. هنكلمك قريب لتأكيد الطلب ومصاريف الشحن والتركيب.</p>'}
+                                : '<p class="muted small">التصميم وصلنا مع الطلب. هنكلمك قريب لتأكيد الطلب ومصاريف الشحن والتوريد والتركيب.</p>'}
                             <a class="btn btn-gold btn-block" href="/track?ref=${encodeURIComponent(ref)}"><i class="fa-solid fa-location-crosshairs"></i> تابع طلبك</a>
                             <a class="btn btn-wa btn-block" target="_blank" rel="noopener" href="${FK.waLink(waMsg)}"><i class="fa-brands fa-whatsapp"></i> ابعت رقم الطلب على واتساب${missing.length ? '' : ' (اختياري)'}</a>
                             <button class="btn btn-ghost btn-sm" type="button" onclick="location.reload()">لوحة جديدة</button>

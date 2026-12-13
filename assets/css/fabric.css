@@ -45,7 +45,8 @@
 .studio-cta { display: grid; gap: var(--s2); }
 .cta-row { display: flex; align-items: center; gap: var(--s3); }
 .cta-row .btn { flex: 1; }
-.cta-price { font-weight: 900; color: var(--gold); font-size: 1.05rem; white-space: nowrap; }
+.cta-price { font-weight: 900; color: var(--gold); font-size: 1.05rem; white-space: nowrap; display: flex; flex-direction: column; line-height: 1.25; }
+.cta-excl { color: #cfc6b8; font-size: .72rem; font-weight: 600; white-space: normal; }
 
 /* ChatGPT / Claude */
 .ai-box { border: 1px solid rgba(212,175,55,.45); border-radius: var(--r-sm); background: linear-gradient(135deg, rgba(212,175,55,.10), rgba(212,175,55,.02)); }
