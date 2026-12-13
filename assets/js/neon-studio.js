@@ -5,7 +5,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const N = window.FK_NEON;
     const money = n => Number(n).toLocaleString('en-US') + ' ج.م';
     const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    const S = { mode: 'text', text: 'فكرة خشبة', font: 'lemonada', color: 'pink', width: N.SIZE.def, mat: 'clear', shape: 'shape', mount: 'wall', on: true, wall: 'dark', qty: 1, logo: null, logoMode: 'outline', invert: false };
+    const S = { mode: 'text', text: 'فكرة خشبة', font: 'lemonada', color: 'pink', width: N.SIZE.def, mat: 'clear', shape: 'shape', mount: 'wall', on: true, wall: 'dark', bg: 'dark', qty: 1, logo: null, logoMode: 'outline', invert: false };
     const FS = 120; // مقاس الخط اللي بنقيس بيه (بيكسل)
     let M = null, D = null, measuring = 0;
     const backingId = () => `${S.mat}-${S.shape}`;
@@ -196,11 +196,13 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
     // إضاءة خفيفة على الحيطة ورا اليافطة لما تبقى منوّرة
+    // التوهج بيضيع تمامًا قبل حدود الرسمة، عشان ميبانش مستطيل ملوّن على الطوب أو صورة العميل
     function wallGlow(g, cx, cy, rw, rh, hex, light) {
-        const r = Math.max(rw, rh) * .75, gr = g.createRadialGradient(cx, cy, 0, cx, cy, r);
-        const [R, G, B] = hexRgb(hex);
-        gr.addColorStop(0, `rgba(${R},${G},${B},${light ? .10 : .22})`); gr.addColorStop(1, `rgba(${R},${G},${B},0)`);
-        g.save(); g.fillStyle = gr; g.fillRect(cx - r, cy - r, r * 2, r * 2); g.restore();
+        const W = g.canvas.width, H = g.canvas.height;
+        const rx = Math.max(4, Math.min(rw * .72, cx - 1, W - cx - 1)), ry = Math.max(4, Math.min(rh * 1.15, cy - 1, H - cy - 1));
+        const [R, G, B] = hexRgb(hex), gr = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+        gr.addColorStop(0, `rgba(${R},${G},${B},${light ? .10 : .22})`); gr.addColorStop(.55, `rgba(${R},${G},${B},${light ? .05 : .1})`); gr.addColorStop(1, `rgba(${R},${G},${B},0)`);
+        g.save(); g.translate(cx, cy); g.scale(rx, ry); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 1, 0, Math.PI * 2); g.fill(); g.restore();
     }
     // نيون الكلام: بنقيس الحبر الحقيقي ونوسّطه، والخلفية بحواف ناعمة، والنيون بتوهج على 3 طبقات + قلب فاتح
     function drawTextNeon(g, X, Y, AW, AH, opts) {
@@ -279,7 +281,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // ---------- المعاينة ----------
     function renderSign() {
         const sign = $('sign'), scene = $('scene'), f = N.fontById(S.font), col = N.colorById(S.color), b = N.backingById(backingId()), mat = b.mat;
-        scene.className = 'nn-scene ' + S.wall;
+        scene.className = `nn-scene ${S.bg === 'photo' ? '' : S.wall} bg-${S.bg}`;
         sign.style.setProperty('--nc', col.hex);
         sign.style.setProperty('--bk-fill', mat.fill); sign.style.setProperty('--bk-edge', mat.edge); sign.style.setProperty('--bk-stroke', mat.stroke);
         sign.className = 'nn-sign' + (b.clear ? ' nn-back-clear' : '');
@@ -292,12 +294,19 @@ document.addEventListener('DOMContentLoaded', function () {
         const g = cv.getContext('2d'), pad = Math.min(cv.width, cv.height) * .06;
         (M.kind === 'logo' ? drawLogoNeon : drawTextNeon)(g, pad, pad, cv.width - pad * 2, cv.height - pad * 2, { on: S.on, wall: S.wall });
         sign.replaceChildren(cv);
+        camApply();
         $('dimW').textContent = `↔ ${D.W} سم`;
         $('dimH').textContent = `↕ ${D.H} سم`;
     }
     // الأسعار هنا تقريبية: بتتأكد مع العميل بعد مراجعة التصميم وقبل التنفيذ
     const APPROX_HTML = '<div class="nn-approx-note" role="note"><i class="fa-solid fa-circle-info"></i> <b>هذه الحسابات تقريبية وسيتم مراجعتها من قبلنا.</b> السعر النهائي بنأكده معاك بعد ما نراجع التصميم وقبل التنفيذ.</div>';
-    function priceNow(backing) { return D && D.meters ? N.price({ meters: D.meters, backing: backing || backingId(), qty: S.qty, W: D.W, H: D.H }) : null; }
+    // صاحب المحل طلب نشيل الأسعار من الاستوديو لحد ما الأسعار الجديدة تتأكد: كل سعر بيبقى «بنأكده معاك»
+    const HIDE_PRICES = true;
+    function priceNow(backing) {
+        if (!(D && D.meters)) return null;
+        const p = N.price({ meters: D.meters, backing: backing || backingId(), qty: S.qty, W: D.W, H: D.H });
+        return HIDE_PRICES ? { ...p, unit: null, total: null, rate: null, quote: true } : p;
+    }
     // سعر تصميم العميل على كل خامة (جنب اسم الخامة)
     function renderMatPrices() {
         N.MATERIALS.forEach(m => {
@@ -323,8 +332,8 @@ document.addEventListener('DOMContentLoaded', function () {
             $('ctaPrice').textContent = ''; $('linePrice').textContent = ''; $('openOrder').disabled = true; return;
         }
         if (p.quote) {
-            $('priceBox').innerHTML = `<span class="st-price-new" style="font-size:1.05rem">سعر ${esc(b.mat.label)} بنأكده معاك</span>
-                <span class="st-price-note">طول النيون حوالي ${p.meters.toFixed(1)} متر${p.qty > 1 ? ` × ${p.qty} قطع` : ''}. اطلب وهنبعتلك السعر قبل التنفيذ.</span>${APPROX_HTML}`;
+            $('priceBox').innerHTML = `<span class="st-price-new" style="font-size:1.05rem">${HIDE_PRICES ? 'السعر بنبعتهولك بعد ما نشوف التصميم' : `سعر ${esc(b.mat.label)} بنأكده معاك`}</span>
+                <span class="st-price-note">طول النيون حوالي ${p.meters.toFixed(1)} متر${p.qty > 1 ? ` × ${p.qty} قطع` : ''}. اطلب وهنبعتلك السعر قبل التنفيذ.</span><span class="st-price-note">السعر مش شامل التوصيل ولا التوريد ولا التركيب.</span>`;
             $('ctaPrice').textContent = 'السعر بيتأكد'; $('linePrice').textContent = '';
         } else {
             $('priceBox').innerHTML = `<span class="st-price-new">${money(p.total)} <small class="nn-approx">سعر تقريبي</small></span>
@@ -381,7 +390,66 @@ document.addEventListener('DOMContentLoaded', function () {
     $('wRange').addEventListener('input', e => { S.width = N.clampWidth(e.target.value); $('wNum').value = S.width; document.querySelectorAll('#presets .chip').forEach(c => c.setAttribute('aria-pressed', String(Number(c.dataset.w) === S.width))); update(false); });
     $('wNum').addEventListener('change', e => { S.width = N.clampWidth(e.target.value); renderSize(); update(false); });
     $('tOn').addEventListener('click', () => { S.on = !S.on; $('tOn').setAttribute('aria-pressed', String(S.on)); $('tOn').innerHTML = `<i class="fa-solid fa-power-off"></i> ${S.on ? 'منوّر' : 'مطفي'}`; renderSign(); });
-    $('tWall').addEventListener('click', () => { S.wall = S.wall === 'dark' ? 'light' : 'dark'; $('tWall').setAttribute('aria-pressed', String(S.wall === 'light')); renderSign(); });
+
+    // ---------- الخلفية: جاهزة أو صورة حيطة العميل ----------
+    // light = الحيطة فاتحة (التوهج بيبقى أخف)
+    const BGS = [
+        { id: 'dark', label: 'غامقة', light: false },
+        { id: 'light', label: 'فاتحة', light: true },
+        { id: 'brick', label: 'طوب', light: false },
+        { id: 'wood', label: 'خشب', light: false },
+        { id: 'concrete', label: 'أسمنت', light: false }
+    ];
+    const CAM = { url: '', x: 50, y: 45, k: .7, dim: .35 };
+    function renderBgs() {
+        const list = CAM.url ? BGS.concat([{ id: 'photo', label: 'صورتك', light: false }]) : BGS;
+        $('bgs').innerHTML = list.map(b => `<label class="sw"><input type="radio" name="bg" value="${b.id}" ${S.bg === b.id ? 'checked' : ''}><i class="nn-scene bg-${b.id}" style="height:auto;border-radius:8px;padding:0${b.id === 'photo' ? `;background-image:url(${CAM.url})` : ''}"></i>${b.label}</label>`).join('');
+    }
+    function setBg(id) {
+        const b = BGS.find(x => x.id === id);
+        S.bg = id === 'photo' && CAM.url ? 'photo' : (b ? id : 'dark');
+        S.wall = b && b.light ? 'light' : 'dark';
+        const sc = $('scene'); sc.style.backgroundImage = S.bg === 'photo' ? `url(${CAM.url})` : '';
+        $('camCtl').hidden = S.bg !== 'photo';
+        renderBgs(); renderSign();
+    }
+    // مكان وحجم اليافطة على صورة العميل
+    function camApply() {
+        const sign = $('sign'), on = S.bg === 'photo';
+        $('dimmer').style.opacity = on ? CAM.dim : 0;
+        if (on) { sign.style.left = CAM.x + '%'; sign.style.top = CAM.y + '%'; sign.style.setProperty('--k', CAM.k); }
+        else { sign.style.left = sign.style.top = ''; sign.style.removeProperty('--k'); }
+    }
+    const decodeImg = file => new Promise((res, rej) => { const u = URL.createObjectURL(file), im = new Image(); im.onload = () => { URL.revokeObjectURL(u); res(im); }; im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('bad image')); }; im.src = u; });
+    async function readWall(file) {
+        if (!file) return;
+        if (!/^image\//.test(file.type || 'image/')) { $('camMsg').textContent = 'الملف ده مش صورة. صوّر الحيطة أو اختار صورة.'; return; }
+        let img; try { img = await decodeImg(file); } catch (e) { $('camMsg').textContent = 'معرفناش نفتح الصورة دي. جرّب تصوّر تاني أو اختار صورة JPG.'; return; }
+        const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height, k = Math.min(1, 1600 / Math.max(w, h));
+        const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        CAM.url = c.toDataURL('image/jpeg', .85); CAM.x = 50; CAM.y = 45; CAM.k = .7; $('camSize').value = 70;
+        $('camMsg').textContent = 'الصورة بتفضل على جهازك ومش بتتبعت لحد.';
+        setBg('photo'); FK.track('neon_wall_photo');
+    }
+    $('nnCam').addEventListener('change', function () { const f = this.files && this.files[0]; this.value = ''; readWall(f); });
+    $('nnPhoto').addEventListener('change', function () { const f = this.files && this.files[0]; this.value = ''; readWall(f); });
+    $('bgs').addEventListener('change', e => { if (e.target.name === 'bg') setBg(e.target.value); });
+    $('camSize').addEventListener('input', e => { CAM.k = Number(e.target.value) / 100; camApply(); });
+    $('camDim').addEventListener('input', e => { CAM.dim = Number(e.target.value) / 100; camApply(); });
+    (function dragSign() {
+        const sign = $('sign'); let st = null;
+        sign.addEventListener('pointerdown', e => { if (S.bg !== 'photo') return; st = { id: e.pointerId, sx: e.clientX, sy: e.clientY, x: CAM.x, y: CAM.y }; sign.setPointerCapture(e.pointerId); sign.style.cursor = 'grabbing'; e.preventDefault(); });
+        sign.addEventListener('pointermove', e => {
+            if (!st || e.pointerId !== st.id) return;
+            const r = $('scene').getBoundingClientRect();
+            CAM.x = Math.max(0, Math.min(100, st.x + (e.clientX - st.sx) / r.width * 100));
+            CAM.y = Math.max(0, Math.min(100, st.y + (e.clientY - st.sy) / r.height * 100)); camApply();
+        });
+        const end = () => { st = null; sign.style.cursor = ''; };
+        sign.addEventListener('pointerup', end); sign.addEventListener('pointercancel', end);
+    })();
+    renderBgs();
     const setQty = q => { S.qty = Math.max(1, Math.min(50, parseInt(q) || 1)); $('qty').value = S.qty; renderPrice(); };
     $('qm').addEventListener('click', () => setQty(S.qty - 1));
     $('qp').addEventListener('click', () => setQty(S.qty + 1));
