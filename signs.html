@@ -148,13 +148,40 @@
         .wk img { width: 100%; height: auto; display: block; }
         .wk figcaption { padding: 8px 10px; font-size: .74rem; color: var(--muted); line-height: 1.5; }
         @media (min-width: 900px) { .work-grid { columns: 3; column-gap: 14px; } .wk { margin-bottom: 14px; } }
-        @media (prefers-reduced-motion: reduce) { .sg-plate { transition: none; } }
+        @media (prefers-reduced-motion: reduce) { .sg-plate { transition: none; } .sg-glow.rgb { animation: none; } }
+        /* لوحة الشفاف للشركات */
+        #artHost { position: absolute; inset: 0; }
+        .sg-scene { transition: background .4s; }
+        .sg-scene.night { background: radial-gradient(ellipse 80% 75% at 50% 40%, #3b3833 0%, #24221f 60%, #161513 100%); }
+        .sg-plate.clear { overflow: visible; border-radius: 4px; background: linear-gradient(125deg, rgba(255,255,255,.34), rgba(255,255,255,.10) 38%, rgba(255,255,255,.05) 62%, rgba(255,255,255,.22)); border: 1px solid rgba(255,255,255,.75); -webkit-backdrop-filter: blur(1.5px); backdrop-filter: blur(1.5px); }
+        .sg-plate.clear::after { border-radius: 4px; background: linear-gradient(118deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 22%, rgba(255,255,255,0) 64%, rgba(255,255,255,.28) 72%, rgba(255,255,255,0) 80%); }
+        .sg-plate.clear #artHost { filter: drop-shadow(var(--sh, 4px) var(--sh, 4px) 2px rgba(0,0,0,.32)); }
+        .sg-glow { position: absolute; left: 0; top: 0; pointer-events: none; border-radius: 6px; z-index: 0; }
+        .sg-glow.rgb { animation: sgHue 6s linear infinite; }
+        @keyframes sgHue { to { filter: hue-rotate(360deg); } }
+        .sg-plate { z-index: 1; }
+        .sg-nail.standoff { background: radial-gradient(circle at 35% 30%, #ffffff 0%, #e3e6ea 22%, #a9aeb5 55%, #6d7279 100%) !important; box-shadow: 0 0 0 2px rgba(255,255,255,.35), 2px 3px 4px rgba(0,0,0,.45), inset 0 -2px 3px rgba(0,0,0,.25); }
+        .night-btn { background: #0F0F12; border: 1px solid var(--line); color: var(--gold-2); border-radius: 999px; padding: 5px 12px; font: inherit; font-size: .78rem; font-weight: 800; cursor: pointer; }
+        .light-sw { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+        .light-sw i { width: 100%; aspect-ratio: 1.6; border-radius: 8px; border: 2px solid var(--line); }
+        .light-sw .rgbi { background: conic-gradient(#ff3b3b, #ffd426, #2fe07a, #2f8cff, #b25bff, #ff3b3b) !important; }
+        .qs-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+        .qs-chips .chip[disabled] { opacity: .35; cursor: not-allowed; }
+        .clear-price { display: grid; gap: 2px; }
+        /* صوّر بابك */
+        .sg-scene.photo { background-size: cover !important; background-position: center !important; place-items: start; padding: 0; }
+        .sg-scene.photo .sg-wrap { position: absolute; transform: translate(-50%, -50%) scale(var(--k, 1)); transform-origin: center; cursor: grab; touch-action: none; }
+        .sg-scene.photo .sg-dim { display: none; }
+        .cam-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+        .cam-row .btn { flex: 1; }
+        .cam-ctl { display: grid; gap: 6px; font-size: .78rem; color: var(--muted); }
+        .cam-ctl input[type=range] { width: 100%; accent-color: var(--gold); }
     </style>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js" defer></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js" defer></script>
     <script src="/assets/js/config.js?v=20261212b" defer></script>
     <link rel="stylesheet" href="/assets/css/sign-fonts.css?v=20261211c">
-    <script src="/assets/js/signs.js?v=20261212e" defer></script>
+    <script src="/assets/js/signs.js?v=20261213e" defer></script>
     <script src="/assets/js/orders.js?v=20261212c" defer></script>
     <script src="/assets/js/store.js?v=20261213b" defer></script>
 </head>
@@ -170,17 +197,41 @@
                 </div>
                 <div class="sg-scene" id="scene">
                     <div class="sg-wrap" id="wrap">
+                        <span class="sg-glow" id="glow" hidden></span>
                         <div class="sg-plate" id="plate"><div id="artHost"></div><span class="sg-nail" data-n="0"></span><span class="sg-nail" data-n="1"></span><span class="sg-nail" data-n="2"></span><span class="sg-nail" data-n="3"></span></div>
                         <span class="sg-dim w" id="dimW"></span><span class="sg-dim h" id="dimH"></span>
                     </div>
                 </div>
-                <div class="sg-under"><span id="matNote"></span></div>
+                <div class="cam-row">
+                    <label class="btn btn-ghost btn-sm" for="camFile"><i class="fa-solid fa-camera"></i> <span id="camBtnText">صوّر بابك وشوف اللوحة عليه</span></label>
+                    <input type="file" id="camFile" accept="image/*" capture="environment" hidden>
+                    <button type="button" class="btn btn-ghost btn-sm" id="camOff" hidden><i class="fa-solid fa-xmark"></i> رجوع للمعاينة العادية</button>
+                </div>
+                <div class="cam-ctl" id="camCtl" hidden>
+                    <span>اسحب اللوحة بصباعك لمكانها على الباب، وظبّط حجمها:</span>
+                    <input type="range" id="camSize" min="20" max="250" value="100" aria-label="حجم اللوحة على الصورة">
+                    <span>الصورة بتفضل على جهازك ومش بتتبعت لحد.</span>
+                </div>
+                <div class="sg-under"><span id="matNote"></span><button type="button" class="night-btn" id="nightBtn" hidden><i class="fa-solid fa-moon"></i> شوفها منوّرة</button></div>
             </section>
 
             <section aria-label="اختيارات اللوحة">
                 <div class="panel">
                     <div class="panel-section">
-                        <h2><i class="fa-solid fa-signs-post"></i> ١. التصميم</h2>
+                        <button type="button" class="btn btn-gold btn-block" id="companyBtn"><i class="fa-solid fa-building"></i> لوح إرشادية للشركات</button>
+                        <p class="rule-note" style="margin-top:-4px;text-align:center">لوحة شفاف 6 ملي فخمة بمسمارين بصمة، وتقدر تنوّرها.</p>
+                        <h2><i class="fa-solid fa-layer-group"></i> نوع اللوحة <small class="rule-note" style="font-weight:600">· الخامة اللي اللوحة هتتعمل منها</small></h2>
+                        <div class="opts two" id="kinds" role="radiogroup" aria-label="نوع اللوحة">
+                            <label class="opt start"><input type="radio" name="kind" value="color" checked><b>لوحة ملوّنة</b><small>أكريليك 2.5 ملي، ألوان وذهبي وفضي مراية</small></label>
+                            <label class="opt start"><input type="radio" name="kind" value="clear"><b>شفاف أو أبيض سميك</b><small>من 3 لـ10 ملي، بمسمارين بصمة، وإضاءة لو تحب</small></label>
+                        </div>
+                        <div id="mmSec" hidden>
+                            <span class="rule-note" style="font-weight:800;color:var(--text)">سُمك الأكريليك</span>
+                            <div class="opts three" id="mms" role="radiogroup" aria-label="سمك الشفاف" style="margin-top:6px"></div>
+                        </div>
+                    </div>
+                    <div class="panel-section">
+                        <h2><i class="fa-solid fa-signs-post"></i> ١. التصميم <small class="rule-note" style="font-weight:600">· اختار لوحة، أو اكتب كلامك، أو ارفع شكلك</small></h2>
                         <div class="tabs" role="tablist" aria-label="مصدر التصميم">
                             <button class="tab" role="tab" type="button" data-tab="ready" aria-selected="true">لوحة جاهزة</button>
                             <button class="tab" role="tab" type="button" data-tab="text" aria-selected="false">اكتب نصك</button>
@@ -210,7 +261,7 @@
                         </div>
                     </div>
                     <div class="panel-section">
-                        <h2><i class="fa-solid fa-ruler-combined"></i> ٢. المقاس</h2>
+                        <h2><i class="fa-solid fa-ruler-combined"></i> ٢. المقاس <small class="rule-note" style="font-weight:600">· والسعر بيتغير قدامك</small></h2>
                         <div class="opts two" id="orients" role="radiogroup" aria-label="اتجاه اللوحة"></div>
                         <div class="opts three" id="sizes" role="radiogroup" aria-label="المقاس"></div>
                         <div id="customSize" hidden>
@@ -219,27 +270,37 @@
                                 <button class="cs-swap" type="button" id="swapSize" aria-label="بدّل العرض والارتفاع"><i class="fa-solid fa-arrow-right-arrow-left"></i></button>
                                 <label class="cs-f">الارتفاع (سم)<input id="ch" type="number" inputmode="decimal" min="5" max="240" step="0.5" value="15"></label>
                             </div>
+                            <div class="qs-chips" id="quickSizes" role="group" aria-label="مقاسات سريعة" hidden></div>
                             <p class="rule-note" id="csNote" style="margin-top:8px"></p>
                         </div>
                     </div>
                     <div class="panel-section">
-                        <h2><i class="fa-solid fa-palette"></i> ٣. لون اللوحة</h2>
+                        <h2 id="plateHead"><i class="fa-solid fa-palette"></i> ٣. لون اللوحة</h2>
                         <p class="rule-note" id="mmNote"><i class="fa-solid fa-layer-group"></i> كل اللوح أكريليك سُمك <b>2.5 ملي</b>، والأسعار محسوبة على السُمك ده.</p>
                         <div class="swatches" id="plateSw" role="radiogroup" aria-label="لون اللوحة"></div>
-                        <h2 style="margin-top:6px"><i class="fa-solid fa-font"></i> لون الكتابة والرسمة</h2>
+                        <h2 style="margin-top:6px" id="inkHead"><i class="fa-solid fa-font"></i> لون الكتابة والرسمة</h2>
                         <div class="swatches" id="inkSw" role="radiogroup" aria-label="لون الكتابة"></div>
                         <p class="rule-note" id="colorNote"></p>
                     </div>
                     <div class="panel-section">
-                        <h2><i class="fa-solid fa-screwdriver-wrench"></i> ٤. طريقة التركيب</h2>
+                        <h2><i class="fa-solid fa-screwdriver-wrench"></i> ٤. طريقة التركيب <small class="rule-note" style="font-weight:600">· إزاي اللوحة هتتعلق</small></h2>
                         <div class="opts two" id="mounts" role="radiogroup" aria-label="طريقة التركيب"></div>
                         <div class="opts" id="nailOpts" role="radiogroup" aria-label="نوع المسمار" hidden></div>
+                    </div>
+                    <div class="panel-section" id="lightSec" hidden>
+                        <h2><i class="fa-solid fa-lightbulb"></i> ٥. الإضاءة <small class="rule-note" style="font-weight:600">· اختياري، وشوفها منوّرة في المعاينة</small></h2>
+                        <div class="opts two" id="lightOpts" role="radiogroup" aria-label="الإضاءة"></div>
+                        <div id="lightColors" hidden>
+                            <span class="rule-note" style="font-weight:800;color:var(--text)">لون الإضاءة</span>
+                            <div class="light-sw" id="lightSw" role="radiogroup" aria-label="لون الإضاءة" style="margin-top:6px"></div>
+                        </div>
                     </div>
                     <div class="panel-section">
                         <div class="qty-row">
                             <span class="stepper"><button type="button" id="qm" aria-label="أنقص">−</button><input id="qty" type="number" inputmode="numeric" min="1" value="1" aria-label="العدد"><button type="button" id="qp" aria-label="زوّد">+</button></span>
                             <span class="line-price" id="linePrice"></span>
                         </div>
+                        <p class="rule-note" style="margin-top:-4px">الأسعار غير شاملة التوصيل والتوريد والتركيب.</p>
                         <button class="btn btn-gold btn-block" type="button" id="addLine"><i class="fa-solid fa-plus"></i> أضف اللوحة لطلبي</button>
                         <div id="addMsg" aria-live="polite"></div>
                     </div>
@@ -293,7 +354,10 @@
             const G = window.FK_SIGNS;
             const money = n => Number(n).toLocaleString('en-US') + ' ج.م';
             const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-            const S = { orient: 'landscape', cw: 40, ch: 15, tab: 'ready', tpl: 'wc', text: '', font: 'cairo', size: '20x10', plate: 'acrylic-black', ink: 'gold-mirror', mount: 'tape', nail: 'silver', nailCount: 4, qty: 1, cat: 'all', q: '', up: null };
+            const S = { orient: 'landscape', cw: 40, ch: 15, tab: 'ready', tpl: 'wc', text: '', font: 'cairo', size: '20x10', plate: 'acrylic-black', ink: 'gold-mirror', mount: 'tape', nail: 'silver', nailCount: 4, qty: 1, cat: 'all', q: '', up: null,
+                kind: 'color', mm: G.CLEAR.defaultMm, cplate: 'clear', light: false, lightColor: 'white', night: false, stash: null };
+            if (/[?&]type=(company|clear)\b/.test(location.search) || /^#(company|clear)$/.test(location.hash)) { S.kind = 'clear'; S.mm = G.CLEAR.companyMm; S.size = 'custom'; S.cw = 30; S.ch = 20; S.ink = 'gold-mirror'; }
+            const isC = () => S.kind === 'clear';
             const lines = [];
             FK.watermark($('scene')); FK.mountExtras($('orderForm'));
             $('studioWa').href = FK.waLink('السلام عليكم، عايز لوحة إرشادية مش موجودة في الموقع');
@@ -313,7 +377,7 @@
 
             // ---------- المعاينة ----------
             function renderPlate() {
-                const sz = G.lineSize(currentLine()), plate = G.materialById(S.plate), ink = G.materialById(G.resolveInk(S.plate, S.ink));
+                const sz = G.lineSize(currentLine()), plate = G.materialById(S.plate), ink = G.materialById(isC() ? G.clearInk(S.ink) : G.resolveInk(S.plate, S.ink));
                 const scene = $('scene'), cs = getComputedStyle(scene);
                 const availW = scene.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
                 const availH = scene.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
@@ -321,8 +385,32 @@
                 const maxSide = Math.max(sz.w, sz.h), k = 0.34 + 0.66 * Math.pow(maxSide / 100, 0.55);
                 const scale = Math.min(availW / sz.w, availH / sz.h) * k;
                 const w = Math.round(sz.w * scale), h = Math.round(sz.h * scale);
-                $('tplGrid').style.setProperty('--tile-bg', plate.css); $('tplGrid').style.setProperty('--tile-ink', ink.css);
-                const pl = $('plate'); pl.style.width = w + 'px'; pl.style.height = h + 'px'; pl.style.background = plate.css;
+                $('tplGrid').style.setProperty('--tile-bg', isC() ? (S.cplate === 'white' ? '#f4f3ee' : 'linear-gradient(135deg,#b9b4aa,#d6d1c7)') : plate.css); $('tplGrid').style.setProperty('--tile-ink', ink.css);
+                const pl = $('plate'); pl.style.width = w + 'px'; pl.style.height = h + 'px';
+                pl.classList.toggle('clear', isC() && S.cplate === 'clear');
+                const glow = $('glow'), lit = isC() && S.light, night = lit && S.night, lc = G.lightById(S.lightColor);
+                $('scene').classList.toggle('night', night);
+                if (isC()) {
+                    // سُمك الأكريليك بيبان كحرف على جنب اللوحة، والبصمة بتبعّد اللوحة عن الحيطة فبيبان ضل
+                    const edge = Math.max(1, Math.round(S.mm * scale * 0.1 * 1.6)), gap = Math.max(4, Math.round(Math.min(w, h) * .05));
+                    if (S.cplate === 'clear') {
+                        pl.style.background = '';
+                        pl.style.boxShadow = `${edge}px ${edge}px 0 rgba(205,232,226,${night ? .55 : .7}), ${gap}px ${gap + 4}px ${gap * 2}px rgba(0,0,0,${night ? .15 : .28})` + (lit ? `, inset 0 0 ${Math.round(Math.min(w, h) * .12)}px ${lc.rgb ? 'rgba(255,255,255,.45)' : lc.color}` : '');
+                        pl.style.borderColor = lit ? (lc.rgb ? '#fff' : lc.color) : '';
+                    } else {
+                        pl.style.background = 'linear-gradient(135deg,#ffffff,#f1f0ec 55%,#ffffff)';
+                        pl.style.boxShadow = `${edge}px ${edge}px 0 #d9d7d0, ${gap}px ${gap + 4}px ${gap * 2}px rgba(0,0,0,.3)`; pl.style.borderColor = '';
+                    }
+                    pl.style.setProperty('--sh', Math.max(2, Math.round(gap * .6)) + 'px');
+                    glow.hidden = !lit; glow.classList.toggle('rgb', !!lc.rgb);
+                    if (lit) {
+                        const c = lc.rgb ? '#ff2d2d' : lc.color, r = Math.round(Math.min(w, h) * (night ? .35 : .18));
+                        glow.style.width = w + 'px'; glow.style.height = h + 'px';
+                        glow.style.boxShadow = `0 0 ${Math.round(r * .4)}px ${Math.round(r * .15)}px ${c}, 0 0 ${r}px ${Math.round(r * .35)}px ${c}${night ? '' : '99'}`;
+                    }
+                } else { pl.style.background = plate.css; pl.style.boxShadow = ''; pl.style.borderColor = ''; glow.hidden = true; }
+                $('nightBtn').hidden = !lit;
+                $('nightBtn').innerHTML = night ? '<i class="fa-solid fa-sun"></i> شوفها بالنهار' : '<i class="fa-solid fa-moon"></i> شوفها منوّرة';
                 $('dimW').textContent = sz.w + ' سم'; $('dimH').textContent = sz.h + ' سم';
                 // الرسمة
                 const host = $('artHost'); host.innerHTML = '';
@@ -349,17 +437,54 @@
                     else { const a = document.createElement('div'); a.className = 'sg-text'; a.style.color = ink.solid; a.style.opacity = .45; a.style.fontWeight = 800; a.style.fontSize = Math.max(10, Math.round(h * .14)) + 'px'; a.textContent = 'ارفع تصميمك'; host.appendChild(a); }
                 }
                 // المسامير
-                const nailOn = S.mount === 'nails', nl = G.nailById(S.nail);
-                const nd = Math.max(5, Math.round(Math.min(w, h) * (nl.tall ? .055 : .042))), off = Math.max(6, Math.round(Math.min(w, h) * .07));
-                const spots = G.nailSpots({ nailCount: S.nailCount }, w, h, off + nd / 2);
+                const nailOn = isC() || S.mount === 'nails', nl = G.nailById(S.nail);
+                const nd = isC() ? Math.max(9, Math.round(Math.min(w, h) * .085)) : Math.max(5, Math.round(Math.min(w, h) * (nl.tall ? .055 : .042))), off = Math.max(6, Math.round(Math.min(w, h) * (isC() ? .06 : .07)));
+                const spots = G.nailSpots({ nailCount: isC() ? G.CLEAR.screws : S.nailCount }, w, h, off + nd / 2);
                 document.querySelectorAll('.sg-nail').forEach((el, i) => {
                     const sp = spots[i];
+                    el.classList.toggle('standoff', isC() && !/gold|black/.test(S.nail));
                     el.style.display = nailOn && sp ? 'block' : 'none'; el.style.width = el.style.height = nd + 'px'; el.style.background = nl.solid;
                     if (sp) { el.style.left = (sp[0] - nd / 2) + 'px'; el.style.top = (sp[1] - nd / 2) + 'px'; }
                 });
-                $('matNote').textContent = `لوحة ${plate.label} · كتابة ${ink.label}`;
+                $('matNote').textContent = isC() ? `${G.clearPlate(S.cplate).label} ${S.mm} ملي · كتابة ${ink.label} · مسمارين بصمة${lit ? ' · ' + G.lightText(currentLine()) : ''}` : `لوحة ${plate.label} · كتابة ${ink.label}`;
             }
             window.addEventListener('resize', renderPlate);
+
+            // ---------- صوّر بابك وشوف اللوحة عليه ----------
+            const CAM = { on: false, x: 50, y: 45, k: .6 };
+            function camApply() {
+                const sc = $('scene'), wr = $('wrap');
+                sc.classList.toggle('photo', CAM.on);
+                if (CAM.on) { wr.style.left = CAM.x + '%'; wr.style.top = CAM.y + '%'; wr.style.setProperty('--k', CAM.k); }
+                else { sc.style.backgroundImage = ''; wr.style.left = wr.style.top = ''; wr.style.removeProperty('--k'); }
+                $('camOff').hidden = !CAM.on; $('camCtl').hidden = !CAM.on;
+                $('camBtnText').textContent = CAM.on ? 'غيّر الصورة' : 'صوّر بابك وشوف اللوحة عليه';
+            }
+            $('camFile').addEventListener('change', async function () {
+                const file = this.files && this.files[0]; this.value = '';
+                if (!file) return;
+                let img; try { img = await decode(file); } catch (e) { return; }
+                const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height, k = Math.min(1, 1600 / Math.max(w, h));
+                const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+                c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); if (img.close) img.close();
+                $('scene').style.backgroundImage = `url(${c.toDataURL('image/jpeg', .85)})`;
+                CAM.on = true; CAM.x = 50; CAM.y = 45; CAM.k = .6; $('camSize').value = 60;
+                camApply(); renderPlate(); FK.track('signs_camera');
+            });
+            $('camOff').addEventListener('click', () => { CAM.on = false; camApply(); renderPlate(); });
+            $('camSize').addEventListener('input', e => { CAM.k = Number(e.target.value) / 100; camApply(); });
+            (function drag() {
+                const wr = $('wrap'); let st = null;
+                wr.addEventListener('pointerdown', e => { if (!CAM.on) return; st = { id: e.pointerId, sx: e.clientX, sy: e.clientY, x: CAM.x, y: CAM.y }; wr.setPointerCapture(e.pointerId); wr.style.cursor = 'grabbing'; e.preventDefault(); });
+                wr.addEventListener('pointermove', e => {
+                    if (!st || e.pointerId !== st.id) return;
+                    const r = $('scene').getBoundingClientRect();
+                    CAM.x = Math.max(0, Math.min(100, st.x + (e.clientX - st.sx) / r.width * 100));
+                    CAM.y = Math.max(0, Math.min(100, st.y + (e.clientY - st.sy) / r.height * 100)); camApply();
+                });
+                const end = () => { st = null; wr.style.cursor = ''; };
+                wr.addEventListener('pointerup', end); wr.addEventListener('pointercancel', end);
+            })();
 
             // ---------- الاختيارات ----------
             function renderTemplates() {
@@ -373,25 +498,48 @@
             function renderOptions() {
                 const rect = (w, h) => `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true" style="vertical-align:middle;margin-inline-start:6px"><rect x="1" y="1" width="${w - 2}" height="${h - 2}" rx="2" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
                 $('orients').innerHTML = `<label class="opt"><input type="radio" name="orient" value="landscape" ${S.orient === 'landscape' ? 'checked' : ''}><b>عرضي ${rect(26, 14)}</b></label><label class="opt"><input type="radio" name="orient" value="portrait" ${S.orient === 'portrait' ? 'checked' : ''}><b>طولي ${rect(14, 26)}</b></label>`;
-                $('orients').hidden = S.size === 'custom';
+                $('orients').hidden = S.size === 'custom' || isC();
+                document.querySelectorAll('input[name=kind]').forEach(r => { r.checked = r.value === S.kind; });
+                $('mmSec').hidden = !isC();
+                $('mms').innerHTML = G.CLEAR.thicknesses.map(t => { const m = G.clearMax(t.mm); const off = S.light && !G.lightOkMm(t.mm); return `<label class="opt"><input type="radio" name="mm" value="${t.mm}" ${S.mm === t.mm ? 'checked' : ''} ${off ? 'disabled' : ''}><b>${t.mm} ملي</b><small>${off ? 'مش بتتعمل بإضاءة' : t.maxLong ? `لحد ${m.long}×${m.short} سم` : 'أي مقاس'}</small></label>`; }).join('');
                 $('sizes').innerHTML = G.ORDERABLE().map(s => ({ ...s, ...G.lineSize({ size: s.id, orient: S.orient }) })).map(s => `<label class="opt"><input type="radio" name="size" value="${s.id}" ${S.size === s.id ? 'checked' : ''}><b>${s.w} × ${s.h}</b><span class="p">${money(s.price)}</span></label>`).join('') +
                     `<label class="opt" style="grid-column:1/-1"><input type="radio" name="size" value="custom" ${S.size === 'custom' ? 'checked' : ''}><b>اكتب مقاسك بنفسك</b><span class="p">السعر بيتغير مع كل سنتي</span></label>`;
-                $('customSize').hidden = S.size !== 'custom';
-                $('plateSw').innerHTML = swHTML('plate', S.plate);
-                $('inkSw').innerHTML = swHTML('ink', G.resolveInk(S.plate, S.ink));
-                $('colorNote').textContent = S.plate === S.ink ? 'اللوحة والكتابة بنفس اللون مش هيبانوا، فغيّرنا لون الكتابة لأقرب لون واضح.' : 'السعر واحد لكل الألوان.';
+                $('sizes').hidden = isC();
+                $('customSize').hidden = S.size !== 'custom' && !isC();
+                $('quickSizes').hidden = !isC();
+                $('quickSizes').innerHTML = G.CLEAR.quickSizes.map(([a, b]) => { const ok = G.clearOk(a, b, S.mm), on = (S.cw === a && S.ch === b) || (S.cw === b && S.ch === a); return `<button type="button" class="chip" data-qs="${a}x${b}" aria-pressed="${on}" ${ok ? '' : 'disabled title="أكبر من المسموح للسُمك ده"'}>${a}×${b}</button>`; }).join('');
+                $('plateHead').innerHTML = isC() ? '<i class="fa-solid fa-palette"></i> ٣. لون اللوحة' : '<i class="fa-solid fa-palette"></i> ٣. لون اللوحة';
+                $('mmNote').innerHTML = isC() ? `<i class="fa-solid fa-layer-group"></i> اللوحة ${G.clearPlate(S.cplate).label} سُمك <b>${S.mm} ملي</b>، والكتابة أسود أو ذهبي مراية أو فضي مراية.` : '<i class="fa-solid fa-layer-group"></i> كل اللوح أكريليك سُمك <b>2.5 ملي</b>، والأسعار محسوبة على السُمك ده.';
+                $('plateSw').innerHTML = isC()
+                    ? G.CLEAR.plates.map(p => `<label class="sw" title="${p.label}"><input type="radio" name="cplate" value="${p.id}" ${S.cplate === p.id ? 'checked' : ''}><i style="background:${p.id === 'clear' ? 'linear-gradient(125deg,rgba(255,255,255,.7),rgba(255,255,255,.15) 45%,rgba(255,255,255,.45)),#9fb3ae' : '#f4f3ee'}"></i>${p.short}</label>`).join('')
+                    : swHTML('plate', S.plate);
+                $('inkSw').innerHTML = isC()
+                    ? G.MATERIALS.filter(m => G.CLEAR.inks.includes(m.id)).map(m => `<label class="sw" title="${m.label}"><input type="radio" name="ink" value="${m.id}" ${G.clearInk(S.ink) === m.id ? 'checked' : ''}><i style="background:${m.css}"></i>${m.short}</label>`).join('')
+                    : swHTML('ink', G.resolveInk(S.plate, S.ink));
+                $('colorNote').textContent = isC() ? '' : S.plate === S.ink ? 'اللوحة والكتابة بنفس اللون مش هيبانوا، فغيّرنا لون الكتابة لأقرب لون واضح.' : 'السعر واحد لكل الألوان.';
                 $('mounts').innerHTML = `
                     <label class="opt start"><input type="radio" name="mount" value="tape" ${S.mount === 'tape' ? 'checked' : ''}><b>دبل فيس في الضهر</b><small>من غير زيادة</small></label>
                     <label class="opt start"><input type="radio" name="mount" value="nails" ${S.mount === 'nails' ? 'checked' : ''}><b>تخريم + مسامير بصمة</b><small>اللوحة بتتخرم · 2 أو 4 مسامير</small></label>`;
-                const no = $('nailOpts'); no.hidden = S.mount !== 'nails';
+                if (isC()) $('mounts').innerHTML = `<label class="opt start" style="grid-column:1/-1"><input type="radio" name="mountC" value="standoff" checked><b>مسمارين بصمة (ستاند أوف)</b><small>اللوحة بتتخرم وبتتركب بمسمارين ${G.nailPlaceText({ nailCount: 2, size: 'custom', cw: S.cw, ch: S.ch })}، وبتبعد عن الحيطة شوية. اختار نوع المسمار تحت.</small></label>`;
+                $('lightSec').hidden = !isC();
+                $('lightOpts').innerHTML = `<label class="opt start"><input type="radio" name="light" value="0" ${!S.light ? 'checked' : ''}><b>من غير إضاءة</b></label><label class="opt start"><input type="radio" name="light" value="1" ${S.light ? 'checked' : ''}><b>بإضاءة 12 فولت</b><small>${(() => { const lp = G.lightPrice({ cw: S.cw, ch: S.ch, mm: G.lightOkMm(S.mm) ? S.mm : (S.mm > 8 ? 8 : 6) }); return 'في 6 و8 ملي بس' + (lp ? ` · ${money(lp)} للمقاس ده` : ''); })()}</small></label>`;
+                $('lightColors').hidden = !S.light;
+                $('lightSw').innerHTML = G.LIGHTS.map(l => `<label class="sw" title="${l.label}"><input type="radio" name="lightColor" value="${l.id}" ${S.lightColor === l.id ? 'checked' : ''}><i class="${l.rgb ? 'rgbi' : ''}" style="background:${l.color};box-shadow:0 0 10px ${l.color}"></i>${l.rgb ? 'RGB بريموت' : l.label}</label>`).join('');
+                const no = $('nailOpts'); no.hidden = !isC() && S.mount !== 'nails';
+                if (isC()) { no.innerHTML = `<div class="sg-sub" style="width:100%;font-weight:800;margin:2px 0">نوع المسمار</div>` + G.NAILS.map(n => `<label class="opt start"><input type="radio" name="nail" value="${n.id}" ${S.nail === n.id ? 'checked' : ''}><b>${n.label}</b><small>${money(n.unit)} للمسمار · ${money(n.unit * 2)} للمسمارين</small></label>`).join(''); }
+                else {
                 const nc = G.nailCount({ nailCount: S.nailCount });
                 no.innerHTML = `<div class="sg-sub" style="width:100%;font-weight:800;margin:2px 0">عدد المسامير</div>` +
                     G.NAIL_COUNTS.map(k => `<label class="opt start"><input type="radio" name="nailCount" value="${k}" ${nc === k ? 'checked' : ''}><b>${k === 4 ? '4 مسامير' : '2 مسمار بس'}</b><small>${k === 4 ? 'في الـ4 أركان' : 'يمين وشمال في النص (في الطولي فوق وتحت)'}</small></label>`).join('') +
                     `<div class="sg-sub" style="width:100%;font-weight:800;margin:6px 0 2px">نوع المسمار</div>` +
                     G.NAILS.map(n => `<label class="opt start"><input type="radio" name="nail" value="${n.id}" ${S.nail === n.id ? 'checked' : ''}><b>${n.label}</b><small>${money(n.unit)} للمسمار · ${money(n.unit * nc)} لـ ${nc === 2 ? '2 مسمار' : '4 مسامير'}</small></label>`).join('');
+                }
             }
-            function currentLine() { return { tpl: S.tab === 'ready' ? S.tpl : S.tab, size: S.size, orient: S.orient, cw: S.cw, ch: S.ch, plate: S.plate, ink: G.resolveInk(S.plate, S.ink), mount: S.mount, nail: S.nail, nailCount: G.nailCount({ nailCount: S.nailCount }), qty: S.qty, text: S.text, font: S.font }; }
-            function sizeReady() { return S.size !== 'custom' || G.customOk(S.cw, S.ch); }
+            function currentLine() {
+                if (isC()) return { kind: 'clear', tpl: S.tab === 'ready' ? S.tpl : S.tab, size: 'custom', cw: S.cw, ch: S.ch, mm: S.mm, cplate: S.cplate, plate: 'acrylic-white', ink: G.clearInk(S.ink), mount: 'standoff', nail: S.nail, nailCount: 2, light: !!S.light, lightColor: S.light ? S.lightColor : null, qty: S.qty, text: S.text, font: S.font };
+                return { tpl: S.tab === 'ready' ? S.tpl : S.tab, size: S.size, orient: S.orient, cw: S.cw, ch: S.ch, plate: S.plate, ink: G.resolveInk(S.plate, S.ink), mount: S.mount, nail: S.nail, nailCount: G.nailCount({ nailCount: S.nailCount }), qty: S.qty, text: S.text, font: S.font }; }
+            function sizeReady() { return isC() ? G.clearOk(S.cw, S.ch, S.mm) : (S.size !== 'custom' || G.customOk(S.cw, S.ch)); }
+            const pendingText = r => r.pending && r.pending.length ? `+ ${r.pending.map(x => x === 'light' ? 'الإضاءة' : 'المسمارين').join(' و')} بنأكدهم معاك` : '';
             function designReady() {
                 if (S.tab === 'ready') return !!G.templateById(S.tpl);
                 if (S.tab === 'text') return S.text.trim().length > 0;
@@ -400,22 +548,26 @@
             function updateLinePrice() {
                 const t = G.lineTotal(currentLine());
                 if (!t.base) { $('linePrice').textContent = 'اكتب مقاس صحيح'; return; }
-                $('linePrice').innerHTML = `${t.qty > 1 ? `${money(t.unit)} × ${t.qty} = ` : ''}<span>${money(t.total)}</span>`;
+                $('linePrice').innerHTML = `${t.qty > 1 ? `${money(t.unit)} × ${t.qty} = ` : ''}<span>${money(t.total)}</span>${t.quote ? `<small style="display:block;font-size:.7rem;color:var(--muted);font-weight:700">${pendingText(t)}</small>` : ''}`;
             }
             function thumbHTML(ln, extra) {
                 const plate = G.materialById(ln.plate), ink = G.materialById(ln.ink);
+                const bg = G.isClear(ln) ? (ln.cplate === 'white' ? '#f4f3ee' : 'linear-gradient(125deg,#c9c4ba,#e4e0d8)') + (ln.light ? `;box-shadow:0 0 8px ${G.lightById(ln.lightColor).color}` : '') : plate.css;
                 let inner = '';
                 if (G.templateById(ln.tpl)) inner = `<i style="--m:url(${mUrl(ln.tpl)});background:${ink.css}"></i>`;
                 else if (ln.tpl === 'upload' && ln.up) inner = `<img src="${ln.up.preview}" alt="">`;
                 else { const f = G.fontById(ln.font); inner = `<b style="color:${ink.solid};font-family:${esc(f.css)};font-weight:${f.weight}">${esc((ln.text || '').slice(0, 14))}</b>`; }
-                return `<span class="th" style="background:${plate.css};${extra || ''}">${inner}</span>`;
+                return `<span class="th" style="background:${bg};${extra || ''}">${inner}</span>`;
             }
+            const descLine = ln => G.isClear(ln)
+                ? `${G.clearPlate(ln.cplate).label} ${ln.mm} ملي + كتابة ${G.materialById(ln.ink).label}<br>مسمارين بصمة · ${G.lightText(ln)}`
+                : `${G.materialById(ln.plate).label} + ${G.materialById(ln.ink).label}<br>${ln.mount === 'nails' ? `تخريم + ${G.nailCount(ln)} ${G.nailById(ln.nail).label}` : 'دبل فيس'}`;
             function renderCart() {
                 const c = G.cartTotal(lines);
                 $('cartSec').hidden = !lines.length;
                 $('cartList').innerHTML = lines.map((ln, i) => {
                     const r = c.rows[i], sz = G.lineSize(ln);
-                    return `<div class="cart-line">${thumbHTML(ln)}<div><b>${esc(G.lineLabel(ln))}</b><small>${sz.w}×${sz.h} سم · ${esc(G.materialById(ln.plate).label)} + ${esc(G.materialById(ln.ink).label)}<br>${ln.mount === 'nails' ? `تخريم + ${G.nailCount(ln)} ${esc(G.nailById(ln.nail).label)}` : 'دبل فيس'} · ${r.qty > 1 ? `${money(r.unit)} × ${r.qty} = ` : ''}${money(r.total)}</small></div><button class="rm" type="button" data-rm="${i}" aria-label="شيل اللوحة دي"><i class="fa-solid fa-trash"></i></button></div>`;
+                    return `<div class="cart-line">${thumbHTML(ln)}<div><b>${esc(G.lineLabel(ln))}</b><small>${sz.w}×${sz.h} سم · ${descLine(ln)} · ${r.qty > 1 ? `${money(r.unit)} × ${r.qty} = ` : ''}${money(r.total)}${r.quote ? ' ' + pendingText(r) : ''}</small></div><button class="rm" type="button" data-rm="${i}" aria-label="شيل اللوحة دي"><i class="fa-solid fa-trash"></i></button></div>`;
                 }).join('');
                 const small = G.sizeById(G.PROMO.size);
                 $('promoBox').innerHTML = c.freeCount
@@ -425,16 +577,25 @@
                     const need = G.PROMO.every - (c.promoQty % G.PROMO.every);
                     $('promoBox').innerHTML = `<b>عرض:</b> كل ${G.PROMO.every} لوح من مقاس ${small.w}×${small.h} بسعر ${G.PROMO.every - 1}. عندك ${c.promoQty}، ضيف ${need} ${need === 1 ? 'قطعة' : 'قطع'} والسادسة هدية.`;
                 }
-                $('priceBox').innerHTML = `<div class="st-price-new">${money(c.total)}</div><div class="st-price-note">${c.discount ? `بعد خصم الهدية (${money(c.discount)}) · ` : ''}من غير الشحن</div>`;
-                $('ctaPrice').textContent = lines.length ? money(c.total) : money(G.lineTotal(currentLine()).total);
+                $('priceBox').innerHTML = priceHTML(c);
+                $('ctaPrice').textContent = (lines.length ? money(c.total) : money(G.lineTotal(currentLine()).total)) + ((lines.length ? c.hasQuote : G.lineTotal(currentLine()).quote) ? ' +' : '');
                 $('openOrder').innerHTML = lines.length ? '<i class="fa-solid fa-check"></i> اطلب دلوقتي' : '<i class="fa-solid fa-check"></i> اطلب اللوحة دي';
+            }
+            function priceHTML(c) {
+                return `<div class="st-price-new">${money(c.total)}${c.hasQuote ? ' <small style="font-size:.8rem">+ إضافات</small>' : ''}</div><div class="st-price-note">${c.discount ? `بعد خصم الهدية (${money(c.discount)}) · ` : ''}غير شامل التوصيل والتوريد والتركيب${c.hasQuote ? '<br>سعر الإضاءة للوح الشركات بنأكده معاك على واتساب قبل التنفيذ.' : ''}</div>`;
             }
             function update() { renderOptions(); renderPlate(); updateLinePrice(); renderCart(); }
 
             // أحداث
             document.addEventListener('change', e => {
                 const n = e.target.name;
-                if (n === 'size') S.size = e.target.value;
+                if (n === 'kind') { setKind(e.target.value); return; }
+                else if (n === 'mm') { S.mm = Number(e.target.value); }
+                else if (n === 'cplate') S.cplate = e.target.value;
+                else if (n === 'light') { S.light = e.target.value === '1'; S.night = S.light; if (S.light && !G.lightOkMm(S.mm)) S.mm = S.mm > 8 ? 8 : 6; }
+                else if (n === 'lightColor') { S.lightColor = e.target.value; S.night = true; }
+                else if (n === 'mountC') return;
+                else if (n === 'size') S.size = e.target.value;
                 else if (n === 'orient') S.orient = e.target.value;
                 else if (n === 'plate') S.plate = e.target.value;
                 else if (n === 'ink') S.ink = e.target.value;
@@ -444,10 +605,38 @@
                 else if (e.target.id === 'rights') { renderPlate(); return; }
                 else return;
                 if (n === 'plate') S.ink = G.resolveInk(S.plate, S.ink);
-                update(); if (S.size === 'custom') readCustom();
+                update(); if (S.size === 'custom' || isC()) readCustom();
             });
+            function setKind(k) {
+                if (k === S.kind) return;
+                if (k === 'clear') {
+                    S.stash = { size: S.size, cw: S.cw, ch: S.ch, ink: S.ink };
+                    S.kind = 'clear'; S.cw = 30; S.ch = 20; if (G.templateById(S.tpl) && G.templateById(S.tpl).portrait) { S.cw = 20; S.ch = 30; }
+                    S.ink = G.clearInk(S.ink);
+                } else {
+                    S.kind = 'color'; const st = S.stash || { size: '20x10', cw: 40, ch: 15, ink: 'gold-mirror' };
+                    S.size = st.size; S.cw = st.cw; S.ch = st.ch; S.ink = G.resolveInk(S.plate, st.ink);
+                }
+                $('cw').value = S.cw; $('ch').value = S.ch; $('addMsg').innerHTML = '';
+                FK.track('signs_kind', { kind: S.kind });
+                update(); readCustom();
+            }
+            $('quickSizes').addEventListener('click', e => { const b = e.target.closest('[data-qs]'); if (!b || b.disabled) return; let [a, c] = b.dataset.qs.split('x').map(Number); if (S.ch > S.cw) [a, c] = [c, a]; $('cw').value = a; $('ch').value = c; readCustom(); });
+            $('companyBtn').addEventListener('click', () => {
+                if (!isC()) setKind('clear');
+                S.mm = G.CLEAR.companyMm; S.cplate = 'clear'; FK.track('signs_company');
+                update(); readCustom();
+                $('mmSec').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            });
+            $('nightBtn').addEventListener('click', () => { S.night = !S.night; renderPlate(); });
             function readCustom() {
                 S.cw = parseFloat($('cw').value) || 0; S.ch = parseFloat($('ch').value) || 0;
+                if (isC()) {
+                    const ok = G.clearOk(S.cw, S.ch, S.mm), m = G.clearMax(S.mm), t = G.clearThickness(S.mm);
+                    $('csNote').innerHTML = ok ? `<b style="color:var(--gold-2)">${S.cw} × ${S.ch} سم = ${money(G.clearPlatePrice(S.cw, S.ch, S.mm))}</b> للوحة ${S.mm} ملي. ${t.maxLong ? `الـ${S.mm} ملي أقصاه ${m.long}×${m.short} سم.` : `أقصى مقاس ${m.long}×${m.short} سم (لوح كامل).`}`
+                        : `<span style="color:#F87171">${t.maxLong ? `الـ${S.mm} ملي أقصاه ${m.long}×${m.short} سم. اختار سُمك أتخن للمقاس ده، أو صغّر المقاس.` : `اكتب مقاس من ${G.CLEAR.min} سم لحد ${m.long}×${m.short} سم. أكبر من كده كلمنا واتساب.`}</span>`;
+                    renderOptions(); renderPlate(); updateLinePrice(); renderCart(); return;
+                }
                 const ok = G.customOk(S.cw, S.ch), c = G.CUSTOM;
                 $('csNote').innerHTML = ok ? `<b style="color:var(--gold-2)">${S.cw} × ${S.ch} سم = ${money(G.priceForArea(S.cw, S.ch))}</b> قبل التركيب. الحد الأدنى ${c.min} سم، والحد الأقصى ${c.maxLong} × ${c.maxShort} سم.` : `<span style="color:#F87171">اكتب مقاس من ${c.min} سم لحد ${c.maxLong} × ${c.maxShort} سم. المقاسات الأكبر من 50×60 سم مش بنستقبلها من الموقع، كلمنا واتساب نظبطهالك.</span>`;
                 renderPlate(); updateLinePrice(); renderCart();
@@ -456,7 +645,9 @@
             $('swapSize').addEventListener('click', () => { const t = $('cw').value; $('cw').value = $('ch').value; $('ch').value = t; readCustom(); });
             $('chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; S.cat = b.dataset.cat; renderTemplates(); });
             $('q').addEventListener('input', e => { S.q = e.target.value; renderTemplates(); });
-            $('tplGrid').addEventListener('click', e => { const b = e.target.closest('.tpl'); if (!b) return; S.tpl = b.dataset.id; S.orient = G.templateById(S.tpl).portrait ? 'portrait' : 'landscape'; renderTemplates(); update(); });
+            $('tplGrid').addEventListener('click', e => { const b = e.target.closest('.tpl'); if (!b) return; S.tpl = b.dataset.id; S.orient = G.templateById(S.tpl).portrait ? 'portrait' : 'landscape';
+                if (isC() && (G.templateById(S.tpl).portrait ? S.cw > S.ch : S.ch > S.cw)) { $('cw').value = S.ch; $('ch').value = S.cw; renderTemplates(); readCustom(); update(); return; }
+                renderTemplates(); update(); });
             $('txt').addEventListener('input', e => { S.text = e.target.value.replace(/\n{2,}/g, '\n').split('\n').slice(0, 2).join('\n'); renderPlate(); renderFonts(); });
             document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => {
                 S.tab = b.dataset.tab;
@@ -494,7 +685,7 @@
             // إضافة اللوحة لطلبي
             $('addLine').addEventListener('click', () => {
                 $('addMsg').innerHTML = '';
-                if (!sizeReady()) { $('addMsg').innerHTML = '<div class="notice error"><span>اكتب مقاس صحيح الأول (من 5 سم لحد 60 × 50 سم).</span></div>'; return; }
+                if (!sizeReady()) { const m = G.clearMax(S.mm); $('addMsg').innerHTML = `<div class="notice error"><span>${isC() ? `المقاس ده مش متاح للـ${S.mm} ملي (أقصاه ${m.long}×${m.short} سم). اختار سُمك أتخن أو صغّر المقاس.` : 'اكتب مقاس صحيح الأول (من 5 سم لحد 60 × 50 سم).'}</span></div>`; return; }
                 if (!designReady()) {
                     $('addMsg').innerHTML = `<div class="notice error"><span>${S.tab === 'text' ? 'اكتب النص الأول.' : S.tab === 'upload' ? (S.up ? 'أكّد إن التصميم مسموح لك تستخدمه.' : 'ارفع تصميمك الأول.') : 'اختار لوحة.'}</span></div>`; return;
                 }
@@ -511,7 +702,7 @@
             const modal = $('orderModal');
             function summaryHTML() {
                 const c = G.cartTotal(lines);
-                return lines.map((ln, i) => `<div style="display:flex;gap:10px;align-items:center;margin-bottom:6px"><span style="flex:none;width:84px">${thumbHTML(ln, 'width:84px;height:52px;border-radius:4px;position:relative;overflow:hidden;display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.35)')}</span><span><b>${esc(G.lineLabel(ln))}</b> — ${G.lineSize(ln).w}×${G.lineSize(ln).h} سم — ${esc(G.materialById(ln.plate).label)} + ${esc(G.materialById(ln.ink).label)} — ${ln.mount === 'nails' ? 'تخريم ومسامير ' + esc(G.nailById(ln.nail).label) : 'دبل فيس'} × ${c.rows[i].qty}</span></div>`).join('');
+                return lines.map((ln, i) => `<div style="display:flex;gap:10px;align-items:center;margin-bottom:6px"><span style="flex:none;width:84px">${thumbHTML(ln, 'width:84px;height:52px;border-radius:4px;position:relative;overflow:hidden;display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.35)')}</span><span><b>${G.isClear(ln) ? 'لوحة للشركات: ' : ''}${esc(G.lineLabel(ln))}</b> — ${G.lineSize(ln).w}×${G.lineSize(ln).h} سم — ${descLine(ln).replace('<br>', ' — ')} × ${c.rows[i].qty}</span></div>`).join('');
             }
             $('openOrder').onclick = () => {
                 if (!lines.length) {
@@ -519,7 +710,7 @@
                 }
                 const c = G.cartTotal(lines);
                 $('modalSummary').innerHTML = summaryHTML();
-                $('modalPrice').innerHTML = `<div class="st-price-new">${money(c.total)}</div><div class="st-price-note">${c.discount ? `بعد خصم الهدية (${money(c.discount)}) · ` : ''}من غير الشحن</div>`;
+                $('modalPrice').innerHTML = priceHTML(c);
                 modal.classList.add('is-open'); $('customerName').focus();
                 FK.track('begin_checkout', { item_id: 'signs', value: c.total });
             };
@@ -536,7 +727,15 @@
                 const sz = G.lineSize(ln), plate = G.materialById(ln.plate), ink = G.materialById(ln.ink), L = 420;
                 const w = sz.w >= sz.h ? L : Math.round(L * sz.w / sz.h), h = sz.w >= sz.h ? Math.max(60, Math.round(L * sz.h / sz.w)) : L;
                 const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
-                g.fillStyle = paintOf(g, plate, w, h); g.fillRect(0, 0, w, h);
+                if (G.isClear(ln)) {
+                    // الشفاف: حيطة فاتحة وراه، وحرف اللوحة، والإضاءة حوالين الحرف لو فيه
+                    g.fillStyle = '#cfc9be'; g.fillRect(0, 0, w, h);
+                    g.fillStyle = ln.cplate === 'white' ? '#f6f5f1' : 'rgba(255,255,255,.35)'; g.fillRect(3, 3, w - 6, h - 6);
+                    if (ln.light) { const lc = G.lightById(ln.lightColor); g.save(); g.shadowColor = lc.rgb ? '#ff3bd4' : lc.color; g.shadowBlur = 18; g.lineWidth = 6;
+                        if (lc.rgb) { const gr = g.createLinearGradient(0, 0, w, 0); ['#ff3b3b', '#ffd426', '#2fe07a', '#2f8cff', '#b25bff'].forEach((c, i) => gr.addColorStop(i / 4, c)); g.strokeStyle = gr; } else g.strokeStyle = lc.color;
+                        g.strokeRect(4, 4, w - 8, h - 8); g.restore(); }
+                    else { g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 3; g.strokeRect(3, 3, w - 6, h - 6); }
+                } else { g.fillStyle = paintOf(g, plate, w, h); g.fillRect(0, 0, w, h); }
                 const ix = w * .09, iy = h * .09, iw = w * .82, ih = h * .82;
                 const contain = (im, ctx) => { const k = Math.min(iw / im.width, ih / im.height), dw = im.width * k, dh = im.height * k; ctx.drawImage(im, ix + (iw - dw) / 2, iy + (ih - dh) / 2, dw, dh); };
                 if (G.templateById(ln.tpl)) {
@@ -550,8 +749,8 @@
                     g.fillStyle = paintOf(g, ink, w, h); g.textAlign = 'center'; g.textBaseline = 'middle';
                     rows.forEach((t, i) => g.fillText(t, w / 2, h / 2 + (i - (rows.length - 1) / 2) * fs * 1.2));
                 } else if (ln.tpl === 'upload' && ln.up) contain(await loadImg(ln.up.preview), g);
-                if (ln.mount === 'nails') {
-                    const nl = G.nailById(ln.nail), r = Math.max(4, Math.min(w, h) * .035), off = Math.min(w, h) * .08;
+                if (ln.mount === 'nails' || G.isClear(ln)) {
+                    const nl = G.nailById(ln.nail), r = Math.max(4, Math.min(w, h) * (G.isClear(ln) ? .05 : .035)), off = Math.min(w, h) * .08;
                     g.fillStyle = nl.solid; G.nailSpots(ln, w, h, off).forEach(([x, y]) => { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); });
                 }
                 return c.toDataURL('image/jpeg', .85);
@@ -572,7 +771,7 @@
             $('orderForm').addEventListener('submit', async function (e) {
                 e.preventDefault();
                 if (FK.isBot()) return;
-                if (lines.some(l => !G.lineSize(l).price)) { $('orderMsg').innerHTML = '<div class="notice error"><span>فيه لوحة مقاسها أكبر من 50×60 سم. مش بنستقبلها من الموقع، كلمنا واتساب.</span></div>'; return; }
+                if (lines.some(l => !G.lineOk(l))) { $('orderMsg').innerHTML = '<div class="notice error"><span>فيه لوحة مقاسها أكبر من المسموح. مش بنستقبلها من الموقع، كلمنا واتساب.</span></div>'; return; }
                 const v = id => $(id).value.trim();
                 const checks = [['customerName', !!v('customerName')], ['customerPhone', FK.isValidPhone(v('customerPhone'))], ['customerGov', !!v('customerGov')], ...FK.addressChecks('customer', v)];
                 let first = null;
@@ -590,9 +789,29 @@
                     }
                 } catch (err) { printOk = false; if (!key) { try { key = FK.db().ref('orders').push().key; } catch (e2) { } } }
                 $('upProgressText').textContent = 'بنسجل الطلب…';
+                function clearItem(ln, r, sz, im, img, i) {
+                    const cp = G.clearPlate(ln.cplate), nl = G.nailById(ln.nail), rows = ln.tpl === 'text' ? String(ln.text || '').split('\n').map(t => t.trim()).filter(Boolean) : [];
+                    const shape = ln.tpl === 'upload' ? 'تصميم العميل (تحويل فيكتور مجاني)' + (printOk ? ' — الملف اتبعت مع الطلب' : ' — ⚠ الملف ماوصلش، اطلبه واتساب') : `لوحة جاهزة «${G.lineLabel(ln)}» زي الصورة بالظبط`;
+                    const specs = [{ k: 'النوع', v: 'لوحة إرشادية للشركات (أكريليك سميك)' }, { k: 'المقاس', v: `${sz.w}×${sz.h} سم (العرض × الارتفاع) — ${sz.w === sz.h ? 'مربعة' : sz.w > sz.h ? 'عرضي' : 'طولي'}` }]
+                        .concat(ln.tpl === 'text' ? rows.map((t, n) => ({ k: rows.length > 1 ? `الكلام — السطر ${n + 1}` : 'الكلام بالظبط', v: `«${t}»` })).concat({ k: 'الخط', v: G.fontById(ln.font).label }) : [{ k: 'الشكل', v: shape }])
+                        .concat([
+                            { k: 'الخامة', v: `${cp.label} ${ln.mm} ملي` },
+                            { k: ln.tpl === 'text' ? 'لون الكلام' : 'لون الكلام والرسمة', v: im.label },
+                            { k: 'التثبيت', v: `تخريم ${G.nailPlaceText(ln)} + 2 مسمار بصمة (${nl.label}) — ${money(2 * nl.unit)}` },
+                            { k: 'الإضاءة', v: ln.light ? `${G.lightText(ln)} — ${G.lightPrice(ln) == null ? '⚠ سعرها بيتأكد مع العميل' : G.lightPrice(ln) + ' ج للوحة (داخلة في السعر)'}` : 'من غير إضاءة' }
+                        ]).concat(r.qty > 1 ? [{ k: 'العدد', v: `${r.qty} قطع من نفس اللوحة` }] : []);
+                    return {
+                        id: 'sign-company-' + ln.mm, name: `لوحة للشركات ${cp.short} ${ln.mm} ملي ${sz.w}×${sz.h} سم — ${G.lineLabel(ln)}`, image: img || '', qty: r.qty,
+                        imageLabel: `${lines.length > 1 ? `اللوحة ${i + 1}: ` : ''}${G.lineLabel(ln)}`.slice(0, 60), specs,
+                        option: `${sz.w}×${sz.h} — ${cp.label} ${ln.mm} ملي — كتابة ${im.label} — مسمارين بصمة${ln.light ? ' — ' + G.lightText(ln) : ''}`,
+                        note: `${ln.tpl === 'text' ? `نص: "${ln.text}" — خط ${G.fontById(ln.font).label}` : shape} — ${cp.label} ${ln.mm} ملي وكتابة ${im.label} — مسمارين ${nl.label} — ${G.lightText(ln)}`,
+                        isLink: false, priceText: String(r.total) + (r.quote ? ' + الإضاءة (بتتأكد)' : ''), finalPrice: r.total
+                    };
+                }
                 const lineImgs = await Promise.all(lines.map((ln, i) => i < 8 ? lineImage(ln).catch(() => null) : null));
                 const items = lines.map((ln, i) => {
                     const r = c.rows[i], sz = G.lineSize(ln), pm = G.materialById(ln.plate), im = G.materialById(ln.ink);
+                    if (G.isClear(ln)) return clearItem(ln, r, sz, im, lineImgs[i], i);
                     const mount = ln.mount === 'nails' ? `تخريم + ${G.nailCount(ln)} ${G.nailById(ln.nail).label} ${G.nailPlaceText(ln)} (${money(G.nailCount(ln) * G.nailById(ln.nail).unit)})` : 'دبل فيس';
                     const what = ln.tpl === 'upload' ? 'تصميم العميل (تحويل فيكتور مجاني)' + (printOk ? ' — الملف اتبعت مع الطلب' : ' — ⚠ الملف ماوصلش، اطلبه واتساب') : ln.tpl === 'text' ? `نص: "${ln.text}" — خط ${G.fontById(ln.font).label}` : `لوحة جاهزة: ${G.lineLabel(ln)}`;
                     // تفاصيل الورشة سطر سطر: المقاس، الكلام بالظبط، الخط، لون الأرضية، لون الكلام، التثبيت
@@ -621,11 +840,11 @@
                     governorate: v('customerGov'), address: `${v('customerGov')} — ${FK.addressText(FK.addressParts('customer', v))}`, addressParts: FK.addressParts('customer', v),
                     cartItems: items, note: [v('orderNotes') || 'لا توجد تفاصيل إضافية', FK.extraNote(), c.discount ? `عرض الـ6 بسعر 5: خصم ${money(c.discount)} (${c.freeCount} هدية)` : ''].filter(Boolean).join(' — '),
                     totalPrice: c.total, subTotal: c.subTotal, shippingFee: null, quantity: c.rows.reduce((n, r) => n + r.qty, 0),
-                    signs: { lines: lines.map(l => ({ tpl: l.tpl, size: l.size, orient: l.size === 'custom' ? null : l.orient, cw: l.size === 'custom' ? l.cw : null, ch: l.size === 'custom' ? l.ch : null, plate: l.plate, ink: l.ink, mount: l.mount, nail: l.mount === 'nails' ? l.nail : null, nailCount: l.mount === 'nails' ? G.nailCount(l) : null, qty: l.qty, text: l.tpl === 'text' ? l.text : null, font: l.tpl === 'text' ? l.font : null })), discount: c.discount },
+                    signs: { lines: lines.map(l => ({ tpl: l.tpl, size: l.size, orient: l.size === 'custom' ? null : l.orient, cw: l.size === 'custom' ? l.cw : null, ch: l.size === 'custom' ? l.ch : null, plate: l.plate, ink: l.ink, mount: l.mount, nail: l.mount === 'nails' || G.isClear(l) ? l.nail : null, nailCount: l.mount === 'nails' || G.isClear(l) ? G.nailCount(l) : null, qty: l.qty, text: l.tpl === 'text' ? l.text : null, font: l.tpl === 'text' ? l.font : null, kind: l.kind || 'color', mm: G.isClear(l) ? l.mm : null, cplate: G.isClear(l) ? l.cplate : null, light: G.isClear(l) ? !!l.light : null, lightColor: G.isClear(l) && l.light ? l.lightColor : null })), discount: c.discount, hasQuote: c.hasQuote },
                     printFile: printOk && upLine ? { key, chunks, w: upLine.up.w, h: upLine.up.h, name: `${ref}-design.jpg` } : null,
                     timestamp: Date.now(), orderState: 'active', source: 'web-v2-signs'
                 };
-                FK.submitOrder({ key, data: orderData, tracking: { type: 'cart', items: items.map(i => ({ name: i.name, qty: i.qty })), total: c.total, estimate: false, shippingFee: null, governorate: v('customerGov') } }).then(() => {
+                FK.submitOrder({ key, data: orderData, tracking: { type: 'cart', items: items.map(i => ({ name: i.name, qty: i.qty })), total: c.total, estimate: c.hasQuote, shippingFee: null, governorate: v('customerGov') } }).then(() => {
                     FK.track('purchase_request', { item_id: 'signs', value: c.total });
                     const waText = `السلام عليكم، عملت طلب لوح إرشادية من الموقع ورقمه ${ref}` + (upLine && !printOk ? '\nوهبعتلكم صورة التصميم هنا' : '');
                     $('orderBox').innerHTML = `
@@ -633,7 +852,7 @@
                             <div class="check"><i class="fa-solid fa-check"></i></div>
                             <h2 class="h3">طلبك اتسجل بنجاح</h2>
                             <p class="muted">رقم طلبك</p><div class="ref">${esc(ref)}</div>
-                            <p class="small"><b>${money(c.total)}</b> <span class="muted">(من غير الشحن)</span></p>
+                            <p class="small"><b>${money(c.total)}${c.hasQuote ? ' + الإضاءة' : ''}</b> <span class="muted">(غير شامل التوصيل والتوريد والتركيب)</span></p>
                             ${upLine ? (printOk ? '<p class="muted small">تصميمك وصلنا. هنحوّله لفيكتور ونبعتلك شكل اللوحة للموافقة قبل التنفيذ.</p>' : '<div class="notice"><i class="fa-solid fa-circle-info"></i><span>تصميمك ماوصلش مع الطلب بسبب النت. ابعته لنا على واتساب عشان نبدأ.</span></div>') : '<p class="muted small">هنكلمك قريب لتأكيد الطلب ومصاريف الشحن.</p>'}
                             <a class="btn btn-gold btn-block" href="/track?ref=${encodeURIComponent(ref)}"><i class="fa-solid fa-location-crosshairs"></i> تابع طلبك</a>
                             <a class="btn btn-wa btn-block" target="_blank" rel="noopener" href="${FK.waLink(waText)}"><i class="fa-brands fa-whatsapp"></i> ابعت رقم الطلب على واتساب${upLine && !printOk ? '' : ' (اختياري)'}</a>
