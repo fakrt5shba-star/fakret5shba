@@ -577,6 +577,14 @@
             wa.innerHTML = icon('whatsapp', 22);
             document.body.appendChild(wa);
         }
+        // مساعد العميل (زرار واتساب ظاهر + «ساعدني أختار» + تذكير من وقت للتاني) — كله في helper.js
+        if (!document.getElementById('fkHelperJs')) {
+            const h = document.createElement('script');
+            h.id = 'fkHelperJs';
+            h.src = '/assets/js/helper.js?v=20261213a';
+            h.dataset.page = active || '';
+            document.body.appendChild(h);
+        }
         // أيقونة على الجنب لاستوديو اللوح الإرشادية (مش بتظهر في صفحة الاستوديو نفسها)
         if (!document.querySelector('.signs-float') && active !== 'signs') {
             const sg = document.createElement('a');
