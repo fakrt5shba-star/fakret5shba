@@ -78,6 +78,10 @@
         let R = null, on = false, raf = 0, t0 = performance.now(), tex = null, texKey = '';
         let auto = 0, grab = null, gx = 0, gy = 0, lastOut = -1;
         const N = 14, M = 18; // تقسيم القماش
+        // ضل ونور التموّج: صورة صغيرة نقطة لكل ركن، بتتمد ناعمة فوق الصورة
+        const shadeCv = document.createElement('canvas'); shadeCv.width = N + 1; shadeCv.height = M + 1;
+        const shadeCtx = shadeCv.getContext('2d'), shadeData = shadeCtx.createImageData(N + 1, M + 1);
+        const work = document.createElement('canvas'), wctx = work.getContext('2d');
 
         function size() {
             const r = scene.getBoundingClientRect(), dpr = Math.min(2, root.devicePixelRatio || 1);
@@ -115,9 +119,12 @@
 
         // يرسم مثلث من الصورة على مثلث في الشاشة
         function tri(img, s0x, s0y, s1x, s1y, s2x, s2y, d0x, d0y, d1x, d1y, d2x, d2y) {
-            const cx = (d0x + d1x + d2x) / 3, cy = (d0y + d1y + d2y) / 3, gr = (x, c) => x + Math.sign(x - c) * 0.6;
+            // نكبّر المثلث شعرة عشان ميبانش خط بين المثلثات
+            const cx = (d0x + d1x + d2x) / 3, cy = (d0y + d1y + d2y) / 3;
+            const gr = (x, y) => { const vx = x - cx, vy = y - cy, l = Math.hypot(vx, vy) || 1; return [x + vx / l * 1.1, y + vy / l * 1.1]; };
+            const g0 = gr(d0x, d0y), g1 = gr(d1x, d1y), g2 = gr(d2x, d2y);
             ctx.save(); ctx.beginPath();
-            ctx.moveTo(gr(d0x, cx), gr(d0y, cy)); ctx.lineTo(gr(d1x, cx), gr(d1y, cy)); ctx.lineTo(gr(d2x, cx), gr(d2y, cy)); ctx.closePath(); ctx.clip();
+            ctx.moveTo(g0[0], g0[1]); ctx.lineTo(g1[0], g1[1]); ctx.lineTo(g2[0], g2[1]); ctx.closePath(); ctx.clip();
             const den = s0x * (s2y - s1y) - s1x * s2y + s2x * s1y + (s1x - s2x) * s0y;
             if (Math.abs(den) < 1e-9) { ctx.restore(); return; }
             const a = -(s0y * (d2x - d1x) - s1y * d2x + s2y * d1x + (s1y - s2y) * d0x) / den;
@@ -198,18 +205,26 @@
                 P[idx] = [x, y]; Ls[idx] = L; Sh[idx] = L * Math.cos(ph);
             }
             const tw = tex.width, th = tex.height;
+            let img = tex;
+            if (Sh.some(x => Math.abs(x) > 0.01)) {
+                const dd = shadeData.data;
+                for (let q = 0; q < Sh.length; q++) {
+                    const g = clamp(Math.round(128 - Sh[q] * 95), 0, 255);
+                    dd[q * 4] = dd[q * 4 + 1] = dd[q * 4 + 2] = g; dd[q * 4 + 3] = 255;
+                }
+                shadeCtx.putImageData(shadeData, 0, 0);
+                if (work.width !== tw || work.height !== th) { work.width = tw; work.height = th; }
+                wctx.globalCompositeOperation = 'source-over'; wctx.drawImage(tex, 0, 0);
+                wctx.globalCompositeOperation = 'overlay'; wctx.imageSmoothingEnabled = true;
+                wctx.drawImage(shadeCv, 0, 0, N + 1, M + 1, -tw / (2 * N), -th / (2 * M), tw * (N + 1) / N, th * (M + 1) / M);
+                wctx.globalCompositeOperation = 'source-over';
+                img = work;
+            }
             for (let j = 0; j < M; j++) for (let i = 0; i < N; i++) {
                 const a = j * (N + 1) + i, b = a + 1, c = a + N + 1, d = c + 1;
                 const su0 = i / N * tw, su1 = (i + 1) / N * tw, sv0 = j / M * th, sv1 = (j + 1) / M * th;
-                tri(tex, su0, sv0, su1, sv0, su0, sv1, P[a][0], P[a][1], P[b][0], P[b][1], P[c][0], P[c][1]);
-                tri(tex, su1, sv0, su1, sv1, su0, sv1, P[b][0], P[b][1], P[d][0], P[d][1], P[c][0], P[c][1]);
-                // ضل ونور التموّج
-                const s = (Sh[a] + Sh[b] + Sh[c] + Sh[d]) / 4;
-                if (Math.abs(s) > 0.02) {
-                    ctx.beginPath(); ctx.moveTo(P[a][0], P[a][1]); ctx.lineTo(P[b][0], P[b][1]); ctx.lineTo(P[d][0], P[d][1]); ctx.lineTo(P[c][0], P[c][1]); ctx.closePath();
-                    ctx.fillStyle = s > 0 ? `rgba(0,0,0,${(s * 0.26).toFixed(3)})` : `rgba(255,255,255,${(-s * 0.16).toFixed(3)})`;
-                    ctx.fill();
-                }
+                tri(img, su0, sv0, su1, sv0, su0, sv1, P[a][0], P[a][1], P[b][0], P[b][1], P[c][0], P[c][1]);
+                tri(img, su1, sv0, su1, sv1, su0, sv1, P[b][0], P[b][1], P[d][0], P[d][1], P[c][0], P[c][1]);
             }
             // القماش منوّر من ورا لما يكون مشدود
             if (lit) {
