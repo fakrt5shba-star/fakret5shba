@@ -19,11 +19,13 @@ test('double-sided frame is 10 cm, wall frames 5 and 8 cm', () => {
   assert.equal(F.frameById('8').id, 8);
   assert.equal(F.frameById(99).id, 5);
 });
-test('textile: 6 m² costs 6,000', () => {
-  assert.equal(F.wallPrice({ w: 300, h: 200, qty: 1 }).total, 6000);
-  assert.equal(F.wallPrice({ w: 600, h: 100, qty: 1 }).total, 6000);
-  assert.equal(F.wallPrice({ w: 600, h: 300, qty: 1 }).total, 18000);
-  assert.equal(F.wallPrice({ w: 150, h: 100, qty: 2 }).total, 3000);
+test('textile: 12,000 per m² (50 × 50 cm = 3,000)', () => {
+  assert.equal(F.wallPrice({ w: 50, h: 50, qty: 1 }).total, 3000);
+  assert.equal(F.wallPrice({ w: 100, h: 100, qty: 1 }).total, 12000);
+  assert.equal(F.wallPrice({ w: 200, h: 100, qty: 1 }).total, 24000);
+  assert.equal(F.wallPrice({ w: 300, h: 200, qty: 1 }).total, 72000);
+  assert.equal(F.wallPrice({ w: 600, h: 300, qty: 1 }).total, 216000);
+  assert.equal(F.wallPrice({ w: 150, h: 100, qty: 2 }).total, 36000);
 });
 test('textile: size stays within 6 m × 3 m and steps of 10 cm', () => {
   assert.deepEqual(F.wallSize(900, 500), { w: 600, h: 300 });
