@@ -79,7 +79,7 @@ test('logo: neon on the outline of a solid shape, or on the centre of thin lines
   near(N.logoPath(ring, w, h, 'center').len, 2 * Math.PI * 60, 4);
   // نص عادي (خط تخين حوالي 2% من المقاس) بياخد أوت لاين؛ رسم بقلم رفيع جدًا بس اللي على نص الخط
   assert.equal(N.suggestMode(ring, w, h), 'outline');
-  const W = 600, hair = shape(W, W, (x, y) => { const r = Math.hypot(x - 300, y - 300); return r > 198.5 && r < 201.5; });
+  const W = 900, hair = shape(W, W, (x, y) => { const r = Math.hypot(x - 450, y - 450); return r > 298.6 && r < 301.4; });
   assert.equal(N.suggestMode(hair, W, W), 'center');
 });
 

@@ -379,6 +379,6 @@
         return { path: sk, len: N.traceLength(sk, w, h, null) };
     };
     // اقتراح الطريقة: النيون على حواف الكلام والأشكال، إلا لو الرسمة خطوط رفيعة جدًا (توقيع أو رسم بقلم) فيبقى على نص الخط
-    N.suggestMode = (mask, w, h) => { const r = N.tubeLength(mask, w, h); return r.width && r.width < 0.01 * Math.max(w, h) ? 'center' : 'outline'; };
+    N.suggestMode = (mask, w, h) => { const r = N.tubeLength(mask, w, h); return r.width && r.width < 0.005 * Math.max(w, h) ? 'center' : 'outline'; };
     return N;
 });
