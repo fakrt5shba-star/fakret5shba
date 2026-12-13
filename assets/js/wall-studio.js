@@ -372,7 +372,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 ${EXCL_HTML}
                 ${APPROX_HTML}
                 <span class="st-price-note">السعر محسوب على مساحة المستطيل اللي فيه التصميم كله.</span>`;
-            $('ctaPrice').textContent = `${money(p.total)} تقريبًا (من غير توصيل وتركيب)`; $('linePrice').textContent = p.qty > 1 ? `${money(p.unit)} للقطعة تقريبًا` : '';
+            $('ctaPrice').innerHTML = `${money(p.total)} تقريبًا<small>من غير توصيل ولا توريد ولا تركيب</small>`; $('linePrice').textContent = p.qty > 1 ? `${money(p.unit)} للقطعة تقريبًا` : '';
         }
         $('openOrder').disabled = !canOrder();
         let warn = '';
