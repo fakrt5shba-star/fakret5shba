@@ -307,7 +307,7 @@
     }
 
     // ---------- الداشبورد (صاحب الشغل) ----------
-    const SOURCES = { 'web-v2-studio': 'استوديو Open / Closed', 'web-v2-lightbox': 'استوديو اللايت بوكس', 'web-v2-signs': 'صفحة اللوحة الإرشادية', 'web-v2': 'المتجر (السلة)', 'web-v2-quote': 'طلب عرض سعر' };
+    const SOURCES = { 'web-v2-studio': 'استوديو Open / Closed', 'web-v2-lightbox': 'استوديو اللايت بوكس', 'web-v2-signs': 'صفحة اللوحة الإرشادية', 'web-v2': 'المتجر (السلة)', 'web-v2-quote': 'طلب عرض سعر', 'web-v2-wall': 'استوديو الحروف على الحيطة' };
     const DAY = 864e5;
     function dashView() {
         if (!S.loaded) return '<div class="empty">جاري التحميل…</div>';
