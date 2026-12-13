@@ -44,7 +44,7 @@
         window.fbq('init', id);
         window.fbq('track', 'PageView');
         const page = location.pathname.replace(/\.html$/, '').replace(/\/+$/, '') || '/';
-        const studios = { '/index2': ['open-closed-3d', 'استوديو لوحة Open/Closed'], '/lightbox': ['lightbox', 'استوديو اللايت بوكس'], '/signs': ['signs', 'استوديو اللوحة الإرشادية'], '/neon': ['neon', 'استوديو النيون'], '/fabric': ['fabric-stand', 'استوديو ستاند الفابريك'], '/textile': ['textile-wall', 'استوديو التكستايل'] };
+        const studios = { '/index2': ['open-closed-3d', 'استوديو لوحة Open/Closed'], '/lightbox': ['lightbox', 'استوديو اللايت بوكس'], '/signs': ['signs', 'استوديو اللوحة الإرشادية'], '/neon': ['neon', 'استوديو النيون'], '/fabric': ['fabric-stand', 'استوديو ستاند الفابريك'], '/textile': ['textile-wall', 'استوديو التكستايل'], '/house': ['house-plate', 'استوديو لوحة بيتك'] };
         if (studios[page]) window.fbq('track', 'ViewContent', { content_ids: [studios[page][0]], content_name: studios[page][1], content_type: 'product', content_category: 'studio' });
         document.addEventListener('click', e => {
             const a = e.target && e.target.closest && e.target.closest('a[href*="wa.me/"], a[href*="api.whatsapp.com"], a[href^="whatsapp:"]');
@@ -454,7 +454,8 @@
         { href: '/signs', label: 'صفحة اللوحة الإرشادية', key: 'signs' },
         { href: '/neon', label: 'صمّم النيون', key: 'neon' },
         { href: '/fabric', label: 'ستاند فابريك مضيء', key: 'fabric', mobileOnly: true },
-        { href: '/textile', label: 'تكستايل بمقاسك', key: 'textile', mobileOnly: true }
+        { href: '/textile', label: 'تكستايل بمقاسك', key: 'textile', mobileOnly: true },
+        { href: '/house', label: 'لوحة بيتك', key: 'house', mobileOnly: true }
     ];
     const brand = `<a class="brand" href="/" aria-label="فكرة خشبة — الرئيسية">
         <img src="/assets/img/brand/logo-192.png" alt="" width="44" height="44">
@@ -561,7 +562,7 @@
                             <div class="socials">${social.map(([label, href, name]) => `<a href="${href}" target="_blank" rel="noopener" aria-label="${label}">${icon(name, 17)}</a>`).join('')}</div>
                         </div>
                         <div><h2>المتجر</h2><a href="/products">كل المنتجات</a><a href="/categories">أقسام المنتجات</a><a href="/products?cat=neon">لوحات نيون</a><a href="/products?cat=lightbox">لايت بوكس</a></div>
-                        <div><h2>فكرة خشبة</h2><a href="/about">عن فكرة خشبة</a><a href="/business">حلول الشركات</a><a href="/index2">استوديو التصميم</a><a href="/lightbox">لايت بوكس بصورتك</a><a href="/neon">صمّم النيون</a><a href="/fabric">ستاند فابريك مضيء</a><a href="/textile">تكستايل بمقاسك</a><a href="/signs">صفحة اللوحة الإرشادية</a><a href="/quote">اطلب عرض سعر</a></div>
+                        <div><h2>فكرة خشبة</h2><a href="/about">عن فكرة خشبة</a><a href="/business">حلول الشركات</a><a href="/index2">استوديو التصميم</a><a href="/lightbox">لايت بوكس بصورتك</a><a href="/neon">صمّم النيون</a><a href="/fabric">ستاند فابريك مضيء</a><a href="/textile">تكستايل بمقاسك</a><a href="/house">لوحة بيتك</a><a href="/signs">صفحة اللوحة الإرشادية</a><a href="/quote">اطلب عرض سعر</a></div>
                         <div><h2>مساعدة</h2><a href="/contact">تواصل معنا</a><a href="/track">تابع طلبك</a><a href="/privacy">سياسة الخصوصية</a><a href="${whatsapp}" target="_blank" rel="noopener" dir="ltr">${esc(CFG.phoneSalesDisplay)}</a></div>
                     </div>
                     <div class="footer-bottom"><span>© ${new Date().getFullYear()} فكرة خشبة · صُنع في مصر</span><a href="/links">روابط فكرة خشبة ${icon('outward', 13)}</a></div>
@@ -585,7 +586,7 @@
         if (!document.querySelector('.signs-float') && active !== 'signs') {
             const sg = document.createElement('a');
             // في صفحات التصميم على الموبايل بتغطي أزرار الاستوديو، فبتستخبى هناك
-            sg.className = 'signs-float' + (['studio', 'lightbox', 'neon', 'fabric', 'textile'].includes(active) ? ' signs-float--studio' : '');
+            sg.className = 'signs-float' + (['studio', 'lightbox', 'neon', 'fabric', 'textile', 'house'].includes(active) ? ' signs-float--studio' : '');
             sg.href = '/signs';
             sg.setAttribute('aria-label', 'صفحة اللوحة الإرشادية');
             sg.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M5 6h11l3 3-3 3H5zM19 15H8l-3 3 3 3h11z"/></svg><span>اللوحة الإرشادية</span>';
