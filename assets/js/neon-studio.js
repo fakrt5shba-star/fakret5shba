@@ -330,7 +330,7 @@ document.addEventListener('DOMContentLoaded', function () {
             $('priceBox').innerHTML = `<span class="st-price-new">${money(p.total)} <small class="nn-approx">سعر تقريبي</small></span>
                 <span class="st-price-note">حوالي ${p.meters.toFixed(1)} متر نيون · ${esc(b.label)}${p.qty > 1 ? ` · ${money(p.unit)} للقطعة × ${p.qty}` : ''}</span>
                 ${APPROX_HTML}
-                <span class="st-price-note">السعر محسوب من طول خرطوم النيون، وخامة الخلفية ومقاسها، والكهربا والترانس.${S.mode === 'logo' ? ' طول نيون اللوجو بيتأكد بعد ما نراجع الملف.' : ''} الشحن بيتحدد لما نأكد الأوردر.</span>`;
+                <span class="st-price-note">السعر محسوب من طول خرطوم النيون، وخامة الخلفية ومقاسها، والكهربا والترانس.${S.mode === 'logo' ? ' طول نيون اللوجو بيتأكد بعد ما نراجع الملف.' : ''} السعر مش شامل التوصيل ولا التركيب، وبيتحددوا لما نأكد الأوردر.</span>`;
             $('ctaPrice').textContent = `${money(p.total)} تقريبًا`; $('linePrice').textContent = p.qty > 1 ? `${money(p.unit)} للقطعة تقريبًا` : '';
         }
         $('openOrder').disabled = !canOrder();
