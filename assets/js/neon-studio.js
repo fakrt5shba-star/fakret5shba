@@ -44,9 +44,11 @@ document.addEventListener('DOMContentLoaded', function () {
         $('mounts').innerHTML = N.MOUNTS.map(m => `<label class="opt start"><input type="radio" name="mount" value="${m.id}" ${S.mount === m.id ? 'checked' : ''}><b>${esc(m.label)}</b><small>${esc(m.sub)}</small></label>`).join('');
     }
     function renderSize() {
-        $('presets').innerHTML = N.SIZE.presets.map(w => `<button class="chip" type="button" data-w="${w}" aria-pressed="${S.width === w}">${w} سم</button>`).join('');
-        Object.assign($('wRange'), { min: N.SIZE.min, max: N.SIZE.max, step: 1, value: S.width });
-        Object.assign($('wNum'), { min: N.SIZE.min, max: N.SIZE.max, step: 1, value: S.width });
+        $('presets').innerHTML = N.SIZE.presets.filter(w => w >= N.minWidthMat(S.mat)).map(w => `<button class="chip" type="button" data-w="${w}" aria-pressed="${S.width === w}">${w} سم</button>`).join('');
+        const mn = N.minWidthMat(S.mat);
+        Object.assign($('wRange'), { min: mn, max: N.SIZE.max, step: 1, value: S.width });
+        Object.assign($('wNum'), { min: mn, max: N.SIZE.max, step: 1, value: S.width });
+        $('sizeNote').textContent = mn > N.SIZE.min ? `أصغر عرض للأكريليك ${mn} سم.` : '';
     }
     function renderMode() {
         document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.mode === S.mode)));
@@ -409,13 +411,13 @@ document.addEventListener('DOMContentLoaded', function () {
         const ft = e.target.closest('[data-font]');
         if (ft) { S.font = ft.dataset.font; renderFonts(); update(true); return; }
         const w = e.target.closest('[data-w]');
-        if (w) { S.width = N.clampWidth(w.dataset.w); renderSize(); update(false); }
+        if (w) { S.width = N.clampWidthFor(w.dataset.w, S.mat); renderSize(); update(false); }
     });
     document.addEventListener('change', e => {
         const n = e.target.name;
         if (n === 'color') S.color = e.target.value;
         else if (n === 'shape') S.shape = e.target.value;
-        else if (n === 'mat') { S.mat = e.target.value; renderGold(); }
+        else if (n === 'mat') { S.mat = e.target.value; renderGold(); S.width = N.clampWidthFor(S.width, S.mat); renderSize(); }
         else if (e.target.id === 'goldInlay') S.gold = e.target.checked;
         else if (n === 'mount') S.mount = e.target.value;
         else if (n === 'logoMode') { S.logoMode = e.target.value; update(true); return; }
@@ -425,8 +427,8 @@ document.addEventListener('DOMContentLoaded', function () {
         update(false);
     });
     $('logoFile').addEventListener('change', function () { const f = this.files && this.files[0]; this.value = ''; if (f) readLogo(f); });
-    $('wRange').addEventListener('input', e => { S.width = N.clampWidth(e.target.value); $('wNum').value = S.width; document.querySelectorAll('#presets .chip').forEach(c => c.setAttribute('aria-pressed', String(Number(c.dataset.w) === S.width))); update(false); });
-    $('wNum').addEventListener('change', e => { S.width = N.clampWidth(e.target.value); renderSize(); update(false); });
+    $('wRange').addEventListener('input', e => { S.width = N.clampWidthFor(e.target.value, S.mat); $('wNum').value = S.width; document.querySelectorAll('#presets .chip').forEach(c => c.setAttribute('aria-pressed', String(Number(c.dataset.w) === S.width))); update(false); });
+    $('wNum').addEventListener('change', e => { S.width = N.clampWidthFor(e.target.value, S.mat); renderSize(); update(false); });
     $('tOn').addEventListener('click', () => { S.on = !S.on; $('tOn').setAttribute('aria-pressed', String(S.on)); $('tOn').innerHTML = `<i class="fa-solid fa-power-off"></i> ${S.on ? 'منوّر' : 'مطفي'}`; renderSign(); });
     $('scenes').addEventListener('click', e => { const bt = e.target.closest('[data-scene]'); if (!bt) return; S.scene = bt.dataset.scene; $('camCtl').hidden = S.scene !== 'photo'; $('scenes').querySelectorAll('[data-scene]').forEach(x => x.setAttribute('aria-checked', String(x === bt))); renderSign(); });
     $('scenes').addEventListener('keydown', e => { if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return; const ids = sceneList().map(x => x.id), i = ids.indexOf(S.scene), d = e.key === 'ArrowLeft' ? 1 : -1, nx = ids[(i + d + ids.length) % ids.length]; e.preventDefault(); const bt = $('scenes').querySelector(`[data-scene="${nx}"]`); bt.click(); bt.focus(); });
