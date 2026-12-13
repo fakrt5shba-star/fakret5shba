@@ -181,7 +181,7 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js" defer></script>
     <script src="/assets/js/config.js?v=20261212b" defer></script>
     <link rel="stylesheet" href="/assets/css/sign-fonts.css?v=20261211c">
-    <script src="/assets/js/signs.js?v=20261213d" defer></script>
+    <script src="/assets/js/signs.js?v=20261213e" defer></script>
     <script src="/assets/js/orders.js?v=20261212c" defer></script>
     <script src="/assets/js/store.js?v=20261213a" defer></script>
 </head>
@@ -501,7 +501,7 @@
                 $('orients').hidden = S.size === 'custom' || isC();
                 document.querySelectorAll('input[name=kind]').forEach(r => { r.checked = r.value === S.kind; });
                 $('mmSec').hidden = !isC();
-                $('mms').innerHTML = G.CLEAR.thicknesses.map(t => { const m = G.clearMax(t.mm); return `<label class="opt"><input type="radio" name="mm" value="${t.mm}" ${S.mm === t.mm ? 'checked' : ''}><b>${t.mm} ملي</b><small>${t.maxLong ? `لحد ${m.long}×${m.short} سم` : 'أي مقاس'}</small></label>`; }).join('');
+                $('mms').innerHTML = G.CLEAR.thicknesses.map(t => { const m = G.clearMax(t.mm); const off = S.light && !G.lightOkMm(t.mm); return `<label class="opt"><input type="radio" name="mm" value="${t.mm}" ${S.mm === t.mm ? 'checked' : ''} ${off ? 'disabled' : ''}><b>${t.mm} ملي</b><small>${off ? 'مش بتتعمل بإضاءة' : t.maxLong ? `لحد ${m.long}×${m.short} سم` : 'أي مقاس'}</small></label>`; }).join('');
                 $('sizes').innerHTML = G.ORDERABLE().map(s => ({ ...s, ...G.lineSize({ size: s.id, orient: S.orient }) })).map(s => `<label class="opt"><input type="radio" name="size" value="${s.id}" ${S.size === s.id ? 'checked' : ''}><b>${s.w} × ${s.h}</b><span class="p">${money(s.price)}</span></label>`).join('') +
                     `<label class="opt" style="grid-column:1/-1"><input type="radio" name="size" value="custom" ${S.size === 'custom' ? 'checked' : ''}><b>اكتب مقاسك بنفسك</b><span class="p">السعر بيتغير مع كل سنتي</span></label>`;
                 $('sizes').hidden = isC();
@@ -522,7 +522,7 @@
                     <label class="opt start"><input type="radio" name="mount" value="nails" ${S.mount === 'nails' ? 'checked' : ''}><b>تخريم + مسامير بصمة</b><small>اللوحة بتتخرم · 2 أو 4 مسامير</small></label>`;
                 if (isC()) $('mounts').innerHTML = `<label class="opt start" style="grid-column:1/-1"><input type="radio" name="mountC" value="standoff" checked><b>مسمارين بصمة (ستاند أوف)</b><small>اللوحة بتتخرم وبتتركب بمسمارين ${G.nailPlaceText({ nailCount: 2, size: 'custom', cw: S.cw, ch: S.ch })}، وبتبعد عن الحيطة شوية. اختار نوع المسمار تحت.</small></label>`;
                 $('lightSec').hidden = !isC();
-                $('lightOpts').innerHTML = `<label class="opt start"><input type="radio" name="light" value="0" ${!S.light ? 'checked' : ''}><b>من غير إضاءة</b></label><label class="opt start"><input type="radio" name="light" value="1" ${S.light ? 'checked' : ''}><b>بإضاءة 12 فولت</b><small>${G.CLEAR.lightPrice == null ? 'سعرها بنأكده معاك' : money(G.CLEAR.lightPrice)}</small></label>`;
+                $('lightOpts').innerHTML = `<label class="opt start"><input type="radio" name="light" value="0" ${!S.light ? 'checked' : ''}><b>من غير إضاءة</b></label><label class="opt start"><input type="radio" name="light" value="1" ${S.light ? 'checked' : ''}><b>بإضاءة 12 فولت</b><small>${(() => { const lp = G.lightPrice({ cw: S.cw, ch: S.ch, mm: G.lightOkMm(S.mm) ? S.mm : (S.mm > 8 ? 8 : 6) }); return 'في 6 و8 ملي بس' + (lp ? ` · ${money(lp)} للمقاس ده` : ''); })()}</small></label>`;
                 $('lightColors').hidden = !S.light;
                 $('lightSw').innerHTML = G.LIGHTS.map(l => `<label class="sw" title="${l.label}"><input type="radio" name="lightColor" value="${l.id}" ${S.lightColor === l.id ? 'checked' : ''}><i class="${l.rgb ? 'rgbi' : ''}" style="background:${l.color};box-shadow:0 0 10px ${l.color}"></i>${l.rgb ? 'RGB بريموت' : l.label}</label>`).join('');
                 const no = $('nailOpts'); no.hidden = !isC() && S.mount !== 'nails';
@@ -592,7 +592,7 @@
                 if (n === 'kind') { setKind(e.target.value); return; }
                 else if (n === 'mm') { S.mm = Number(e.target.value); }
                 else if (n === 'cplate') S.cplate = e.target.value;
-                else if (n === 'light') { S.light = e.target.value === '1'; S.night = S.light; }
+                else if (n === 'light') { S.light = e.target.value === '1'; S.night = S.light; if (S.light && !G.lightOkMm(S.mm)) S.mm = S.mm > 8 ? 8 : 6; }
                 else if (n === 'lightColor') { S.lightColor = e.target.value; S.night = true; }
                 else if (n === 'mountC') return;
                 else if (n === 'size') S.size = e.target.value;
@@ -798,7 +798,7 @@
                             { k: 'الخامة', v: `${cp.label} ${ln.mm} ملي` },
                             { k: ln.tpl === 'text' ? 'لون الكلام' : 'لون الكلام والرسمة', v: im.label },
                             { k: 'التثبيت', v: `تخريم ${G.nailPlaceText(ln)} + 2 مسمار بصمة (${nl.label}) — ${money(2 * nl.unit)}` },
-                            { k: 'الإضاءة', v: ln.light ? `${G.lightText(ln)} — ${G.CLEAR.lightPrice == null ? '⚠ سعرها بيتأكد مع العميل' : G.CLEAR.lightPrice + ' ج للوحة (داخلة في السعر)'}` : 'من غير إضاءة' }
+                            { k: 'الإضاءة', v: ln.light ? `${G.lightText(ln)} — ${G.lightPrice(ln) == null ? '⚠ سعرها بيتأكد مع العميل' : G.lightPrice(ln) + ' ج للوحة (داخلة في السعر)'}` : 'من غير إضاءة' }
                         ]).concat(r.qty > 1 ? [{ k: 'العدد', v: `${r.qty} قطع من نفس اللوحة` }] : []);
                     return {
                         id: 'sign-company-' + ln.mm, name: `لوحة للشركات ${cp.short} ${ln.mm} ملي ${sz.w}×${sz.h} سم — ${G.lineLabel(ln)}`, image: img || '', qty: r.qty,

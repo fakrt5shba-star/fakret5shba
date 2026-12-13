@@ -118,14 +118,22 @@ test('clear plaque price = area x (sheet + gold mirror sheet + cutting + expense
   assert.equal(G.clearPlatePrice(30, 20, 6), 235); assert.equal(G.clearPlatePrice(60, 40, 10), 1275);
   let prev = 0; for (const mm of [3, 4, 6, 8, 10]) { const p = G.clearPlatePrice(30, 20, mm); assert.ok(p > prev); prev = p; }
 });
-test('clear plaque line: 2 stand-off screws priced from the nail table, lighting 700 per plaque, no promo', () => {
+test('clear plaque line: 2 stand-off screws priced from the nail table, lighting in 6/8 mm priced by size (30x20: 955 / 1200), no promo', () => {
   const l = o => Object.assign({ kind: 'clear', tpl: 'wc', size: 'custom', cw: 30, ch: 20, mm: 6, cplate: 'clear', ink: 'gold-mirror', nail: 'silver', light: false, qty: 1 }, o);
   const t = G.lineTotal(l());
   assert.equal(t.base, 235); assert.equal(t.nails, 20); assert.equal(t.total, 255); assert.equal(t.quote, false);
   assert.equal(G.lineTotal(l({ nail: 'gold' })).total, 235 + 60);
   const lit = G.lineTotal(l({ light: true, lightColor: 'rgb' }));
-  assert.equal(lit.quote, false); assert.deepEqual(lit.pending, []); assert.equal(lit.total, 255 + 700);
+  assert.equal(lit.quote, false); assert.deepEqual(lit.pending, []); assert.equal(lit.total, 955);
   assert.equal(G.lineTotal(l({ light: true, qty: 2 })).total, 2 * 955);
+  assert.equal(G.lineTotal(l({ light: true, mm: 8 })).total, 1200);
+  // السعر بيزيد مع المقاس، والإضاءة في 6 و8 ملي بس
+  const p6 = [[30, 20], [60, 40], [100, 70]].map(([a, b]) => G.lineTotal(l({ light: true, cw: a, ch: b })).total);
+  const p8 = [[30, 20], [60, 40], [100, 70]].map(([a, b]) => G.lineTotal(l({ light: true, mm: 8, cw: a, ch: b })).total);
+  assert.ok(p6[0] < p6[1] && p6[1] < p6[2] && p8[0] < p8[1] && p8[1] < p8[2]);
+  for (let i = 0; i < 3; i++) assert.ok(p8[i] > p6[i]);
+  assert.equal(G.lightPrice({ cw: 30, ch: 20, mm: 10 }), null); assert.equal(G.lightPrice({ cw: 30, ch: 20, mm: 3 }), null);
+  console.log('lit 6mm', p6, 'lit 8mm', p8);
   assert.equal(G.lineTotal(l({ cw: 40, mm: 3 })).total, 0);
   assert.equal(G.lineOk(l({ cw: 40, mm: 3 })), false); assert.equal(G.lineOk(l()), true);
   const c = G.cartTotal([l({ cw: 20, ch: 10, qty: 6 })]);

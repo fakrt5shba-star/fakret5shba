@@ -188,7 +188,7 @@
             let extra = 0;
             if (!base) return { base: 0, nails: 0, unit: 0, pending: [], quote: false };   // مقاس بره الحدود
             extra += C.screws * G.nailById(ln.nail).unit;   // مسمارين بصمة بنفس أسعار المسامير
-            if (ln.light) { if (C.lightPrice == null) pending.push('light'); else extra += C.lightPrice; }
+            if (ln.light) { const lp = G.lightPrice(ln); if (lp == null) pending.push('light'); else extra += lp; }
             return { base, nails: extra, unit: base + extra, pending, quote: pending.length > 0 };
         }
         const base = G.lineSize(ln).price;
@@ -213,6 +213,13 @@
 
     // السطر ينفع يتطلب ولا لأ (مقاس جوه الحدود)
     G.lineOk = ln => G.isClear(ln) ? G.clearOk(ln.cw, ln.ch, ln.mm) : !!G.lineSize(ln).price;
+    G.lightOkMm = mm => G.CLEAR.light.mms.includes(Number(mm));
+    // سعر الإضاءة لمقاس وسُمك (مقرّب لأقرب 5). null لو السُمك ما بينوّرش أو المقاس بره الحدود.
+    G.lightPrice = (ln) => {
+        const L = G.CLEAR.light, mm = Number(ln.mm);
+        if (!G.lightOkMm(mm) || !G.clearOk(ln.cw, ln.ch, mm)) return null;
+        return Math.round((L.fixed[mm] + L.perCm * 2 * (Number(ln.cw) + Number(ln.ch))) / 5) * 5;
+    };
     G.lightText = ln => !ln.light ? 'من غير إضاءة' : `إضاءة 12 فولت — ${G.lightById(ln.lightColor).label}`;
 
     G.lineLabel = ln => {
@@ -247,7 +254,10 @@
             { id: 'white', short: 'أبيض', label: 'أكريليك أبيض' }
         ],
         screws: 2,
-        lightPrice: 700,      // سعر الإضاءة 12 فولت للوحة الواحدة (من صاحب المحل 13 ديسمبر). null = بيتأكد مع العميل
+        // الإضاءة 12 فولت: بتتعمل في 6 و8 ملي بس، وسعرها بيزيد مع المقاس (شريط الليد على محيط اللوحة).
+        // صاحب المحل (13 ديسمبر): المنوّرة 30×20 بالمسمارين الفضي = 955 في الـ6 ملي و1200 في الـ8 ملي.
+        // الإضاءة = ثابت حسب السُمك + 2 جنيه لكل سنتي من المحيط، فالـ30×20 (محيط 100) = 700 للـ6 و890 للـ8.
+        light: { mms: [6, 8], fixed: { 6: 500, 8: 690 }, perCm: 2 },
         quickSizes: [[20, 10], [30, 20], [40, 30], [60, 40], [80, 60], [100, 70], [120, 80]]
     };
     G.LIGHTS = [
