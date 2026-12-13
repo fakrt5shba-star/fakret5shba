@@ -181,7 +181,7 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js" defer></script>
     <script src="/assets/js/config.js?v=20261212b" defer></script>
     <link rel="stylesheet" href="/assets/css/sign-fonts.css?v=20261211c">
-    <script src="/assets/js/signs.js?v=20261213c" defer></script>
+    <script src="/assets/js/signs.js?v=20261213d" defer></script>
     <script src="/assets/js/orders.js?v=20261212c" defer></script>
     <script src="/assets/js/store.js?v=20261213a" defer></script>
 </head>
@@ -798,7 +798,7 @@
                             { k: 'الخامة', v: `${cp.label} ${ln.mm} ملي` },
                             { k: ln.tpl === 'text' ? 'لون الكلام' : 'لون الكلام والرسمة', v: im.label },
                             { k: 'التثبيت', v: `تخريم ${G.nailPlaceText(ln)} + 2 مسمار بصمة (${nl.label}) — ${money(2 * nl.unit)}` },
-                            { k: 'الإضاءة', v: ln.light ? `${G.lightText(ln)} — ⚠ سعرها بيتأكد مع العميل` : 'من غير إضاءة' }
+                            { k: 'الإضاءة', v: ln.light ? `${G.lightText(ln)} — ${G.CLEAR.lightPrice == null ? '⚠ سعرها بيتأكد مع العميل' : G.CLEAR.lightPrice + ' ج للوحة (داخلة في السعر)'}` : 'من غير إضاءة' }
                         ]).concat(r.qty > 1 ? [{ k: 'العدد', v: `${r.qty} قطع من نفس اللوحة` }] : []);
                     return {
                         id: 'sign-company-' + ln.mm, name: `لوحة للشركات ${cp.short} ${ln.mm} ملي ${sz.w}×${sz.h} سم — ${G.lineLabel(ln)}`, image: img || '', qty: r.qty,
