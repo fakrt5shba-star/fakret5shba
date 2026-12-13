@@ -78,8 +78,8 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js" defer></script>
     <script src="/assets/js/config.js?v=20261212b" defer></script>
     <script src="/assets/js/fabric.js?v=20261213p" defer></script>
-    <script src="/assets/js/orders.js?v=20261212c" defer></script>
-    <script src="/assets/js/store.js?v=20261213px" defer></script>
+    <script src="/assets/js/orders.js?v=20261213lim" defer></script>
+    <script src="/assets/js/store.js?v=20261213lim" defer></script>
     <script src="/assets/js/fabric-ui.js?v=20261213i" defer></script>
     <link rel="stylesheet" href="/assets/css/theme.css?v=20261213i">
     <script src="/assets/js/theme.js?v=20261213i"></script>
@@ -585,9 +585,9 @@
                             <a class="btn btn-wa btn-block" target="_blank" rel="noopener" href="${FK.waLink(waMsg)}"><i class="fa-brands fa-whatsapp"></i> ابعت رقم الطلب على واتساب${missing.length ? '' : ' (اختياري)'}</a>
                             <button class="btn btn-ghost btn-sm" type="button" onclick="location.reload()">لوحة جديدة</button>
                         </div>`;
-                }).catch(() => {
+                }).catch(err => {
                     btn.classList.remove('is-loading'); $('upProgress').hidden = true;
-                    $('orderMsg').innerHTML = '<div class="notice error"><i class="fa-solid fa-triangle-exclamation"></i><span>الطلب ماتسجلش بسبب مشكلة في الاتصال. جرّب تاني أو كلمنا واتساب.</span></div>';
+                    $('orderMsg').innerHTML = FK.isOrderLimit(err) ? FK.orderLimitHTML() : '<div class="notice error"><i class="fa-solid fa-triangle-exclamation"></i><span>الطلب ماتسجلش بسبب مشكلة في الاتصال. جرّب تاني أو كلمنا واتساب.</span></div>';
                 });
             });
 

@@ -410,21 +410,57 @@
     };
     const toArr = v => (Array.isArray(v) ? v : Object.values(v || {})).filter(x => x != null);
 
+    // حد الطلبات: طلبين بالكتير في اليوم لنفس الشخص (رقم الموبايل، والجهاز كمان)
+    const limitError = () => Object.assign(new Error('order-limit'), { code: 'order-limit' });
+    FK.isOrderLimit = err => !!(err && err.code === 'order-limit');
+    FK.orderLimitHTML = () => {
+        const O = window.FK_ORDERS || {};
+        return `<div class="notice error"><i class="fa-solid fa-circle-info"></i><span>${esc(O.LIMIT_MESSAGE || 'وصلنا طلبين منك النهارده. لو محتاج طلب تالت ابعتلنا على واتساب.')} <a style="text-decoration:underline" target="_blank" rel="noopener" href="${FK.waLink('السلام عليكم، عملت طلبين من الموقع النهارده ومحتاج أطلب حاجة كمان')}">كلّمنا على واتساب</a></span></div>`;
+    };
+    const isDenied = e => !!e && (e.code === 'PERMISSION_DENIED' || /permission[_ ]denied/i.test(String(e.message || e)));
+    const serverNow = async db => {
+        try {
+            const snap = await Promise.race([db.ref('.info/serverTimeOffset').once('value'), new Promise((_, rej) => setTimeout(() => rej(new Error('t')), 3000))]);
+            return Date.now() + (Number(snap.val()) || 0);
+        } catch (e) { return Date.now(); }
+    };
+
     // تسجيل أي طلب (سلة / عرض سعر / الاستوديو): الطلب الكامل في orders (للأدمن بس)
     // وسجل تتبع عام في tracking/<رقم الطلب> بدون بيانات شخصية — الاتنين في كتابة واحدة
+    // ومعاهم خانة من خانتين الحد اليومي (orderQuota) — قاعدة البيانات بترفض التالت لنفس الرقم في نفس اليوم
     FK.submitOrder = async ({ key, data, tracking }) => {
         const db = FK.db(), O = window.FK_ORDERS;
         const orderKey = key || db.ref('orders').push().key;
         const phone = data.customerPhone || data.phone || '';
+        if (O && O.todayCounts) {
+            const c = O.todayCounts(FK.myOrders(), phone, Date.now());
+            if (c.device >= O.ORDER_LIMIT || c.phone >= O.ORDER_LIMIT) throw limitError();
+        }
         const src = FK.getSource();
         data.trafficSource = src ? { source: src.source, medium: src.medium || null, campaign: src.campaign || null, landing: src.landing || null } : { source: 'direct' };
         // يظهر للأدمن في الملاحظات لحد ما لوحة الإدارة يبقى فيها عمود للمصدر
         if (typeof data.note === 'string') data.note += ` · المصدر: ${data.trafficSource.source}`;
         data.status = 'new';
         data.statusHistory = { new: data.timestamp || Date.now() };
-        const updates = { ['orders/' + orderKey]: data };
-        if (O && tracking && O.isRef(data.orderRef)) updates['tracking/' + data.orderRef] = await O.buildTracking({ ref: data.orderRef, phone, ...tracking });
-        await db.ref().update(updates);
+        const base = { ['orders/' + orderKey]: data };
+        if (O && tracking && O.isRef(data.orderRef)) base['tracking/' + data.orderRef] = await O.buildTracking({ ref: data.orderRef, phone, ...tracking });
+        // خانة 1 ثم خانة 2، ولو القواعد الجديدة لسه مش متطبقة على قاعدة البيانات نسجل الطلب زي الأول
+        const attempts = [];
+        const qPhone = String(data.customerPhone || '');
+        if (O && O.QUOTA_SLOTS && /^01[0125]\d{8}$/.test(qPhone)) {
+            const day = O.cairoDay(await serverNow(db));
+            O.QUOTA_SLOTS.forEach(slot => attempts.push(Object.assign({}, base, {
+                ['orders/' + orderKey]: Object.assign({}, data, { quotaSlot: slot }),
+                [`orderQuota/${qPhone}/${slot}`]: O.quotaEntry(orderKey, day)
+            })));
+        }
+        attempts.push(base);
+        let saved = false;
+        for (const updates of attempts) {
+            try { await db.ref().update(updates); saved = true; break; }
+            catch (e) { if (!isDenied(e)) throw e; }
+        }
+        if (!saved) throw limitError();
         try {
             localStorage.setItem('fk_last_order', String(orderKey)); localStorage.setItem('fk_last_notif_time', Date.now());
             const mine = JSON.parse(localStorage.getItem('fk_my_orders') || '[]').filter(o => o.ref !== data.orderRef);
@@ -928,9 +964,9 @@
             FK.track('purchase_request', { value: t.total, items: cartItems.length });
             cart = []; saveCart(); appliedPromo = null; customer.vip = false;
             drawer.dataset.lastRef = ref; step = 'done'; renderDrawer();
-        }).catch(() => {
+        }).catch(err => {
             btn.classList.remove('is-loading');
-            msg.innerHTML = `<div class="notice error"><i class="fa-solid fa-triangle-exclamation"></i><span>الطلب ماتسجلش بسبب مشكلة في الاتصال. جرّب تاني، أو ابعتلنا على واتساب.</span></div>`;
+            msg.innerHTML = FK.isOrderLimit(err) ? FK.orderLimitHTML() : `<div class="notice error"><i class="fa-solid fa-triangle-exclamation"></i><span>الطلب ماتسجلش بسبب مشكلة في الاتصال. جرّب تاني، أو ابعتلنا على واتساب.</span></div>`;
         });
     }
 
