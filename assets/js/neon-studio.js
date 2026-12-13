@@ -251,7 +251,8 @@ document.addEventListener('DOMContentLoaded', function () {
         if (opts.on) wallGlow(g, ox + M.bw * s / 2, oy + M.bh * s / 2, box.w, box.h, col.hex, light);
         if (b.shape) {
             const mask = mkCanvas(M.bw, M.bh), mg = mask.getContext('2d'), id = mg.createImageData(M.bw, M.bh);
-            for (let i = 0; i < M.bw * M.bh; i++) if (M.bin[i]) { id.data[i * 4 + 3] = 255; }
+            const solid = N.fillHoles(M.bin, M.bw, M.bh);
+            for (let i = 0; i < M.bw * M.bh; i++) if (solid[i]) { id.data[i * 4 + 3] = 255; }
             mg.putImageData(id, 0, 0);
             paintShape(g, (x, extra) => {
                 const r0 = margin + extra;

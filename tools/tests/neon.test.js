@@ -76,8 +76,11 @@ test('logo: neon on the outline of a solid shape, or on the centre of thin lines
   near(N.logoPath(sq, w, h, 'outline').len, 400, 4);
   assert.equal(N.suggestMode(sq, w, h), 'outline');
   const ring = shape(w, h, (x, y) => { const r = Math.hypot(x - 100, y - 100); return r > 58 && r < 62; });
-  assert.equal(N.suggestMode(ring, w, h), 'center');
   near(N.logoPath(ring, w, h, 'center').len, 2 * Math.PI * 60, 4);
+  // نص عادي (خط تخين حوالي 2% من المقاس) بياخد أوت لاين؛ رسم بقلم رفيع جدًا بس اللي على نص الخط
+  assert.equal(N.suggestMode(ring, w, h), 'outline');
+  const W = 600, hair = shape(W, W, (x, y) => { const r = Math.hypot(x - 300, y - 300); return r > 198.5 && r < 201.5; });
+  assert.equal(N.suggestMode(hair, W, W), 'center');
 });
 
 // صورة RGBA من دالة لون لكل نقطة
@@ -113,4 +116,10 @@ test('logo ink: a one-colour transparent icon keeps its whole silhouette; tiny s
   const r2 = N.logoInk(rgba(w, h, (x, y) => sq(x, y) || speck(x, y) ? [20, 20, 20, 255] : [255, 255, 255, 255]), w, h);
   assert.equal(count(r2.bin, speck, w), 0);
   near(count(r2.bin), 120 * 120, 2);
+});
+
+test('backing fill: holes inside a ring are filled, outside stays empty', () => {
+  const w = 100, h = 100, ring = shape(w, h, (x, y) => { const r = Math.hypot(x - 50, y - 50); return r > 30 && r < 36; });
+  const f = N.fillHoles(ring, w, h);
+  assert.equal(f[50 * w + 50], 1); assert.equal(f[0], 0); assert.equal(f[50 * w + 5], 0);
 });

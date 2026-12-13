@@ -363,13 +363,22 @@
         dropSmall(sm, w, h, 0, minA, true);    // خروم صغيرة جوه الرسمة
         return { bin: sm, w, h, alpha, mode, threshold: T };
     };
+    // الشكل من غير خروم: أي فراغ مقفول جوه الرسمة بيتملي (عشان لوح الخلفية يبقى قطعة واحدة)
+    N.fillHoles = (bin, w, h) => {
+        const out = new Uint8Array(w * h).fill(1), st = new Int32Array(w * h); let top = 0;
+        const push = i => { if (out[i] && !bin[i]) { out[i] = 0; st[top++] = i; } };
+        for (let x = 0; x < w; x++) { push(x); push((h - 1) * w + x); }
+        for (let y = 0; y < h; y++) { push(y * w); push(y * w + w - 1); }
+        while (top) { const i = st[--top], x = i % w, y = (i - x) / w; if (x > 0) push(i - 1); if (x < w - 1) push(i + 1); if (y > 0) push(i - w); if (y < h - 1) push(i + w); }
+        return out;
+    };
     // مسار النيون على لوجو: على الحواف (للوجو المليان) أو على نص الخطوط (للرسم الخطي)
     N.logoPath = (mask, w, h, mode) => {
         if (mode === 'center') { const r = N.tubeLength(mask, w, h); return { path: r.skeleton, len: r.len, width: r.width }; }
         const sk = N.skeletonize(N.edges(mask, w, h), w, h);
         return { path: sk, len: N.traceLength(sk, w, h, null) };
     };
-    // اقتراح الطريقة: لو الخطوط رفيعة بالنسبة لمقاس اللوجو يبقى على نص الخط
-    N.suggestMode = (mask, w, h) => { const r = N.tubeLength(mask, w, h); return r.width && r.width < 0.035 * Math.max(w, h) ? 'center' : 'outline'; };
+    // اقتراح الطريقة: النيون على حواف الكلام والأشكال، إلا لو الرسمة خطوط رفيعة جدًا (توقيع أو رسم بقلم) فيبقى على نص الخط
+    N.suggestMode = (mask, w, h) => { const r = N.tubeLength(mask, w, h); return r.width && r.width < 0.01 * Math.max(w, h) ? 'center' : 'outline'; };
     return N;
 });
