@@ -325,3 +325,7 @@ html[data-theme="light"] :is(.tab:not([aria-selected="true"]), .tabs button:not(
 }
 html[data-theme="light"] .qty-row .stepper button:hover, html[data-theme="light"] .size-in button:hover { background: var(--t-bg-2); }
 html[data-theme="light"] .st-price-box { border-color: var(--t-line-2); }
+/* Light mode: the bright gold used for text reads poorly on ivory, so it turns deep gold. Font tiles stay bright. */
+html[data-theme="light"] body { --gold-2: var(--t-gold-text); }
+html[data-theme="light"] :is(.ft, .tpl) { --gold-2: #e8c15a; }
+html[data-theme="light"] .field-row :is(input[type=text], select) { background: var(--t-field); border-color: var(--t-line-2); color: var(--t-text); }
