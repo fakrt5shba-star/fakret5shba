@@ -141,7 +141,7 @@
         const l = doc.createElement('link');
         l.id = 'fkProofCss';
         l.rel = 'stylesheet';
-        l.href = '/assets/css/proof.css?v=20261213a';
+        l.href = '/assets/css/proof.css?v=20261213b';
         doc.head.appendChild(l);
     }
 

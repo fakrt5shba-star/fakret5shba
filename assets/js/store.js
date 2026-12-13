@@ -704,7 +704,7 @@
         if (!document.getElementById('fkProofJs')) {
             const pj = document.createElement('script');
             pj.id = 'fkProofJs';
-            pj.src = '/assets/js/proof.js?v=20261213a';
+            pj.src = '/assets/js/proof.js?v=20261213b';
             document.body.appendChild(pj);
         }
         // أيقونة على الجنب لاستوديو اللوح الإرشادية (مش بتظهر في صفحة الاستوديو نفسها)

@@ -31,7 +31,9 @@
 .fkp-score-meta { display: grid; gap: 4px; }
 .fkp-score-meta small { font-size: 12px; color: var(--t-text-2, #5c554b); font-weight: 700; }
 
-.fkp-track { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+/* أعمدة زي الحيطة: كل رأي بطوله، من غير فراغات ولا كارت لوحده في سطر */
+.fkp-track { display: block; columns: 3 280px; column-gap: 16px; list-style: none; margin: 0; padding: 0; }
+.fkp-track > * { break-inside: avoid; margin-block-end: 16px; }
 .fkp-card { display: flex; flex-direction: column; gap: 12px; padding: 20px; border-radius: 18px; background: var(--t-card, #fffdf8); border: 1px solid var(--t-line, rgba(122, 92, 22, .2)); box-shadow: var(--t-shadow, none); color: var(--t-text, #121110); min-width: 0; }
 .fkp-card header { display: flex; align-items: center; gap: 10px; }
 .fkp-avatar { width: 40px; height: 40px; flex: none; border-radius: 50%; display: grid; place-items: center; font-weight: 900; font-size: 17px; color: var(--t-on-gold, #0a0805); background: var(--t-gold-grad, linear-gradient(135deg, #f6e4a6, #b88d22)); }
@@ -45,8 +47,9 @@
     .fkp-head { align-items: flex-start; flex-direction: column; margin-block-end: 18px; }
     .fkp-score { width: 100%; justify-content: center; }
     /* على الموبايل الكروت بتتسحب بالعرض */
-    .fkp-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; padding-block-end: 8px; margin-inline: -16px; padding-inline: 16px; scrollbar-width: thin; }
+    .fkp-track { columns: auto; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; padding-block-end: 8px; margin-inline: -16px; padding-inline: 16px; scrollbar-width: thin; }
     .fkp-card { flex: 0 0 82%; scroll-snap-align: center; padding: 16px; }
+    .fkp-track > * { margin-block-end: 0; }
     .fkp-visits--top { padding-inline-start: 8px; }
     .topline { flex-wrap: wrap; row-gap: 2px; }
 }
