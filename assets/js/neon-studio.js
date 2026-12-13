@@ -5,7 +5,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const N = window.FK_NEON;
     const money = n => Number(n).toLocaleString('en-US') + ' ج.م';
     const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    const S = { mode: 'text', text: 'فكرة خشبة', font: 'lemonada', color: 'pink', width: N.SIZE.def, mat: 'clear', shape: 'shape', mount: 'wall', on: true, wall: 'dark', qty: 1, logo: null, logoMode: 'outline', invert: false };
+    const S = { mode: 'text', text: 'فكرة خشبة', font: 'lemonada', color: 'pink', width: N.SIZE.def, mat: 'clear', shape: 'shape', mount: 'wall', on: true, scene: 'brick', qty: 1, logo: null, logoMode: 'outline', invert: false };
     const FS = 120; // مقاس الخط اللي بنقيس بيه (بيكسل)
     let M = null, D = null, measuring = 0;
     const backingId = () => `${S.mat}-${S.shape}`;
@@ -20,6 +20,8 @@ document.addEventListener('DOMContentLoaded', function () {
     mark.innerHTML = '<img src="/assets/img/brand/logo-192.png" alt=""><span>فكرة خشبة · fakret5shba.com</span>';
     $('scene').appendChild(mark);
 
+    const matSpec = m => m.spec || (m.mm ? `${m.mm} ملي` : '');
+    const tone = () => N.sceneById(S.scene).tone;
     // ---------- الاختيارات ----------
     function renderFonts() {
         const sample = (linesNow()[0] || '').slice(0, 14);
@@ -34,7 +36,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     function renderBackings() {
         $('shapes').innerHTML = N.SHAPES.map(x => `<label class="opt start"><input type="radio" name="shape" value="${x.id}" ${S.shape === x.id ? 'checked' : ''}><b>${esc(x.label)}</b><small>${x.id === 'shape' ? `الخلفية بتتقص حوالين الكلام بهامش ${N.MARGIN_CM} سم` : 'لوح مستطيل ورا النيون'}</small></label>`).join('');
-        $('materials').innerHTML = N.MATERIALS.map(m => `<label class="opt start"><input type="radio" name="mat" value="${m.id}" ${S.mat === m.id ? 'checked' : ''}><span class="nn-sw" style="background:${m.sw}"></span><b>${esc(m.label)}</b><small data-mat-price="${m.id}">${m.mm ? `${m.mm} ملي` : ''}</small></label>`).join('');
+        $('materials').innerHTML = N.MATERIALS.map(m => `<label class="opt start"><input type="radio" name="mat" value="${m.id}" ${S.mat === m.id ? 'checked' : ''}><span class="nn-sw" style="background:${m.sw}"></span><b>${esc(m.label)}</b><small data-mat-price="${m.id}">${esc(matSpec(m))}</small></label>`).join('');
         $('mounts').innerHTML = N.MOUNTS.map(m => `<label class="opt start"><input type="radio" name="mount" value="${m.id}" ${S.mount === m.id ? 'checked' : ''}><b>${esc(m.label)}</b><small>${esc(m.sub)}</small></label>`).join('');
     }
     function renderSize() {
@@ -245,6 +247,7 @@ document.addEventListener('DOMContentLoaded', function () {
         } else {
             g.save(); g.fillStyle = mix(col.hex, '#efebe3', .72); g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 3; g.shadowOffsetY = 2; each(g, p => g.fillText(p.t, p.x, p.y)); g.restore();
         }
+        return box;
     }
     function drawLogoNeon(g, X, Y, AW, AH, opts) {
         const col = N.colorById(S.color), b = N.backingById(backingId()), mat = b.mat, light = opts.wall === 'light';
@@ -274,26 +277,42 @@ document.addEventListener('DOMContentLoaded', function () {
         }
         if (opts.on) { g.save(); g.shadowColor = col.hex; const al = light ? .55 : .9; [[tube * 9, al * .7], [tube * 4, al], [tube * 1.5, 1]].forEach(([bl, a2]) => { g.globalAlpha = a2; g.shadowBlur = bl; g.drawImage(tubeC, 0, 0); }); g.restore(); g.drawImage(core, 0, 0); }
         else { g.save(); g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 3; g.shadowOffsetY = 2; g.drawImage(tubeC, 0, 0); g.restore(); }
+        return box;
     }
 
     // ---------- المعاينة ----------
     function renderSign() {
         const sign = $('sign'), scene = $('scene'), f = N.fontById(S.font), col = N.colorById(S.color), b = N.backingById(backingId()), mat = b.mat;
-        scene.className = 'nn-scene ' + S.wall;
+        const sc = N.sceneById(S.scene);
+        scene.className = `nn-scene ${sc.tone} ${S.on ? 'lit' : 'unlit'}`;
+        scene.style.setProperty('--scene-img', `url("${sc.img}")`);
         sign.style.setProperty('--nc', col.hex);
         sign.style.setProperty('--bk-fill', mat.fill); sign.style.setProperty('--bk-edge', mat.edge); sign.style.setProperty('--bk-stroke', mat.stroke);
         sign.className = 'nn-sign' + (b.clear ? ' nn-back-clear' : '');
         const empty = S.mode === 'text' ? (linesNow().length ? '…' : 'اكتب الكلام اللي عايزه نيون') : 'ارفع اللوجو وشوفه نيون';
-        if (!M || !D) { sign.innerHTML = `<span class="nn-empty">${empty}</span>`; $('dimW').textContent = $('dimH').textContent = ''; return; }
+        if (!M || !D) { sign.innerHTML = `<span class="nn-empty">${empty}</span>`; $('dimW').hidden = $('dimH').hidden = true; return; }
         const sw = scene.clientWidth - (scene.clientWidth < 500 ? 56 : 90), sh = scene.clientHeight - (scene.clientHeight < 320 ? 64 : 96);
         const cv = document.createElement('canvas'), dpr = Math.min(2.5, window.devicePixelRatio || 1);
         cv.width = Math.round(sw * dpr); cv.height = Math.round(sh * dpr); cv.style.width = sw + 'px'; cv.style.height = sh + 'px'; cv.className = 'nn-logo-cv';
         cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', M.kind === 'logo' ? 'معاينة نيون اللوجو' : 'معاينة النيون: ' + linesNow().join(' / '));
         const g = cv.getContext('2d'), pad = Math.min(cv.width, cv.height) * .06;
-        (M.kind === 'logo' ? drawLogoNeon : drawTextNeon)(g, pad, pad, cv.width - pad * 2, cv.height - pad * 2, { on: S.on, wall: S.wall });
+        const box = (M.kind === 'logo' ? drawLogoNeon : drawTextNeon)(g, pad, pad, cv.width - pad * 2, cv.height - pad * 2, { on: S.on, wall: sc.tone });
         sign.replaceChildren(cv);
-        $('dimW').textContent = `↔ ${D.W} سم`;
-        $('dimH').textContent = `↕ ${D.H} سم`;
+        placeDims(box, dpr);
+    }
+    // خطوط المقاس حوالين القطعة نفسها (زي المقاس على الحيطة)
+    function placeDims(box, dpr) {
+        const scene = $('scene'), cv = $('sign').firstChild, dw = $('dimW'), dh = $('dimH');
+        if (!box || !cv) { dw.hidden = dh.hidden = true; return; }
+        const sr = scene.getBoundingClientRect(), cr = cv.getBoundingClientRect();
+        const x = cr.left - sr.left + box.x / dpr, y = cr.top - sr.top + box.y / dpr, w = box.w / dpr, h = box.h / dpr;
+        dw.hidden = dh.hidden = false;
+        dw.querySelector('b').textContent = `${D.W} سم`; dh.querySelector('b').textContent = `${D.H} سم`;
+        Object.assign(dw.style, { left: `${x}px`, top: `${Math.min(sr.height - 22, y + h + 10)}px`, width: `${w}px` });
+        Object.assign(dh.style, { left: `${Math.min(sr.width - 14, x + w + 16)}px`, top: `${y}px`, height: `${h}px` });
+    }
+    function renderScenes() {
+        $('scenes').innerHTML = N.SCENES.map(x => `<button type="button" class="nn-scn" role="radio" aria-checked="${S.scene === x.id}" data-scene="${x.id}" title="${esc(x.label)}"><img src="${x.thumb}" alt="" width="80" height="50" loading="lazy"><span>${esc(x.label)}</span></button>`).join('');
     }
     // الأسعار هنا تقريبية: بتتأكد مع العميل بعد مراجعة التصميم وقبل التنفيذ
     const APPROX_HTML = '<div class="nn-approx-note" role="note"><i class="fa-solid fa-circle-info"></i> <b>هذه الحسابات تقريبية وسيتم مراجعتها من قبلنا.</b> السعر النهائي بنأكده معاك بعد ما نراجع التصميم وقبل التنفيذ.</div>';
@@ -303,7 +322,7 @@ document.addEventListener('DOMContentLoaded', function () {
         N.MATERIALS.forEach(m => {
             const el = document.querySelector(`[data-mat-price="${m.id}"]`); if (!el) return;
             const p = priceNow(`${m.id}-${S.shape}`);
-            el.textContent = p && !p.quote && p.unit ? `${money(p.unit)} تقريبًا${m.mm ? ` · ${m.mm} ملي` : ''}` : (m.mm ? `${m.mm} ملي` : '');
+            el.textContent = p && !p.quote && p.unit ? `${money(p.unit)} تقريبًا${matSpec(m) ? ` · ${matSpec(m)}` : ''}` : matSpec(m);
         });
     }
     function canOrder() { const chk = N.check(D); return chk.ok && (S.mode !== 'logo' || (!!S.logo && $('rights').checked)); }
@@ -320,18 +339,20 @@ document.addEventListener('DOMContentLoaded', function () {
         $('warn').innerHTML = warn;
         if (!p) {
             $('priceBox').innerHTML = `<span class="st-price-note">${S.mode === 'logo' ? 'ارفع اللوجو' : 'اكتب الكلام'} عشان نحسب السعر</span>`;
-            $('ctaPrice').textContent = ''; $('linePrice').textContent = ''; $('openOrder').disabled = true; return;
+            $('ctaPrice').textContent = ''; $('linePrice').textContent = ''; $('sceneTotal').hidden = true; $('openOrder').disabled = true; return;
         }
         if (p.quote) {
             $('priceBox').innerHTML = `<span class="st-price-new" style="font-size:1.05rem">سعر ${esc(b.mat.label)} بنأكده معاك</span>
                 <span class="st-price-note">طول النيون حوالي ${p.meters.toFixed(1)} متر${p.qty > 1 ? ` × ${p.qty} قطع` : ''}. اطلب وهنبعتلك السعر قبل التنفيذ.</span>${APPROX_HTML}`;
-            $('ctaPrice').textContent = 'السعر بيتأكد'; $('linePrice').textContent = '';
+            $('ctaPrice').textContent = 'السعر بيتأكد'; $('linePrice').textContent = ''; $('sceneTotal').hidden = true;
         } else {
             $('priceBox').innerHTML = `<span class="st-price-new">${money(p.total)} <small class="nn-approx">سعر تقريبي</small></span>
                 <span class="st-price-note">حوالي ${p.meters.toFixed(1)} متر نيون · ${esc(b.label)}${p.qty > 1 ? ` · ${money(p.unit)} للقطعة × ${p.qty}` : ''}</span>
                 ${APPROX_HTML}
-                <span class="st-price-note">السعر محسوب من طول خرطوم النيون، وخامة الخلفية ومقاسها، والكهربا والترانس.${S.mode === 'logo' ? ' طول نيون اللوجو بيتأكد بعد ما نراجع الملف.' : ''} الشحن بيتحدد لما نأكد الأوردر.</span>`;
+                <span class="st-price-note">السعر محسوب من طول خرطوم النيون، وخامة الخلفية ومقاسها، والكهربا والترانس.${S.mode === 'logo' ? ' طول نيون اللوجو بيتأكد بعد ما نراجع الملف.' : ''} </span>
+                <span class="st-price-note nn-excl"><i class="fa-solid fa-truck"></i> السعر مش شامل التوصيل ولا التوريد ولا التركيب.</span>`;
             $('ctaPrice').textContent = `${money(p.total)} تقريبًا`; $('linePrice').textContent = p.qty > 1 ? `${money(p.unit)} للقطعة تقريبًا` : '';
+            $('sceneTotal').hidden = false; $('sceneTotal').innerHTML = `<small>سعر تقريبي</small><b>${money(p.total)}</b>`;
         }
         $('openOrder').disabled = !canOrder();
     }
@@ -381,7 +402,8 @@ document.addEventListener('DOMContentLoaded', function () {
     $('wRange').addEventListener('input', e => { S.width = N.clampWidth(e.target.value); $('wNum').value = S.width; document.querySelectorAll('#presets .chip').forEach(c => c.setAttribute('aria-pressed', String(Number(c.dataset.w) === S.width))); update(false); });
     $('wNum').addEventListener('change', e => { S.width = N.clampWidth(e.target.value); renderSize(); update(false); });
     $('tOn').addEventListener('click', () => { S.on = !S.on; $('tOn').setAttribute('aria-pressed', String(S.on)); $('tOn').innerHTML = `<i class="fa-solid fa-power-off"></i> ${S.on ? 'منوّر' : 'مطفي'}`; renderSign(); });
-    $('tWall').addEventListener('click', () => { S.wall = S.wall === 'dark' ? 'light' : 'dark'; $('tWall').setAttribute('aria-pressed', String(S.wall === 'light')); renderSign(); });
+    $('scenes').addEventListener('click', e => { const bt = e.target.closest('[data-scene]'); if (!bt) return; S.scene = bt.dataset.scene; $('scenes').querySelectorAll('[data-scene]').forEach(x => x.setAttribute('aria-checked', String(x === bt))); renderSign(); });
+    $('scenes').addEventListener('keydown', e => { if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return; const ids = N.SCENES.map(x => x.id), i = ids.indexOf(S.scene), d = e.key === 'ArrowLeft' ? 1 : -1, nx = ids[(i + d + ids.length) % ids.length]; e.preventDefault(); const bt = $('scenes').querySelector(`[data-scene="${nx}"]`); bt.click(); bt.focus(); });
     const setQty = q => { S.qty = Math.max(1, Math.min(50, parseInt(q) || 1)); $('qty').value = S.qty; renderPrice(); };
     $('qm').addEventListener('click', () => setQty(S.qty - 1));
     $('qp').addEventListener('click', () => setQty(S.qty + 1));
@@ -467,7 +489,7 @@ document.addEventListener('DOMContentLoaded', function () {
         shot = glowImage();
         $('modalSummary').innerHTML = `<img src="${shot}" alt="شكل النيون" style="width:100%;border-radius:8px;margin-bottom:8px">` + specsNow().filter(s => !/^(مكانها|التركيب|محتاجها قبل|أنسب وقت)/.test(s.k)).map(s => `<div>${esc(s.k)}: <b>${esc(s.v)}</b></div>`).join('');
         const p = priceNow();
-        $('modalPrice').innerHTML = (p.quote ? `<span class="st-price-new" style="font-size:1.05rem">السعر بنأكده معاك</span>` : `<span class="st-price-new">${money(p.total)} <small class="nn-approx">سعر تقريبي</small></span><span class="st-price-note">حوالي ${p.meters.toFixed(1)} متر نيون${p.qty > 1 ? ` · ${money(p.unit)} للقطعة × ${p.qty}` : ''} · من غير الشحن</span>`) + APPROX_HTML;
+        $('modalPrice').innerHTML = (p.quote ? `<span class="st-price-new" style="font-size:1.05rem">السعر بنأكده معاك</span>` : `<span class="st-price-new">${money(p.total)} <small class="nn-approx">سعر تقريبي</small></span><span class="st-price-note">حوالي ${p.meters.toFixed(1)} متر نيون${p.qty > 1 ? ` · ${money(p.unit)} للقطعة × ${p.qty}` : ''} · مش شامل التوصيل ولا التوريد ولا التركيب</span>`) + APPROX_HTML;
         modal.classList.add('is-open'); $('customerName').focus();
         FK.track('begin_checkout', { item_id: 'neon' });
     };
@@ -519,7 +541,7 @@ document.addEventListener('DOMContentLoaded', function () {
             governorate: v('customerGov'), address: `${v('customerGov')} — ${FK.addressText(FK.addressParts('customer', v))}`, addressParts: FK.addressParts('customer', v),
             cartItems: [item], note: v('orderNotes') || 'لا توجد تفاصيل إضافية',
             totalPrice: p.quote ? 0 : p.total, subTotal: p.quote ? 0 : p.total, shippingFee: null, quantity: p.qty,
-            neon: { kind: M.kind, lines: M.kind === 'text' ? lines : null, font: M.kind === 'text' ? S.font : null, logoMode: M.kind === 'logo' ? S.logoMode : null, color: S.color, width: D.W, height: D.H, meters: D.meters, backing: backingId(), pricing: p.cost ? Object.assign({ markup: N.COST.markup }, p.cost) : null, mount: S.mount, rate: p.rate, place: x.place, install: x.install, remote: x.remote, needBy: x.when || null, contactTime: x.contact || null },
+            neon: { kind: M.kind, lines: M.kind === 'text' ? lines : null, font: M.kind === 'text' ? S.font : null, logoMode: M.kind === 'logo' ? S.logoMode : null, color: S.color, width: D.W, height: D.H, meters: D.meters, backing: backingId(), pricing: p.cost ? Object.assign({ formula: 'v2', factor: N.PRICING.factor }, p.cost) : null, mount: S.mount, rate: p.rate, place: x.place, install: x.install, remote: x.remote, needBy: x.when || null, contactTime: x.contact || null },
             printFile: logoOk ? { key, chunks, w: S.logo.fw, h: S.logo.fh, name: `${ref}-logo.jpg` } : null,
             timestamp: Date.now(), orderState: 'active', source: 'web-v2-neon'
         };
@@ -531,7 +553,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     <div class="check"><i class="fa-solid fa-check"></i></div>
                     <h2 class="h3">طلبك اتسجل بنجاح</h2>
                     <p class="muted">رقم طلبك</p><div class="ref">${esc(ref)}</div>
-                    <p class="small"><b>${p.quote ? 'السعر هنبعتهولك' : money(p.total) + ' تقريبًا'}</b> <span class="muted">(من غير الشحن)</span></p>
+                    <p class="small"><b>${p.quote ? 'السعر هنبعتهولك' : money(p.total) + ' تقريبًا'}</b> <span class="muted">(مش شامل التوصيل ولا التوريد ولا التركيب)</span></p>
                     <p class="muted small">هذه الحسابات تقريبية وسيتم مراجعتها من قبلنا. هنكلمك قريب نأكد الشكل والسعر النهائي ومصاريف الشحن قبل التنفيذ.</p>
                     ${M.kind === 'logo' && !logoOk ? '<div class="notice"><i class="fa-solid fa-circle-info"></i><span>ملف اللوجو ماوصلش مع الطلب بسبب النت. ابعته لنا على واتساب.</span></div>' : ''}
                     <a class="btn btn-gold btn-block" href="/track?ref=${encodeURIComponent(ref)}"><i class="fa-solid fa-location-crosshairs"></i> تابع طلبك</a>
@@ -546,7 +568,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // لينك مباشر للوجو: /neon?logo=1 يفتح على رفع اللوجو
     if (/[?&]logo=1/.test(location.search)) S.mode = 'logo';
-    renderFonts(); renderColors(); renderBackings(); renderSize(); renderMode();
+    renderScenes(); renderFonts(); renderColors(); renderBackings(); renderSize(); renderMode();
     update(true);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { renderFonts(); if (S.mode === 'text') update(true); });
 });

@@ -8,53 +8,59 @@
     const N = {};
 
     // ---------- الأسعار (عدّلها من هنا) ----------
-    // السعر = التكلفة × N.COST.markup (ربح صاحب الشغل + الموقع + الإعلانات + الهالك)
-    // التكلفة = الأكبر بين:
-    //   (1) الخامات: النيون متقفل لأقرب متر كامل + سلك وترانس + شريحة خلفية بعرض اللوح كله
-    //       (200 سم) وطولها متقفل لأقرب 25 سم، محسوبة من سعر اللوح
-    //   (2) تكلفة المتر الطولي الشاملة (مصنعية + تقطيع ليزر/CNC + كهرباء) × عدد المترات متقفلة
+    // نفس فكرة المواقع الأمريكية الكبيرة (Custom Neon): السعر = أساس ثابت + جزء على طول خرطوم النيون + جزء على مساحة الخلفية.
+    // كل خامة ليها «سعر مرجعي» لقطعة مرجعية: كلمة مقاسها متر × 50 سم فيها 5 متر نيون (أرقام صاحب الشغل).
+    // باقي المقاسات بتتحسب بالنسبة: share من الفرق على المترات، والباقي على المساحة.
+    //   السعر = base + (ref − base) × [ neonShare × (مترات النيون ÷ 5) + (1 − neonShare) × (مساحة الخلفية ÷ مساحة القطعة المرجعية) ]
+    // factor: 1 لو الأرقام المرجعية سعر للزبون، 2 لو هي تكلفة وعايزين ×2.
     N.LENGTH_FACTOR = 1.1;   // +10% للتنيات واللحامات بين الحروف
-    N.COST = {
-        neonPerM: 150,       // متر خرطوم النيون
-        wirePerM: 20, wireM: 20, // سلك الكهربا: حوالي 20 متر لليافطة
-        transformer: 500,    // الترانس
-        sheetW: 200,         // عرض اللوح (أكريليك أو خشب) — الشريحة بتتقطع بعرضه كله
-        stepCm: 25,          // طول الشريحة بيتقفل لأقرب 25 سم
-        markup: 2,           // ×2 على التكلفة
-        roundTo: 50          // السعر النهائي بيتقفل لأقرب 50 جنيه لفوق
+    N.PRICING = {
+        ref: { meters: 5, W: 100, H: 50 },
+        base: 300,           // ترانس + سلك + تشغيل (موجود في أي يافطة)
+        neonShare: 0.55,     // 55% من السعر على طول النيون، 45% على مساحة الخلفية
+        factor: 1,
+        minPrice: 900,       // أقل سعر لأي قطعة
+        roundTo: 50          // السعر بيتقفل لأقرب 50 جنيه لفوق
     };
-    // ألواح الخامات: price سعر اللوح، len طوله بالسنتي (اللوح 200 × len)
-    N.SHEETS = {
-        acr3: { label: 'أكريليك 3 ملي', price: 1800, len: 130 },
-        acr4: { label: 'أكريليك 4 ملي', price: 2600, len: 130 },
-        acr8: { label: 'أكريليك 8 ملي', price: 6000, len: 130 },
-        acr10: { label: 'أكريليك 10 ملي', price: 7500, len: 130 },
-        wood: { label: 'خشب', price: 750, len: 120 }
-    };
-    N.MIN_PRICE = 0;         // أقل سعر للقطعة (0 = مفيش حد أدنى)
-    N.ROUND_TO = 50;
+    N.COST = { markup: 1, roundTo: 50 }; // للتوافق مع بيانات الطلبات القديمة
+    N.MIN_PRICE = N.PRICING.minPrice;
+    N.ROUND_TO = N.PRICING.roundTo;
 
     // سعر متر النيون (المتر الطولي من الخرطوم نفسه، مش مقاس اليافطة)
     // الخلفية = خامة × شكل. الخامة اللي سعرها null: السعر بيتأكد مع العميل (لسه متحددش)
     N.ACRYLIC_MM = 8;
     N.MATERIALS = [
-        { id: 'clear', label: 'أكريليك شفاف', rate: 650, sheets: ['acr8'], mm: 8, clear: true, fill: 'rgba(255,255,255,.08)', edge: 'rgba(255,255,255,.32)', stroke: 'rgba(255,255,255,.17)', sw: 'linear-gradient(135deg,rgba(255,255,255,.35),rgba(255,255,255,.08))' },
-        { id: 'black', label: 'أكريليك أسود', rate: 500, sheets: ['acr8'], mm: 8, fill: '#0b0b0c', edge: '#262626', stroke: '#0b0b0c', sw: 'linear-gradient(135deg,#050505,#2a2a2e 50%,#050505)' },
-        { id: 'gold', label: 'أكريليك أسود + ذهبي مراية', rate: 650, sheets: ['acr8', 'acr3'], mm: 8, fill: '#0b0b0c', edge: '#d4ad5f', stroke: '#c9a45e', sw: 'linear-gradient(135deg,#050505 0 58%,#c9a45e 62%,#fff1c4 70%,#ae8336 80%,#0b0b0c 84%)' },
-        { id: 'woodacr', label: 'خشب + أكريليك', rate: 450, sheets: ['wood', 'acr4'], fill: 'repeating-linear-gradient(92deg,#8a5a32 0 7px,#7a4e2a 7px 9px,#946238 9px 17px,#6f4524 17px 18px)', edge: 'rgba(255,255,255,.55)', stroke: '#8a5a32', canvas: ['#6f4524', '#946238', '#8a5a32', '#7a4e2a'], sw: 'linear-gradient(135deg,rgba(255,255,255,.55),rgba(255,255,255,.12) 30%,transparent 31%),repeating-linear-gradient(92deg,#8a5a32 0 5px,#6f4524 5px 7px)' },
-        { id: 'wood', label: 'خشب', rate: 350, sheets: ['wood'], fill: 'repeating-linear-gradient(92deg,#8a5a32 0 7px,#7a4e2a 7px 9px,#946238 9px 17px,#6f4524 17px 18px)', edge: '#4e3018', stroke: '#8a5a32', canvas: ['#6f4524', '#946238', '#8a5a32', '#7a4e2a'], sw: 'repeating-linear-gradient(92deg,#8a5a32 0 5px,#6f4524 5px 7px)' }
+        { id: 'clear', label: 'أكريليك شفاف', ref: 6000, mm: 8, clear: true, fill: 'rgba(255,255,255,.08)', edge: 'rgba(255,255,255,.32)', stroke: 'rgba(255,255,255,.17)', sw: 'linear-gradient(135deg,rgba(255,255,255,.35),rgba(255,255,255,.08))' },
+        { id: 'clear10', label: 'أكريليك شفاف', ref: 7500, mm: 10, clear: true, fill: 'rgba(255,255,255,.08)', edge: 'rgba(255,255,255,.32)', stroke: 'rgba(255,255,255,.17)', sw: 'linear-gradient(135deg,rgba(255,255,255,.35),rgba(255,255,255,.08))' },
+        { id: 'black', label: 'أكريليك أسود', ref: 6000, mm: 8, fill: '#0b0b0c', edge: '#262626', stroke: '#0b0b0c', sw: 'linear-gradient(135deg,#050505,#2a2a2e 50%,#050505)' },
+        { id: 'black10', label: 'أكريليك أسود', ref: 7500, mm: 10, fill: '#0b0b0c', edge: '#262626', stroke: '#0b0b0c', sw: 'linear-gradient(135deg,#050505,#2a2a2e 50%,#050505)' },
+        { id: 'gold', label: 'أكريليك أسود + ذهبي مراية', ref: 7000, mm: 8, fill: '#0b0b0c', edge: '#d4ad5f', stroke: '#c9a45e', sw: 'linear-gradient(135deg,#050505 0 58%,#c9a45e 62%,#fff1c4 70%,#ae8336 80%,#0b0b0c 84%)' },
+        { id: 'woodacr', label: 'خشب + أكريليك', ref: 2500, spec: 'خشب 6 ملي + أكريليك 2.5 ملي', fill: 'repeating-linear-gradient(92deg,#8a5a32 0 7px,#7a4e2a 7px 9px,#946238 9px 17px,#6f4524 17px 18px)', edge: 'rgba(255,255,255,.55)', stroke: '#8a5a32', canvas: ['#6f4524', '#946238', '#8a5a32', '#7a4e2a'], sw: 'linear-gradient(135deg,rgba(255,255,255,.55),rgba(255,255,255,.12) 30%,transparent 31%),repeating-linear-gradient(92deg,#8a5a32 0 5px,#6f4524 5px 7px)' },
+        { id: 'wood', label: 'خشب', ref: 1700, fill: 'repeating-linear-gradient(92deg,#8a5a32 0 7px,#7a4e2a 7px 9px,#946238 9px 17px,#6f4524 17px 18px)', edge: '#4e3018', stroke: '#8a5a32', canvas: ['#6f4524', '#946238', '#8a5a32', '#7a4e2a'], sw: 'repeating-linear-gradient(92deg,#8a5a32 0 5px,#6f4524 5px 7px)' }
     ];
     N.SHAPES = [
         { id: 'shape', label: 'مقصوص على شكل الكلام', short: 'على شكل الكلام' },
         { id: 'rect', label: 'مستطيل', short: 'مستطيل' }
     ];
+    // خلفيات المعاينة: صور خاصة بينا (tools/scenes/make_scenes.py). tone بيحدد شكل الخامة والتوهج على الحيطة
+    N.SCENES = [
+        { id: 'brick', label: 'حيطة طوب', tone: 'dark' },
+        { id: 'living', label: 'ليفينج', tone: 'light' },
+        { id: 'cafe', label: 'كافيه', tone: 'dark' },
+        { id: 'bedroom', label: 'أوضة نوم', tone: 'light' },
+        { id: 'leaves', label: 'حيطة ورق شجر', tone: 'dark' },
+        { id: 'blush', label: 'فرح وتصوير', tone: 'light' },
+        { id: 'concrete', label: 'خرسانة', tone: 'dark' },
+        { id: 'black', label: 'أسود', tone: 'dark' }
+    ].map(x => Object.assign(x, { img: `/assets/img/neon-scenes/${x.id}.webp`, thumb: `/assets/img/neon-scenes/${x.id}-t.webp` }));
+    N.sceneById = id => N.SCENES.find(x => x.id === id) || N.SCENES[0];
     N.materialById = id => N.MATERIALS.find(m => m.id === id) || N.MATERIALS[0];
     N.shapeById = id => N.SHAPES.find(x => x.id === id) || N.SHAPES[0];
     // الخلفية كاملة من الـ id (مثلًا clear-shape أو gold-rect)
     N.backingById = id => {
         const [m, sh] = String(id || '').split('-'), mat = N.materialById(m), shp = N.shapeById(sh);
-        return { id: `${mat.id}-${shp.id}`, mat, rate: mat.rate, clear: !!mat.clear, shape: shp.id === 'shape',
-            label: `${mat.label}${mat.mm ? ` ${mat.mm} ملي` : ''} ${shp.label}`, short: `${mat.label.replace('أكريليك ', '')} ${shp.short}` };
+        return { id: `${mat.id}-${shp.id}`, mat, rate: mat.ref, clear: !!mat.clear, shape: shp.id === 'shape',
+            label: `${mat.label}${mat.mm ? ` ${mat.mm} ملي` : ''} ${shp.label}`, short: `${mat.label.replace('أكريليك ', '')}${mat.mm && mat.mm !== 8 ? ` ${mat.mm} ملي` : ''} ${shp.short}` };
     };
     N.BACKINGS = [].concat(...N.MATERIALS.map(m => N.SHAPES.map(sh => N.backingById(`${m.id}-${sh.id}`))));
     N.MARGIN_CM = 3; // هامش الأكريليك حوالين النيون
@@ -121,27 +127,21 @@
 
     // ---------- التسعير ----------
     // طول شريحة الخلفية: اليافطة + الهامش، الضلع الصغير على طول الشريحة (لو الكبير داخل في عرض اللوح)
-    N.stripCm = (W, H) => {
-        const C = N.COST, a = (Number(W) || 0) + N.MARGIN_CM * 2, b = (Number(H) || 0) + N.MARGIN_CM * 2;
-        const lo = Math.min(a, b), hi = Math.max(a, b), need = hi <= C.sheetW ? lo : hi;
-        return Math.max(C.stepCm, Math.ceil(need / C.stepCm) * C.stepCm);
-    };
-    // تفاصيل التكلفة (للفريق) — مش بتظهر للعميل
+    // مساحة الخلفية بالمتر المربع (المقاس + هامش الأكريليك حوالين النيون)
+    N.areaM2 = (W, H) => ((Number(W) || 0) + N.MARGIN_CM * 2) * ((Number(H) || 0) + N.MARGIN_CM * 2) / 10000;
     N.cost = ({ meters, backing, W, H }) => {
-        const C = N.COST, b = N.backingById(backing), m = Math.max(0, Number(meters) || 0);
-        const neonM = Math.max(1, Math.ceil(m - 1e-9)), strip = N.stripCm(W, H);
-        const neon = neonM * C.neonPerM, wiring = C.wirePerM * C.wireM + C.transformer;
-        const backingCost = (b.mat.sheets || []).reduce((sum, k) => { const sh = N.SHEETS[k]; return sum + sh.price * strip / sh.len; }, 0);
-        const materials = Math.round(neon + wiring + backingCost);
-        const perMeter = b.rate != null ? b.rate * neonM : 0;
-        return { neonM, strip, neon, wiring, backing: Math.round(backingCost), materials, perMeter, cost: Math.max(materials, perMeter) };
+        const P = N.PRICING, b = N.backingById(backing), m = Math.max(0, Number(meters) || 0), area = N.areaM2(W, H);
+        const span = Math.max(0, b.mat.ref - P.base);
+        const neonPart = span * P.neonShare * m / P.ref.meters, boardPart = span * (1 - P.neonShare) * area / N.areaM2(P.ref.W, P.ref.H);
+        const raw = (P.base + neonPart + boardPart) * P.factor;
+        return { meters: Math.round(m * 100) / 100, area: Math.round(area * 1000) / 1000, base: P.base, neon: Math.round(neonPart), board: Math.round(boardPart), factor: P.factor, cost: Math.round(raw) };
     };
     N.price = ({ meters, backing, qty = 1, W, H }) => {
         const b = N.backingById(backing), q = Math.max(1, parseInt(qty) || 1), mm = Math.round((Number(meters) || 0) * 100) / 100;
-        if (b.rate == null) return { unit: null, total: null, qty: q, rate: null, quote: true, meters: mm };
+        if (b.mat.ref == null) return { unit: null, total: null, qty: q, rate: null, quote: true, meters: mm };
         if (!(Number(meters) > 0)) return { unit: 0, total: 0, qty: q, rate: b.rate, meters: 0 };
-        const c = N.cost({ meters, backing, W, H });
-        const unit = Math.max(N.MIN_PRICE, Math.ceil(c.cost * N.COST.markup / N.COST.roundTo) * N.COST.roundTo);
+        const c = N.cost({ meters, backing, W, H }), P = N.PRICING;
+        const unit = Math.max(P.minPrice, Math.ceil(c.cost / P.roundTo) * P.roundTo);
         return { unit, total: unit * q, qty: q, rate: b.rate, meters: mm, cost: c };
     };
     // من القياس على الشاشة (بالبيكسل) لمقاسات حقيقية بالسنتي وطول النيون بالمتر
