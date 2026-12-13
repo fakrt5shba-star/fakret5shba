@@ -300,3 +300,20 @@ html, body { overflow-x: clip; }
 html[data-theme] :is(#addBtn, #toDetails, #toReview, #placeOrder) { background: var(--t-gold-grad); color: var(--t-on-gold); border: 1px solid transparent; box-shadow: 0 8px 20px rgba(184, 141, 34, 0.22); }
 html[data-theme] :is(#addBtn, #toDetails, #toReview, #placeOrder):hover { background: var(--t-gold-grad-hover); color: var(--t-on-gold); }
 html[data-theme] :is(#addBtn, #toDetails, #toReview, #placeOrder) svg { color: currentColor; }
+
+/* ===== Studio order dialog (تأكيد بيانات الطلب) follows the theme ===== */
+html[data-theme] .modal-box {
+    --light: var(--t-card); --white: var(--t-card-2); --ink: var(--t-text); --ink-2: var(--t-text-2);
+    --line-light: var(--t-line-2);
+    background: var(--t-card); color: var(--t-text);
+    border: 1px solid var(--t-line-2); box-shadow: var(--t-glow);
+}
+html[data-theme] .modal-box .modal-head { border-bottom: 1px solid var(--t-line); padding-bottom: 10px; }
+html[data-theme] .modal-box .modal-head h2 { color: var(--t-gold-text); }
+html[data-theme] .modal-box .icon-btn { color: var(--t-text); border-color: var(--t-line-2); background: transparent; }
+html[data-theme] .modal-box .icon-btn:hover { color: var(--t-gold-text); border-color: var(--t-gold); }
+html[data-theme] .modal-box :is(.summary, .st-price-box, .opt) { background: var(--t-card-2); border-color: var(--t-line-2); }
+html[data-theme] .modal-box .opt :is(input:checked + *, .is-active) { border-color: var(--t-gold); }
+html[data-theme] .modal { background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(3px); }
+html[data-theme="light"] .modal { background: rgba(20, 16, 8, 0.45); }
+html[data-theme] .drawer, html[data-theme] .modal-box { scrollbar-color: var(--t-line-2) transparent; }
