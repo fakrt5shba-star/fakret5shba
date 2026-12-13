@@ -26,7 +26,6 @@
         .stage-head { display: flex; justify-content: space-between; align-items: center; gap: var(--s3); flex-wrap: wrap; }
         [hidden] { display: none !important; }
         .studio > *, .panel-section > * { min-width: 0; }
-            background: radial-gradient(ellipse 80% 75% at 50% 40%, #CFC9BE 0%, #B8B2A6 60%, #9C968A 100%); }
 
         .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; }
         .panel-section { padding: var(--s4) var(--s5); border-bottom: 1px solid var(--line); display: grid; gap: var(--s3); }
@@ -118,6 +117,12 @@
         .nn-scene.lit::before { background: rgba(8,6,10,.42); }
         .nn-scene.light.lit::before { background: rgba(14,10,16,.26); }
         .nn-scene::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(ellipse 90% 80% at 50% 45%, transparent 55%, rgba(0,0,0,.38) 100%); }
+        /* صورة حيطة العميل: اليافطة بتتسحب وتتكبّر عليها، والتظليل بيتحكم فيه العميل */
+        .nn-scene.bg-photo { padding: 0; place-items: start; }
+        .nn-scene.bg-photo::before, .nn-scene.bg-photo::after { display: none; }
+        .nn-dimmer { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 1; transition: opacity .2s; }
+        .nn-scene.bg-photo .nn-sign { position: absolute; transform: translate(-50%, -50%) scale(var(--k, .7)); transform-origin: center; cursor: grab; touch-action: none; }
+        .nn-scene.bg-photo .nn-dim { display: none; }
         .nn-sign { position: relative; z-index: 2; display: inline-block; --nc: #FF4FD8; }
         .nn-lines { position: relative; text-align: center; white-space: pre; line-height: 1.35; }
         .nn-lines div { white-space: pre; }
@@ -146,7 +151,7 @@
         .nn-dim.h::before { top: 0; } .nn-dim.h::after { bottom: 0; }
         .nn-dim.h b { top: 50%; left: 0; transform: translate(-50%, -50%) rotate(-90deg); }
         .nn-tools { position: absolute; top: 12px; inset-inline-start: 12px; display: flex; gap: 6px; z-index: 5; }
-        .nn-tools button { border: 1px solid rgba(255,255,255,.22); background: rgba(14,12,16,.55); color: #fff; border-radius: 999px; padding: 7px 14px; font: inherit; font-size: .76rem; font-weight: 800; cursor: pointer; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); transition: background .2s, color .2s; }
+        .nn-tools button, .nn-tools label { border: 1px solid rgba(255,255,255,.22); background: rgba(14,12,16,.55); color: #fff; border-radius: 999px; padding: 7px 14px; font: inherit; font-size: .76rem; font-weight: 800; cursor: pointer; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); transition: background .2s, color .2s; }
         .nn-tools button[aria-pressed="true"] { background: var(--gold); color: #1a1408; border-color: var(--gold); box-shadow: 0 0 18px rgba(212,175,55,.45); }
         .nn-total { position: absolute; top: 12px; inset-inline-end: 12px; z-index: 5; display: grid; justify-items: end; gap: 0; padding: 6px 14px; border-radius: 14px; background: rgba(14,12,16,.6); border: 1px solid rgba(255,255,255,.18); color: #fff; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); line-height: 1.25; }
         .nn-total small { font-size: .66rem; font-weight: 700; color: rgba(255,255,255,.7); }
@@ -186,7 +191,7 @@
             .nn-scene { height: clamp(210px, 32vh, 300px); padding: 18px 14px 30px; }
             .nn-scene { height: clamp(240px, 36vh, 320px); }
             .nn-tools { top: 8px; inset-inline-start: 8px; }
-            .nn-tools button { padding: 5px 11px; font-size: .7rem; }
+            .nn-tools button, .nn-tools label { padding: 5px 11px; font-size: .7rem; }
             .nn-total { top: 8px; inset-inline-end: 8px; padding: 4px 10px; }
             .nn-total b { font-size: .92rem; }
             .nn-meta { font-size: .78rem; gap: 2px 10px; }
@@ -225,6 +230,15 @@
         .modal-box .opt { background: var(--white); border-color: var(--line-light); color: var(--ink); }
         .modal-box .opt small { color: var(--ink-2); }
         #presets { flex-wrap: wrap; overflow: visible; }
+        .nn-bgs { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 8px; }
+        .nn-bgs .sw i { aspect-ratio: 1.3; background-size: cover; background-position: center; }
+        .nn-bgs .sw i.bg-dark { background: radial-gradient(circle at 50% 45%, #2a2622, #0d0c0b); }
+        .nn-bgs .sw i.bg-light { background: radial-gradient(circle at 50% 40%, #EEE9E1, #C9C1B4); }
+        .cam-row { display: flex; gap: 8px; flex-wrap: wrap; }
+        .cam-row .btn { flex: 1; }
+        .cam-ctl { display: grid; gap: 8px; font-size: .8rem; color: var(--muted); }
+        .cam-ctl label { display: grid; gap: 4px; }
+        .cam-ctl input[type=range] { width: 100%; accent-color: #d4af37; }
         #txt { width: 100%; background: #0F0F12; border: 1px solid var(--line); border-radius: var(--r-sm); color: var(--text); padding: 11px 12px; font-family: inherit; font-size: 1rem; resize: vertical; line-height: 1.6; box-sizing: border-box; }
     </style>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js" defer></script>
@@ -245,8 +259,10 @@
                     <div><span class="eyebrow"><i class="fa-solid fa-lightbulb"></i> استوديو النيون</span><h1 class="h2">صمّم يافطة النيون بتاعتك</h1><p class="nn-sub">اكتب كلامك أو ارفع اللوجو، واختار الخط واللون والمقاس، وشوف يافطتك منوّرة وسعرها التقريبي قبل ما تطلب.</p></div>
                 </div>
                 <div class="nn-scene dark lit" id="scene" style="--scene-img:url('/assets/img/neon-scenes/brick.webp')">
+                    <div class="nn-dimmer" id="dimmer"></div>
                     <div class="nn-tools">
                         <button type="button" id="tOn" aria-pressed="true"><i class="fa-solid fa-power-off"></i> منوّر</button>
+                        <label for="nnCam" id="tCam"><i class="fa-solid fa-camera"></i> صوّر حيطتك</label>
                     </div>
                     <div class="nn-total" id="sceneTotal" hidden aria-live="polite"></div>
                     <div class="nn-sign" id="sign"></div>
@@ -312,6 +328,22 @@
                     <div class="panel-section">
                         <h2><i class="fa-solid fa-screwdriver-wrench"></i> <span class="step-n">٧.</span> طريقة التعليق</h2>
                         <div class="opts two" id="mounts" role="radiogroup" aria-label="التعليق"></div>
+                    </div>
+                    <div class="panel-section" id="bgSec">
+                        <h2><i class="fa-solid fa-image"></i> <span class="step-n">٨.</span> شوفها على حيطتك</h2>
+                        <span class="rule-note">صوّر الحيطة أو المحل اللي اليافطة هتتعلق فيه وشوفها عليه، أو اختار مكان جاهز من تحت المعاينة.</span>
+                        <div class="cam-row">
+                            <label class="btn btn-gold btn-sm" for="nnCam"><i class="fa-solid fa-camera"></i> صوّر حيطتك</label>
+                            <label class="btn btn-ghost btn-sm" for="nnPhoto"><i class="fa-solid fa-image"></i> ارفع صورة</label>
+                        </div>
+                        <input type="file" id="nnCam" accept="image/*" capture="environment" hidden>
+                        <input type="file" id="nnPhoto" accept="image/png,image/jpeg,image/webp" hidden>
+                        <div class="cam-ctl" id="camCtl" hidden>
+                            <span>اسحب اليافطة بصباعك لمكانها على الصورة.</span>
+                            <label>حجم اليافطة على الصورة <input type="range" id="camSize" min="15" max="200" value="70"></label>
+                            <label>ظلّم الصورة عشان النيون يبان <input type="range" id="camDim" min="0" max="80" value="35"></label>
+                        </div>
+                        <span class="rule-note" id="camMsg">الصورة بتفضل على جهازك ومش بتتبعت لحد.</span>
                     </div>
                     <div class="panel-section">
                         <div class="qty-row">
@@ -391,6 +423,6 @@
         </div>
     </div>
 
-    <script src="/assets/js/neon-studio.js?v=20261213i" defer></script>
+    <script src="/assets/js/neon-studio.js?v=20261213j" defer></script>
 </body>
 </html>
