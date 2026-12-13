@@ -54,6 +54,16 @@
       "permanent": false
     },
     {
+      "source": "/fb",
+      "destination": "/fabric",
+      "permanent": false
+    },
+    {
+      "source": "/tx",
+      "destination": "/textile",
+      "permanent": false
+    },
+    {
       "source": "/app",
       "destination": "/m",
       "permanent": false
