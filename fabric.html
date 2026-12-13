@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>صمّم ستاند الفابريك المضيء وش وظهر | فكرة خشبة</title>
+    <meta name="description" content="ارفع صورة الوش وصورة الضهر وشوف ستاند الفابريك المضيء 3D، منوّر ومطفي. 150×70 ثابت بـ 8,000 ج.م، أو 200×85 بيتطوي بـ 15,000 ج.م، شامل الطباعة ومن غير الشحن والتوريد والتركيب.">
+    <link rel="canonical" href="https://fakret5shba.com/fabric">
+    <meta name="theme-color" content="#141312">
+    <meta property="og:title" content="صمّم ستاند الفابريك المضيء وش وظهر | فكرة خشبة">
+    <meta property="og:description" content="ارفع صورتين، شوف الستاند منوّر ومطفي ولفّه 360 قبل ما تطلب.">
+    <meta property="og:url" content="https://fakret5shba.com/fabric">
+    <meta property="og:image" content="https://fakret5shba.com/assets/img/work/fabric-stand-lit.jpg">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/brand/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/img/brand/logo-192.png">
+    <link rel="apple-touch-icon" href="/assets/img/brand/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/assets/css/site.css">
+    <link rel="stylesheet" href="/assets/css/storefront.css?v=20261213b">
+    <link rel="stylesheet" href="/assets/css/fabric.css?v=20261213a">
+    <style>
+        /* المكان اللي الستاند واقف فيه: نهار (مطفي) أو بالليل (منوّر) */
+        .st-scene { position: relative; height: clamp(360px, 52vw, 600px); border-radius: var(--r-lg); border: 1px solid var(--line); overflow: hidden;
+            background: linear-gradient(180deg, #C9CBCE 0%, #B7B9BD 62%, #9EA1A6 62.2%, #8E9196 100%);
+            perspective: 1500px; perspective-origin: 50% 40%; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; transition: background .45s; }
+        .st-scene:active { cursor: grabbing; }
+        .lit .st-scene { background: linear-gradient(180deg, #1B1C20 0%, #24252A 62%, #141417 62.2%, #0E0E10 100%); }
+        .st-rig { position: absolute; left: 50%; bottom: var(--floor, 34px); transform-style: preserve-3d; transform-origin: 50% 100%; }
+        .st-rig.smooth { transition: transform .6s cubic-bezier(.3,.7,.2,1); }
+        .cub { position: absolute; transform-style: preserve-3d; }
+        .cub > i { position: absolute; display: block; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+        /* ألومنيوم */
+        .alu > i { background: linear-gradient(90deg, #8D9097, #D9DCE0 45%, #A4A7AD); }
+        .alu > i.t, .alu > i.b { background: linear-gradient(180deg, #C4C7CC, #8F9298); }
+        .lit .alu > i { background: linear-gradient(90deg, #3A3C41, #7C7F86 45%, #45474D); }
+        .lit .alu > i.t, .lit .alu > i.b { background: linear-gradient(180deg, #5B5E64, #34363B); }
+        .foot > i { background: linear-gradient(180deg, #9A9DA3, #6E7177); }
+        .lit .foot > i { background: linear-gradient(180deg, #3D3F44, #232428); }
+        /* الوش والضهر: قماش مطبوع */
+        .stand > i.f, .stand > i.k { background-color: #E8E8E4; background-size: cover; background-position: 50% 50%; background-repeat: no-repeat;
+            box-shadow: inset 0 0 0 2px rgba(175,178,184,.9); transition: filter .45s, box-shadow .45s; filter: brightness(.86) saturate(.92) contrast(.97); }
+        .stand > i.f::after, .stand > i.k::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .55; transition: opacity .45s;
+            background: repeating-linear-gradient(0deg, rgba(0,0,0,.035) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(0,0,0,.03) 0 1px, transparent 1px 3px),
+                linear-gradient(115deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,0) 40%, rgba(0,0,0,.08) 100%); }
+        .lit .stand > i.f, .lit .stand > i.k { filter: brightness(1.12) saturate(1.12) contrast(1.02);
+            box-shadow: inset 0 0 0 1px rgba(255,255,255,.55), inset 0 0 22px rgba(255,255,255,.35); }
+        /* هالة النور حوالين الستاند (عنصر عادي ورا الرسمة 3D) */
+        .st-halo { position: absolute; left: 50%; bottom: var(--floor, 34px); transform: translateX(-50%); pointer-events: none; opacity: 0; transition: opacity .45s;
+            background: radial-gradient(ellipse at 50% 50%, rgba(255,246,228,.34) 0%, rgba(255,246,228,.12) 45%, rgba(255,246,228,0) 70%); }
+        .lit .st-halo { opacity: 1; }
+        .lit .stand > i.f::after, .lit .stand > i.k::after { opacity: .18; }
+        .face-empty { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 8px; color: #5e5f64; font-weight: 800; font-size: .82rem; line-height: 1.6; }
+        .face-empty i { display: block; font-size: 1.4rem; color: #8b8c92; margin-bottom: 4px; }
+        .lit .face-empty { color: #3d3e42; }
+        /* ضل ونور على الأرض */
+        .st-floor { position: absolute; transform-origin: 50% 50%; border-radius: 50%; background: radial-gradient(ellipse at 50% 50%, rgba(0,0,0,.38), rgba(0,0,0,0) 70%); pointer-events: none; }
+        .lit .st-floor { background: radial-gradient(ellipse at 50% 50%, rgba(255,240,215,.38), rgba(255,240,215,0) 70%); }
+        /* بني آدم 170 سم عشان تعرف الحجم */
+        .st-person { position: absolute; bottom: var(--floor, 34px); pointer-events: none; opacity: .55; transition: opacity .3s; }
+        .st-person svg { display: block; width: 100%; height: 100%; }
+        .st-person svg path { fill: #5E6167; }
+        .lit .st-person svg path { fill: #3A3B40; }
+        .st-person small { position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%); font-size: .68rem; font-weight: 800; color: #3f4045; white-space: nowrap; }
+        .lit .st-person small { color: #9c9da3; }
+        .st-badge { position: absolute; bottom: 10px; inset-inline-start: 10px; z-index: 31; background: rgba(0,0,0,.6); color: #fff; padding: 4px 12px; border-radius: 999px; font-size: .78rem; font-weight: 800; direction: rtl; }
+        .st-badge bdi { direction: ltr; }
+        .st-side-label { position: absolute; top: 10px; inset-inline-end: 10px; z-index: 31; background: var(--gold); color: #141312; padding: 4px 12px; border-radius: 999px; font-size: .78rem; font-weight: 900; }
+        @media (max-width: 960px) { .st-scene { height: clamp(290px, 46vh, 400px); } }
+        @media (prefers-reduced-motion: reduce) { .st-rig.smooth { transition: none; } }
+    </style>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js" defer></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js" defer></script>
+    <script src="/assets/js/config.js?v=20261212b" defer></script>
+    <script src="/assets/js/fabric.js?v=20261213p" defer></script>
+    <script src="/assets/js/orders.js?v=20261212c" defer></script>
+    <script src="/assets/js/store.js?v=20261213b" defer></script>
+    <script src="/assets/js/fabric-ui.js?v=20261213a" defer></script>
+</head>
+<body class="surface-dark">
+    <a class="skip-link" href="#main">تخطي للمحتوى</a>
+    <header id="site-header"></header>
+
+    <main id="main">
+        <div class="container studio lit" id="appBody">
+            <section class="studio-stage" aria-label="معاينة الستاند">
+                <div class="stage-head">
+                    <div><span class="eyebrow"><i class="fa-solid fa-lightbulb"></i> استوديو الفابريك</span><h1 class="h2">ستاند فابريك مضيء وش وظهر</h1></div>
+                </div>
+                <div class="st-scene" id="scene" role="img" aria-label="ستاند الفابريك 3D، اسحب عشان تلفّه">
+                    <span class="st-badge" id="badge"></span>
+                    <span class="st-side-label" id="sideLabel">الوش</span>
+                    <div class="st-halo" id="halo" aria-hidden="true"></div>
+                    <div class="st-person" id="person" aria-hidden="true"><svg viewBox="0 0 40 170" preserveAspectRatio="none"><path d="M20 0a10 10 0 1 1 0 20a10 10 0 1 1 0-20zM9 24h22c4 0 7 3 7 7v46c0 3-2 5-4.5 5S30 80 30 77V45h-1.5v118c0 4-2.5 7-5.5 7s-4.5-3-4.5-7V100h-1v63c0 4-1.5 7-4.5 7s-5.5-3-5.5-7V45H6v32c0 3-1.5 5-4 5S-2 80-2 77V31c0-4 3-7 7-7z" transform="translate(2 0) scale(.9 1)"/></svg><small>170 سم</small></div>
+                    <div class="st-rig" id="rig"></div>
+                </div>
+                <div class="stage-tools">
+                    <div class="seg" role="group" aria-label="الإضاءة">
+                        <button type="button" data-light="on" aria-pressed="true"><i class="fa-solid fa-lightbulb"></i> منوّر</button>
+                        <button type="button" data-light="off" aria-pressed="false"><i class="fa-regular fa-lightbulb"></i> مطفي</button>
+                    </div>
+                    <div class="seg" role="group" aria-label="اتجاه المعاينة">
+                        <button type="button" data-view="front" aria-pressed="false">الوش</button>
+                        <button type="button" data-view="back" aria-pressed="false">الضهر</button>
+                        <button type="button" data-view="spin" aria-pressed="false"><i class="fa-solid fa-rotate"></i> لفّه</button>
+                    </div>
+                    <span class="stage-hint"><i class="fa-solid fa-hand-pointer"></i> اسحب الستاند بصباعك أو بالماوس عشان تلفّه</span>
+                </div>
+            </section>
+
+            <section aria-label="اختيارات الستاند">
+                <div class="panel">
+                    <div class="panel-section">
+                        <h2><i class="fa-solid fa-ruler-vertical"></i> ١. الموديل</h2>
+                        <div class="opts two" id="models" role="radiogroup" aria-label="موديل الستاند"></div>
+                        <p class="rule-note">فريم ألومنيوم 10 سم بإضاءة LED قوية من جوه، والقماش مطبوع وش وظهر.</p>
+                    </div>
+                    <div class="panel-section">
+                        <h2><i class="fa-solid fa-image"></i> ٢. صورة الوش وصورة الضهر</h2>
+                        <div class="upload" id="upFront">
+                            <h3>صورة الوش</h3>
+                            <div class="up-info" id="infoFront"><p class="rule-note">ارفع التصميم اللي هيتطبع على الوش. الصورة بتملا الوش كله.</p></div>
+                            <label class="btn btn-gold btn-sm" for="fileFront"><i class="fa-solid fa-upload"></i> <span>ارفع صورة الوش</span></label>
+                            <input type="file" id="fileFront" accept="image/*" hidden>
+                        </div>
+                        <label class="toggle"><span>نفس صورة الوش على الضهر <small>لو عايز الوشين شبه بعض</small></span><input type="checkbox" id="sameBack"></label>
+                        <div class="upload" id="upBack">
+                            <h3>صورة الضهر</h3>
+                            <div class="up-info" id="infoBack"><p class="rule-note">ارفع التصميم اللي هيتطبع على الضهر.</p></div>
+                            <label class="btn btn-gold btn-sm" for="fileBack"><i class="fa-solid fa-upload"></i> <span>ارفع صورة الضهر</span></label>
+                            <input type="file" id="fileBack" accept="image/*" hidden>
+                        </div>
+                        <div id="upMsg" aria-live="assertive"></div>
+                        <p class="rule-note" id="needNote"></p>
+                        <div id="aiBox"></div>
+                    </div>
+                    <div class="panel-section">
+                        <h2><i class="fa-solid fa-list-check"></i> ملخص طلبك</h2>
+                        <div class="summary" id="summary"></div>
+                        <div class="st-price-box" id="priceBox" aria-live="polite"></div>
+                    </div>
+                </div>
+                <div class="studio-cta studio-cta-fixed" style="margin-top:16px">
+                    <div class="cta-row"><span class="cta-price"><span id="ctaPrice"></span><small class="cta-excl">من غير الشحن والتوريد والتركيب</small></span><button class="btn btn-gold" type="button" id="openOrder"><i class="fa-solid fa-check"></i> اطلب الستاند ده</button></div>
+                </div>
+                <a class="btn btn-ghost btn-sm btn-block" id="studioWa" target="_blank" rel="noopener" href="https://wa.me/201094324500" style="margin-top:8px"><i class="fa-brands fa-whatsapp"></i> عندك سؤال؟ كلمنا واتساب</a>
+            </section>
+        </div>
+        <section class="portfolio" aria-labelledby="pfTitle"><div class="wrap">
+            <div class="pf-head"><span class="kicker"><i aria-hidden="true"></i>من شغلنا</span><h2 id="pfTitle">نفس الستاند مطفي ومنوّر</h2><p>ستاند فابريك اتنفّذ في الورشة: القماش مشدود على فريم ألومنيوم والإضاءة من جوه.</p></div>
+            <div class="pf-grid"><figure class="pf"><img src="/assets/img/work/fabric-stand-off.jpg" alt="ستاند فابريك مطبوع وهو مطفي" width="1050" height="1400" loading="lazy"><figcaption>مطفي</figcaption></figure><figure class="pf"><img src="/assets/img/work/fabric-stand-lit.jpg" alt="نفس ستاند الفابريك وهو منوّر" width="1050" height="1400" loading="lazy"><figcaption>منوّر</figcaption></figure></div>
+        </div></section>
+    </main>
+
+    <footer id="site-footer"></footer>
+
+    <div class="modal" id="orderModal" role="dialog" aria-modal="true" aria-labelledby="orderTitle">
+        <div class="modal-box" id="orderBox">
+            <div class="modal-head"><h2 class="h3" id="orderTitle">تأكيد بيانات الطلب</h2><button class="icon-btn" type="button" id="closeOrder" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button></div>
+            <div class="summary" id="modalSummary"></div>
+            <div class="st-price-box" id="modalPrice" aria-live="polite"></div>
+            <form id="orderForm" novalidate style="display:grid; gap:12px">
+                <div class="field"><label for="customerName">الاسم بالكامل</label><input id="customerName" autocomplete="name" required><span class="field-error">اكتب اسمك</span></div>
+                <div class="field"><label for="customerPhone">رقم الموبايل</label><input id="customerPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" dir="ltr" style="text-align:right" required><span class="field-error">اكتب رقم موبايل مصري صحيح</span></div>
+                <div class="field"><label for="customerGov">المحافظة</label><select id="customerGov" required></select><span class="field-error">اختار المحافظة</span></div>
+                <div class="field"><label for="customerArea">المنطقة / الحي</label><input id="customerArea" maxlength="120" placeholder="مثال: مدينة نصر، الحي السابع" required><span class="field-error">اكتب المنطقة أو الحي</span></div>
+                <div class="field"><label for="customerStreet">اسم الشارع</label><input id="customerStreet" maxlength="120" placeholder="مثال: شارع مكرم عبيد" required><span class="field-error">اكتب اسم الشارع بالحروف (مش أرقام بس)</span></div>
+                <div class="field"><label for="customerBuilding">رقم العمارة والدور أو علامة مميزة</label><input id="customerBuilding" maxlength="120" placeholder="مثال: عمارة 12 الدور 3، جنب صيدلية ..." required><span class="field-error">اكتب رقم العمارة أو علامة مميزة جنبك</span></div>
+                <div class="field"><label for="orderQuantity">عدد الستاندات</label><input id="orderQuantity" type="number" inputmode="numeric" value="1" min="1" required><span class="field-error">العدد لازم يكون 1 أو أكتر</span></div>
+                <div class="field"><label for="orderNotes">ملاحظات <span class="muted">(اختياري)</span></label><input id="orderNotes" placeholder="مثلًا: هيتحط قدام باب المحل"></div>
+                <div id="orderMsg" aria-live="assertive"></div>
+                <div id="upProgress" class="up-progress" hidden><span class="small" id="upProgressText">بنرفع صورك…</span><div class="progress"><i id="upBar"></i></div></div>
+                <button class="btn btn-gold btn-block" type="submit" id="submitOrder">تأكيد وإرسال الطلب</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            FK.renderChrome('fabric');
+            const $ = id => document.getElementById(id);
+            const F = window.FK_FABRIC, U = window.FK_FABRIC_UI;
+            const money = U.money, esc = U.esc;
+            const S = { stand: F.STANDS[0].id, lit: true, same: false, front: null, back: null, rx: -6, ry: -28 };
+            const scene = $('scene'), rig = $('rig');
+            FK.watermark(scene); FK.mountExtras($('orderForm'));
+            $('customerGov').innerHTML = FK.govOptions();
+            const backImg = () => (S.same ? S.front : S.back);
+
+            // ---------- الرسم 3D ----------
+            // مكعب: 6 وشوش حوالين مركزه. x و y من فوق شمال، z لقدام
+            function cuboid(cls, w, h, d, x, y, z) {
+                const c = document.createElement('div'); c.className = 'cub ' + cls;
+                c.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px;transform:translateZ(${z}px)`;
+                const face = (k, fw, fh, l, t, tr) => { const i = document.createElement('i'); i.className = k; i.style.cssText = `width:${fw}px;height:${fh}px;left:${l}px;top:${t}px;transform:${tr}`; c.appendChild(i); return i; };
+                face('f', w, h, 0, 0, `translateZ(${d / 2}px)`);
+                face('k', w, h, 0, 0, `rotateY(180deg) translateZ(${d / 2}px)`);
+                face('r', d, h, (w - d) / 2, 0, `rotateY(90deg) translateZ(${w / 2}px)`);
+                face('l', d, h, (w - d) / 2, 0, `rotateY(-90deg) translateZ(${w / 2}px)`);
+                face('t', w, d, 0, (h - d) / 2, `rotateX(90deg) translateZ(${h / 2}px)`);
+                face('b', w, d, 0, (h - d) / 2, `rotateX(-90deg) translateZ(${h / 2}px)`);
+                return c;
+            }
+            const FOOT = { len: 40, w: 5, t: 2.5, gap: 5 };   // رجل الستاند بالسنتي
+            let k = 1, W = 0, H = 0;
+            function layout() {
+                const s = F.standById(S.stand), r = scene.getBoundingClientRect();
+                const floor = Math.max(26, r.height * 0.09);
+                const tallest = Math.max(...F.STANDS.map(m => m.h)) + FOOT.gap + FOOT.t;
+                k = Math.min((r.height - floor - 46) / tallest, (r.width * 0.42) / Math.max(...F.STANDS.map(m => m.w)));
+                W = s.w * k; H = s.h * k;
+                const D = F.STAND_DEPTH_CM * k, gap = FOOT.gap * k, ft = FOOT.t * k, fl = FOOT.len * k, fw = FOOT.w * k;
+                scene.style.setProperty('--floor', floor + 'px');
+                rig.style.width = W + 'px'; rig.style.height = (H + gap + ft) + 'px'; rig.style.marginLeft = (-W / 2) + 'px';
+                rig.innerHTML = '';
+                // ضل على الأرض
+                const fl0 = document.createElement('div'); fl0.className = 'st-floor';
+                fl0.style.cssText = `width:${W * 1.9}px;height:${fl * 1.6}px;left:${-W * 0.45}px;top:${H + gap + ft - fl * 0.8}px;transform:rotateX(90deg)`;
+                rig.appendChild(fl0);
+                rig.appendChild(cuboid('alu stand', W, H, D, 0, 0, 0));
+                [0.14, 0.86].forEach(p => {
+                    const cx = W * p;
+                    rig.appendChild(cuboid('foot', fw * 0.55, gap, fw * 0.55, cx - fw * 0.275, H, 0));
+                    rig.appendChild(cuboid('foot', fw, ft, fl, cx - fw / 2, H + gap, 0));
+                });
+                paintFaces(); applyView(false);
+                // البني آدم على شمال الستاند
+                const person = $('person'), ph = 170 * k, pw = 40 * k;
+                person.style.height = ph + 'px'; person.style.width = pw + 'px';
+                person.style.left = `calc(50% - ${Math.max(W, D) / 2 + pw + Math.max(28, 30 * k)}px)`;
+                const halo = $('halo'); halo.style.width = (W * 2.4) + 'px'; halo.style.height = (H * 1.5) + 'px'; halo.style.marginBottom = (gap + ft - H * 0.25) + 'px';
+                $('badge').innerHTML = `<bdi>${s.h} × ${s.w}</bdi> سم · ${s.foldable ? 'بيتطوي' : 'ثابت'}`;
+            }
+            function paintFaces() {
+                const set = (el, img, label) => {
+                    if (!el) return;
+                    el.style.backgroundImage = img ? `url('${img.url}')` : '';
+                    el.innerHTML = img ? '' : `<span class="face-empty"><span><i class="fa-regular fa-image"></i>${label}</span></span>`;
+                };
+                set(rig.querySelector('.stand > i.f'), S.front, 'صورة<br>الوش');
+                set(rig.querySelector('.stand > i.k'), backImg(), 'صورة<br>الضهر');
+            }
+            function applyView(smooth) {
+                rig.classList.toggle('smooth', !!smooth);
+                rig.style.transform = `rotateX(${S.rx}deg) rotateY(${S.ry}deg)`;
+                const a = ((S.ry % 360) + 360) % 360;
+                $('sideLabel').textContent = a > 90 && a < 270 ? 'الضهر' : 'الوش';
+            }
+            window.addEventListener('resize', layout);
+
+            // سحب للف
+            let drag = null;
+            scene.addEventListener('pointerdown', e => { stopSpin(); drag = { x: e.clientX, y: e.clientY, rx: S.rx, ry: S.ry }; scene.setPointerCapture(e.pointerId); });
+            scene.addEventListener('pointermove', e => {
+                if (!drag) return;
+                S.ry = drag.ry + (e.clientX - drag.x) * 0.45;
+                S.rx = Math.max(-18, Math.min(10, drag.rx - (e.clientY - drag.y) * 0.25));
+                applyView(false); pressView(null);
+            });
+            ['pointerup', 'pointercancel'].forEach(ev => scene.addEventListener(ev, () => { drag = null; }));
+
+            // الوش / الضهر / لفّه
+            let spin = 0;
+            const stopSpin = () => { if (spin) cancelAnimationFrame(spin); spin = 0; };
+            const pressView = v => document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
+            document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => {
+                stopSpin(); pressView(b.dataset.view);
+                const near = to => S.ry + ((((to - S.ry) % 360) + 540) % 360 - 180);
+                if (b.dataset.view === 'front') { S.ry = near(0); S.rx = -4; applyView(true); }
+                else if (b.dataset.view === 'back') { S.ry = near(180); S.rx = -4; applyView(true); }
+                else {
+                    FK.track('fabric_spin', {});
+                    const start = performance.now(), from = S.ry;
+                    const step = t => { const p = Math.min(1, (t - start) / 5000); S.ry = from + 360 * (p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2); S.rx = -6; applyView(false); spin = p < 1 ? requestAnimationFrame(step) : 0; if (!spin) pressView(null); };
+                    spin = requestAnimationFrame(step);
+                }
+            }));
+            // منوّر / مطفي
+            document.querySelectorAll('[data-light]').forEach(b => b.addEventListener('click', () => {
+                S.lit = b.dataset.light === 'on';
+                $('appBody').classList.toggle('lit', S.lit);
+                document.querySelectorAll('[data-light]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+                FK.track('fabric_light', { on: S.lit });
+            }));
+
+            // ---------- الاختيارات ----------
+            function renderModels() {
+                $('models').innerHTML = F.STANDS.map(s => `
+                    <label class="opt"><input type="radio" name="stand" value="${s.id}" ${S.stand === s.id ? 'checked' : ''}>
+                        ${s.foldable ? '<span class="tag">بيتطوي</span>' : ''}
+                        <b class="ltr">${s.h} × ${s.w} سم</b>
+                        <small>ارتفاع ${s.h} × عرض ${s.w} — ${s.desc}</small>
+                        <span class="p">${money(s.price)}</span></label>`).join('');
+            }
+            document.addEventListener('change', e => {
+                if (e.target.name === 'stand') { S.stand = e.target.value; layout(); update(); }
+                else if (e.target.id === 'sameBack') { S.same = e.target.checked; $('upBack').hidden = S.same; paintFaces(); update(); }
+            });
+
+            const fitOf = img => { const s = F.standById(S.stand); return F.fit(img.w, img.h, s.w, s.h); };
+            function infoHTML(img) {
+                const f = fitOf(img), q = F.quality(f.pxPerCm, 'stand');
+                return `<span class="up-row"><span class="up-thumb" style="background-image:url('${img.url}')"></span>
+                    <span><b dir="ltr">${img.w} × ${img.h}</b><br><span class="q ${q}"><i class="fa-solid ${U.qIcon(q)}"></i> ${U.qLabel(q)} للمقاس ده</span>
+                    ${f.trimmed ? '<br><span class="rule-note">نسبتها مختلفة عن الستاند، فهتتقص شوية من الجناب.</span>' : ''}
+                    ${q === 'weak' ? '<br><span class="rule-note">ممكن تطلع مش واضحة في الطباعة. ابعت الأصل بأعلى جودة، وهنراجعها معاك قبل ما نطبع.</span>' : ''}</span></span>`;
+            }
+            function renderUploads() {
+                ['Front', 'Back'].forEach(side => {
+                    const img = S[side.toLowerCase()];
+                    $('up' + side).classList.toggle('has-img', !!img);
+                    if (img) $('info' + side).innerHTML = infoHTML(img);
+                    $('up' + side).querySelector('label span').textContent = img ? 'غيّر الصورة' : (side === 'Front' ? 'ارفع صورة الوش' : 'ارفع صورة الضهر');
+                });
+                const s = F.standById(S.stand), need = F.needPx(s.w, s.h, 'stand');
+                $('needNote').innerHTML = `أحسن مقاس للصورة: <b dir="ltr">${need.w} × ${need.h}</b> بيكسل أو أكبر (نسبة ${s.w}:${s.h} طولي).`;
+            }
+            ['Front', 'Back'].forEach(side => $('file' + side).addEventListener('change', async function () {
+                const file = this.files && this.files[0]; this.value = '';
+                if (!file) return;
+                $('upMsg').innerHTML = '<p class="rule-note"><i class="fa-solid fa-spinner fa-spin"></i> بنفتح الصورة…</p>';
+                const r = await U.readImage(file);
+                if (r.error) { $('upMsg').innerHTML = `<div class="notice error"><i class="fa-solid fa-triangle-exclamation"></i><span>${esc(r.error)}</span></div>`; return; }
+                S[side.toLowerCase()] = r; $('upMsg').innerHTML = '';
+                FK.track('fabric_image', { side: side.toLowerCase(), w: r.w, h: r.h });
+                paintFaces(); update();
+                // يلف الستاند على الوش اللي اترفع
+                document.querySelector(`[data-view="${side === 'Front' ? 'front' : 'back'}"]`).click();
+            }));
+
+            function summaryHTML() {
+                const s = F.standById(S.stand), b = backImg();
+                const mini = (img, label) => `<figure><span style="width:${Math.round(56 * s.w / s.h * 1.6)}px;height:${Math.round(56 * 1.6)}px;${img ? `background-image:url('${img.url}')` : 'background:#ddd'}"></span>${label}</figure>`;
+                return `${S.front || b ? `<div class="mini-faces" aria-hidden="true">${mini(S.front, 'الوش')}${mini(b, 'الضهر')}</div>` : ''}
+                    <div>الموديل: <b>ستاند فابريك مضيء وش وظهر</b></div>
+                    <div>المقاس: <b><span dir="ltr">${s.h} × ${s.w}</span> سم</b> (ارتفاع × عرض) — ${s.foldable ? 'بيتطوي' : 'ثابت، مش بيتطوي'}</div>
+                    <div>الفريم: <b>ألومنيوم ${F.STAND_DEPTH_CM} سم</b> بإضاءة LED</div>
+                    <div>الوش: <b>${S.front ? 'صورتك' : 'لسه مرفعتش صورة'}</b></div>
+                    <div>الضهر: <b>${S.same ? 'نفس صورة الوش' : S.back ? 'صورتك' : 'لسه مرفعتش صورة'}</b></div>`;
+            }
+            function priceHTML(qty) {
+                const p = F.standPrice({ stand: S.stand, qty });
+                return `<div class="st-price-new">${p.qty > 1 ? `${money(p.unit)} × ${p.qty} = ${money(p.total)}` : money(p.total)}</div>
+                    <div class="st-price-note">شامل الطباعة وش وظهر · <b>من غير الشحن والتوريد والتركيب</b></div>`;
+            }
+            const ready = () => !!(S.front && backImg());
+            function waText() {
+                const s = F.standById(S.stand);
+                return ['السلام عليكم، عندي سؤال عن ستاند الفابريك المضيء:',
+                    `المقاس: ${s.h} × ${s.w} سم (${s.foldable ? 'بيتطوي' : 'ثابت'})`,
+                    `الصور: ${ready() ? 'رفعت صورة الوش والضهر على الموقع' : 'لسه معنديش تصميم'}`,
+                    `السعر المعروض: ${money(s.price)} (من غير الشحن والتوريد والتركيب)`].join('\n');
+            }
+            const refreshWa = () => { try { $('studioWa').href = FK.waLink(waText()); } catch (e) { } };
+            $('studioWa').addEventListener('click', refreshWa);
+
+            function update() {
+                renderModels(); renderUploads();
+                $('summary').innerHTML = summaryHTML();
+                $('priceBox').innerHTML = priceHTML(1);
+                $('ctaPrice').textContent = money(F.standPrice({ stand: S.stand, qty: 1 }).total);
+                refreshWa();
+                $('openOrder').innerHTML = ready() ? '<i class="fa-solid fa-check"></i> اطلب دلوقتي'
+                    : !S.front ? '<i class="fa-solid fa-upload"></i> ارفع صورة الوش الأول' : '<i class="fa-solid fa-upload"></i> ارفع صورة الضهر';
+            }
+            const ai = U.mountAiBox($('aiBox'), () => { const s = F.standById(S.stand); return { w: s.w, h: s.h, kind: 'stand' }; });
+
+            // ---------- الطلب ----------
+            const modal = $('orderModal');
+            const updateModalPrice = () => { $('modalPrice').innerHTML = priceHTML($('orderQuantity').value); };
+            $('orderQuantity').addEventListener('input', updateModalPrice);
+            $('openOrder').onclick = () => {
+                if (!S.front) { $('fileFront').click(); return; }
+                if (!backImg()) { $('fileBack').click(); return; }
+                $('modalSummary').innerHTML = summaryHTML(); updateModalPrice(); modal.classList.add('is-open'); $('customerName').focus();
+                FK.track('begin_checkout', { item_id: S.stand });
+            };
+            const closeModal = () => { modal.classList.remove('is-open'); $('openOrder').focus(); };
+            $('closeOrder').onclick = closeModal;
+            modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+            document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('is-open')) closeModal(); });
+
+            $('orderForm').addEventListener('submit', async function (e) {
+                e.preventDefault();
+                if (FK.isBot()) return;
+                const v = id => $(id).value.trim();
+                const checks = [['customerName', !!v('customerName')], ['customerPhone', FK.isValidPhone(v('customerPhone'))], ['customerGov', !!v('customerGov')], ...FK.addressChecks('customer', v), ['orderQuantity', parseInt(v('orderQuantity')) >= 1]];
+                let first = null;
+                checks.forEach(([id, ok]) => { $(id).closest('.field').classList.toggle('has-error', !ok); if (!ok && !first) first = id; });
+                if (first) { $(first).focus(); return; }
+
+                const btn = $('submitOrder'); btn.classList.add('is-loading'); $('orderMsg').innerHTML = '';
+                const s = F.standById(S.stand), ref = FK.makeRef();
+                const p = F.standPrice({ stand: S.stand, qty: v('orderQuantity') });
+                const key = FK.db().ref('orders').push().key;
+                // ملف طباعة للوش وواحد للضهر (لو الضهر نفس الوش بيترفع مرة واحدة)
+                const sides = [{ id: 'front', label: 'الوش', img: S.front }].concat(S.same ? [] : [{ id: 'back', label: 'الضهر', img: S.back }]);
+                const done = [];
+                $('upProgress').hidden = false;
+                for (let i = 0; i < sides.length; i++) {
+                    const sd = sides[i];
+                    $('upProgressText').textContent = `بنرفع صورة ${sd.label} للطباعة… (${i + 1} من ${sides.length})`;
+                    try {
+                        const file = await U.cropFile(sd.img.file, sd.img.w, sd.img.h, s.w, s.h, 40);
+                        const chunks = await U.uploadPrint(`${key}-${sd.id}`, ref, file, f => { $('upBar').style.width = Math.round((i + f) / sides.length * 100) + '%'; });
+                        done.push({ id: sd.id, label: sd.label, key: `${key}-${sd.id}`, chunks, w: file.w, h: file.h, thumb: file.thumb, name: `${ref}-${sd.id}-${s.h}x${s.w}.jpg` });
+                    } catch (err) { done.push({ id: sd.id, label: sd.label, failed: true }); }
+                }
+                $('upProgressText').textContent = 'بنسجل الطلب…';
+                const ok = done.filter(d => !d.failed), missing = done.filter(d => d.failed).map(d => d.label);
+                const fileLine = d => d.failed ? `⚠ ${d.label}: ماوصلش — اطلبه من العميل على واتساب` : `${d.label}: اتبعت مع الطلب (${d.w}×${d.h} بيكسل)`;
+                const item = {
+                    id: 'fabric-' + s.id, name: `ستاند فابريك مضيء وش وظهر ${s.h}×${s.w} سم`, image: (ok[0] && ok[0].thumb) || '', qty: p.qty,
+                    option: `${s.h}×${s.w} — ${s.foldable ? 'بيتطوي' : 'ثابت'} — فريم ${F.STAND_DEPTH_CM} سم`,
+                    imageLabel: 'تصميم الوش',
+                    specs: [
+                        { k: 'المقاس', v: `ارتفاع ${s.h} × عرض ${s.w} سم — ${s.foldable ? 'بيتطوي' : 'ثابت، مش بيتطوي'}` },
+                        { k: 'الفريم', v: `ألومنيوم ${F.STAND_DEPTH_CM} سم وش وظهر، إضاءة LED` },
+                        { k: 'الضهر', v: S.same ? 'نفس صورة الوش' : 'صورة مختلفة' }
+                    ].concat(done.map(d => ({ k: 'ملف ' + d.label, v: fileLine(d).replace(d.label + ': ', '') })),
+                        [{ k: 'صور العميل الأصلية', v: `الوش ${S.front.w}×${S.front.h}` + (S.same ? '' : ` · الضهر ${S.back.w}×${S.back.h}`) }],
+                        p.qty > 1 ? [{ k: 'العدد', v: `${p.qty} ستاند` }] : []),
+                    note: [`ستاند فابريك مضيء ${s.h}×${s.w} سم ${s.foldable ? '(بيتطوي)' : '(ثابت)'} — شامل الطباعة وش وظهر`, S.same ? 'الضهر نفس صورة الوش' : '', ...done.map(fileLine)].filter(Boolean).join(' — '),
+                    isLink: false, priceText: String(p.total), finalPrice: p.total
+                };
+                const printFiles = ok.map(d => ({ key: d.key, chunks: d.chunks, w: d.w, h: d.h, label: d.label, name: d.name }));
+                const orderData = {
+                    orderRef: ref,
+                    customerName: v('customerName'), customerPhone: FK.normalizePhone(v('customerPhone')),
+                    governorate: v('customerGov'), address: `${v('customerGov')} — ${FK.addressText(FK.addressParts('customer', v))}`, addressParts: FK.addressParts('customer', v),
+                    cartItems: [item], note: [v('orderNotes') || 'لا توجد تفاصيل إضافية', FK.extraNote()].filter(Boolean).join(' — '),
+                    totalPrice: p.total, subTotal: p.total, shippingFee: null, quantity: p.qty,
+                    fabric: { kind: 'stand', stand: s.id, h: s.h, w: s.w, foldable: s.foldable, frameCm: F.STAND_DEPTH_CM, sameBack: S.same, front: { w: S.front.w, h: S.front.h }, back: S.same ? null : { w: S.back.w, h: S.back.h } },
+                    printFile: printFiles[0] || null, printFiles,
+                    timestamp: Date.now(), orderState: 'active', source: 'web-v2-fabric'
+                };
+                FK.submitOrder({
+                    key, data: orderData,
+                    tracking: { type: 'cart', items: [{ name: item.name, qty: p.qty }], total: p.total, estimate: false, shippingFee: null, governorate: v('customerGov') }
+                }).then(() => {
+                    FK.track('purchase_request', { item_id: 'fabric-' + s.id, value: p.total });
+                    const waMsg = `السلام عليكم، عملت طلب ستاند فابريك من الموقع ورقمه ${ref}` + (missing.length ? `\nوهبعتلكم صورة ${missing.join(' و')} هنا` : '');
+                    $('orderBox').innerHTML = `
+                        <div class="success-box">
+                            <div class="check"><i class="fa-solid fa-check"></i></div>
+                            <h2 class="h3">طلبك اتسجل بنجاح</h2>
+                            <p class="muted">رقم طلبك</p>
+                            <div class="ref">${esc(ref)}</div>
+                            <p class="small"><b>${p.qty > 1 ? `${money(p.unit)} × ${p.qty} = ${money(p.total)}` : money(p.total)}</b> <span class="muted">(من غير الشحن والتوريد والتركيب)</span></p>
+                            ${missing.length ? `<div class="notice"><i class="fa-solid fa-circle-info"></i><span>صورة ${esc(missing.join(' و'))} ماوصلتش مع الطلب بسبب النت. ابعتها لنا على واتساب عشان نبدأ الطباعة.</span></div>`
+                                : '<p class="muted small">صورك وصلتنا مع الطلب. هنكلمك قريب لتأكيد الطلب ومصاريف الشحن والتوريد والتركيب.</p>'}
+                            <a class="btn btn-gold btn-block" href="/track?ref=${encodeURIComponent(ref)}"><i class="fa-solid fa-location-crosshairs"></i> تابع طلبك</a>
+                            <a class="btn btn-wa btn-block" target="_blank" rel="noopener" href="${FK.waLink(waMsg)}"><i class="fa-brands fa-whatsapp"></i> ابعت رقم الطلب على واتساب${missing.length ? '' : ' (اختياري)'}</a>
+                            <button class="btn btn-ghost btn-sm" type="button" onclick="location.reload()">ستاند جديد</button>
+                        </div>`;
+                }).catch(() => {
+                    btn.classList.remove('is-loading'); $('upProgress').hidden = true;
+                    $('orderMsg').innerHTML = '<div class="notice error"><i class="fa-solid fa-triangle-exclamation"></i><span>الطلب ماتسجلش بسبب مشكلة في الاتصال. جرّب تاني أو كلمنا واتساب.</span></div>';
+                });
+            });
+
+            layout(); update();
+        });
+    </script>
+</body>
+</html>
