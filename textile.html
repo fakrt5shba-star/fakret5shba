@@ -455,7 +455,7 @@
             function waText() {
                 const p = F.wallPrice({ w: S.w, h: S.h, qty: 1 });
                 return ['السلام عليكم، عندي سؤال عن لوحة التكستايل:', `المقاس: ${S.w / 100} × ${S.h / 100} متر (${p.m2} م²)`, `الفريم: ${S.frame} سم`,
-                    `التصميم: ${hasDesign() ? 'عملته على الموقع' : 'لسه معنديش تصميم'}`, `السعر المعروض: ${money(p.total)} (من غير الشحن والتوريد والتركيب)`].join('\n');
+                    `التصميم: ${!hasDesign() ? 'لسه معنديش تصميم' : S.mode === 'upload' ? 'عندي تصميم جاهز ورفعته' : 'عملته على الموقع'}`, `السعر المعروض: ${money(p.total)} (من غير الشحن والتوريد والتركيب)`].join('\n');
             }
             const refreshWa = () => { try { $('studioWa').href = FK.waLink(waText()); } catch (e) { } };
             $('studioWa').addEventListener('click', refreshWa);
