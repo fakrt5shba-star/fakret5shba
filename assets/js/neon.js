@@ -34,7 +34,6 @@
         { id: 'clear10', label: 'أكريليك شفاف', ref: 7500, mm: 10, clear: true, fill: 'rgba(255,255,255,.08)', edge: 'rgba(255,255,255,.32)', stroke: 'rgba(255,255,255,.17)', sw: 'linear-gradient(135deg,rgba(255,255,255,.35),rgba(255,255,255,.08))' },
         { id: 'black', label: 'أكريليك أسود', ref: 6000, mm: 8, fill: '#0b0b0c', edge: '#262626', stroke: '#0b0b0c', sw: 'linear-gradient(135deg,#050505,#2a2a2e 50%,#050505)' },
         { id: 'black10', label: 'أكريليك أسود', ref: 7500, mm: 10, fill: '#0b0b0c', edge: '#262626', stroke: '#0b0b0c', sw: 'linear-gradient(135deg,#050505,#2a2a2e 50%,#050505)' },
-        { id: 'gold', label: 'أكريليك أسود + ذهبي مراية', ref: 7000, mm: 8, fill: '#0b0b0c', edge: '#d4ad5f', stroke: '#c9a45e', sw: 'linear-gradient(135deg,#050505 0 58%,#c9a45e 62%,#fff1c4 70%,#ae8336 80%,#0b0b0c 84%)' },
         { id: 'woodacr', label: 'خشب + أكريليك', ref: 2500, spec: 'خشب 6 ملي + أكريليك 2.5 ملي', fill: 'repeating-linear-gradient(92deg,#8a5a32 0 7px,#7a4e2a 7px 9px,#946238 9px 17px,#6f4524 17px 18px)', edge: 'rgba(255,255,255,.55)', stroke: '#8a5a32', canvas: ['#6f4524', '#946238', '#8a5a32', '#7a4e2a'], sw: 'linear-gradient(135deg,rgba(255,255,255,.55),rgba(255,255,255,.12) 30%,transparent 31%),repeating-linear-gradient(92deg,#8a5a32 0 5px,#6f4524 5px 7px)' },
         { id: 'wood', label: 'خشب', ref: 1700, fill: 'repeating-linear-gradient(92deg,#8a5a32 0 7px,#7a4e2a 7px 9px,#946238 9px 17px,#6f4524 17px 18px)', edge: '#4e3018', stroke: '#8a5a32', canvas: ['#6f4524', '#946238', '#8a5a32', '#7a4e2a'], sw: 'repeating-linear-gradient(92deg,#8a5a32 0 5px,#6f4524 5px 7px)' }
     ];
@@ -57,7 +56,7 @@
     N.sceneById = id => N.SCENES.find(x => x.id === id) || N.SCENES[0];
     N.materialById = id => N.MATERIALS.find(m => m.id === id) || N.MATERIALS[0];
     N.shapeById = id => N.SHAPES.find(x => x.id === id) || N.SHAPES[0];
-    // الخلفية كاملة من الـ id (مثلًا clear-shape أو gold-rect)
+    // الخلفية كاملة من الـ id (مثلًا clear-shape أو black-rect)
     N.backingById = id => {
         const [m, sh] = String(id || '').split('-'), mat = N.materialById(m), shp = N.shapeById(sh);
         return { id: `${mat.id}-${shp.id}`, mat, rate: mat.ref, clear: !!mat.clear, shape: shp.id === 'shape',

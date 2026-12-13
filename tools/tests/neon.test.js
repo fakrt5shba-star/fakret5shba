@@ -28,8 +28,8 @@ test('price: base + neon length share + board area share, calibrated to the owne
   assert.ok(big > 12000 && big < 24000, String(big));
   // نيون أكتر على نفس المقاس = أغلى
   assert.ok(at('clear', 10, 100, 50) > at('clear', 5, 100, 50));
-  // الترتيب: خشب < خشب + أكريليك < 8 ملي < ذهبي < 10 ملي
-  const order = ['wood', 'woodacr', 'clear', 'gold', 'clear10'].map(k => at(k, 3, 70, 30));
+  // الترتيب: خشب < خشب + أكريليك < 8 ملي < 10 ملي
+  const order = ['wood', 'woodacr', 'clear', 'clear10'].map(k => at(k, 3, 70, 30));
   assert.deepEqual([...order].sort((a, b) => a - b), order);
   // أقل سعر، والتقفيل لأقرب 50
   assert.equal(at('wood', 0.4, 20, 6), N.PRICING.minPrice);
@@ -39,7 +39,7 @@ test('price: base + neon length share + board area share, calibrated to the owne
   assert.equal(N.price({ meters: 5, backing: 'clear-shape', W: 100, H: 50, qty: 2 }).total, 12000);
   assert.equal(N.price({ meters: 0, backing: 'clear-rect', W: 60, H: 12 }).total, 0);
   assert.ok(N.MATERIALS.every(m => m.ref > 0));
-  assert.equal(N.BACKINGS.length, 14);
+  assert.equal(N.BACKINGS.length, 12);
   assert.equal(N.backingById('black-rect').label, 'أكريليك أسود 8 ملي مستطيل');
   assert.equal(N.backingById('clear10-shape').label, 'أكريليك شفاف 10 ملي مقصوص على شكل الكلام');
 });
