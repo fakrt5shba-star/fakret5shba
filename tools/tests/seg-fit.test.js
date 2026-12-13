@@ -48,3 +48,15 @@ test('reversing mid-edge pushes the same edge back first', () => {
     assert.ok(Math.abs(left.z - 0.4) < 1e-9);
     assert.strictEqual(st.edges.find(e => e.n === 'top').z, 0);
 });
+
+test('a drag from the middle peels the side the finger moves toward', () => {
+  const st = G.newState();
+  G.advance(st, 0.3, 0.52, 0.45, { w: 165, h: 360, mx: 6, my: 1 });   // moving right from the middle
+  assert.equal(st.edges[st.active].n, 'right');
+  const st2 = G.newState();
+  G.advance(st2, 0.3, 0.5, 0.5, { w: 165, h: 360, mx: 0, my: -6 });   // moving up
+  assert.equal(st2.edges[st2.active].n, 'top');
+  const st3 = G.newState();
+  G.advance(st3, 0.3, 0.48, 0.5, { w: 165, h: 360, mx: -5, my: 0 });  // moving left
+  assert.equal(st3.edges[st3.active].n, 'left');
+});

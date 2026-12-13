@@ -34,23 +34,34 @@
         return 1 - (1 - L) * (1 - G * 0.85);
     }
     const totalOut = st => st.edges.reduce((a, e) => a + e.z, 0);
-    // أقرب جنب للصباع من الجناب اللي لسه ممكن تتحرك في الاتجاه ده
-    function pickEdge(st, dir, px, py) {
+    // أقرب جنب للصباع من الجناب اللي لسه ممكن تتحرك في الاتجاه ده.
+    // hint اختياري {w, h, mx, my}: مقاس الفريم بالبيكسل واتجاه السحب، عشان الجنب
+    // اللي الصباع رايح ناحيته هو اللي يتفك (لبرّه) أو يتركّب (لجوه)
+    const NORMAL = { top: [0, -1], bottom: [0, 1], left: [-1, 0], right: [1, 0] };
+    function pickEdge(st, dir, px, py, hint) {
         const cands = st.edges.map((e, i) => i).filter(i => dir > 0 ? st.edges[i].z < 1 : st.edges[i].z > 0);
         if (!cands.length) return -1;
         if (px == null) return cands[0];
-        const d = { top: py, bottom: 1 - py, left: px, right: 1 - px };
-        cands.sort((a, b) => d[st.edges[a].n] - d[st.edges[b].n]);
+        const W = hint && hint.w || 1, H = hint && hint.h || 1;
+        const d = { top: py * H, bottom: (1 - py) * H, left: px * W, right: (1 - px) * W };
+        const m = hint ? Math.hypot(hint.mx || 0, hint.my || 0) : 0;
+        const bonus = m > 0 ? 0.6 * Math.min(W, H) : 0;
+        const score = i => {
+            const n = st.edges[i].n, nv = NORMAL[n];
+            const along = m > 0 ? (hint.mx * nv[0] + hint.my * nv[1]) / m * dir : 0;
+            return d[n] - bonus * Math.max(0, along);
+        };
+        cands.sort((a, b) => score(a) - score(b));
         return cands[0];
     }
     // يحرّك الجلدة: amount موجب = فك، سالب = تركيب. px/py مكان الصباع (0..1) أو null
-    function advance(st, amount, px, py) {
+    function advance(st, amount, px, py, hint) {
         let left = Math.abs(amount); const dir = Math.sign(amount);
         let guard = 8;
         while (left > 1e-6 && guard--) {
             let a = st.active;
             if (a < 0 || (dir > 0 ? st.edges[a].z >= 1 : st.edges[a].z <= 0)) {
-                a = pickEdge(st, dir, px, py);
+                a = pickEdge(st, dir, px, py, hint);
                 st.active = a;
                 if (a < 0) break;
                 const e = st.edges[a];
@@ -293,7 +304,7 @@
             // لو الصباع في النص تقريبًا: السحب في أي اتجاه بيكمّل اللي كان شغال
             if (near < 1) push += Math.hypot(mx, my) * (1 - near) * (status().full ? -1 : 1) * 0.6;
             const per = Math.max(55, 0.45 * (R.w + R.h) / 2);
-            advance(st, push / per, clamp((p.x - R.x) / R.w, 0, 1), clamp((p.y - R.y) / R.h, 0, 1));
+            advance(st, push / per, clamp((p.x - R.x) / R.w, 0, 1), clamp((p.y - R.y) / R.h, 0, 1), { w: R.w, h: R.h, mx, my });
             kick();
         }
         function up() { if (grab) { grab = null; kick(); } }
