@@ -317,3 +317,11 @@ html[data-theme] .modal-box .opt :is(input:checked + *, .is-active) { border-col
 html[data-theme] .modal { background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(3px); }
 html[data-theme="light"] .modal { background: rgba(20, 16, 8, 0.45); }
 html[data-theme] .drawer, html[data-theme] .modal-box { scrollbar-color: var(--t-line-2) transparent; }
+
+/* ===== Light mode: studio controls that were hard-coded near-black ===== */
+/* معاينات الخطوط والقوالب (.ft و .tpl) بتفضل غامقة عشان النيون يبان منوّر */
+html[data-theme="light"] :is(.tab:not([aria-selected="true"]), .tabs button:not([aria-selected="true"]), .chips button, .qty-row .stepper button, .st-price-box, .toggle, .seg, .size-in, .size-in button, .cs-f input, .cs-swap, .cart-line, .night-btn) {
+    background: var(--t-card-2);
+}
+html[data-theme="light"] .qty-row .stepper button:hover, html[data-theme="light"] .size-in button:hover { background: var(--t-bg-2); }
+html[data-theme="light"] .st-price-box { border-color: var(--t-line-2); }
