@@ -178,17 +178,17 @@ document.addEventListener('DOMContentLoaded', function () {
         g.save();
         g.shadowColor = clear ? (light ? 'rgba(0,0,0,.12)' : 'rgba(0,0,0,.2)') : (light ? 'rgba(0,0,0,.3)' : 'rgba(0,0,0,.55)');
         g.shadowBlur = Math.max(8, box.m * .9); g.shadowOffsetY = Math.max(3, box.m * .35);
-        g.drawImage(tint(rim, clear ? (light ? 'rgba(255,255,255,.92)' : 'rgba(255,255,255,.26)') : mat.edge), 0, 0);
+        g.drawImage(tint(rim, clear ? (light ? 'rgba(255,255,255,.6)' : 'rgba(255,255,255,.26)') : mat.edge), 0, 0);
         g.restore();
-        g.drawImage(tint(body, clear ? (light ? 'rgba(255,255,255,.5)' : 'rgba(255,255,255,.07)') : fillFor(g, mat, box.x, box.y, box.w, box.h)), 0, 0);
+        g.drawImage(tint(body, clear ? (light ? 'rgba(255,255,255,.16)' : 'rgba(255,255,255,.07)') : fillFor(g, mat, box.x, box.y, box.w, box.h)), 0, 0);
     }
     function paintRect(g, rx, ry, rw, rh, mat, clear, m, light) {
         const r = Math.min(14, m * .7), path = () => { g.beginPath(); if (g.roundRect) g.roundRect(rx, ry, rw, rh, r); else g.rect(rx, ry, rw, rh); };
         g.save();
         g.shadowColor = clear ? (light ? 'rgba(0,0,0,.12)' : 'rgba(0,0,0,.2)') : (light ? 'rgba(0,0,0,.3)' : 'rgba(0,0,0,.55)');
         g.shadowBlur = Math.max(8, m * .9); g.shadowOffsetY = Math.max(3, m * .35);
-        path(); g.fillStyle = clear ? (light ? 'rgba(255,255,255,.5)' : 'rgba(255,255,255,.07)') : fillFor(g, mat, rx, ry, rw, rh); g.fill(); g.restore();
-        g.save(); path(); g.lineWidth = Math.max(1, m * .06); g.strokeStyle = clear ? (light ? 'rgba(255,255,255,.9)' : 'rgba(255,255,255,.4)') : mat.edge; g.stroke(); g.restore();
+        path(); g.fillStyle = clear ? (light ? 'rgba(255,255,255,.16)' : 'rgba(255,255,255,.07)') : fillFor(g, mat, rx, ry, rw, rh); g.fill(); g.restore();
+        g.save(); path(); g.lineWidth = Math.max(1, m * .06); g.strokeStyle = clear ? (light ? 'rgba(255,255,255,.65)' : 'rgba(255,255,255,.4)') : mat.edge; g.stroke(); g.restore();
         // مسامير التثبيت في الأركان
         const sr = Math.max(1.6, m * .16), ins = Math.max(sr * 2.2, m * .45);
         [[rx + ins, ry + ins], [rx + rw - ins, ry + ins], [rx + ins, ry + rh - ins], [rx + rw - ins, ry + rh - ins]].forEach(([x, y]) => {
@@ -296,9 +296,25 @@ document.addEventListener('DOMContentLoaded', function () {
         cv.width = Math.round(sw * dpr); cv.height = Math.round(sh * dpr); cv.style.width = sw + 'px'; cv.style.height = sh + 'px'; cv.className = 'nn-logo-cv';
         cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', M.kind === 'logo' ? 'معاينة نيون اللوجو' : 'معاينة النيون: ' + linesNow().join(' / '));
         const g = cv.getContext('2d'), pad = Math.min(cv.width, cv.height) * .06;
-        const box = (M.kind === 'logo' ? drawLogoNeon : drawTextNeon)(g, pad, pad, cv.width - pad * 2, cv.height - pad * 2, { on: S.on, wall: sc.tone });
+        const A = sceneLayout(sc, scene, sw, sh, dpr) || { x: pad, y: pad, w: cv.width - pad * 2, h: cv.height - pad * 2 };
+        const box = (M.kind === 'logo' ? drawLogoNeon : drawTextNeon)(g, A.x, A.y, A.w, A.h, { on: S.on, wall: sc.tone });
         sign.replaceChildren(cv);
         placeDims(box, dpr);
+    }
+    // في خلفيات الأوض بنكبّر أو نصغّر الأوضة حوالين اليافطة عشان مقاسها جنب العفش يبان حقيقي
+    const IMG = { w: 1600, h: 1000 };
+    function sceneLayout(sc, scene, sw, sh, dpr) {
+        const W = scene.clientWidth, H = scene.clientHeight;
+        if (!sc.wallCm || !D) { scene.style.backgroundSize = ''; scene.style.backgroundPosition = ''; return null; }
+        const cover = Math.max(W / IMG.w, H / IMG.h), pxcm = IMG.w / sc.wallCm;
+        const s = Math.min(cover * 2.6, Math.max(cover, (sw * .5) / (D.W * pxcm)));
+        const iw = IMG.w * s, ih = IMG.h * s, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+        const ox = clamp(W / 2 - sc.ax * iw, W - iw, 0), oy = clamp(H * .44 - sc.ay * ih, H - ih, 0);
+        scene.style.backgroundSize = `${iw}px ${ih}px`; scene.style.backgroundPosition = `${ox}px ${oy}px`;
+        const tw = Math.min(sw * .92, D.W * pxcm * s), ox0 = (W - sw) / 2, oy0 = (H - sh) / 2;
+        const cx = clamp(ox + sc.ax * iw - ox0, tw / 2, sw - tw / 2), cy = clamp(oy + sc.ay * ih - oy0, sh * .2, sh * .8);
+        const ah = Math.min(sh * .86, 2 * Math.min(cy, sh - cy));
+        return { x: (cx - tw / 2) * dpr, y: (cy - ah / 2) * dpr, w: tw * dpr, h: ah * dpr };
     }
     // خطوط المقاس حوالين القطعة نفسها (زي المقاس على الحيطة)
     function placeDims(box, dpr) {

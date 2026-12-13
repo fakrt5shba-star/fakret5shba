@@ -43,13 +43,14 @@
         { id: 'rect', label: 'مستطيل', short: 'مستطيل' }
     ];
     // خلفيات المعاينة: صور خاصة بينا (tools/scenes/make_scenes.py). tone بيحدد شكل الخامة والتوهج على الحيطة
+    // wallCm = عرض الصورة كلها بالسنتي (من مقاس الكنبة/السرير/الطوب)، و ax/ay مكان نص اليافطة في الصورة
     N.SCENES = [
-        { id: 'brick', label: 'حيطة طوب', tone: 'dark' },
-        { id: 'living', label: 'ليفينج', tone: 'light' },
-        { id: 'cafe', label: 'كافيه', tone: 'dark' },
-        { id: 'bedroom', label: 'أوضة نوم', tone: 'light' },
+        { id: 'brick', label: 'حيطة طوب', tone: 'dark', wallCm: 280, ax: .5, ay: .42 },
+        { id: 'living', label: 'ليفينج', tone: 'light', wallCm: 465, ax: .5, ay: .4 },
+        { id: 'cafe', label: 'كافيه', tone: 'dark', wallCm: 275, ax: .5, ay: .48 },
+        { id: 'bedroom', label: 'أوضة نوم', tone: 'light', wallCm: 455, ax: .5, ay: .38 },
         { id: 'leaves', label: 'حيطة ورق شجر', tone: 'dark' },
-        { id: 'blush', label: 'فرح وتصوير', tone: 'light' },
+        { id: 'blush', label: 'فرح وتصوير', tone: 'light', wallCm: 340, ax: .5, ay: .42 },
         { id: 'concrete', label: 'خرسانة', tone: 'dark' },
         { id: 'black', label: 'أسود', tone: 'dark' }
     ].map(x => Object.assign(x, { img: `/assets/img/neon-scenes/${x.id}.webp`, thumb: `/assets/img/neon-scenes/${x.id}-t.webp` }));
