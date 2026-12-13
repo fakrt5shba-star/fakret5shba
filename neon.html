@@ -192,6 +192,12 @@
             .nn-meta { font-size: .78rem; gap: 2px 10px; }
             .nn-dim b { font-size: .64rem; padding: 0 6px; }
             .nn-scn { width: 72px; } .nn-scn img { height: 42px; }
+            /* على الموبايل المعاينة بس هي اللي بتفضل ثابتة فوق، والعنوان وشريط الأماكن بيطلعوا مع الصفحة، عشان الاختيارات تاخد مساحة كفاية */
+            .studio { display: block; }
+            .studio-stage { display: contents; }
+            .studio-stage > .stage-head { margin-bottom: var(--s3); }
+            .nn-scene { position: sticky; top: var(--header-h); z-index: 5; height: clamp(200px, 30vh, 260px); }
+            .nn-meta { margin-block: var(--s2) var(--s4); }
         }
         .nn-sub { color: var(--muted); font-size: .9rem; line-height: 1.7; margin-top: 4px; max-width: 46ch; }
         .tabs { display: flex; gap: 6px; margin-bottom: 8px; }
@@ -224,7 +230,7 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js" defer></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js" defer></script>
     <script src="/assets/js/config.js?v=20261212b" defer></script>
-    <script src="/assets/js/neon.js?v=20261213h" defer></script>
+    <script src="/assets/js/neon.js?v=20261213i" defer></script>
     <script src="/assets/js/orders.js?v=20261212c" defer></script>
     <script src="/assets/js/store.js?v=20261213b" defer></script>
 </head>
@@ -385,6 +391,6 @@
         </div>
     </div>
 
-    <script src="/assets/js/neon-studio.js?v=20261213h" defer></script>
+    <script src="/assets/js/neon-studio.js?v=20261213i" defer></script>
 </body>
 </html>
