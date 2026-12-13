@@ -25,7 +25,7 @@
         '/signs': ['signs', 'استوديو اللوحة الإرشادية'], '/neon': ['neon', 'استوديو النيون'],
         '/fabric': ['fabric-stand', 'استوديو ستاند الفابريك'], '/textile': ['textile-wall', 'استوديو التكستايل'],
         '/wall': ['wall-letters', 'استوديو الحروف على الحيطة'], '/house': ['house-plate', 'استوديو لوحة بيتك'],
-        '/print': ['print', 'استوديو الطباعة']
+        '/print': ['print', 'استوديو الطباعة'], '/clock': ['clock', 'استوديو الساعات']
     };
     FK.pagePath = () => (location.pathname.replace(/\.html$/, '').replace(/\/+$/, '') || '/');
     FK.studioInfo = () => { const s = FK.STUDIOS[FK.pagePath()]; return s ? { id: s[0], name: s[1] } : null; };
@@ -529,7 +529,8 @@
         { href: '/neon', label: 'صمّم النيون', key: 'neon' },
         { href: '/fabric', label: 'ستاند فابريك مضيء', key: 'fabric', mobileOnly: true },
         { href: '/textile', label: 'تكستايل بمقاسك', key: 'textile', mobileOnly: true },
-        { href: '/wall', label: 'حروف على حيطتك', key: 'wall', mobileOnly: true }
+        { href: '/wall', label: 'حروف على حيطتك', key: 'wall', mobileOnly: true },
+        { href: '/clock', label: 'ساعات حيطة', key: 'clock', mobileOnly: true }
     ];
     const brand = `<a class="brand" href="/" aria-label="فكرة خشبة — الرئيسية">
         <img src="/assets/img/brand/logo-192.png" alt="" width="44" height="44">
@@ -636,7 +637,7 @@
                             <div class="socials">${social.map(([label, href, name]) => `<a href="${href}" target="_blank" rel="noopener" aria-label="${label}">${icon(name, 17)}</a>`).join('')}</div>
                         </div>
                         <div><h2>المتجر</h2><a href="/products">كل المنتجات</a><a href="/categories">أقسام المنتجات</a><a href="/products?cat=neon">لوحات نيون</a><a href="/products?cat=lightbox">لايت بوكس</a></div>
-                        <div><h2>فكرة خشبة</h2><a href="/about">عن فكرة خشبة</a><a href="/business">حلول الشركات</a><a href="/index2">استوديو التصميم</a><a href="/lightbox">لايت بوكس بصورتك</a><a href="/neon">صمّم النيون</a><a href="/fabric">ستاند فابريك مضيء</a><a href="/textile">تكستايل بمقاسك</a><a href="/wall">حروف على حيطتك</a><a href="/signs">صفحة اللوحة الإرشادية</a><a href="/quote">اطلب عرض سعر</a></div>
+                        <div><h2>فكرة خشبة</h2><a href="/about">عن فكرة خشبة</a><a href="/business">حلول الشركات</a><a href="/index2">استوديو التصميم</a><a href="/lightbox">لايت بوكس بصورتك</a><a href="/neon">صمّم النيون</a><a href="/fabric">ستاند فابريك مضيء</a><a href="/textile">تكستايل بمقاسك</a><a href="/wall">حروف على حيطتك</a><a href="/clock">ساعات حيطة</a><a href="/signs">صفحة اللوحة الإرشادية</a><a href="/quote">اطلب عرض سعر</a></div>
                         <div><h2>مساعدة</h2><a href="/contact">تواصل معنا</a><a href="/track">تابع طلبك</a><a href="/privacy">سياسة الخصوصية</a><a href="${whatsapp}" target="_blank" rel="noopener" dir="ltr">${esc(CFG.phoneSalesDisplay)}</a></div>
                     </div>
                     <div class="footer-bottom"><span>© ${new Date().getFullYear()} فكرة خشبة · صُنع في مصر</span><a href="/links">روابط فكرة خشبة ${icon('outward', 13)}</a></div>
@@ -668,7 +669,7 @@
         if (!document.querySelector('.signs-float') && active !== 'signs') {
             const sg = document.createElement('a');
             // في صفحات التصميم على الموبايل بتغطي أزرار الاستوديو، فبتستخبى هناك
-            sg.className = 'signs-float' + (['studio', 'lightbox', 'neon', 'fabric', 'textile', 'wall'].includes(active) ? ' signs-float--studio' : '');
+            sg.className = 'signs-float' + (['studio', 'lightbox', 'neon', 'fabric', 'textile', 'wall', 'clock'].includes(active) ? ' signs-float--studio' : '');
             sg.href = '/signs';
             sg.setAttribute('aria-label', 'صفحة اللوحة الإرشادية');
             sg.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M5 6h11l3 3-3 3H5zM19 15H8l-3 3 3 3h11z"/></svg><span>اللوحة الإرشادية</span>';

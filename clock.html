@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>صمّم ساعة الحيطة بتاعتك | آيات قرآنية وأرقام بارزة ونيون | فكرة خشبة</title>
+    <meta name="description" content="صمّم ساعة حيطة خشب أو أكريليك: آية قرآنية حوالين الساعة، أو أرقام بارزة على الحيطة، أو ساعة تروس مضيئة، أو نيون. اختار الخامة والمقاس والإضاءة وشوفها على الحيطة قبل ما تطلب.">
+    <link rel="canonical" href="https://fakret5shba.com/clock">
+    <meta name="theme-color" content="#141312">
+    <meta property="og:title" content="صمّم ساعة الحيطة بتاعتك | فكرة خشبة">
+    <meta property="og:description" content="ساعات آيات قرآنية، وأرقام بارزة على الحيطة، وتروس مضيئة، ونيون. صمّمها وشوفها قبل ما تطلب.">
+    <meta property="og:image" content="https://fakret5shba.com/assets/img/brand/logo-512.png">
+    <meta property="og:url" content="https://fakret5shba.com/clock">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/brand/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/img/brand/logo-192.png">
+    <link rel="apple-touch-icon" href="/assets/img/brand/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/assets/css/site.css">
+    <link rel="stylesheet" href="/assets/css/storefront.css?v=20261213i">
+    <link rel="stylesheet" href="/assets/css/sign-fonts.css">
+    <style>
+        .studio { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: var(--s6); align-items: start; padding-block: var(--s5) var(--s7); }
+        .studio-stage { position: sticky; top: calc(var(--header-h) + var(--s4)); display: grid; gap: var(--s3); }
+        .stage-head { display: flex; justify-content: space-between; align-items: center; gap: var(--s3); flex-wrap: wrap; }
+        [hidden] { display: none !important; }
+        .studio > *, .panel-section > * { min-width: 0; }
+
+        .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; }
+        .panel-section { padding: var(--s4) var(--s5); border-bottom: 1px solid var(--line); display: grid; gap: var(--s3); }
+        .panel-section:last-child { border-bottom: none; }
+        .panel-section h2 { font-size: .95rem; font-weight: 800; color: var(--gold); display: flex; align-items: center; gap: var(--s2); }
+        .rule-note { font-size: .78rem; color: var(--muted); line-height: 1.7; }
+        .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+        .tab { border: 1px solid var(--line); background: #0F0F12; color: var(--text); border-radius: var(--r-sm); padding: 10px 6px; font-weight: 800; font-size: .86rem; cursor: pointer; font-family: inherit; }
+        .tab[aria-selected="true"] { border-color: var(--gold); background: rgba(212,175,55,.1); color: var(--gold-2); }
+        .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+        .chip { flex: none; border: 1px solid var(--line); background: #0F0F12; color: var(--text); border-radius: 999px; padding: 6px 13px; font-size: .8rem; font-weight: 700; cursor: pointer; font-family: inherit; }
+        .chip[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: #1a1408; }
+        .field-row { display: grid; gap: 6px; }
+        .field-row input[type=text], .field-row select { background: #0F0F12; border: 1px solid var(--line); border-radius: var(--r-sm); color: var(--text); padding: 11px 12px; font-family: inherit; font-size: 1rem; width: 100%; }
+        .ft-group { display: grid; gap: 6px; margin-top: 6px; }
+        .ft-group > b { font-size: .8rem; color: var(--gold); }
+        .ft-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+        .ft { border: 1px solid var(--line); background: #0F0F12; color: var(--text); border-radius: var(--r-sm); padding: 8px 6px 6px; cursor: pointer; display: grid; gap: 2px; text-align: center; font-family: inherit; min-height: 64px; }
+        .ft[aria-pressed="true"] { border-color: var(--gold); background: rgba(212,175,55,.1); }
+        .ft span { font-size: 1.15rem; line-height: 1.3; color: var(--gold-2, #e8c15a); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .ft small { font-size: .66rem; color: var(--muted); direction: ltr; }
+        .check { display: flex; gap: 8px; align-items: flex-start; font-size: .8rem; line-height: 1.6; color: var(--text); cursor: pointer; }
+        .check input { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--gold); flex-shrink: 0; }
+        .opts { display: grid; gap: var(--s2); }
+        .opts.two { grid-template-columns: 1fr 1fr; }
+        .opts.three { grid-template-columns: repeat(3, 1fr); }
+        .opt { position: relative; display: grid; gap: 2px; border: 1px solid var(--line); border-radius: var(--r-sm); padding: var(--s3); cursor: pointer; background: #0F0F12; transition: border-color .15s, background .15s; text-align: center; }
+        .opt input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+        .opt:has(input:checked) { border-color: var(--gold); background: rgba(212,175,55,.08); }
+        .opt:has(input:focus-visible) { outline: 3px dashed var(--gold); outline-offset: 2px; }
+        .opt b { font-size: .92rem; direction: ltr; }
+        #orients .opt b { direction: rtl; }
+        .opt small { color: var(--muted); font-size: .74rem; line-height: 1.5; }
+        .opt .p { color: var(--gold-2); font-weight: 800; font-size: .86rem; }
+        .opt.start { text-align: start; }
+        .opt.start b { direction: rtl; }
+        .swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+        .sw { position: relative; display: grid; gap: 5px; justify-items: center; cursor: pointer; font-size: .7rem; text-align: center; line-height: 1.3; font-weight: 700; }
+        .sw input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+        .sw i { width: 100%; aspect-ratio: 1.6; border-radius: 8px; border: 2px solid var(--line); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
+        .sw:has(input:checked) i { border-color: var(--gold); outline: 2px solid var(--gold); outline-offset: 1px; }
+        .sw:has(input:focus-visible) i { outline: 3px dashed var(--gold); outline-offset: 2px; }
+        .qty-row { display: flex; align-items: center; gap: var(--s3); }
+        .qty-row .stepper { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+        .qty-row .stepper button { width: 40px; height: 40px; background: #0F0F12; color: var(--text); border: 0; font-size: 1.2rem; cursor: pointer; }
+        .qty-row .stepper input { width: 48px; text-align: center; background: transparent; border: 0; color: var(--text); font-size: 1rem; font-weight: 800; font-family: inherit; }
+        .line-price { font-weight: 900; color: var(--gold); margin-inline-start: auto; }
+        .summary { font-size: .88rem; color: var(--muted); display: grid; gap: 4px; }
+        .summary b { color: var(--text); font-weight: 700; }
+        .st-price-box { display: grid; gap: 4px; background: #0F0F12; border: 1px solid var(--line); border-radius: var(--r-sm); padding: var(--s3) var(--s4); }
+        .st-price-new { font-size: 1.35rem; font-weight: 900; color: var(--gold); }
+        .st-price-note { font-size: .82rem; color: var(--muted); line-height: 1.7; }
+        .studio-cta { display: grid; gap: var(--s2); }
+        .cta-row { display: flex; align-items: center; gap: var(--s3); }
+        .cta-row .btn { flex: 1; }
+        .cta-price { font-weight: 900; color: var(--gold); font-size: 1.05rem; white-space: nowrap; display: grid; line-height: 1.3; }
+        .cta-price small { font-size: .7rem; font-weight: 600; color: var(--muted); white-space: normal; }
+
+        .modal { display: none; position: fixed; inset: 0; z-index: 1700; background: rgba(0,0,0,.6); align-items: center; justify-content: center; padding: var(--s4); }
+        .modal.is-open { display: flex; }
+        .modal-box { background: var(--light); color: var(--ink); width: 100%; max-width: 480px; max-height: 92vh; overflow-y: auto; border-radius: var(--r-lg); padding: var(--s5); display: grid; gap: var(--s4); }
+        .modal-box .field input, .modal-box .field select { background: var(--white); color: var(--ink); border-color: var(--line-light); }
+        .modal-box .summary { color: var(--ink-2); background: var(--white); border: 1px solid var(--line-light); border-radius: 8px; padding: 12px; }
+        .modal-box .summary b { color: var(--ink); }
+        .modal-box .st-price-box { background: var(--white); border-color: var(--line-light); color: var(--ink); }
+        .modal-box .st-price-note { color: var(--ink-2); }
+        .modal-head { display: flex; justify-content: space-between; align-items: center; }
+
+        @media (max-width: 960px) {
+            .studio { grid-template-columns: 1fr; gap: var(--s4); padding-top: var(--s3); }
+            .studio-stage { position: sticky; top: var(--header-h); z-index: 5; background: var(--bg); padding-block: var(--s2); gap: var(--s2); }
+            .stage-head .eyebrow { display: none; }
+            .stage-head .h2 { font-size: 1rem; margin: 0; }
+            .wa-float { bottom: 84px; inset-block-end: 84px; }
+            .studio-cta-fixed { position: sticky; bottom: 0; background: var(--bg); padding-block: var(--s2); border-top: 1px solid var(--line); z-index: 6; }
+        }
+        @media (max-width: 380px) { .opts.two { grid-template-columns: 1fr; } .tpl-grid { grid-template-columns: repeat(2, 1fr); } }
+        .work { padding-block: var(--s6) var(--s7); border-top: 1px solid var(--line); }
+        .work h2 { font-size: 1.25rem; margin-bottom: var(--s2); }
+        .work p.lead { color: var(--muted); font-size: .9rem; margin-bottom: var(--s4); }
+        .work-grid { columns: 2; column-gap: 10px; }
+        .wk { break-inside: avoid; margin: 0 0 10px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-sm); overflow: hidden; }
+        .wk img { width: 100%; height: auto; display: block; }
+        .wk figcaption { padding: 8px 10px; font-size: .74rem; color: var(--muted); line-height: 1.5; }
+
+
+        /* ---------- الحيطة ---------- */
+        .wl-sub { color: var(--muted); font-size: .9rem; line-height: 1.7; margin-top: 4px; max-width: 50ch; }
+        .wl-scene { position: relative; border-radius: var(--r-lg); border: 1px solid var(--line); overflow: hidden; background: #111; line-height: 0; display: flex; justify-content: center; }
+        .wl-scene canvas { max-width: 100%; max-height: 72vh; width: auto; height: auto; display: block; touch-action: none; cursor: grab; }
+        .wl-scene canvas.dragging { cursor: grabbing; }
+        .wl-tools { position: absolute; top: 10px; inset-inline-start: 10px; display: flex; gap: 6px; z-index: 5; flex-wrap: wrap; line-height: 1.4; }
+        .wl-tools button { border: 1px solid rgba(255,255,255,.3); background: rgba(0,0,0,.5); color: #fff; border-radius: 999px; padding: 6px 12px; font: inherit; font-size: .76rem; font-weight: 800; cursor: pointer; }
+        .wl-tools button[aria-pressed="true"] { background: var(--gold); color: #1a1408; border-color: var(--gold); }
+        .wl-hint { position: absolute; bottom: 8px; inset-inline-start: 10px; font-size: .7rem; font-weight: 700; color: rgba(255,255,255,.8); background: rgba(0,0,0,.4); padding: 3px 8px; border-radius: 999px; line-height: 1.5; pointer-events: none; }
+        .wl-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .84rem; color: var(--muted); }
+        .wl-meta b { color: var(--text); }
+        .wl-walls { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+        .wl-walls button { border: 2px solid var(--line); border-radius: 8px; aspect-ratio: 1.3; cursor: pointer; padding: 0; overflow: hidden; background: #222 center/cover; }
+        .wl-walls button[aria-pressed="true"] { border-color: var(--gold); outline: 2px solid var(--gold); outline-offset: 1px; }
+        .wl-upload { display: flex; gap: 8px; flex-wrap: wrap; }
+        .wl-upload .btn { flex: 1; min-width: 140px; }
+        .wl-row { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; }
+        .wl-row input[type=range] { width: 100%; accent-color: var(--gold); }
+        .wl-row input[type=number] { width: 84px; background: #0F0F12; border: 1px solid var(--line); border-radius: var(--r-sm); color: var(--text); padding: 8px; font: inherit; text-align: center; }
+        #txt { width: 100%; background: #0F0F12; border: 1px solid var(--line); border-radius: var(--r-sm); color: var(--text); padding: 11px 12px; font-family: inherit; font-size: 1rem; resize: vertical; line-height: 1.6; box-sizing: border-box; }
+        .ft span.wl-ft { font-size: 1.2rem; color: #f0d28a; }
+        .wl-colors { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+        .wl-colors .opt { padding: 8px 6px; }
+        .wl-colors .opt b { font-size: .78rem; }
+        .mm-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+        .mm-grid .opt { padding: 8px 2px; }
+        .mm-grid .opt b { font-size: .86rem; }
+        .wl-vec { display: grid; grid-template-columns: 120px 1fr; gap: 10px; align-items: center; background: #0F0F12; border: 1px solid var(--line); border-radius: var(--r-sm); padding: 8px; }
+        .wl-vec canvas { width: 120px; height: 90px; background: #fff; border-radius: 6px; }
+        .wl-vec .small { line-height: 1.6; }
+        .wl-tpls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+        .wl-tpls button { border: 1px solid var(--line); background: #f4f1ea; border-radius: 8px; padding: 6px; cursor: pointer; display: grid; gap: 4px; font: inherit; font-size: .72rem; color: #222; }
+        .wl-tpls button[aria-pressed="true"] { outline: 2px solid var(--gold); border-color: var(--gold); }
+        .wl-tpls img { width: 100%; aspect-ratio: 1.6; object-fit: contain; }
+        .wl-approx { font-size: .85rem; line-height: 1.7; color: var(--text); background: rgba(212,175,55,.12); border: 1px solid rgba(212,175,55,.45); border-radius: var(--r-sm); padding: 8px 10px; }
+        .wl-approx i { color: var(--gold); }
+        .modal-box .wl-approx { color: var(--ink); }
+        .wl-rails-note { font-size: .8rem; line-height: 1.7; color: var(--muted); border-inline-start: 3px solid var(--gold); padding-inline-start: 8px; }
+        .wl-how { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; counter-reset: s; }
+        .wl-how li { counter-increment: s; display: grid; gap: 2px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--card); }
+        .wl-how li b::before { content: counter(s) ". "; color: var(--gold); }
+        .wl-how li span { color: var(--muted); font-size: .88rem; line-height: 1.7; }
+        @media (min-width: 900px) { .wl-how { grid-template-columns: repeat(3, 1fr); } }
+        .wl-faq { display: grid; gap: 8px; }
+        .wl-faq details { border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--card); padding: 10px 14px; }
+        .wl-faq summary { cursor: pointer; font-weight: 800; }
+        .wl-faq p { color: var(--muted); font-size: .9rem; line-height: 1.8; margin: 8px 0 2px; }
+        .tabs { display: flex; gap: 6px; }
+        .tab { flex: 1; }
+        .tab[aria-selected="true"] { background: var(--gold); border-color: var(--gold); color: #1a1408; }
+        .hp { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; overflow: hidden; }
+        .modal-box .opt { background: var(--white); border-color: var(--line-light); color: var(--ink); }
+        .modal-box .opt small { color: var(--ink-2); }
+        @media (max-width: 960px) {
+            .wl-scene canvas { max-height: 40vh; }
+            /* الجزء اللي فوق لازق في الموبايل، فبنصغّره عشان الاختيارات يبقى ليها مكان */
+            .wl-sub { display: none; }
+            .wl-tools button { padding: 4px 10px; font-size: .7rem; }
+            .wl-meta { font-size: .78rem; gap: 2px 10px; }
+        }
+        @media (max-width: 420px) { .mm-grid { grid-template-columns: repeat(4, 1fr); } .wl-walls { grid-template-columns: repeat(3, 1fr); } }
+        .nn-upload { display: grid; gap: 8px; justify-items: start; border: 1px dashed var(--line); border-radius: var(--r-sm); padding: 12px; }
+        .nn-sw { width: 100%; height: 22px; border-radius: 6px; border: 1px solid rgba(255,255,255,.18); margin-bottom: 4px; }
+        .nn-approx { font-size: .72rem; font-weight: 800; color: #1a1408; background: var(--gold); border-radius: 999px; padding: 2px 9px; vertical-align: middle; }
+        .ex-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+        /* ---------- الساعات ---------- */
+        .wl-scene canvas { cursor: default; touch-action: auto; }
+        .cl-styles { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); }
+        .cl-styles .opt b, .cl-verses .opt b, #lights .opt b { direction: rtl; }
+        .cl-verses { display: grid; gap: 6px; }
+        .cl-verses .opt { text-align: start; }
+        .cl-verse { font-family: 'FKS Noto Naskh Arabic', serif; font-size: 1.02rem !important; font-weight: 700; }
+        .cl-full { font-family: 'FKS Noto Naskh Arabic', serif; font-weight: 700; font-size: 1.05rem; line-height: 2.1; color: var(--text); background: rgba(212,175,55,.08); border: 1px solid rgba(212,175,55,.35); border-radius: var(--r-sm); padding: 8px 12px; }
+        .cl-sizes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+        .cl-sizes .opt { padding: 10px 4px; }
+        .cl-neons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+        .cl-neons .opt { padding: 8px 4px; }
+        .cl-neons .opt b { font-size: .74rem; direction: rtl; }
+        #center { width: 100%; background: #0F0F12; border: 1px solid var(--line); border-radius: var(--r-sm); color: var(--text); padding: 11px 12px; font-family: inherit; font-size: 1rem; box-sizing: border-box; }
+        .chips { flex-wrap: wrap; overflow: visible; }
+        @media (max-width: 420px) { .cl-styles { grid-template-columns: 1fr 1fr; } .cl-styles .opt small { display: none; } .wl-walls { grid-template-columns: repeat(5, 1fr); } }
+        @media (max-width: 960px) { .wl-scene canvas { max-height: 38vh; } }
+    </style>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js" defer></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js" defer></script>
+    <script src="/assets/js/config.js?v=20261212b" defer></script>
+    <script src="/assets/js/clock.js?v=20261213c" defer></script>
+    <script src="/assets/js/orders.js?v=20261212c" defer></script>
+    <script src="/assets/js/store.js?v=20261213px" defer></script>
+    <link rel="stylesheet" href="/assets/css/theme.css?v=20261213i">
+    <script src="/assets/js/theme.js?v=20261213i"></script>
+</head>
+<body class="surface-dark">
+    <a class="skip-link" href="#main">تخطي للمحتوى</a>
+    <header id="site-header"></header>
+
+    <main id="main">
+        <div class="container studio" id="appBody">
+            <section class="studio-stage" aria-label="معاينة الساعة على الحيطة">
+                <div class="stage-head">
+                    <div><span class="eyebrow"><i class="fa-regular fa-clock"></i> استوديو الساعات</span><h1 class="h2">صمّم ساعة الحيطة بتاعتك</h1><p class="wl-sub">آية قرآنية حوالين الساعة، أو أرقام بارزة على الحيطة، أو تروس مضيئة، أو نيون. اختار الخامة والمقاس والإضاءة، وشوفها بعقارب شغّالة قبل ما تطلب.</p></div>
+                </div>
+                <div class="wl-scene" id="scene">
+                    <div class="wl-tools">
+                        <button type="button" id="tNight" aria-pressed="false" hidden><i class="fa-solid fa-moon"></i> <span>بالنهار</span></button>
+                        <button type="button" id="tScale" aria-pressed="false"><i class="fa-solid fa-couch"></i> مقاسها الحقيقي</button>
+                    </div>
+                    <canvas id="cv" width="900" height="900" aria-label="معاينة الساعة على الحيطة" role="img"></canvas>
+                </div>
+                <div class="wl-meta" id="meta" aria-live="polite"></div>
+                <div class="wl-walls" id="walls" role="group" aria-label="لون الحيطة"></div>
+            </section>
+
+            <section aria-label="اختيارات الساعة">
+                <div class="panel">
+                    <div class="panel-section">
+                        <h2><i class="fa-regular fa-clock"></i> ١. نوع الساعة</h2>
+                        <div class="cl-styles" id="styles" role="radiogroup" aria-label="نوع الساعة"></div>
+                    </div>
+                    <div class="panel-section" id="verseSec">
+                        <h2><i class="fa-solid fa-book-quran"></i> الآية</h2>
+                        <div class="cl-verses" id="verses" role="radiogroup" aria-label="الآية"></div>
+                        <div class="cl-full" id="verseFull" dir="rtl"></div>
+                        <span class="rule-note">الآيات مكتوبة بالتشكيل زي المصحف، وبنراجع النص حرف حرف قبل التقطيع. عايز آية تانية؟ اكتبها في الملاحظات أو كلمنا واتساب.</span>
+                        <div class="ft-group"><b>خط الآية</b><div class="ft-grid" id="vfonts" role="group" aria-label="خط الآية"></div></div>
+                    </div>
+                    <div class="panel-section">
+                        <h2><i class="fa-solid fa-hashtag"></i> شكل الأرقام</h2>
+                        <div class="chips" id="numbers" role="group" aria-label="شكل الأرقام"></div>
+                    </div>
+                    <div class="panel-section" id="baseSec">
+                        <h2><i class="fa-solid fa-circle"></i> خامة القرص</h2>
+                        <div class="swatches" id="bases" role="radiogroup" aria-label="خامة القرص"></div>
+                    </div>
+                    <div class="panel-section" id="accentSec">
+                        <h2><i class="fa-solid fa-palette"></i> <span id="accentTitle">لون الأرقام</span></h2>
+                        <div class="swatches" id="accents" role="radiogroup" aria-label="لون الأرقام"></div>
+                    </div>
+                    <div class="panel-section" id="neonSec" hidden>
+                        <h2><i class="fa-solid fa-bolt"></i> لون النيون</h2>
+                        <div class="cl-neons" id="neons" role="radiogroup" aria-label="لون النيون"></div>
+                    </div>
+                    <div class="panel-section">
+                        <h2><i class="fa-solid fa-ruler"></i> المقاس</h2>
+                        <div class="cl-sizes" id="sizes" role="radiogroup" aria-label="المقاس"></div>
+                        <span class="rule-note">دوس «مقاسها الحقيقي» فوق الصورة عشان تشوفها جنب كنبة ٢ متر.</span>
+                    </div>
+                    <div class="panel-section">
+                        <h2><i class="fa-solid fa-lightbulb"></i> الإضاءة</h2>
+                        <div class="opts" id="lights" role="radiogroup" aria-label="الإضاءة"></div>
+                        <p class="wl-rails-note" id="lightNote" hidden>الساعة المضيئة بتشتغل بمحوّل (أدابتر) في الكهربا، والماكينة بتاعة العقارب بحجر عادي. دوس «بالليل» فوق الصورة عشان تشوفها منوّرة.</p>
+                    </div>
+                    <div class="panel-section">
+                        <h2><i class="fa-solid fa-pen"></i> كلام في نص الساعة <span class="muted small">(اختياري)</span></h2>
+                        <input type="text" id="center" maxlength="24" placeholder="مثلًا: عائلة الشريف" aria-label="كلام في نص الساعة">
+                        <span class="rule-note">اسم العيلة أو تاريخ أو كلمة صغيرة، ٢٤ حرف بالكتير.</span>
+                    </div>
+                    <div class="panel-section">
+                        <div class="qty-row">
+                            <span class="stepper"><button type="button" id="qm" aria-label="أنقص">−</button><input id="qty" type="number" inputmode="numeric" min="1" value="1" aria-label="العدد"><button type="button" id="qp" aria-label="زوّد">+</button></span>
+                        </div>
+                        <div class="st-price-box" id="priceBox" aria-live="polite"></div>
+                    </div>
+                </div>
+                <div class="studio-cta studio-cta-fixed" style="margin-top:16px">
+                    <div class="cta-row"><span class="cta-price" id="ctaPrice"></span><button class="btn btn-gold" type="button" id="openOrder"><i class="fa-solid fa-check"></i> اطلب الساعة دي</button></div>
+                </div>
+                <a class="btn btn-wa btn-block" id="designWa" target="_blank" rel="noopener" href="#" style="margin-top:8px"><i class="fa-brands fa-whatsapp"></i> ابعت تصميمك واتساب</a>
+                <a class="btn btn-ghost btn-sm btn-block" id="studioWa" target="_blank" rel="noopener" href="#" style="margin-top:8px"><i class="fa-brands fa-whatsapp"></i> عندك سؤال؟ كلمنا واتساب</a>
+            </section>
+        </div>
+        <section class="container work" aria-labelledby="howTitle">
+            <h2 id="howTitle">إزاي بنعملها</h2>
+            <ol class="wl-how">
+                <li><b>صمّمها هنا</b><span>اختار النوع والآية أو الأرقام والخامة والمقاس والإضاءة، وشوفها على الحيطة.</span></li>
+                <li><b>نراجع معاك</b><span>بنكلمك نأكد الشكل والمقاس ونص الآية والسعر النهائي قبل أي حاجة.</span></li>
+                <li><b>نقصها ونجمّعها</b><span>بتتقص ليزر في ورشتنا خشب أو أكريليك، وبنركّب الماكينة والعقارب، وتوصلك جاهزة تتعلق.</span></li>
+            </ol>
+        </section>
+        <section class="container work" aria-labelledby="faqTitle">
+            <h2 id="faqTitle">أسئلة بتتسأل كتير</h2>
+            <div class="wl-faq">
+                <details><summary>السعر كام؟</summary><p>السعر بيختلف حسب النوع والمقاس والخامة والإضاءة، فبنأكده معاك بعد ما نشوف التصميم وقبل التنفيذ. <b>هذه الحسابات تقريبية وسيتم مراجعتها من قبلنا.</b> <b>السعر مش شامل التوصيل ولا التوريد ولا التركيب.</b></p></details>
+                <details><summary>الآية بتتكتب إزاي؟</summary><p>بنكتب الآية بالتشكيل زي المصحف، وبنراجع النص حرف حرف قبل التقطيع. لو عايز آية مش في الاختيارات، اكتبها في الملاحظات وهنرجعلك.</p></details>
+                <details><summary>الأرقام البارزة بتتركّب إزاي؟</summary><p>كل رقم بيتقص لوحده أكريليك أو خشب ويتلزق على الحيطة بدبل فيس، والماكينة في النص. بنبعتلك ورقة بمكان كل رقم عشان تركّبها بسهولة، أو نركّبها لك.</p></details>
+                <details><summary>الساعة المضيئة بتشتغل بإيه؟</summary><p>الإضاءة بتشتغل بمحوّل في الكهربا، والعقارب بماكينة بحجر عادي. النيون بخراطيم نيون بمحوّل خاص.</p></details>
+                <details><summary>الدفع والشحن؟</summary><p>بتدفع عربون فودافون كاش أو إنستاباي، والباقي عند الاستلام. الشحن لكل المحافظات مع بوسطة، وسعره حسب المكان.</p></details>
+            </div>
+        </section>
+    </main>
+
+    <footer id="site-footer"></footer>
+
+    <div class="modal" id="orderModal" role="dialog" aria-modal="true" aria-labelledby="orderTitle">
+        <div class="modal-box" id="orderBox">
+            <div class="modal-head"><h2 class="h3" id="orderTitle">تأكيد بيانات الطلب</h2><button class="icon-btn" type="button" id="closeOrder" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button></div>
+            <div class="summary" id="modalSummary"></div>
+            <div class="st-price-box" id="modalPrice" aria-live="polite"></div>
+            <form id="orderForm" novalidate style="display:grid; gap:12px">
+                <div class="field"><label for="customerName">الاسم بالكامل</label><input id="customerName" autocomplete="name" required><span class="field-error">اكتب اسمك</span></div>
+                <div class="field"><label for="customerPhone">رقم الموبايل</label><input id="customerPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" dir="ltr" style="text-align:right" required><span class="field-error">اكتب رقم موبايل صح</span></div>
+                <div class="field"><label for="customerGov">المحافظة</label><select id="customerGov" required></select><span class="field-error">اختار المحافظة</span></div>
+                <div class="field"><label for="customerArea">المنطقة / الحي</label><input id="customerArea" maxlength="120" placeholder="مثال: مدينة نصر، الحي السابع" required><span class="field-error">اكتب المنطقة أو الحي</span></div>
+                <div class="field"><label for="customerStreet">اسم الشارع</label><input id="customerStreet" maxlength="120" placeholder="مثال: شارع مكرم عبيد" required><span class="field-error">اكتب اسم الشارع</span></div>
+                <div class="field"><label for="customerBuilding">رقم العمارة والدور أو علامة مميزة</label><input id="customerBuilding" maxlength="120" placeholder="مثال: عمارة 12 الدور 3" required><span class="field-error">اكتب رقم العمارة أو علامة مميزة</span></div>
+                <div class="ex-row">
+                    <div class="field"><label for="needBy">محتاجها قبل يوم؟ <span class="muted">(اختياري)</span></label><input id="needBy" type="date"></div>
+                    <div class="field"><label for="contactTime">أنسب وقت نكلمك <span class="muted">(اختياري)</span></label><select id="contactTime"><option value="">أي وقت</option><option>الصبح</option><option>الضهر</option><option>بالليل</option></select></div>
+                </div>
+                <label class="check"><input type="checkbox" id="wantInstall"> <span>عايز تركيب (نتفق على المكان والسعر)</span></label>
+                <div class="field"><label for="orderNotes">ملاحظات <span class="muted">(اختياري)</span></label><input id="orderNotes" maxlength="400" placeholder="مثلًا: المناسبة، أو لون الحيطة اللي هتتعلق عليها"></div>
+                <div class="hp" aria-hidden="true"><label for="hpWebsite">سيب الخانة دي فاضية</label><input id="hpWebsite" tabindex="-1" autocomplete="off"></div>
+                <div id="orderMsg" aria-live="assertive"></div>
+                <button class="btn btn-gold btn-block" type="submit" id="submitOrder">تأكيد وإرسال الطلب</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="/assets/js/clock-studio.js?v=20261213c" defer></script>
+</body>
+</html>
