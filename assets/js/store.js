@@ -455,7 +455,8 @@
         { href: '/neon', label: 'صمّم النيون', key: 'neon' },
         { href: '/fabric', label: 'ستاند فابريك مضيء', key: 'fabric', mobileOnly: true },
         { href: '/textile', label: 'تكستايل بمقاسك', key: 'textile', mobileOnly: true },
-        { href: '/wall', label: 'حروف على حيطتك', key: 'wall', mobileOnly: true }
+        { href: '/wall', label: 'حروف على حيطتك', key: 'wall', mobileOnly: true },
+        { href: '/print', label: 'طباعة بس من غير برواز', key: 'print', mobileOnly: true }
     ];
     const brand = `<a class="brand" href="/" aria-label="فكرة خشبة — الرئيسية">
         <img src="/assets/img/brand/logo-192.png" alt="" width="44" height="44">

@@ -22,9 +22,11 @@
             prices: { '40x60': 2200, '50x70': 3300, '100x70': 6000 }
         }
     ];
-    L.EXTRA_PRINT_PER_M2 = 500;   // طباعة إضافية تقريبًا 500 جنيه للمتر
-    L.MIN_PX_PER_CM = 30;          // أقل من كده الصورة متنفعش للمقاس ده
+    L.EXTRA_PRINT_PER_M2 = 450;   // طباعة باك لايت إضافية: 450 جنيه للمتر المربع (كلام صاحب الشغل 13 ديسمبر)
+    // الجودة بقت ملاحظة بس ومش بتمنع الطلب: العميل يرفع أي صورة من موبايله، وإحنا بنحسّن جودتها قبل الطباعة (كلام صاحب الشغل 13 ديسمبر)
+    L.GOOD_PX_PER_CM = 15;         // من هنا وطالع الجودة كويسة (40×60 محتاج 600×900 بس)
     L.PRINT_PX_PER_CM = 40;        // ملف الطباعة اللي بيوصل (حوالي 100 DPI)
+    L.MIN_PX_PER_CM = 0;           // مفيش حد أدنى: مفيش صورة بتترفض بسبب مقاسها
 
     L.sizeById = id => L.SIZES.find(s => s.id === id) || L.SIZES[0];
     L.typeById = id => L.TYPES.find(t => t.id === id) || L.TYPES[0];
@@ -56,14 +58,14 @@
         const cropH = cropW / ratio;
         const pxPerCm = cropW / d.w;
         return {
-            ok: pxPerCm >= L.MIN_PX_PER_CM - 1e-9,
+            ok: cropW > 0,
             pxPerCm, cropW: Math.round(cropW), cropH: Math.round(cropH),
-            need: { w: Math.round(d.w * L.MIN_PX_PER_CM), h: Math.round(d.h * L.MIN_PX_PER_CM) }
+            need: { w: Math.round(d.w * L.GOOD_PX_PER_CM), h: Math.round(d.h * L.GOOD_PX_PER_CM) }
         };
     };
     L.anySizeFits = (imgW, imgH) => L.SIZES.some(s => L.fit(imgW, imgH, s.id, 'portrait').ok || L.fit(imgW, imgH, s.id, 'landscape').ok);
     L.bestOrientation = (imgW, imgH) => (imgW > imgH ? 'landscape' : 'portrait');
-    L.quality = pxPerCm => (pxPerCm >= L.PRINT_PX_PER_CM ? 'excellent' : pxPerCm >= L.MIN_PX_PER_CM ? 'good' : 'weak');
+    L.quality = pxPerCm => (pxPerCm >= 30 ? 'excellent' : pxPerCm >= L.GOOD_PX_PER_CM ? 'good' : 'weak');
 
     // مقاس ملف الطباعة: لحد 40 بيكسل للسنتي، ومن غير تكبير للصورة
     L.printSize = (imgW, imgH, sizeId, orient) => {

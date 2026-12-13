@@ -8,28 +8,27 @@ test('prices match the price board (printing included)', () => {
   assert.equal(p('easy', '40x60'), 2000); assert.equal(p('easy', '50x70'), 3000); assert.equal(p('easy', '100x70'), 5500);
   assert.equal(p('magnetic', '40x60'), 2200); assert.equal(p('magnetic', '50x70'), 3300); assert.equal(p('magnetic', '100x70'), 6000);
 });
-test('extra print is 500 per square metre', () => {
-  assert.equal(L.extraPrintPrice('40x60'), 120);
-  assert.equal(L.extraPrintPrice('50x70'), 175);
-  assert.equal(L.extraPrintPrice('100x70'), 350);
+test('extra backlight print is 450 per square metre', () => {
+  assert.equal(L.extraPrintPrice('40x60'), 110);
+  assert.equal(L.extraPrintPrice('50x70'), 160);
+  assert.equal(L.extraPrintPrice('100x70'), 315);
   const p = L.price({ type: 'easy', size: '50x70', qty: 2, extra: true });
-  assert.equal(p.unit, 3175); assert.equal(p.total, 6350);
+  assert.equal(p.unit, 3160); assert.equal(p.total, 6320);
 });
 test('bad quantity or unknown size falls back safely', () => {
   assert.equal(L.price({ type: 'easy', size: '40x60', qty: 0 }).total, 2000);
   assert.equal(L.price({ type: 'nope', size: 'nope', qty: 'x' }).total, 2000);
 });
-test('quality bar: 30 pixels per cm of the print', () => {
-  // 1200×1800 is exactly enough for 40×60 portrait, not for 50×70
-  assert.equal(L.fit(1200, 1800, '40x60', 'portrait').ok, true);
-  assert.equal(L.fit(1199, 1800, '40x60', 'portrait').ok, false);
-  assert.equal(L.fit(1200, 1800, '50x70', 'portrait').ok, false);
-  assert.equal(L.fit(2100, 3000, '100x70', 'portrait').ok, true);
-  assert.equal(L.fit(3000, 2100, '100x70', 'landscape').ok, true);
+test('no image is refused for its size: phone photos and small images are accepted', () => {
+  assert.equal(L.fit(1080, 1350, '100x70', 'portrait').ok, true);
+  assert.equal(L.fit(400, 600, '40x60', 'portrait').ok, true);
+  assert.equal(L.anySizeFits(1024, 1536), true);
+  assert.equal(L.anySizeFits(300, 300), true);
 });
-test('a normal ChatGPT image (1024×1536) is refused for every size', () => {
-  assert.equal(L.anySizeFits(1024, 1536), false);
-  assert.equal(L.anySizeFits(1200, 1800), true);
+test('quality is only a gentle label: 15 px/cm is good, 30 is excellent', () => {
+  assert.equal(L.quality(L.fit(600, 900, '40x60', 'portrait').pxPerCm), 'good');
+  assert.equal(L.quality(L.fit(1200, 1800, '40x60', 'portrait').pxPerCm), 'excellent');
+  assert.equal(L.quality(L.fit(400, 600, '40x60', 'portrait').pxPerCm), 'weak');
 });
 test('cropping counts: a wide image in a tall frame only uses its height', () => {
   // 4000×1800 in 40×60 portrait: the crop is 1200×1800 → just enough
@@ -47,7 +46,7 @@ test('orientation follows the image', () => {
   assert.equal(L.bestOrientation(2000, 2000), 'portrait');
 });
 test('quality labels', () => {
-  assert.equal(L.quality(45), 'excellent'); assert.equal(L.quality(32), 'good'); assert.equal(L.quality(20), 'weak');
+  assert.equal(L.quality(45), 'excellent'); assert.equal(L.quality(20), 'good'); assert.equal(L.quality(10), 'weak');
 });
 test('dims swap with orientation', () => {
   assert.deepEqual(L.dims('100x70', 'portrait'), { w: 70, h: 100 });

@@ -519,7 +519,7 @@
                     : `<div class="st-price-row"><span class="st-price-new">${O.money(many ? p.total : p.unit)}</span></div>`) +
                     (many ? `<div class="st-price-note">${O.money(p.unit)} × ${p.qty} قطع</div>` : '') +
                     (p.customPending ? `<div class="st-price-note">+ سعر الكلام المخصص على الباب هنبلغك بيه بعد الأوردر</div>` : '') +
-                    `<div class="st-price-note">الشحن بيتحدد لما نأكد الأوردر</div>`;
+                    `<div class="st-price-note"><b>من غير الشحن والتوريد والتركيب</b> · الشحن بيتحدد حسب مكانك لما نأكد الأوردر</div>`;
             }
             // رسالة الواتساب فيها التصميم الحالي والسعر، عشان نرد على العميل من غير ما يكتب كل حاجة تاني
             function waText() {
@@ -528,7 +528,7 @@
                     `القاعدة: ${$('wordRight').value} / ${$('wordLeft').value} (${colorLabel('baseColor')} وكلامها ${colorLabel('baseTextColor')})`,
                     `الباب: ${doorWord() || 'بدون كلام'} (${colorLabel('doorColor')} وكلامه ${colorLabel('doorTextColor')})`,
                     `الإضاءة: ${isLit() ? 'مضيئة — ' + ST.lightById(pick('lightColor')).label : 'من غير إضاءة'}`,
-                    `السعر المعروض: ${O.money(p.unit)} للقطعة${p.customPending ? ' + سعر الكلام المخصص' : ''} (من غير الشحن)`].join('\n');
+                    `السعر المعروض: ${O.money(p.unit)} للقطعة${p.customPending ? ' + سعر الكلام المخصص' : ''} (من غير الشحن والتوريد والتركيب)`].join('\n');
             }
             const refreshWa = () => { try { $('studioWa').href = FK.waLink(waText()); } catch (e) { } };
             function updateSummary() { $('summary').innerHTML = summaryHTML(); $('priceBox').innerHTML = priceHTML(1); refreshWa(); }
@@ -645,8 +645,8 @@
                             <h2 class="h3">طلبك اتسجل بنجاح ${isLight ? '(لوحة مضيئة)' : ''}</h2>
                             <p class="muted">رقم طلبك</p>
                             <div class="ref">${ref}</div>
-                            <p class="small"><b>${p.customPending ? `${O.money(p.unit)} للقطعة + سعر الكلام المخصص هنبلغك بيه` : (p.qty > 1 ? `${O.money(p.unit)} × ${p.qty} = ${O.money(p.total)}` : O.money(p.total))}</b> <span class="muted">(من غير الشحن)</span></p>
-                            <p class="muted small">هنكلمك قريب لتأكيد التصميم والسعر ومصاريف الشحن.</p>
+                            <p class="small"><b>${p.customPending ? `${O.money(p.unit)} للقطعة + سعر الكلام المخصص هنبلغك بيه` : (p.qty > 1 ? `${O.money(p.unit)} × ${p.qty} = ${O.money(p.total)}` : O.money(p.total))}</b> <span class="muted">(من غير الشحن والتوريد والتركيب)</span></p>
+                            <p class="muted small">هنكلمك قريب لتأكيد التصميم والسعر ومصاريف الشحن والتوريد والتركيب.</p>
                             <a class="btn btn-gold btn-block" href="/track?ref=${encodeURIComponent(ref)}"><i class="fa-solid fa-location-crosshairs"></i> تابع طلبك</a>
                             <a class="btn btn-wa btn-block" target="_blank" rel="noopener" href="${FK.waLink('السلام عليكم، عملت طلب لوحة Open/Closed من الموقع ورقمه ' + ref)}"><i class="fa-brands fa-whatsapp"></i> ابعت رقم الطلب على واتساب (اختياري)</a>
                             <button class="btn btn-ghost btn-sm" type="button" onclick="location.reload()">تصميم جديد</button>
@@ -658,5 +658,6 @@
             });
         });
     </script>
+    <script src="/assets/js/info.js?v=20261213a" data-info="acrylic" data-after=".studio-cta" defer></script>
 </body>
 </html>

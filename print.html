@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اطلب الطباعة لوحدها: فابريك أو باك لايت بمقاسك | فكرة خشبة</title>
+    <meta name="description" content="عندك برواز لايت بوكس أو فريم فابريك وعايز تغيّر التصميم؟ اطلب الطباعة لوحدها بأي مقاس: طباعة قماش (فابريك / تكستايل) 650 ج.م للمتر المربع، وطباعة باك لايت 450 ج.م للمتر المربع، من غير الشحن والتوريد والتركيب.">
+    <link rel="canonical" href="https://fakret5shba.com/print">
+    <meta name="theme-color" content="#141312">
+    <meta property="og:title" content="اطلب الطباعة لوحدها: فابريك أو باك لايت | فكرة خشبة">
+    <meta property="og:description" content="فابريك 650 ج.م للمتر المربع، وباك لايت 450 ج.م للمتر المربع. ارفع صورتك واختار مقاسك.">
+    <meta property="og:url" content="https://fakret5shba.com/print">
+    <meta property="og:image" content="https://fakret5shba.com/assets/img/work/lightbox-coc-storefront.jpg">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/brand/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/img/brand/logo-192.png">
+    <link rel="apple-touch-icon" href="/assets/img/brand/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/assets/css/site.css">
+    <link rel="stylesheet" href="/assets/css/storefront.css?v=20261213b">
+    <link rel="stylesheet" href="/assets/css/fabric.css?v=20261213a">
+    <style>
+        .pr-scene { position: relative; height: clamp(300px, 42vw, 520px); border-radius: var(--r-lg); border: 1px solid var(--line); overflow: hidden;
+            background: radial-gradient(ellipse 75% 70% at 50% 42%, #C9C7C2 0%, #B4B2AD 60%, #9A9893 100%); display: grid; place-items: center; padding: 34px 40px; box-sizing: border-box; transition: background .4s; }
+        .pr-scene.lit { background: radial-gradient(ellipse 75% 70% at 50% 42%, #3B3D41 0%, #2B2C30 55%, #1C1D20 100%); }
+        .pr-sheet { position: relative; background: #EDEDE8 center / cover no-repeat; box-shadow: 0 10px 26px rgba(0,0,0,.28); transition: width .35s var(--ease), height .35s var(--ease); }
+        .pr-sheet.fabric::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .55;
+            background: repeating-linear-gradient(0deg, rgba(0,0,0,.035) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(0,0,0,.03) 0 1px, transparent 1px 3px); }
+        .pr-scene.lit .pr-sheet { filter: brightness(1.08) saturate(1.08); box-shadow: 0 0 46px rgba(255,250,235,.45), 0 0 120px rgba(255,250,235,.16); }
+        .pr-empty { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 10px; color: #55565c; font-weight: 800; font-size: .88rem; line-height: 1.6; }
+        .pr-empty i { display: block; font-size: 1.5rem; color: #8b8c92; margin-bottom: 6px; }
+        .pr-dim { position: absolute; font-size: .76rem; font-weight: 800; color: #26272b; white-space: nowrap; direction: ltr; }
+        .pr-scene.lit .pr-dim { color: #d8d8d8; }
+        .pr-dim.w { top: calc(100% + 6px); left: 50%; transform: translateX(-50%); }
+        .pr-dim.h { top: 50%; right: calc(100% + 6px); transform: translateY(-50%); writing-mode: vertical-rl; }
+        .pr-light { position: absolute; top: 10px; inset-inline-end: 10px; z-index: 31; display: inline-flex; align-items: center; gap: 6px; background: rgba(0,0,0,.55); color: #fff; padding: 5px 12px; border-radius: 999px; font-size: .8rem; font-weight: 700; cursor: pointer; }
+        .pr-light input { accent-color: var(--gold); width: 16px; height: 16px; margin: 0; }
+        .size-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); }
+        .size-box { display: grid; gap: 6px; }
+        .size-box label { font-size: .82rem; font-weight: 800; }
+        .size-in { display: flex; align-items: center; gap: 6px; background: #0F0F12; border: 1px solid var(--line); border-radius: var(--r-sm); padding: 4px 8px; }
+        .size-in input { width: 100%; min-width: 0; background: transparent; border: 0; color: var(--text); font: inherit; font-weight: 900; font-size: 1.05rem; text-align: center; direction: ltr; }
+        .size-in span { font-size: .78rem; color: var(--muted); }
+        .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+        .chips button { border: 1px solid var(--line); background: #0F0F12; color: var(--text); font: inherit; font-size: .78rem; font-weight: 800; padding: 5px 10px; border-radius: 99px; cursor: pointer; }
+        .chips button[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
+        .area-line { font-size: .84rem; color: var(--muted); margin: 0; }
+        .area-line b { color: var(--gold-2); }
+        @media (max-width: 960px) { .pr-scene { height: clamp(230px, 34vh, 320px); padding: 26px 30px; } }
+        @media (max-width: 380px) { .size-grid, .opts.two { grid-template-columns: 1fr; } }
+    </style>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js" defer></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js" defer></script>
+    <script src="/assets/js/config.js?v=20261212b" defer></script>
+    <script src="/assets/js/fabric.js?v=20261213p" defer></script>
+    <script src="/assets/js/print.js?v=20261213a" defer></script>
+    <script src="/assets/js/orders.js?v=20261212c" defer></script>
+    <script src="/assets/js/store.js?v=20261213b" defer></script>
+    <script src="/assets/js/fabric-ui.js?v=20261213a" defer></script>
+</head>
+<body class="surface-dark">
+    <a class="skip-link" href="#main">تخطي للمحتوى</a>
+    <header id="site-header"></header>
+
+    <main id="main">
+        <div class="container studio" id="appBody">
+            <section class="studio-stage" aria-label="معاينة الطباعة">
+                <div class="stage-head">
+                    <div><span class="eyebrow"><i class="fa-solid fa-print"></i> الطباعة لوحدها</span><h1 class="h2">اطلب الطباعة بس، بمقاسك</h1></div>
+                </div>
+                <div class="pr-scene" id="scene">
+                    <label class="pr-light" id="lightBox" hidden><input type="checkbox" id="lit"> <i class="fa-solid fa-lightbulb"></i> منوّرة</label>
+                    <div class="pr-sheet fabric" id="sheet">
+                        <div class="pr-empty" id="empty"><span><i class="fa-regular fa-image"></i>ارفع صورتك<br>وهتظهر هنا</span></div>
+                        <span class="pr-dim w" id="dimW"></span><span class="pr-dim h" id="dimH"></span>
+                    </div>
+                </div>
+                <p class="rule-note">الطباعة بتوصلك لوحدها من غير برواز ولا فريم. لو محتاج البرواز كمان: <a href="/lightbox">اللايت بوكس</a> أو <a href="/textile">لوحة التكستايل</a> أو <a href="/fabric">ستاند الفابريك</a>.</p>
+            </section>
+
+            <section aria-label="اختيارات الطباعة">
+                <div class="panel">
+                    <div class="panel-section">
+                        <h2><i class="fa-solid fa-layer-group"></i> ١. نوع الطباعة</h2>
+                        <div class="opts" id="mats" role="radiogroup" aria-label="نوع الطباعة"></div>
+                    </div>
+                    <div class="panel-section">
+                        <h2><i class="fa-solid fa-ruler-combined"></i> ٢. المقاس بالسنتي</h2>
+                        <div class="size-grid">
+                            <div class="size-box"><label for="wIn">العرض</label><div class="size-in"><input id="wIn" type="number" inputmode="numeric" min="20" max="600" step="1"><span>سم</span></div></div>
+                            <div class="size-box"><label for="hIn">الارتفاع</label><div class="size-in"><input id="hIn" type="number" inputmode="numeric" min="20" max="600" step="1"><span>سم</span></div></div>
+                        </div>
+                        <div class="chips" id="presets" role="group" aria-label="مقاسات جاهزة"></div>
+                        <button class="btn btn-ghost btn-sm" type="button" id="fitImg" hidden><i class="fa-solid fa-expand"></i> خلّي الارتفاع على قد صورتي</button>
+                        <p class="area-line" id="areaLine"></p>
+                        <p class="rule-note">اكتب مقاس الطباعة اللي محتاجه بالظبط. لو هتركّبها على برواز أو فريم عندك، قيس من جوه البرواز، ولو مش متأكد كلمنا واتساب.</p>
+                    </div>
+                    <div class="panel-section">
+                        <h2><i class="fa-solid fa-image"></i> ٣. صورتك</h2>
+                        <div class="upload" id="upload">
+                            <div id="upInfo"><p class="rule-note">ارفع أي صورة أو تصميم من موبايلك أو الكمبيوتر (JPG أو PNG). مش لازم تكون بجودة عالية، إحنا بنحسّن الجودة عندنا قبل الطباعة.</p></div>
+                            <label class="btn btn-gold btn-sm" for="file"><i class="fa-solid fa-upload"></i> <span id="upBtnText">ارفع صورتك</span></label>
+                            <input type="file" id="file" accept="image/*" hidden>
+                        </div>
+                        <div id="upMsg" aria-live="assertive"></div>
+                        <div id="aiBox"></div>
+                    </div>
+                    <div class="panel-section">
+                        <h2><i class="fa-solid fa-list-check"></i> ملخص طلبك</h2>
+                        <div class="summary" id="summary"></div>
+                        <div class="st-price-box" id="priceBox" aria-live="polite"></div>
+                    </div>
+                </div>
+                <div class="studio-cta studio-cta-fixed" style="margin-top:16px">
+                    <div class="cta-row"><span class="cta-price"><span id="ctaPrice"></span><small class="cta-excl">من غير الشحن والتوريد والتركيب</small></span><button class="btn btn-gold" type="button" id="openOrder"><i class="fa-solid fa-upload"></i> ارفع صورتك الأول</button></div>
+                </div>
+                <a class="btn btn-ghost btn-sm btn-block" id="studioWa" target="_blank" rel="noopener" href="https://wa.me/201094324500" style="margin-top:8px"><i class="fa-brands fa-whatsapp"></i> عندك سؤال عن المقاس؟ كلمنا واتساب</a>
+            </section>
+        </div>
+    </main>
+
+    <footer id="site-footer"></footer>
+
+    <div class="modal" id="orderModal" role="dialog" aria-modal="true" aria-labelledby="orderTitle">
+        <div class="modal-box" id="orderBox">
+            <div class="modal-head"><h2 class="h3" id="orderTitle">تأكيد بيانات الطلب</h2><button class="icon-btn" type="button" id="closeOrder" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button></div>
+            <div class="summary" id="modalSummary"></div>
+            <div class="st-price-box" id="modalPrice" aria-live="polite"></div>
+            <form id="orderForm" novalidate style="display:grid; gap:12px">
+                <div class="field"><label for="customerName">الاسم بالكامل</label><input id="customerName" autocomplete="name" required><span class="field-error">اكتب اسمك</span></div>
+                <div class="field"><label for="customerPhone">رقم الموبايل</label><input id="customerPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" dir="ltr" style="text-align:right" required><span class="field-error">اكتب رقم موبايل مصري صحيح</span></div>
+                <div class="field"><label for="customerGov">المحافظة</label><select id="customerGov" required></select><span class="field-error">اختار المحافظة</span></div>
+                <div class="field"><label for="customerArea">المنطقة / الحي</label><input id="customerArea" maxlength="120" placeholder="مثال: مدينة نصر، الحي السابع" required><span class="field-error">اكتب المنطقة أو الحي</span></div>
+                <div class="field"><label for="customerStreet">اسم الشارع</label><input id="customerStreet" maxlength="120" placeholder="مثال: شارع مكرم عبيد" required><span class="field-error">اكتب اسم الشارع بالحروف (مش أرقام بس)</span></div>
+                <div class="field"><label for="customerBuilding">رقم العمارة والدور أو علامة مميزة</label><input id="customerBuilding" maxlength="120" placeholder="مثال: عمارة 12 الدور 3، جنب صيدلية ..." required><span class="field-error">اكتب رقم العمارة أو علامة مميزة جنبك</span></div>
+                <div class="field"><label for="orderQuantity">عدد النسخ</label><input id="orderQuantity" type="number" inputmode="numeric" value="1" min="1" required><span class="field-error">العدد لازم يكون 1 أو أكتر</span></div>
+                <div class="field"><label for="orderNotes">ملاحظات <span class="muted">(اختياري)</span></label><input id="orderNotes" placeholder="مثلًا: نوع البرواز اللي عندي"></div>
+                <div id="orderMsg" aria-live="assertive"></div>
+                <div id="upProgress" class="up-progress" hidden><span class="small" id="upProgressText">بنرفع صورتك…</span><div class="progress"><i id="upBar"></i></div></div>
+                <button class="btn btn-gold btn-block" type="submit" id="submitOrder">تأكيد وإرسال الطلب</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            FK.renderChrome('print');
+            const $ = id => document.getElementById(id);
+            const P = window.FK_PRINT, F = window.FK_FABRIC, U = window.FK_FABRIC_UI;
+            const money = U.money, esc = U.esc;
+            const qs = new URLSearchParams(location.search);
+            const S = { material: qs.get('type') === 'backlight' ? 'backlight' : 'fabric', w: 100, h: 100, img: null, lit: false };
+            if (S.material === 'backlight') { S.w = 50; S.h = 70; S.lit = true; }
+            const scene = $('scene'), sheet = $('sheet');
+            FK.watermark(scene); FK.mountExtras($('orderForm'));
+            $('customerGov').innerHTML = FK.govOptions();
+
+            // ---------- المعاينة ----------
+            function layout() {
+                const cs = getComputedStyle(scene), r = scene.getBoundingClientRect();
+                const aw = r.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+                const ah = r.height - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+                const k = Math.min(aw / S.w, ah / S.h);
+                sheet.style.width = Math.round(S.w * k) + 'px'; sheet.style.height = Math.round(S.h * k) + 'px';
+                sheet.className = 'pr-sheet ' + S.material;
+                scene.classList.toggle('lit', S.material === 'backlight' && S.lit);
+                $('lightBox').hidden = S.material !== 'backlight'; $('lit').checked = S.lit;
+                $('dimW').textContent = S.w + ' سم'; $('dimH').textContent = S.h + ' سم';
+                sheet.style.backgroundImage = S.img ? `url('${S.img.url}')` : '';
+                $('empty').hidden = !!S.img;
+            }
+            window.addEventListener('resize', layout);
+            $('lit').addEventListener('change', () => { S.lit = $('lit').checked; layout(); });
+
+            // ---------- الاختيارات ----------
+            function renderOptions() {
+                $('mats').innerHTML = P.MATERIALS.map(m => `<label class="opt"><input type="radio" name="mat" value="${m.id}" ${S.material === m.id ? 'checked' : ''}>
+                    <b>${m.label}</b><span class="p">${money(m.perM2)} للمتر المربع</span><small>${m.desc}</small></label>`).join('');
+                const m = P.matById(S.material);
+                $('presets').innerHTML = m.presets.map(([w, h, label]) => `<button type="button" data-w="${w}" data-h="${h}" aria-pressed="${S.w === w && S.h === h}">${label || `${w / 100} × ${h / 100} متر`}</button>`).join('');
+                const p = P.price({ material: S.material, w: S.w, h: S.h, qty: 1 });
+                $('areaLine').innerHTML = `المساحة <b>${p.m2.toLocaleString('en-US')} متر مربع</b> × ${money(p.perM2)} = <b>${money(p.total)}</b> <span class="muted">(من غير الشحن والتوريد والتركيب)</span>`;
+                $('fitImg').hidden = !S.img;
+            }
+            function setSize(w, h, from) {
+                const s = P.size(w, h); S.w = s.w; S.h = s.h;
+                if (from !== 'wIn') $('wIn').value = S.w;
+                if (from !== 'hIn') $('hIn').value = S.h;
+                layout(); update();
+            }
+            $('wIn').addEventListener('change', () => setSize($('wIn').value, S.h));
+            $('hIn').addEventListener('change', () => setSize(S.w, $('hIn').value));
+            $('wIn').addEventListener('input', () => { if (+$('wIn').value >= P.LIMITS.min) setSize($('wIn').value, S.h, 'wIn'); });
+            $('hIn').addEventListener('input', () => { if (+$('hIn').value >= P.LIMITS.min) setSize(S.w, $('hIn').value, 'hIn'); });
+            $('presets').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setSize(+b.dataset.w, +b.dataset.h); });
+            $('fitImg').addEventListener('click', () => { if (S.img) setSize(S.w, P.heightForImage(S.w, S.img.w, S.img.h)); });
+            document.addEventListener('change', e => {
+                if (e.target.name !== 'mat') return;
+                S.material = e.target.value; S.lit = S.material === 'backlight';
+                const pr = P.matById(S.material).presets[0];
+                if (!S.img) setSize(pr[0], pr[1]); else { layout(); update(); }
+            });
+
+            // ---------- رفع الصورة (من غير رفض بسبب الجودة) ----------
+            const errBox = t => `<div class="notice error"><i class="fa-solid fa-triangle-exclamation"></i><span>${esc(t)}</span></div>`;
+            $('file').addEventListener('change', async function () {
+                const file = this.files && this.files[0]; this.value = ''; if (!file) return;
+                $('upMsg').innerHTML = '<p class="rule-note"><i class="fa-solid fa-spinner fa-spin"></i> بنفتح الصورة…</p>';
+                const r = await U.readImage(file, { max: 1600 });
+                if (r.error) { $('upMsg').innerHTML = errBox(r.error.includes('مش قادرين') ? 'الموقع مش قادر يفتح الملف ده (ممكن تكون صيغته HEIC أو PDF). جرّب صورة JPG أو PNG، أو ابعته لنا واتساب.' : r.error); return; }
+                S.img = r; $('upMsg').innerHTML = '';
+                FK.track('print_only_image', { w: r.w, h: r.h, material: S.material });
+                layout(); update();
+            });
+            function renderUpload() {
+                $('upload').classList.toggle('has-img', !!S.img);
+                $('upBtnText').textContent = S.img ? 'غيّر الصورة' : 'ارفع صورتك';
+                if (!S.img) return;
+                const f = F.fit(S.img.w, S.img.h, S.w, S.h), q = P.quality(f.pxPerCm, S.material);
+                $('upInfo').innerHTML = `<span class="up-row"><span class="up-thumb" style="background-image:url('${S.img.url}')"></span><span><b dir="ltr">${S.img.w} × ${S.img.h}</b><br>
+                    ${q === 'weak' ? '<span class="q weak"><i class="fa-solid fa-wand-magic-sparkles"></i> صورتك صغيرة شوية للمقاس ده</span><br><span class="rule-note">مفيش مشكلة، تقدر تكمل الطلب عادي. لو معاك الصورة الأصلية ابعتهالنا، ولو مش معاك إحنا بنحسّن جودتها قبل الطباعة.</span>'
+                        : `<span class="q ${q}"><i class="fa-solid fa-circle-check"></i> ${U.qLabel(q)} للمقاس ده</span>`}
+                    ${f.trimmed ? '<br><span class="rule-note">نسبة الصورة مختلفة عن المقاس، فهتتقص شوية من الأطراف. دوس «خلّي الارتفاع على قد صورتي» لو مش عايزها تتقص.</span>' : ''}</span></span>`;
+            }
+
+            // ---------- الملخص والسعر ----------
+            function summaryHTML() {
+                const m = P.matById(S.material), p = P.price({ material: S.material, w: S.w, h: S.h, qty: 1 });
+                return `${S.img ? `<div style="display:flex;justify-content:center;margin-bottom:10px"><div style="aspect-ratio:${S.w}/${S.h};height:140px;max-width:100%;background:#fff url('${S.img.url}') center / cover no-repeat;box-shadow:0 3px 10px rgba(0,0,0,.25);border-radius:2px"></div></div>` : ''}
+                    <div>النوع: <b>${m.label}</b> (طباعة بس، من غير برواز أو فريم)</div>
+                    <div>المقاس: <b><span dir="ltr">${S.w} × ${S.h}</span> سم</b> (العرض × الارتفاع) = ${p.m2.toLocaleString('en-US')} م²</div>
+                    <div>الصورة: <b>${S.img ? `صورتك (${S.img.w}×${S.img.h})` : 'لسه مرفعتش صورة'}</b></div>`;
+            }
+            function priceHTML(qty) {
+                const p = P.price({ material: S.material, w: S.w, h: S.h, qty });
+                return `<div class="st-price-new">${p.qty > 1 ? `${money(p.unit)} × ${p.qty} = ${money(p.total)}` : money(p.total)}</div>
+                    <div class="st-price-note">${p.m2.toLocaleString('en-US')} م² × ${money(p.perM2)} للمتر · <b>من غير الشحن والتوريد والتركيب</b></div>`;
+            }
+            function waText() {
+                const m = P.matById(S.material), p = P.price({ material: S.material, w: S.w, h: S.h, qty: 1 });
+                return ['السلام عليكم، عايز أطلب طباعة بس:', `النوع: ${m.label}`, `المقاس: ${S.w} × ${S.h} سم (${p.m2} م²)`,
+                    `الصورة: ${S.img ? 'رفعتها على الموقع' : 'هبعتهالكم'}`, `السعر المعروض: ${money(p.total)} (من غير الشحن والتوريد والتركيب)`].join('\n');
+            }
+            const refreshWa = () => { try { $('studioWa').href = FK.waLink(waText()); } catch (e) { } };
+            $('studioWa').addEventListener('click', refreshWa);
+            let ai = null;
+            function update() {
+                renderOptions(); renderUpload();
+                $('summary').innerHTML = summaryHTML();
+                $('priceBox').innerHTML = priceHTML(1);
+                $('ctaPrice').textContent = money(P.price({ material: S.material, w: S.w, h: S.h, qty: 1 }).total);
+                $('openOrder').innerHTML = S.img ? '<i class="fa-solid fa-check"></i> اطلب الطباعة' : '<i class="fa-solid fa-upload"></i> ارفع صورتك الأول';
+                refreshWa();
+                if (ai) ai.refresh();
+            }
+            ai = U.mountAiBox($('aiBox'), () => ({ w: S.w, h: S.h, kind: S.material === 'backlight' ? 'stand' : 'wall' }));
+
+            // ---------- الطلب ----------
+            const modal = $('orderModal');
+            const updateModalPrice = () => { $('modalPrice').innerHTML = priceHTML($('orderQuantity').value); };
+            $('orderQuantity').addEventListener('input', updateModalPrice);
+            $('openOrder').onclick = () => {
+                if (!S.img) { $('file').click(); return; }
+                $('modalSummary').innerHTML = summaryHTML(); updateModalPrice(); modal.classList.add('is-open'); $('customerName').focus();
+                FK.track('begin_checkout', { item_id: 'print-' + S.material });
+            };
+            const closeModal = () => { modal.classList.remove('is-open'); $('openOrder').focus(); };
+            $('closeOrder').onclick = closeModal;
+            modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+            document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('is-open')) closeModal(); });
+
+            $('orderForm').addEventListener('submit', async function (e) {
+                e.preventDefault();
+                if (FK.isBot()) return;
+                const v = id => $(id).value.trim();
+                const checks = [['customerName', !!v('customerName')], ['customerPhone', FK.isValidPhone(v('customerPhone'))], ['customerGov', !!v('customerGov')], ...FK.addressChecks('customer', v), ['orderQuantity', parseInt(v('orderQuantity')) >= 1]];
+                let first = null;
+                checks.forEach(([id, ok]) => { $(id).closest('.field').classList.toggle('has-error', !ok); if (!ok && !first) first = id; });
+                if (first) { $(first).focus(); return; }
+
+                const btn = $('submitOrder'); btn.classList.add('is-loading'); $('orderMsg').innerHTML = '';
+                const m = P.matById(S.material), ref = FK.makeRef(), p = P.price({ material: S.material, w: S.w, h: S.h, qty: v('orderQuantity') });
+                let file = null, chunks = 0, printOk = false, key;
+                $('upProgress').hidden = false; $('upProgressText').textContent = 'بنرفع صورتك للطباعة…';
+                try {
+                    key = FK.db().ref('orders').push().key;
+                    // الصورة الأصلية بأعلى جودة، من غير تكبير (بنكبّرها ونحسّنها عندنا)
+                    file = await U.cropFile(S.img.file, S.img.w, S.img.h, S.w, S.h, 40);
+                    chunks = await U.uploadPrint(key, ref, file, f => { $('upBar').style.width = Math.round(f * 100) + '%'; });
+                    printOk = true;
+                } catch (err) { printOk = false; }
+                $('upProgressText').textContent = 'بنسجل الطلب…';
+                const fileLine = printOk ? `اتبعت مع الطلب (${file.w}×${file.h} بيكسل)` : '⚠ ماوصلش — اطلبه من العميل على واتساب';
+                const item = {
+                    id: 'print-' + m.id, name: `${m.label} ${S.w}×${S.h} سم (طباعة بس)`, image: file ? file.thumb : '', qty: p.qty,
+                    option: `${m.short} — ${S.w}×${S.h} سم — ${p.m2} م²`,
+                    imageLabel: 'شكل الطباعة',
+                    specs: [
+                        { k: 'النوع', v: `${m.label} — طباعة بس من غير برواز أو فريم` },
+                        { k: 'المقاس', v: `${S.w}×${S.h} سم (العرض × الارتفاع) = ${p.m2} م²` },
+                        { k: 'سعر المتر', v: money(m.perM2) },
+                        { k: 'ملف الطباعة', v: fileLine },
+                        { k: 'صورة العميل الأصلية', v: `${S.img.w}×${S.img.h} بيكسل` }
+                    ].concat(p.qty > 1 ? [{ k: 'العدد', v: `${p.qty} نسخ` }] : []),
+                    note: [`طباعة ${m.short} بس ${S.w}×${S.h} سم (${p.m2} م²)`, 'ملف الطباعة: ' + fileLine, `صورة العميل الأصلية ${S.img.w}×${S.img.h}`].join(' — '),
+                    isLink: false, priceText: String(p.total), finalPrice: p.total
+                };
+                const pf = printOk ? { key, chunks, w: file.w, h: file.h, label: 'الطباعة', name: `${ref}-print-${m.id}-${S.w}x${S.h}.jpg` } : null;
+                const orderData = {
+                    orderRef: ref,
+                    customerName: v('customerName'), customerPhone: FK.normalizePhone(v('customerPhone')),
+                    governorate: v('customerGov'), address: `${v('customerGov')} — ${FK.addressText(FK.addressParts('customer', v))}`, addressParts: FK.addressParts('customer', v),
+                    cartItems: [item], note: [v('orderNotes') || 'لا توجد تفاصيل إضافية', FK.extraNote()].filter(Boolean).join(' — '),
+                    totalPrice: p.total, subTotal: p.total, shippingFee: null, quantity: p.qty,
+                    printOnly: { material: m.id, w: S.w, h: S.h, m2: p.m2, perM2: m.perM2, imageW: S.img.w, imageH: S.img.h },
+                    printFile: pf, printFiles: pf ? [pf] : [],
+                    timestamp: Date.now(), orderState: 'active', source: 'web-v2-print'
+                };
+                FK.submitOrder({
+                    key, data: orderData,
+                    tracking: { type: 'cart', items: [{ name: item.name, qty: p.qty }], total: p.total, estimate: false, shippingFee: null, governorate: v('customerGov') }
+                }).then(() => {
+                    FK.track('purchase_request', { item_id: 'print-' + m.id, value: p.total });
+                    const waMsg = `السلام عليكم، عملت طلب طباعة ${m.short} من الموقع ورقمه ${ref}` + (printOk ? '' : '\nوهبعتلكم الصورة هنا');
+                    $('orderBox').innerHTML = `
+                        <div class="success-box">
+                            <div class="check"><i class="fa-solid fa-check"></i></div>
+                            <h2 class="h3">طلبك اتسجل بنجاح</h2>
+                            <p class="muted">رقم طلبك</p>
+                            <div class="ref">${esc(ref)}</div>
+                            <p class="small"><b>${p.qty > 1 ? `${money(p.unit)} × ${p.qty} = ${money(p.total)}` : money(p.total)}</b> <span class="muted">(من غير الشحن والتوريد والتركيب)</span></p>
+                            ${printOk ? '<p class="muted small">صورتك وصلتنا مع الطلب. هنكلمك قريب لتأكيد الطلب ومصاريف الشحن.</p>'
+                                : '<div class="notice"><i class="fa-solid fa-circle-info"></i><span>صورتك ماوصلتش مع الطلب بسبب النت. ابعتها لنا على واتساب عشان نبدأ الطباعة.</span></div>'}
+                            <a class="btn btn-gold btn-block" href="/track?ref=${encodeURIComponent(ref)}"><i class="fa-solid fa-location-crosshairs"></i> تابع طلبك</a>
+                            <a class="btn btn-wa btn-block" target="_blank" rel="noopener" href="${FK.waLink(waMsg)}"><i class="fa-brands fa-whatsapp"></i> ابعت رقم الطلب على واتساب${printOk ? ' (اختياري)' : ''}</a>
+                            <button class="btn btn-ghost btn-sm" type="button" onclick="location.reload()">طباعة جديدة</button>
+                        </div>`;
+                }).catch(() => {
+                    btn.classList.remove('is-loading'); $('upProgress').hidden = true;
+                    $('orderMsg').innerHTML = '<div class="notice error"><i class="fa-solid fa-triangle-exclamation"></i><span>الطلب ماتسجلش بسبب مشكلة في الاتصال. جرّب تاني أو كلمنا واتساب.</span></div>';
+                });
+            });
+
+            $('wIn').value = S.w; $('hIn').value = S.h;
+            layout(); update();
+        });
+    </script>
+    <script src="/assets/js/info.js?v=20261213a" data-info="fabric,backlight" defer></script>
+</body>
+</html>

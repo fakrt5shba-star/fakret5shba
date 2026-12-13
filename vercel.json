@@ -64,6 +64,11 @@
       "permanent": false
     },
     {
+      "source": "/pr",
+      "destination": "/print",
+      "permanent": false
+    },
+    {
       "source": "/app",
       "destination": "/m",
       "permanent": false
