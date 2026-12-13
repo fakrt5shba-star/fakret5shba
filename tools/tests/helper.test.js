@@ -55,7 +55,9 @@ test('WhatsApp message says where the customer is', () => {
 
 test('guide lists every studio with a page link, and hides the page you are on', () => {
   const keys = H.GUIDE.map(g => g.key);
-  for (const k of H.STUDIOS) assert.ok(keys.includes(k), k);
+  const covered = keys.concat(...H.GUIDE.map(g => g.also || []));
+  for (const k of H.STUDIOS) assert.ok(covered.includes(k), k);
+  assert.ok(!H.guideFor('textile').some(g => g.key === 'fabric'));
   assert.ok(H.GUIDE.every(g => g.href.startsWith('/') && g.title && g.sub));
   assert.ok(!H.guideFor('signs').some(g => g.key === 'signs'));
   assert.equal(H.guideFor('home').length, H.GUIDE.length);

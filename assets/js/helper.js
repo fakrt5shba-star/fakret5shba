@@ -9,14 +9,16 @@
         { key: 'lightbox', href: '/lightbox', title: 'لايت بوكس بصورتك', sub: 'ارفع صورتك أو اللوجو وشوف الشكل والسعر' },
         { key: 'signs', href: '/signs', title: 'لوحة إرشادية', sub: 'حمامات، مكاتب، أدوار، أرقام غرف' },
         { key: 'neon', href: '/neon', title: 'نيون باسمك أو باللوجو', sub: 'اكتب الكلام واختار اللون والمقاس' },
+        { key: 'wall', href: '/wall', title: 'حروف على حيطتك', sub: 'اسم أو لوجو أو جملة على الحيطة بمقاسك' },
+        { key: 'fabric', also: ['textile'], href: '/fabric', title: 'ستاند فابريك أو تكستايل مضيء', sub: 'صورتك مطبوعة قماش ومنوّرة بمقاسك' },
         { key: 'products', href: '/products', title: 'منتجات جاهزة وهدايا', sub: 'اختار من الشغل الجاهز واطلب في دقيقة' },
         { key: 'business', href: '/business', title: 'شغل لشركة أو كمية كبيرة', sub: 'لوحات وإضاءة لمكانك وعرض سعر' },
         { key: 'track', href: '/track', title: 'تابع طلبك', sub: 'عندك طلب؟ شوف وصل لفين' }
     ];
-    const STUDIOS = ['studio', 'lightbox', 'signs', 'neon'];
+    const STUDIOS = ['studio', 'lightbox', 'signs', 'neon', 'wall', 'fabric', 'textile'];
     // صفحات مفيهاش تذكير (العميل بيملا فورم أو بيتابع طلب)، بس زرار الواتساب والدليل موجودين
     const QUIET = ['quote', 'order', 'track', 'privacy', 'contact', '404'];
-    const PAGE_NAMES = { home: 'الرئيسية', products: 'المنتجات', categories: 'الأقسام', business: 'حلول الشركات', studio: 'استوديو Open / Closed', lightbox: 'استوديو اللايت بوكس', signs: 'استوديو اللوحة الإرشادية', neon: 'استوديو النيون', about: 'عن فكرة خشبة', quote: 'عرض السعر', track: 'تتبع الطلب' };
+    const PAGE_NAMES = { home: 'الرئيسية', products: 'المنتجات', categories: 'الأقسام', business: 'حلول الشركات', studio: 'استوديو Open / Closed', lightbox: 'استوديو اللايت بوكس', signs: 'استوديو اللوحة الإرشادية', neon: 'استوديو النيون', wall: 'استوديو الحروف على الحيطة', fabric: 'استوديو ستاند الفابريك', textile: 'استوديو التكستايل', about: 'عن فكرة خشبة', quote: 'عرض السعر', track: 'تتبع الطلب' };
 
     // ---------- مواعيد التذكير ----------
     const RULES = {
@@ -68,7 +70,7 @@
         if (PAGE_NAMES[page] && page !== 'home') return `السلام عليكم، أنا في صفحة ${PAGE_NAMES[page]} على الموقع وعندي استفسار`;
         return 'السلام عليكم، عندي استفسار عن منتجات فكرة خشبة';
     }
-    const guideFor = page => GUIDE.filter(g => g.key !== page);
+    const guideFor = page => GUIDE.filter(g => g.key !== page && !(g.also || []).includes(page));
 
     const API = { GUIDE, STUDIOS, QUIET, RULES, canRemind, firstDelay, markShown, snoozed, reminderFor, waText, guideFor, dayKey };
     if (typeof module !== 'undefined' && module.exports) { module.exports = API; return; }
