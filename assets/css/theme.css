@@ -1,0 +1,280 @@
+/* =====================================================================
+   فكرة خشبة — الشكل الفاخر (أسود ودهبي)
+   وضعين: غامق (الأساسي) وفاتح (عاجي). الزرار في الهيدر بيبدّل بينهم.
+   الملف ده بيتحمّل بعد site.css و storefront.css وبيغطّي عليهم.
+   كل القواعد مبدوءة بـ html[data-theme] عشان تكسب حتى الـ <style> اللي جوه الصفحات.
+   ===================================================================== */
+
+html[data-theme="dark"] {
+    --t-bg: #090909;
+    --t-bg-2: #0e0e0e;
+    --t-band: #0c0b0a;
+    --t-card: #131313;
+    --t-card-2: #1a1a1a;
+    --t-field: #0d0d0d;
+    --t-line: rgba(212, 175, 55, 0.16);
+    --t-line-2: rgba(212, 175, 55, 0.34);
+    --t-text: #f4eee2;
+    --t-text-2: #b5ac9c;
+    --t-gold: #d4af37;
+    --t-gold-text: #e2c36e;
+    --t-on-gold: #0a0805;
+    --t-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+    --t-glow: 0 0 0 1px rgba(212, 175, 55, 0.12), 0 18px 44px rgba(0, 0, 0, 0.6);
+    color-scheme: dark;
+}
+html[data-theme="light"] {
+    --t-bg: #f7f3ea;
+    --t-bg-2: #efe8da;
+    --t-band: #f2ecdf;
+    --t-card: #fffdf8;
+    --t-card-2: #f9f5ec;
+    --t-field: #ffffff;
+    --t-line: rgba(122, 92, 22, 0.20);
+    --t-line-2: rgba(150, 112, 26, 0.45);
+    --t-text: #121110;
+    --t-text-2: #5c554b;
+    --t-gold: #b8902c;
+    --t-gold-text: #855f10;
+    --t-on-gold: #0a0805;
+    --t-shadow: 0 14px 34px rgba(60, 44, 14, 0.12);
+    --t-glow: 0 0 0 1px rgba(150, 112, 26, 0.14), 0 14px 34px rgba(60, 44, 14, 0.12);
+    color-scheme: light;
+}
+html[data-theme] {
+    --t-gold-grad: linear-gradient(135deg, #f6e4a6 0%, #d9b54a 38%, #b88d22 70%, #e8cd7a 100%);
+    --t-gold-grad-hover: linear-gradient(135deg, #fbecbd 0%, #e2c060 38%, #c49a2c 70%, #f0d88e 100%);
+    --t-gold-line: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.65), transparent);
+    --t-head: #070707;
+    --t-head-2: #0d0d0d;
+    --t-head-text: #f4eee2;
+    --t-head-muted: #c9bfae;
+    --t-head-gold: #e2c36e;
+    background: var(--t-bg);
+}
+html.theme-switching *, html.theme-switching *::before, html.theme-switching *::after { transition: background-color .3s ease, color .3s ease, border-color .3s ease !important; }
+
+/* ---------- 1. ربط المتغيرات القديمة بالجديدة ---------- */
+/* صفحات الاستوديو (site.css) */
+html[data-theme] body {
+    --bg: var(--t-bg); --card: var(--t-card); --card-2: var(--t-card-2);
+    --line: var(--t-line); --text: var(--t-text); --muted: var(--t-text-2);
+    --gold: var(--t-gold); --gold-2: #f1d27a; --gold-soft: rgba(212, 175, 55, 0.12);
+    --shadow: var(--t-shadow);
+}
+/* صفحات المتجر (storefront.css بيعرّف متغيراته على العناصر دي نفسها) */
+html[data-theme] :is(.storefront, .drawer, .store-search, .wa-float, .signs-float) {
+    --bg: var(--t-bg); --surface: var(--t-card); --card: var(--t-card);
+    --light: var(--t-bg); --white: var(--t-card); --ink: var(--t-text); --ink-2: var(--t-text-2);
+    --line-light: var(--t-line); --brass: var(--t-gold-text); --gold: var(--t-gold); --gold-2: #f1d27a;
+    --line: var(--t-line); --muted: var(--t-text-2);
+    --photo-mat: #141210;
+}
+/* الهيدر والفوتر أسود ودهبي في الوضعين */
+html[data-theme] :is(.site-header, .site-footer) {
+    --ink: var(--t-head); --cream: var(--t-head-text); --gold: #d4af37; --gold-2: #f1d27a;
+    --line-dark: rgba(212, 175, 55, 0.2); --muted: var(--t-head-muted);
+}
+
+/* ---------- 2. الخلفية والكتابة ---------- */
+html[data-theme] body, html[data-theme] body.surface-light, html[data-theme] body.surface-dark { background: var(--t-bg); color: var(--t-text); }
+html[data-theme] ::selection { background: rgba(212, 175, 55, 0.35); color: inherit; }
+html[data-theme] .storefront main { color: var(--t-text); }
+html[data-theme] :is(.store-section, .market-designs-section) { background: transparent; }
+html[data-theme] :is(.feature-section, .process-section) { background: var(--t-band); border-color: var(--t-line); }
+html[data-theme] .section-alt { background: var(--t-bg-2); }
+html[data-theme] .kicker { color: var(--t-gold-text); }
+html[data-theme] .eyebrow, html[data-theme] .gold { color: var(--t-gold-text); }
+
+/* ---------- 3. الهيدر ---------- */
+html[data-theme] .site-header { background: var(--t-head); color: var(--t-head-text); }
+html[data-theme] .site-header::after { content: ""; position: absolute; inset-inline: 0; bottom: 0; height: 1px; background: var(--t-gold-line); pointer-events: none; }
+html[data-theme] .topline { background: #000; color: var(--t-head-gold); border-color: rgba(212, 175, 55, 0.18); letter-spacing: .02em; }
+html[data-theme] .nav-shell { background: var(--t-head); border-color: transparent; }
+html[data-theme] .brand strong { color: var(--t-head-text); }
+html[data-theme] .brand small { color: var(--t-head-gold); }
+html[data-theme] .brand img { box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.55), 0 0 18px rgba(212, 175, 55, 0.18); }
+html[data-theme] .nav-main a { color: var(--t-head-muted); }
+html[data-theme] .nav-main a:hover, html[data-theme] .nav-main a[aria-current="page"] { color: var(--t-head-gold); }
+html[data-theme] .nav-main a[aria-current="page"]::after { background: var(--t-gold-grad); height: 2px; }
+html[data-theme] .header-quote { color: var(--t-on-gold); background: var(--t-gold-grad); border: 0; box-shadow: 0 6px 18px rgba(212, 175, 55, 0.18); }
+html[data-theme] .header-quote:hover { background: var(--t-gold-grad-hover); }
+html[data-theme] .site-header .icon-button { color: var(--t-head-text); }
+html[data-theme] .site-header .icon-button:hover { background: rgba(212, 175, 55, 0.1); border-color: rgba(212, 175, 55, 0.3); color: var(--t-head-gold); }
+html[data-theme] .cart-trigger > .cart-count { background: var(--t-gold-grad); color: var(--t-on-gold); }
+html[data-theme] .store-mobile-nav > a:not(.action) { color: var(--t-head-text); border-color: rgba(212, 175, 55, 0.16); }
+html[data-theme] .store-mobile-nav > a[aria-current="page"] { color: var(--t-head-gold); }
+.theme-toggle svg { transition: transform .35s ease; }
+.theme-toggle:hover svg { transform: rotate(18deg); }
+@media (max-width: 380px) {
+    html[data-theme] .site-header .header-actions .icon-button { width: 36px; }
+    html[data-theme] .brand strong { font-size: 17px; }
+}
+
+/* ---------- 4. الأزرار ---------- */
+html[data-theme] :is(.action--primary, .btn-gold, .sc-cta) { background: var(--t-gold-grad); color: var(--t-on-gold); border-color: transparent; box-shadow: 0 8px 20px rgba(184, 141, 34, 0.22); }
+html[data-theme] :is(.action--primary, .btn-gold, .sc-cta):hover { background: var(--t-gold-grad-hover); }
+html[data-theme] .action--outline { color: var(--t-text); border-color: var(--t-line-2); }
+html[data-theme] .action--outline:hover { background: rgba(212, 175, 55, 0.08); border-color: var(--t-gold); }
+html[data-theme] .store-hero .action--outline, html[data-theme] .info-hero .action--outline { color: #f4eee2; }
+html[data-theme] .action--dark, html[data-theme] .btn-dark { background: #0b0b0b; color: #f4eee2; border: 1px solid rgba(212, 175, 55, 0.45); }
+html[data-theme] .action--dark:hover, html[data-theme] .btn-dark:hover { background: #17140d; border-color: #d4af37; }
+html[data-theme] .action--light { background: var(--t-card); color: var(--t-text); border-color: var(--t-line); }
+html[data-theme] .action--light:hover { border-color: var(--t-gold); }
+html[data-theme] .action--link { color: var(--t-gold-text); }
+html[data-theme] .action--link:hover { color: var(--t-text); }
+html[data-theme] .btn-outline { border-color: var(--t-gold); color: var(--t-gold-text); }
+html[data-theme] .surface-light .btn-outline, html[data-theme] .drawer .btn-outline { border-color: var(--t-line-2); color: var(--t-text); }
+html[data-theme] .btn-outline:hover { background: rgba(212, 175, 55, 0.08); }
+html[data-theme] .text-button { color: var(--t-gold-text); }
+
+/* ---------- 5. الصفحة الرئيسية ---------- */
+html[data-theme] .studios { background: radial-gradient(ellipse 70% 120% at 85% -10%, rgba(212, 175, 55, 0.10), transparent 60%), var(--t-bg); color: var(--t-text); border-color: var(--t-line); }
+html[data-theme] .studios-head h1 { letter-spacing: -.005em; }
+html[data-theme] .oc-promo-tag { border-color: var(--t-line-2); background: rgba(212, 175, 55, 0.1); color: var(--t-gold-text); }
+html[data-theme] .sp-tile { background: var(--t-card); border-color: var(--t-line); }
+html[data-theme] .sp-tile:hover { border-color: var(--t-gold); box-shadow: var(--t-glow); }
+html[data-theme] .sp-tile b { color: var(--t-text); }
+html[data-theme] .sp-img { border-color: var(--t-line); background: #000; }
+html[data-theme] .studio-card { background: var(--t-card); border-color: var(--t-line); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.02) inset; }
+html[data-theme] .studio-card:hover { border-color: var(--t-line-2); box-shadow: var(--t-glow); }
+html[data-theme] .sc-img { background: #000; }
+html[data-theme] .sc-title { color: var(--t-text); }
+html[data-theme] .sc-title bdi { color: var(--t-gold-text); }
+html[data-theme] .sc-text, html[data-theme] .sc-excl { color: var(--t-text-2); }
+html[data-theme] .sc-price { color: var(--t-text-2); }
+html[data-theme] .sc-price strong { color: var(--t-gold-text); }
+html[data-theme] .sc-price s { color: var(--t-text-2); }
+html[data-theme] .portfolio { background: var(--t-bg-2); color: var(--t-text); border-block: 1px solid var(--t-line); }
+html[data-theme] .pf-head p { color: var(--t-text-2); }
+html[data-theme] .pf { border-color: var(--t-line); background: #000; }
+html[data-theme] .pf-chips button { background: var(--t-card); border-color: var(--t-line); color: var(--t-text); }
+html[data-theme] .pf-chips button[aria-pressed="true"] { background: var(--t-gold-grad); border-color: transparent; color: var(--t-on-gold); }
+html[data-theme] .pf-more { border-color: var(--t-gold); color: var(--t-gold-text); }
+html[data-theme] .pf-more:hover { background: rgba(212, 175, 55, 0.08); }
+html[data-theme] .oc-promo { background: var(--t-band); color: var(--t-text); border-color: var(--t-line); }
+html[data-theme] .oc-promo-copy p { color: var(--t-text-2); }
+html[data-theme] .oc-promo-copy h2 bdi, html[data-theme] .oc-promo-price strong { color: var(--t-gold-text); }
+html[data-theme] .store-hero h1 em { background: var(--t-gold-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+html[data-theme] .promise { background: #050505; border-color: rgba(212, 175, 55, 0.2); color: #f4eee2; }
+html[data-theme] .promise small { color: #b5ac9c; }
+html[data-theme] .promise svg { color: #d4af37; }
+html[data-theme] .category-card { background: #111; box-shadow: 0 0 0 1px var(--t-line); }
+html[data-theme] .category-caption > span { background: rgba(8, 8, 8, 0.85); border-color: rgba(212, 175, 55, 0.55); color: #e2c36e; }
+html[data-theme] .category-custom { background: linear-gradient(145deg, #1b1710, #0b0b0b); }
+html[data-theme] .studio-band { background: #0b0b0b; border-color: rgba(212, 175, 55, 0.3); }
+html[data-theme] .step-card, html[data-theme] .service-card { background: var(--t-card); border-color: var(--t-line); }
+html[data-theme] .step-card:hover, html[data-theme] .service-card:hover { border-color: var(--t-line-2); }
+html[data-theme] .step-card > div, html[data-theme] .service-card > svg { color: var(--t-gold-text); }
+html[data-theme] .corporate-band { background: var(--t-card); border-color: var(--t-line); }
+html[data-theme] .faq-list, html[data-theme] .faq-list details { border-color: var(--t-line); }
+html[data-theme] .faq-list summary svg { color: var(--t-gold-text); }
+html[data-theme] .follow-link { background: var(--t-card); border-color: var(--t-line); color: var(--t-text); }
+html[data-theme] .follow-link svg { background: rgba(212, 175, 55, 0.12); color: var(--t-gold-text); }
+html[data-theme] .follow-link--whatsapp svg { background: rgba(37, 211, 102, 0.14); color: #1fb355; }
+html[data-theme] .section-title p, html[data-theme] .faq-grid > div > p, html[data-theme] .follow-lead { color: var(--t-text-2); }
+
+/* ---------- 6. المنتجات والكتالوج وصفحة المنتج ---------- */
+html[data-theme] .product-card { background: var(--t-card); border-color: var(--t-line); color: var(--t-text); }
+html[data-theme] .product-card:hover, html[data-theme] .product-card:focus-visible { border-color: var(--t-line-2); box-shadow: var(--t-glow); }
+html[data-theme] .product-image { border-color: var(--t-line); }
+html[data-theme] .price-row { border-color: var(--t-line); }
+html[data-theme] .price { color: var(--t-text); }
+html[data-theme] .product-badge { background: var(--t-gold-grad); color: var(--t-on-gold); }
+html[data-theme] .business-products { scrollbar-color: #8a6a1e transparent; }
+html[data-theme] .crumbs [aria-current="page"] { color: var(--t-text); }
+html[data-theme] .search-field, html[data-theme] .sort-field select, html[data-theme] .number-filter input, html[data-theme] .catalog-filters { background: var(--t-field); border-color: var(--t-line); color: var(--t-text); }
+html[data-theme] .search-field:focus-within { outline-color: var(--t-gold); }
+html[data-theme] .search-field input { color: var(--t-text); }
+html[data-theme] .catalog-chip { background: var(--t-card); border-color: var(--t-line); color: var(--t-text); }
+html[data-theme] .catalog-chip:hover { border-color: var(--t-gold); }
+html[data-theme] .catalog-chip[aria-pressed="true"] { background: var(--t-gold-grad); border-color: transparent; color: var(--t-on-gold); }
+html[data-theme] .catalog-heading.has-photo { border-color: var(--t-line-2); }
+html[data-theme] .empty { border-color: var(--t-line-2); }
+html[data-theme] .pd-main, html[data-theme] .pd-info, html[data-theme] .paper, html[data-theme] .quote-selection, html[data-theme] .spec-list, html[data-theme] .size-calc, html[data-theme] .trust-row div, html[data-theme] .review-list, html[data-theme] .form-card { background: var(--t-card); border-color: var(--t-line); }
+html[data-theme] .pd-main { background: var(--photo-wash); }
+html[data-theme] .pd-caption { background: var(--t-card-2); }
+html[data-theme] .pd-thumbs button[aria-pressed="true"] { border-color: var(--t-gold); }
+html[data-theme] .opt { background: var(--t-card); border-color: var(--t-line); color: var(--t-text); }
+html[data-theme] .opt:has(input:checked) { background: rgba(212, 175, 55, 0.12); border-color: var(--t-gold); }
+html[data-theme] .opt input, html[data-theme] .catalog-filters input[type="checkbox"], html[data-theme] .option input { accent-color: var(--t-gold); }
+html[data-theme] .purchase-total, html[data-theme] .specifications { border-color: var(--t-line); }
+html[data-theme] .pd-actions .wa-mini { background: var(--t-card); border-color: var(--t-line); }
+html[data-theme] .size-calc .calc-out strong, html[data-theme] .p-cat, html[data-theme] .notice i, html[data-theme] .spec-list li i, html[data-theme] .trust-row i { color: var(--t-gold-text); }
+html[data-theme] .surface-light .p-card, html[data-theme] .p-card { background: var(--t-card); border-color: var(--t-line); }
+html[data-theme] .surface-light .p-media, html[data-theme] .cart-item img, html[data-theme] .pd-thumbs button { background: #141210; }
+html[data-theme] .surface-light .skeleton, html[data-theme] .skeleton { background: var(--t-card-2); }
+html[data-theme] .surface-light .skeleton::after { background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.08), transparent); }
+html[data-theme] .storefront .notice, html[data-theme] .drawer .notice { background: rgba(212, 175, 55, 0.1); color: var(--t-text); border: 1px solid var(--t-line); }
+html[data-theme] .storefront .notice.error, html[data-theme] .drawer .notice.error { background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.35); }
+html[data-theme] .chip { background: var(--t-card); border-color: var(--t-line); color: var(--t-text); }
+html[data-theme] .chip.is-active { background: var(--t-gold-grad); border-color: transparent; color: var(--t-on-gold); }
+html[data-theme] .more-filters { background: var(--t-card); border-color: var(--t-line); }
+html[data-theme] .info-hero { background: #070707; color: #f4eee2; }
+html[data-theme] .info-hero .crumbs, html[data-theme] .info-hero .crumbs [aria-current="page"], html[data-theme] .info-hero-grid p { color: #c9bfae; }
+html[data-theme] .sticky-buy { background: var(--t-bg); border-color: var(--t-line); }
+html[data-theme] .ref { background: var(--t-card); }
+
+/* ---------- 7. الفورمات ---------- */
+html[data-theme] :is(.input, .field input, .field select, .field textarea) { background: var(--t-field); border-color: var(--t-line-2); color: var(--t-text); }
+html[data-theme] :is(.input, .field input, .field select, .field textarea):focus { border-color: var(--t-gold); box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.18); outline: none; }
+html[data-theme] :is(.field input, .field textarea, .input)::placeholder { color: color-mix(in srgb, var(--t-text-2) 70%, transparent); }
+html[data-theme] .field label { color: var(--t-text); }
+html[data-theme] .field .hint { color: var(--t-text-2); }
+html[data-theme] select option { background: var(--t-field); color: var(--t-text); }
+html[data-theme] .vip-opt { background: rgba(212, 175, 55, 0.07); border-color: var(--t-line-2); }
+
+/* ---------- 8. السلة والبحث والرسايل ---------- */
+html[data-theme] .drawer { background: var(--t-bg); color: var(--t-text); border-inline-start: 1px solid var(--t-line); }
+html[data-theme] :is(.drawer-head, .drawer-steps, .drawer-foot) { background: var(--t-card); border-color: var(--t-line); }
+html[data-theme] .drawer-steps li[aria-current], html[data-theme] .drawer-steps span.is-current, html[data-theme] .drawer-steps span.is-done { color: var(--t-gold-text); border-color: var(--t-gold); }
+html[data-theme] .cart-item { background: var(--t-card); border-color: var(--t-line); }
+html[data-theme] .drawer .cart-item { background: transparent; }
+html[data-theme] .qty { border-color: var(--t-line-2); }
+html[data-theme] .totals .grand { border-color: var(--t-line-2); }
+html[data-theme] .store-search { background: var(--t-bg); color: var(--t-text); border-color: var(--t-line-2); box-shadow: var(--t-shadow); }
+html[data-theme] .store-search-header { border-color: var(--t-line); }
+html[data-theme] :is(.store-search, .drawer)::backdrop { background: rgba(0, 0, 0, 0.72); }
+html[data-theme] .toast { background: #0b0b0b; color: #f4eee2; border-inline-start-color: #d4af37; box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.3), var(--t-shadow); }
+html[data-theme] .state-empty, html[data-theme] .state-error { border-color: var(--t-line); color: var(--t-text-2); }
+
+/* ---------- 9. الفوتر والأزرار العايمة ---------- */
+html[data-theme] .site-footer { background: #050505; color: #f4eee2; border-top: 0; position: relative; }
+html[data-theme] .site-footer::before { content: ""; position: absolute; inset-inline: 0; top: 0; height: 1px; background: var(--t-gold-line); }
+html[data-theme] .footer-grid h2 { color: #e2c36e; }
+html[data-theme] .footer-grid p, html[data-theme] .footer-grid > div:not(:first-child) a { color: #bdb3a2; }
+html[data-theme] .footer-grid a:hover, html[data-theme] .footer-bottom a:hover { color: #f1d27a; }
+html[data-theme] .socials a { border-color: rgba(212, 175, 55, 0.28); color: #e2c36e; }
+html[data-theme] .socials a:hover { background: var(--t-gold-grad); color: #0a0805; border-color: transparent; }
+html[data-theme] .footer-bottom { color: #9e9584; border-color: rgba(212, 175, 55, 0.16); }
+html[data-theme] .signs-float, html[data-theme] .fkh-help { background: #0b0b0b; color: #f1d27a; border-color: rgba(212, 175, 55, 0.5); box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45); }
+html[data-theme] .signs-float:hover, html[data-theme] .fkh-help:hover { background: #17140d; }
+html[data-theme] .fkh-help b { background: var(--t-gold-grad); color: #0a0805; }
+html[data-theme] .wa-float:not(.fkh-wa) { background: #0b0b0b; color: #f1d27a; border-color: rgba(212, 175, 55, 0.5); }
+
+/* فقاعة "ساعدني أختار" ودليلها */
+html[data-theme] :is(.fkh-bubble, .fkh-guide) { background: var(--t-card); color: var(--t-text); border-color: var(--t-line-2); box-shadow: var(--t-shadow); }
+html[data-theme] .fkh-bubble strong, html[data-theme] .fkh-item i { color: var(--t-gold-text); }
+html[data-theme] :is(.fkh-guide > p, .fkh-item small) { color: var(--t-text-2); }
+html[data-theme] :is(.fkh-btn, .fkh-item) { background: var(--t-card-2); color: var(--t-text); border-color: var(--t-line); }
+html[data-theme] .fkh-item:hover { background: var(--t-card); border-color: var(--t-gold); }
+html[data-theme] .fkh-btn--gold { background: var(--t-gold-grad); color: #0a0805; border-color: transparent; }
+html[data-theme] .fkh-btn--wa { background: #25D366; border-color: #25D366; color: #fff; }
+html[data-theme] .fkh-x { color: var(--t-text-2); }
+html[data-theme] .fkh-x:hover { background: rgba(212, 175, 55, 0.12); }
+
+/* ---------- 10. صفحات الاستوديو ---------- */
+html[data-theme] body.surface-dark .studio-head h1, html[data-theme] body.surface-dark main h1 { color: var(--t-text); }
+html[data-theme] .surface-dark .field input, html[data-theme] .surface-dark .field select, html[data-theme] .surface-dark .field textarea, html[data-theme] .surface-dark .input { background: var(--t-field); border-color: var(--t-line-2); color: var(--t-text); }
+html[data-theme] .surface-dark .chip.is-active { background: var(--t-gold-grad); color: var(--t-on-gold); border-color: transparent; }
+
+/* ---------- 11. الوضع الفاتح: حاجات مكتوبة بألوان غامقة ثابتة ---------- */
+html[data-theme="light"] .studios { background: radial-gradient(ellipse 70% 120% at 85% -10%, rgba(212, 175, 55, 0.14), transparent 60%), var(--t-bg); }
+html[data-theme="light"] .sp-img, html[data-theme="light"] .sc-img { background: #ece6da; }
+html[data-theme="light"] .pf { background: #ece6da; }
+html[data-theme="light"] .pf figcaption { color: #fff; }
+html[data-theme="light"] .surface-light .p-media, html[data-theme="light"] .cart-item img, html[data-theme="light"] .pd-thumbs button { background: #ece6da; }
+html[data-theme="light"] .category-card { box-shadow: 0 0 0 1px var(--t-line), var(--t-shadow); }
+html[data-theme="light"] :is(.studio-card, .product-card, .step-card, .service-card, .follow-link, .sp-tile) { box-shadow: 0 1px 2px rgba(60, 44, 14, 0.06); }
+html[data-theme="light"] .portfolio { background: var(--t-bg-2); }
+html[data-theme] .studio-sign i { color: #0a0805; background: var(--t-gold-grad); }
