@@ -501,7 +501,7 @@
                 $('orients').hidden = S.size === 'custom' || isC();
                 document.querySelectorAll('input[name=kind]').forEach(r => { r.checked = r.value === S.kind; });
                 $('mmSec').hidden = !isC();
-                $('mms').innerHTML = G.CLEAR.thicknesses.map(t => { const m = G.clearMax(t.mm); return `<label class="opt"><input type="radio" name="mm" value="${t.mm}" ${S.mm === t.mm ? 'checked' : ''}><b>${t.mm} ملي</b><small>${t.maxLong ? `لحد ${m.short}×${m.long} سم` : 'أي مقاس'}</small></label>`; }).join('');
+                $('mms').innerHTML = G.CLEAR.thicknesses.map(t => { const m = G.clearMax(t.mm); return `<label class="opt"><input type="radio" name="mm" value="${t.mm}" ${S.mm === t.mm ? 'checked' : ''}><b>${t.mm} ملي</b><small>${t.maxLong ? `لحد ${m.long}×${m.short} سم` : 'أي مقاس'}</small></label>`; }).join('');
                 $('sizes').innerHTML = G.ORDERABLE().map(s => ({ ...s, ...G.lineSize({ size: s.id, orient: S.orient }) })).map(s => `<label class="opt"><input type="radio" name="size" value="${s.id}" ${S.size === s.id ? 'checked' : ''}><b>${s.w} × ${s.h}</b><span class="p">${money(s.price)}</span></label>`).join('') +
                     `<label class="opt" style="grid-column:1/-1"><input type="radio" name="size" value="custom" ${S.size === 'custom' ? 'checked' : ''}><b>اكتب مقاسك بنفسك</b><span class="p">السعر بيتغير مع كل سنتي</span></label>`;
                 $('sizes').hidden = isC();
@@ -582,7 +582,7 @@
                 $('openOrder').innerHTML = lines.length ? '<i class="fa-solid fa-check"></i> اطلب دلوقتي' : '<i class="fa-solid fa-check"></i> اطلب اللوحة دي';
             }
             function priceHTML(c) {
-                return `<div class="st-price-new">${money(c.total)}${c.hasQuote ? ' <small style="font-size:.8rem">+ إضافات</small>' : ''}</div><div class="st-price-note">${c.discount ? `بعد خصم الهدية (${money(c.discount)}) · ` : ''}غير شامل التوصيل والتوريد والتركيب${c.hasQuote ? '<br>سعر مسامير البصمة' + (lines.some(l => l.light) ? ' والإضاءة' : '') + ' للوح الشركات بنأكده معاك على واتساب قبل التنفيذ.' : ''}</div>`;
+                return `<div class="st-price-new">${money(c.total)}${c.hasQuote ? ' <small style="font-size:.8rem">+ إضافات</small>' : ''}</div><div class="st-price-note">${c.discount ? `بعد خصم الهدية (${money(c.discount)}) · ` : ''}غير شامل التوصيل والتوريد والتركيب${c.hasQuote ? '<br>سعر الإضاءة للوح الشركات بنأكده معاك على واتساب قبل التنفيذ.' : ''}</div>`;
             }
             function update() { renderOptions(); renderPlate(); updateLinePrice(); renderCart(); }
 
@@ -633,8 +633,8 @@
                 S.cw = parseFloat($('cw').value) || 0; S.ch = parseFloat($('ch').value) || 0;
                 if (isC()) {
                     const ok = G.clearOk(S.cw, S.ch, S.mm), m = G.clearMax(S.mm), t = G.clearThickness(S.mm);
-                    $('csNote').innerHTML = ok ? `<b style="color:var(--gold-2)">${S.cw} × ${S.ch} سم = ${money(G.clearPlatePrice(S.cw, S.ch, S.mm))}</b> للوحة ${S.mm} ملي. ${t.maxLong ? `الـ${S.mm} ملي أقصاه ${m.short}×${m.long} سم.` : `أقصى مقاس ${m.short}×${m.long} سم (لوح كامل).`}`
-                        : `<span style="color:#F87171">${t.maxLong ? `الـ${S.mm} ملي أقصاه ${m.short}×${m.long} سم. اختار سُمك أتخن للمقاس ده، أو صغّر المقاس.` : `اكتب مقاس من ${G.CLEAR.min} سم لحد ${m.short}×${m.long} سم. أكبر من كده كلمنا واتساب.`}</span>`;
+                    $('csNote').innerHTML = ok ? `<b style="color:var(--gold-2)">${S.cw} × ${S.ch} سم = ${money(G.clearPlatePrice(S.cw, S.ch, S.mm))}</b> للوحة ${S.mm} ملي. ${t.maxLong ? `الـ${S.mm} ملي أقصاه ${m.long}×${m.short} سم.` : `أقصى مقاس ${m.long}×${m.short} سم (لوح كامل).`}`
+                        : `<span style="color:#F87171">${t.maxLong ? `الـ${S.mm} ملي أقصاه ${m.long}×${m.short} سم. اختار سُمك أتخن للمقاس ده، أو صغّر المقاس.` : `اكتب مقاس من ${G.CLEAR.min} سم لحد ${m.long}×${m.short} سم. أكبر من كده كلمنا واتساب.`}</span>`;
                     renderOptions(); renderPlate(); updateLinePrice(); renderCart(); return;
                 }
                 const ok = G.customOk(S.cw, S.ch), c = G.CUSTOM;
@@ -685,7 +685,7 @@
             // إضافة اللوحة لطلبي
             $('addLine').addEventListener('click', () => {
                 $('addMsg').innerHTML = '';
-                if (!sizeReady()) { const m = G.clearMax(S.mm); $('addMsg').innerHTML = `<div class="notice error"><span>${isC() ? `المقاس ده مش متاح للـ${S.mm} ملي (أقصاه ${m.short}×${m.long} سم). اختار سُمك أتخن أو صغّر المقاس.` : 'اكتب مقاس صحيح الأول (من 5 سم لحد 60 × 50 سم).'}</span></div>`; return; }
+                if (!sizeReady()) { const m = G.clearMax(S.mm); $('addMsg').innerHTML = `<div class="notice error"><span>${isC() ? `المقاس ده مش متاح للـ${S.mm} ملي (أقصاه ${m.long}×${m.short} سم). اختار سُمك أتخن أو صغّر المقاس.` : 'اكتب مقاس صحيح الأول (من 5 سم لحد 60 × 50 سم).'}</span></div>`; return; }
                 if (!designReady()) {
                     $('addMsg').innerHTML = `<div class="notice error"><span>${S.tab === 'text' ? 'اكتب النص الأول.' : S.tab === 'upload' ? (S.up ? 'أكّد إن التصميم مسموح لك تستخدمه.' : 'ارفع تصميمك الأول.') : 'اختار لوحة.'}</span></div>`; return;
                 }
@@ -805,7 +805,7 @@
                         imageLabel: `${lines.length > 1 ? `اللوحة ${i + 1}: ` : ''}${G.lineLabel(ln)}`.slice(0, 60), specs,
                         option: `${sz.w}×${sz.h} — ${cp.label} ${ln.mm} ملي — كتابة ${im.label} — مسمارين بصمة${ln.light ? ' — ' + G.lightText(ln) : ''}`,
                         note: `${ln.tpl === 'text' ? `نص: "${ln.text}" — خط ${G.fontById(ln.font).label}` : shape} — ${cp.label} ${ln.mm} ملي وكتابة ${im.label} — مسمارين ${nl.label} — ${G.lightText(ln)}`,
-                        isLink: false, priceText: String(r.total) + (r.quote ? ' + الإضاءة' : ''), finalPrice: r.total
+                        isLink: false, priceText: String(r.total) + (r.quote ? ' + الإضاءة (بتتأكد)' : ''), finalPrice: r.total
                     };
                 }
                 const lineImgs = await Promise.all(lines.map((ln, i) => i < 8 ? lineImage(ln).catch(() => null) : null));
@@ -840,7 +840,7 @@
                     governorate: v('customerGov'), address: `${v('customerGov')} — ${FK.addressText(FK.addressParts('customer', v))}`, addressParts: FK.addressParts('customer', v),
                     cartItems: items, note: [v('orderNotes') || 'لا توجد تفاصيل إضافية', FK.extraNote(), c.discount ? `عرض الـ6 بسعر 5: خصم ${money(c.discount)} (${c.freeCount} هدية)` : ''].filter(Boolean).join(' — '),
                     totalPrice: c.total, subTotal: c.subTotal, shippingFee: null, quantity: c.rows.reduce((n, r) => n + r.qty, 0),
-                    signs: { lines: lines.map(l => ({ tpl: l.tpl, size: l.size, orient: l.size === 'custom' ? null : l.orient, cw: l.size === 'custom' ? l.cw : null, ch: l.size === 'custom' ? l.ch : null, plate: l.plate, ink: l.ink, mount: l.mount, nail: l.mount === 'nails' ? l.nail : null, nailCount: l.mount === 'nails' ? G.nailCount(l) : null, qty: l.qty, text: l.tpl === 'text' ? l.text : null, font: l.tpl === 'text' ? l.font : null, kind: l.kind || 'color', mm: G.isClear(l) ? l.mm : null, cplate: G.isClear(l) ? l.cplate : null, light: G.isClear(l) ? !!l.light : null, lightColor: G.isClear(l) && l.light ? l.lightColor : null })), discount: c.discount, hasQuote: c.hasQuote },
+                    signs: { lines: lines.map(l => ({ tpl: l.tpl, size: l.size, orient: l.size === 'custom' ? null : l.orient, cw: l.size === 'custom' ? l.cw : null, ch: l.size === 'custom' ? l.ch : null, plate: l.plate, ink: l.ink, mount: l.mount, nail: l.mount === 'nails' || G.isClear(l) ? l.nail : null, nailCount: l.mount === 'nails' || G.isClear(l) ? G.nailCount(l) : null, qty: l.qty, text: l.tpl === 'text' ? l.text : null, font: l.tpl === 'text' ? l.font : null, kind: l.kind || 'color', mm: G.isClear(l) ? l.mm : null, cplate: G.isClear(l) ? l.cplate : null, light: G.isClear(l) ? !!l.light : null, lightColor: G.isClear(l) && l.light ? l.lightColor : null })), discount: c.discount, hasQuote: c.hasQuote },
                     printFile: printOk && upLine ? { key, chunks, w: upLine.up.w, h: upLine.up.h, name: `${ref}-design.jpg` } : null,
                     timestamp: Date.now(), orderState: 'active', source: 'web-v2-signs'
                 };
