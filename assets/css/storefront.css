@@ -599,9 +599,9 @@ html[dir="rtl"] .signs-float { inset-inline-start: auto; inset-inline-end: 0; bo
   .pf figcaption { font-size: 12px; padding: 22px 10px 9px; }
 }
 @media (prefers-reduced-motion: reduce) { .pf img { transition: none; } .pf:hover img { transform: none; } }
-/* 8 روابط في الهيدر: نصغّر الخط والمسافات، وتحت 1180 القايمة بتبقى زرار زي الموبايل */
-@media (max-width: 1440px) { .nav-main a { font-size: 13px; } .nav-inner { gap: 18px; } }
-@media (min-width: 901px) and (max-width: 1180px) {
+/* 8 روابط في الهيدر: نصغّر الخط والمسافات ونشيل «الرئيسية» (اللوجو بيودّي لها)، وتحت 1240 القايمة بتبقى زرار زي الموبايل */
+@media (max-width: 1440px) { .nav-main a { font-size: 13px; } .nav-inner { gap: 18px; } .nav-main { gap: 14px; } .nav-main a[href="/"] { display: none; } .header-quote { gap: 8px; padding-inline: 12px; } }
+@media (min-width: 901px) and (max-width: 1240px) {
   .nav-main, .header-quote { display: none; }
   .menu-trigger { display: inline-grid; }
   .store-mobile-nav { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 2px 14px; padding-block: 7px 15px; }
