@@ -19,7 +19,7 @@
         base: 300,           // ترانس + سلك + تشغيل (موجود في أي يافطة)
         neonShare: 0.55,     // 55% من السعر على طول النيون، 45% على مساحة الخلفية
         factor: 1,
-        minPrice: 900,       // أقل سعر لأي قطعة
+        minPrice: 900,       // أقل سعر للخشب و«خشب + أكريليك»؛ الأكريليك ليه min خاص (8 ملي 1200، 10 ملي 1500)
         roundTo: 50          // السعر بيتقفل لأقرب 50 جنيه لفوق
     };
     N.COST = { markup: 1, roundTo: 50 }; // للتوافق مع بيانات الطلبات القديمة
@@ -30,10 +30,10 @@
     // الخلفية = خامة × شكل. الخامة اللي سعرها null: السعر بيتأكد مع العميل (لسه متحددش)
     N.ACRYLIC_MM = 8;
     N.MATERIALS = [
-        { id: 'clear', label: 'أكريليك شفاف', ref: 6000, mm: 8, clear: true, fill: 'rgba(255,255,255,.08)', edge: 'rgba(255,255,255,.32)', stroke: 'rgba(255,255,255,.17)', sw: 'linear-gradient(135deg,rgba(255,255,255,.35),rgba(255,255,255,.08))' },
-        { id: 'clear10', label: 'أكريليك شفاف', ref: 7500, mm: 10, clear: true, fill: 'rgba(255,255,255,.08)', edge: 'rgba(255,255,255,.32)', stroke: 'rgba(255,255,255,.17)', sw: 'linear-gradient(135deg,rgba(255,255,255,.35),rgba(255,255,255,.08))' },
-        { id: 'black', label: 'أكريليك أسود', ref: 6000, mm: 8, gold: true, fill: '#0b0b0c', edge: '#262626', stroke: '#0b0b0c', sw: 'linear-gradient(135deg,#050505,#2a2a2e 50%,#050505)' },
-        { id: 'black10', label: 'أكريليك أسود', ref: 7500, mm: 10, gold: true, fill: '#0b0b0c', edge: '#262626', stroke: '#0b0b0c', sw: 'linear-gradient(135deg,#050505,#2a2a2e 50%,#050505)' },
+        { id: 'clear', label: 'أكريليك شفاف', ref: 6000, mm: 8, min: 1200, clear: true, fill: 'rgba(255,255,255,.08)', edge: 'rgba(255,255,255,.32)', stroke: 'rgba(255,255,255,.17)', sw: 'linear-gradient(135deg,rgba(255,255,255,.35),rgba(255,255,255,.08))' },
+        { id: 'clear10', label: 'أكريليك شفاف', ref: 7500, mm: 10, min: 1500, clear: true, fill: 'rgba(255,255,255,.08)', edge: 'rgba(255,255,255,.32)', stroke: 'rgba(255,255,255,.17)', sw: 'linear-gradient(135deg,rgba(255,255,255,.35),rgba(255,255,255,.08))' },
+        { id: 'black', label: 'أكريليك أسود', ref: 6000, mm: 8, min: 1200, gold: true, fill: '#0b0b0c', edge: '#262626', stroke: '#0b0b0c', sw: 'linear-gradient(135deg,#050505,#2a2a2e 50%,#050505)' },
+        { id: 'black10', label: 'أكريليك أسود', ref: 7500, mm: 10, min: 1500, gold: true, fill: '#0b0b0c', edge: '#262626', stroke: '#0b0b0c', sw: 'linear-gradient(135deg,#050505,#2a2a2e 50%,#050505)' },
         { id: 'woodacr', label: 'خشب + أكريليك', ref: 2500, spec: 'خشب 6 ملي + أكريليك 2.5 ملي', fill: 'repeating-linear-gradient(92deg,#8a5a32 0 7px,#7a4e2a 7px 9px,#946238 9px 17px,#6f4524 17px 18px)', edge: 'rgba(255,255,255,.55)', stroke: '#8a5a32', canvas: ['#6f4524', '#946238', '#8a5a32', '#7a4e2a'], sw: 'linear-gradient(135deg,rgba(255,255,255,.55),rgba(255,255,255,.12) 30%,transparent 31%),repeating-linear-gradient(92deg,#8a5a32 0 5px,#6f4524 5px 7px)' },
         { id: 'wood', label: 'خشب', ref: 1700, gold: true, fill: 'repeating-linear-gradient(92deg,#8a5a32 0 7px,#7a4e2a 7px 9px,#946238 9px 17px,#6f4524 17px 18px)', edge: '#4e3018', stroke: '#8a5a32', canvas: ['#6f4524', '#946238', '#8a5a32', '#7a4e2a'], sw: 'repeating-linear-gradient(92deg,#8a5a32 0 5px,#6f4524 5px 7px)' }
     ];

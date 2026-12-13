@@ -154,3 +154,9 @@ test('backing fill: holes inside a ring are filled, outside stays empty', () => 
   const f = N.fillHoles(ring, w, h);
   assert.equal(f[50 * w + 50], 1); assert.equal(f[0], 0); assert.equal(f[50 * w + 5], 0);
 });
+
+test('pricing: lowest price per material (wood 900, 8 mm acrylic 1200, 10 mm acrylic 1500)', () => {
+  const tiny = k => N.price({ meters: 0.3, backing: k + '-rect', W: 15, H: 10 }).unit;
+  assert.deepEqual(['wood', 'woodacr', 'clear', 'black', 'clear10', 'black10'].map(tiny), [900, 900, 1200, 1200, 1500, 1500]);
+  assert.equal(N.price({ meters: 5, backing: 'clear-rect', W: 100, H: 50 }).unit, 6000);
+});
