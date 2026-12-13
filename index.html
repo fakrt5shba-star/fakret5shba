@@ -22,7 +22,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/assets/css/site.css">
-    <link rel="stylesheet" href="/assets/css/storefront.css?v=20261213b">
+    <link rel="stylesheet" href="/assets/css/storefront.css?v=20261213c">
     <link rel="stylesheet" href="/assets/css/sign-font.css">
     <link rel="preload" as="image" href="/assets/img/studios/open-closed-shop.jpg">
     <script type="application/ld+json">
@@ -50,7 +50,26 @@
                     <span class="oc-promo-tag">جديد · صمّم بنفسك</span>
                     <h1 id="studiosTitle">صمّم قطعتك بنفسك، وشوف السعر قبل ما تطلب</h1>
                 </div>
+                <!-- كل الاستوديوهات في سطر واحد فوق، علشان العميل يشوفهم كلهم من غير ما ينزل -->
+                <nav class="studio-picker" aria-label="اختار اللي عايز تصممه">
+                    <a class="sp-tile" href="/signs" data-promo="signs-studio"><span class="sp-img"><img src="/assets/img/work/room-2-gold.jpg" alt="" width="120" height="120"></span><b>اللوحة الإرشادية</b></a>
+                    <a class="sp-tile" href="/index2" data-promo="open-closed-studio"><span class="sp-img"><img src="/assets/img/studios/open-closed-shop.jpg" alt="" width="120" height="120" style="object-position:100% 50%"></span><b>Open / Closed</b></a>
+                    <a class="sp-tile" href="/neon" data-promo="neon-studio"><span class="sp-img"><img src="/assets/img/work/neon-moka.jpg" alt="" width="120" height="120"></span><b>يافطة نيون</b></a>
+                    <a class="sp-tile" href="/lightbox" data-promo="lightbox-studio"><span class="sp-img"><img src="/assets/img/studios/lightbox-logo.jpg" alt="" width="120" height="120"></span><b>لايت بوكس</b></a>
+                    <a class="sp-tile" href="/wall" data-promo="wall-studio"><span class="sp-img"><img src="/assets/img/work/letters-together.jpg" alt="" width="120" height="120"></span><b>حروف على الحيطة</b></a>
+                    <a class="sp-tile" href="/fabric" data-promo="fabric-studio"><span class="sp-img"><img src="/assets/img/work/fabric-stand-lit.jpg" alt="" width="120" height="120" style="object-position:center 30%"></span><b>ستاند فابريك</b></a>
+                    <a class="sp-tile" href="/textile" data-promo="textile-studio"><span class="sp-img"><img src="/assets/img/work/lightbox-coc-storefront.jpg" alt="" width="120" height="120"></span><b>تكستايل</b></a>
+                </nav>
                 <div class="studios-grid">
+                    <a class="studio-card" href="/signs" data-promo="signs-studio">
+                        <span class="sc-img"><img src="/assets/img/work/room-2-gold.jpg" alt="لوحة غرفة من أكليريك أسود وكتابة ذهبي مراية على باب" width="1100" height="735"></span>
+                        <span class="sc-body">
+                            <b class="sc-title">اللوحة <bdi>الإرشادية</bdi></b>
+                            <span class="sc-text">حمام، مكاتب، عيادات… أو كلامك ومقاسك إنت</span>
+                            <span class="sc-price"><strong data-sg="from">300 ج.م</strong> <span data-sg="size">للوحة 20×10</span> <em data-sg="promo">6 بسعر 5</em></span>
+                            <span class="sc-cta">صمّم لوحتك <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"/></svg></span>
+                        </span>
+                    </a>
                     <a class="studio-card" href="/index2" data-promo="open-closed-studio">
                         <span class="sc-img"><img src="/assets/img/studios/open-closed-shop.jpg" alt="لوحة Open / Closed متركّبة على باب محل عطور: «مفتوح» واسم المحل" width="1200" height="900" fetchpriority="high"></span>
                         <span class="sc-body">
@@ -105,20 +124,11 @@
                             <span class="sc-cta">جرّبها على حيطتك <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"/></svg></span>
                         </span>
                     </a>
-                    <a class="studio-card" href="/signs" data-promo="signs-studio">
-                        <span class="sc-img"><img src="/assets/img/work/room-2-gold.jpg" alt="لوحة غرفة من أكليريك أسود وكتابة ذهبي مراية على باب" width="1100" height="735"></span>
-                        <span class="sc-body">
-                            <b class="sc-title">اللوحة <bdi>الإرشادية</bdi></b>
-                            <span class="sc-text">حمام، مكاتب، عيادات… أو كلامك ومقاسك إنت</span>
-                            <span class="sc-price"><strong data-sg="from">300 ج.م</strong> <span data-sg="size">للوحة 20×10</span> <em data-sg="promo">6 بسعر 5</em></span>
-                            <span class="sc-cta">صمّم لوحتك <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"/></svg></span>
-                        </span>
-                    </a>
                 </div>
             </div>
         </section>
         <script src="/assets/js/lightbox.js" defer></script>
-        <script src="/assets/js/signs.js?v=20261211c" defer></script>
+        <script src="/assets/js/signs.js?v=20261213f" defer></script>
         <script>
             document.addEventListener('DOMContentLoaded', function () {
                 var fmt = function (n) { return n.toLocaleString('en-US') + ' ج.م'; };
@@ -142,8 +152,8 @@
                     document.querySelector('[data-sg="size"]').textContent = 'للوحة ' + p.w + '×' + p.h;
                     document.querySelector('[data-sg="promo"]').textContent = G.PROMO.every + ' بسعر ' + (G.PROMO.every - 1);
                 }
-                document.querySelectorAll('.studio-card').forEach(function (a) {
-                    a.addEventListener('click', function () { if (window.FK && FK.track) FK.track('select_promotion', { promotion_id: a.dataset.promo, location: 'home-top' }); });
+                document.querySelectorAll('.studio-card, .sp-tile').forEach(function (a) {
+                    a.addEventListener('click', function () { if (window.FK && FK.track) FK.track('select_promotion', { promotion_id: a.dataset.promo, location: a.classList.contains('sp-tile') ? 'home-picker' : 'home-top' }); });
                 });
             });
         </script>
