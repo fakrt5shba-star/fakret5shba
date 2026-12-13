@@ -595,7 +595,7 @@
         if (!document.querySelector('.signs-float') && active !== 'signs') {
             const sg = document.createElement('a');
             // في صفحات التصميم على الموبايل بتغطي أزرار الاستوديو، فبتستخبى هناك
-            sg.className = 'signs-float' + (['studio', 'lightbox', 'neon', 'fabric', 'textile', 'wall'].includes(active) ? ' signs-float--studio' : '');
+            sg.className = 'signs-float' + (['studio', 'lightbox', 'neon', 'fabric', 'textile', 'wall', 'print'].includes(active) ? ' signs-float--studio' : '');
             sg.href = '/signs';
             sg.setAttribute('aria-label', 'صفحة اللوحة الإرشادية');
             sg.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M5 6h11l3 3-3 3H5zM19 15H8l-3 3 3 3h11z"/></svg><span>اللوحة الإرشادية</span>';
