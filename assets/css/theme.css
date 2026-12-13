@@ -333,3 +333,6 @@ html[data-theme="light"] .field-row :is(input[type=text], select) { background: 
 /* ===== Light mode: studio text boxes and chips that were hard-coded near-black ===== */
 html[data-theme="light"] :is(.dz-field input[type=text], .dz-field select, .wl-row input[type=number], #txt, .ai-what input, .ai-prompt) { background: var(--t-field) !important; border-color: var(--t-line-2) !important; color: var(--t-text) !important; }
 html[data-theme="light"] .chip:not([aria-pressed="true"]) { background: var(--t-card-2); }
+/* Font tiles stay dark in light mode, the chosen one too, so the bright font sample stays readable */
+html[data-theme="light"] .ft { --muted: #a39a89; }
+html[data-theme="light"] .ft[aria-pressed="true"] { background: #1e190c; }
