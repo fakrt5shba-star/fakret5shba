@@ -295,3 +295,8 @@ html[data-theme] .studio-sign i { color: #0a0805; background: var(--t-gold-grad)
   html[data-theme] .nav-main { gap: 10px; }
 }
 html, body { overflow-x: clip; }
+
+/* ===== Main buying buttons in gold (add to cart, cart steps, send order) ===== */
+html[data-theme] :is(#addBtn, #toDetails, #toReview, #placeOrder) { background: var(--t-gold-grad); color: var(--t-on-gold); border: 1px solid transparent; box-shadow: 0 8px 20px rgba(184, 141, 34, 0.22); }
+html[data-theme] :is(#addBtn, #toDetails, #toReview, #placeOrder):hover { background: var(--t-gold-grad-hover); color: var(--t-on-gold); }
+html[data-theme] :is(#addBtn, #toDetails, #toReview, #placeOrder) svg { color: currentColor; }
