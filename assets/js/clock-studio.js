@@ -46,10 +46,16 @@ document.addEventListener('DOMContentLoaded', function () {
         'gold-mirror': ['#5f4b2d', '#c9a45e', '#fff1c4', '#ae8336', '#6e5328', '#d7b26a', '#fadf8f', '#8a6a33'],
         'silver-mirror': ['#55595f', '#c3c7cc', '#ffffff', '#a3a8ae', '#686c72', '#cdd1d5', '#ffffff', '#80858b']
     };
+    // للكلام والأرقام الصغيرة: نفس المراية بس أفتح عشان تتقري
+    const MIRROR_TEXT = {
+        'gold-mirror': ['#b58b3c', '#f1d488', '#fff3cf', '#d4ab5c', '#f6dc96', '#c99d4a'],
+        'silver-mirror': ['#9aa0a6', '#e4e7ea', '#ffffff', '#c3c7cc', '#f1f3f5', '#a9aeb4']
+    };
+    const hexA = h => { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},A)`; };
     // لون/جراديانت الخامة جوه دايرة نص قطرها R حوالين (cx,cy)
-    function matFill(x, id, cx, cy, R) {
+    function matFill(x, id, cx, cy, R, text) {
         if (MIRROR[id]) {
-            const gr = x.createLinearGradient(cx - R, cy - R, cx + R, cy + R), s = MIRROR[id];
+            const gr = x.createLinearGradient(cx - R, cy - R, cx + R, cy + R), s = (text ? MIRROR_TEXT : MIRROR)[id];
             s.forEach((c, i) => gr.addColorStop(i / (s.length - 1), c)); return gr;
         }
         if (id === 'wood') { const gr = x.createLinearGradient(cx - R, cy - R, cx + R, cy + R); gr.addColorStop(0, '#a8784a'); gr.addColorStop(.45, '#d2a777'); gr.addColorStop(1, '#9b6b3f'); return gr; }
@@ -162,7 +168,7 @@ document.addEventListener('DOMContentLoaded', function () {
             shadowed(x, depth, () => { x.fillStyle = matFill(x, S.base, cx, cy, R); x.beginPath(); x.arc(cx, cy, R, 0, TAU); x.fill(); });
             if (isWood(S.base)) woodGrain(x, cx, cy, R, S.base === 'wood-dark');
             x.save(); x.strokeStyle = 'rgba(0,0,0,.25)'; x.lineWidth = Math.max(1, R * .008); x.beginPath(); x.arc(cx, cy, R - x.lineWidth / 2, 0, TAU); x.stroke(); x.restore();
-            const fill = matFill(x, S.accent, cx, cy, R);
+            const fill = matFill(x, S.accent, cx, cy, R, true);
             const f = verseRing(x, cx, cy, R * .82, R, fill);
             x.save(); x.strokeStyle = fill; x.lineWidth = Math.max(1.5, R * .012);
             x.beginPath(); x.arc(cx, cy, R * .82 - f * 1.05, 0, TAU); x.stroke(); x.restore();
@@ -191,7 +197,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (lit) { ringG.addColorStop(0, '#fffaf0'); ringG.addColorStop(.5, '#ffffff'); ringG.addColorStop(1, '#fff6e2'); } else { ringG.addColorStop(0, '#e9e6df'); ringG.addColorStop(1, '#d9d5cc'); }
             x.fillStyle = ringG; x.fill(); x.restore();
             if (lit && glowOn()) { halo(x, cx, cy, r1, 'rgba(255,248,230,A)', .9); }
-            markers(x, cx, cy, (r1 + r2) / 2, (r1 - r2) * .62, matFill(x, S.accent, cx, cy, R), { radial: S.numbers === 'roman' });
+            markers(x, cx, cy, (r1 + r2) / 2, (r1 - r2) * .62, matFill(x, S.accent, cx, cy, R, true), { radial: S.numbers === 'roman' });
             // القرص اللي جوه بالتروس
             x.save(); x.beginPath(); x.arc(cx, cy, r2 - R * .015, 0, TAU); x.fillStyle = '#f3f0ea'; x.fill(); x.clip();
             const gf = matFill(x, S.base === 'white' ? 'wood-dark' : S.base, cx, cy, R), af = matFill(x, S.accent, cx, cy, R);
@@ -210,6 +216,7 @@ document.addEventListener('DOMContentLoaded', function () {
             // الأرقام محفورة على الأكريليك
             markers(x, cx, cy, R * .62, R * .15, V.night ? 'rgba(255,255,255,.35)' : 'rgba(255,255,255,.78)', { lines: S.numbers !== 'lines' });
             if (S.center) centerText(x, cx, cy + R * .3, R * .6, R * .09, V.night ? 'rgba(255,255,255,.4)' : 'rgba(255,255,255,.82)');
+            if (V.night) halo(x, cx, cy, R * .86, hexA(col), .55);
             neonRing(x, cx, cy, R * .86, R, col);
         }
     }
@@ -234,7 +241,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const h = now.getHours() % 12, m = now.getMinutes(), s = now.getSeconds();
         const ah = (h + m / 60) / 12 * TAU - Math.PI / 2, am = (m + s / 60) / 60 * TAU - Math.PI / 2, as = s / 60 * TAU - Math.PI / 2;
         const st = S.style;
-        const handFill = st === 'neon' ? '#f4f4f4' : st === 'standoff' ? matFill(x, S.accent === 'white' ? 'white' : S.accent, cx, cy, R) : matFill(x, S.accent, cx, cy, R);
+        const handFill = st === 'neon' ? (V.night ? '#f4f4f4' : '#1d1d1f') : st === 'standoff' ? matFill(x, S.accent === 'white' ? 'white' : S.accent, cx, cy, R) : matFill(x, S.accent, cx, cy, R);
         const L = st === 'standoff' ? [.5, .72] : st === 'gears' ? [.42, .6] : [.46, .66];
         const W = R * (st === 'standoff' ? .035 : .028);
         const hand = (a, len, w, tail) => {
@@ -278,16 +285,17 @@ document.addEventListener('DOMContentLoaded', function () {
     function dimLabel(x) {
         const st = C.styleById(S.style);
         const t = S.style === 'standoff' ? `المساحة على الحيطة: قطر ${S.size} سم` : `قطر الساعة ${S.size} سم`;
-        x.save(); x.font = `800 ${Math.round(CW * .026)}px 'Cairo', sans-serif`; x.direction = 'rtl'; x.textAlign = 'right'; x.textBaseline = 'top';
-        const w = x.measureText(t).width + 24, pad = CW * .025;
-        x.fillStyle = 'rgba(0,0,0,.55)'; x.beginPath(); x.roundRect ? x.roundRect(CW - pad - w, pad, w, CW * .05, 999) : x.rect(CW - pad - w, pad, w, CW * .05); x.fill();
-        x.fillStyle = '#fff'; x.fillText(t, CW - pad - 12, pad + CW * .011); x.restore();
+        // على الشمال فوق، عشان أزرار المعاينة على اليمين
+        x.save(); x.font = `800 ${Math.round(CW * .026)}px 'Cairo', sans-serif`; x.direction = 'rtl'; x.textAlign = 'center'; x.textBaseline = 'middle';
+        const w = x.measureText(t).width + 28, pad = CW * .025, hh = CW * .05;
+        x.fillStyle = 'rgba(0,0,0,.55)'; x.beginPath(); x.roundRect ? x.roundRect(pad, pad, w, hh, 999) : x.rect(pad, pad, w, hh); x.fill();
+        x.fillStyle = '#fff'; x.fillText(t, pad + w / 2, pad + hh / 2 + 1); x.restore();
         void st;
     }
     // كل حاجة غير العقارب
     function paintStatic(x, w, h) {
         x.drawImage(wallCanvas(V.wall), 0, 0, w, h);
-        if (V.night) { x.fillStyle = 'rgba(5,6,12,.82)'; x.fillRect(0, 0, w, h); }
+        if (V.night) { x.fillStyle = 'rgba(4,5,10,.9)'; x.fillRect(0, 0, w, h); }
         const L = layout();
         if (V.scale) sofa(x, L);
         drawClockFace(x, L.cx, L.cy, L.R);
@@ -387,7 +395,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     document.addEventListener('change', e => {
         const t = e.target; if (!t.name) return;
-        if (t.name === 'style') { const d = C.DEFAULTS[t.value]; set({ style: t.value, base: d.base, accent: d.accent, numbers: d.numbers, size: null, light: null }); }
+        if (t.name === 'style') { const d = C.DEFAULTS[t.value]; V.night = t.value === 'neon'; set({ style: t.value, base: d.base, accent: d.accent, numbers: d.numbers, size: null, light: null }); }
         else if (t.name === 'verse') set({ verse: t.value });
         else if (t.name === 'base') set({ base: t.value });
         else if (t.name === 'accent') set({ accent: t.value });

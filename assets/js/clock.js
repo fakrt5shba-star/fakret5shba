@@ -175,7 +175,7 @@
             out.push({ k: 'القرص', v: 'أكريليك شفاف' });
             out.push({ k: 'لون النيون', v: C.neonById(d.neon).label });
         } else {
-            out.push({ k: d.style === 'quran' ? 'الآية والأرقام' : d.style === 'gears' ? 'التروس والأرقام' : 'الأرقام', v: C.materialById(d.accent).label });
+            out.push({ k: d.style === 'quran' ? 'لون الآية والأرقام' : d.style === 'gears' ? 'لون الأرقام والترس اللي في النص' : 'لون الأرقام', v: C.materialById(d.accent).label });
         }
         out.push({ k: 'الإضاءة', v: C.lightById(d.light).label });
         if (d.center) out.push({ k: 'كلام في النص', v: `«${d.center}»` });
