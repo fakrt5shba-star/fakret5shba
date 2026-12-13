@@ -10,20 +10,20 @@
     // ---------- الأسعار (عدّلها من هنا) ----------
     // السعر = التكلفة × N.COST.markup (ربح صاحب الشغل + الموقع + الإعلانات + الهالك)
     // التكلفة = الأكبر بين:
-    //   (1) الخامات: النيون متقفل لأقرب متر كامل + سلك وترانس + شريحة خلفية بعرض اللوح كله
-    //       (200 سم) وطولها متقفل لأقرب 25 سم، محسوبة من سعر اللوح
+    //   (1) الخامات: النيون متقفل لأقرب متر كامل + سلك وترانس + قطعة الخلفية على قد اليافطة
+    //       (كل ضلع + الهامش متقفل لأقرب 25 سم، مثلًا 66×18 → 75×25)، محسوبة من سعر اللوح ومساحته
     //   (2) تكلفة المتر الطولي الشاملة (مصنعية + تقطيع ليزر/CNC + كهرباء) × عدد المترات متقفلة
     N.LENGTH_FACTOR = 1.1;   // +10% للتنيات واللحامات بين الحروف
     N.COST = {
         neonPerM: 150,       // متر خرطوم النيون
         wirePerM: 20, wireM: 20, // سلك الكهربا: حوالي 20 متر لليافطة
         transformer: 500,    // الترانس
-        sheetW: 200,         // عرض اللوح (أكريليك أو خشب) — الشريحة بتتقطع بعرضه كله
-        stepCm: 25,          // طول الشريحة بيتقفل لأقرب 25 سم
-        markup: 2,           // ×2 على التكلفة
+        sheetW: 200,         // عرض اللوح (أكريليك أو خشب)
+        stepCm: 25,          // كل ضلع في قطعة الخلفية بيتقفل لأقرب 25 سم
+        markup: 1.5,         // ×1.5 على التكلفة
         roundTo: 50          // السعر النهائي بيتقفل لأقرب 50 جنيه لفوق
     };
-    // ألواح الخامات: price سعر اللوح، len طوله بالسنتي (اللوح 200 × len)
+    // ألواح الخامات: price سعر اللوح، len طوله بالسنتي (اللوح 200 × len) — الأكريليك 200×130 والخشب 200×120
     N.SHEETS = {
         acr3: { label: 'أكريليك 3 ملي', price: 1800, len: 130 },
         acr4: { label: 'أكريليك 4 ملي', price: 2600, len: 130 },
@@ -120,21 +120,20 @@
     N.clampWidth = w => Math.min(N.SIZE.max, Math.max(N.SIZE.min, Math.round(Number(w) || N.SIZE.def)));
 
     // ---------- التسعير ----------
-    // طول شريحة الخلفية: اليافطة + الهامش، الضلع الصغير على طول الشريحة (لو الكبير داخل في عرض اللوح)
-    N.stripCm = (W, H) => {
-        const C = N.COST, a = (Number(W) || 0) + N.MARGIN_CM * 2, b = (Number(H) || 0) + N.MARGIN_CM * 2;
-        const lo = Math.min(a, b), hi = Math.max(a, b), need = hi <= C.sheetW ? lo : hi;
-        return Math.max(C.stepCm, Math.ceil(need / C.stepCm) * C.stepCm);
+    // قطعة الخلفية: اليافطة + الهامش، وكل ضلع متقفل لأقرب 25 سم لفوق
+    N.pieceCm = (W, H) => {
+        const C = N.COST, up = x => Math.max(C.stepCm, Math.ceil(((Number(x) || 0) + N.MARGIN_CM * 2) / C.stepCm) * C.stepCm);
+        return { w: up(W), h: up(H) };
     };
     // تفاصيل التكلفة (للفريق) — مش بتظهر للعميل
     N.cost = ({ meters, backing, W, H }) => {
         const C = N.COST, b = N.backingById(backing), m = Math.max(0, Number(meters) || 0);
-        const neonM = Math.max(1, Math.ceil(m - 1e-9)), strip = N.stripCm(W, H);
+        const neonM = Math.max(1, Math.ceil(m - 1e-9)), piece = N.pieceCm(W, H);
         const neon = neonM * C.neonPerM, wiring = C.wirePerM * C.wireM + C.transformer;
-        const backingCost = (b.mat.sheets || []).reduce((sum, k) => { const sh = N.SHEETS[k]; return sum + sh.price * strip / sh.len; }, 0);
+        const backingCost = (b.mat.sheets || []).reduce((sum, k) => { const sh = N.SHEETS[k]; return sum + sh.price * (piece.w * piece.h) / (C.sheetW * sh.len); }, 0);
         const materials = Math.round(neon + wiring + backingCost);
         const perMeter = b.rate != null ? b.rate * neonM : 0;
-        return { neonM, strip, neon, wiring, backing: Math.round(backingCost), materials, perMeter, cost: Math.max(materials, perMeter) };
+        return { neonM, piece: `${piece.w}×${piece.h}`, neon, wiring, backing: Math.round(backingCost), materials, perMeter, cost: Math.max(materials, perMeter) };
     };
     N.price = ({ meters, backing, qty = 1, W, H }) => {
         const b = N.backingById(backing), q = Math.max(1, parseInt(qty) || 1), mm = Math.round((Number(meters) || 0) * 100) / 100;

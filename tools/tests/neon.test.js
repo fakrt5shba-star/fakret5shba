@@ -17,26 +17,26 @@ test('tube length follows the centre of the stroke: bars, rings, slanted lines',
   }
 });
 
-test('price = cost × 2 (neon to the next full metre, wiring + transformer, a full-width sheet strip to the next 25 cm), up to the next 50', () => {
-  // 60×12.4 سم، 1.7 متر → 2 متر نيون 300 + سلك وترانس 900 + شريحة 200×25 أكريليك 8 ملي (6000 × 25/130 = 1154) = 2354 → ×2 = 4708 → 4750
+test('price = cost × 1.5 (neon to the next full metre, wiring + transformer, backing piece rounded to 25 cm per side), up to the next 50', () => {
+  // 60×12.4 سم، 1.7 متر → 2 متر نيون 300 + سلك وترانس 900 + قطعة 75×25 أكريليك 8 ملي (6000 × 0.1875/2.6 = 433) = 1633 → ×1.5 = 2450
   const p = N.price({ meters: 1.7, backing: 'clear-shape', W: 60, H: 12.4 });
-  assert.equal(p.unit, 4750);
-  assert.deepEqual([p.cost.neonM, p.cost.strip, p.cost.neon, p.cost.wiring, p.cost.backing, p.cost.cost], [2, 25, 300, 900, 1154, 2354]);
-  assert.equal(N.price({ meters: 1.7, backing: 'black-rect', W: 60, H: 12.4 }).unit, 4750);
-  assert.equal(N.price({ meters: 1.7, backing: 'gold-shape', W: 60, H: 12.4 }).unit, 5400);
-  assert.equal(N.price({ meters: 1.7, backing: 'woodacr-shape', W: 60, H: 12.4 }).unit, 3750);
-  assert.equal(N.price({ meters: 1.7, backing: 'wood-rect', W: 60, H: 12.4 }).unit, 2750);
+  assert.equal(p.unit, 2450);
+  assert.deepEqual([p.cost.neonM, p.cost.piece, p.cost.neon, p.cost.wiring, p.cost.backing, p.cost.cost], [2, '75×25', 300, 900, 433, 1633]);
+  assert.equal(N.price({ meters: 1.7, backing: 'black-rect', W: 60, H: 12.4 }).unit, 2450);
+  assert.equal(N.price({ meters: 1.7, backing: 'gold-shape', W: 60, H: 12.4 }).unit, 2650);
+  assert.equal(N.price({ meters: 1.7, backing: 'woodacr-shape', W: 60, H: 12.4 }).unit, 2200);
+  assert.equal(N.price({ meters: 1.7, backing: 'wood-rect', W: 60, H: 12.4 }).unit, 1900);
   // 2.01 متر بيتقفل 3 متر
   assert.equal(N.cost({ meters: 2.01, backing: 'clear-shape', W: 60, H: 12 }).neonM, 3);
   assert.equal(N.cost({ meters: 3, backing: 'clear-shape', W: 60, H: 12 }).neonM, 3);
-  // الشريحة: الضلع الصغير + 6 سم هامش لأقرب 25 لفوق، ولو الضلع الكبير أكبر من عرض اللوح ياخد الكبير
-  assert.equal(N.stripCm(60, 12.4), 25);
-  assert.equal(N.stripCm(60, 24.2), 50);
-  assert.equal(N.stripCm(200, 60), 225);
+  // قطعة الخلفية: كل ضلع + 6 سم هامش لأقرب 25 لفوق
+  assert.deepEqual(N.pieceCm(60, 12.4), { w: 75, h: 25 });
+  assert.deepEqual(N.pieceCm(60, 24.2), { w: 75, h: 50 });
+  assert.deepEqual(N.pieceCm(200, 60), { w: 225, h: 75 });
   // لما تكلفة المتر الشاملة أكبر من الخامات بتتحسب هي (خشب 350 × 12 متر = 4200 > خامات)
   const big = N.cost({ meters: 11.5, backing: 'wood-shape', W: 100, H: 30 });
   assert.equal(big.perMeter, 4200); assert.equal(big.cost, Math.max(big.materials, 4200));
-  assert.equal(N.price({ meters: 1.7, backing: 'clear-shape', W: 60, H: 12.4, qty: 2 }).total, 9500);
+  assert.equal(N.price({ meters: 1.7, backing: 'clear-shape', W: 60, H: 12.4, qty: 2 }).total, 4900);
   assert.equal(N.price({ meters: 0, backing: 'clear-rect', W: 60, H: 12 }).total, 0);
   // كل الخامات ليها سعر دلوقتي
   assert.ok(N.MATERIALS.every(m => m.rate != null && m.sheets.length));
