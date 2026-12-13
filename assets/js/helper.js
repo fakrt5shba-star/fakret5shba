@@ -112,15 +112,15 @@
 .fkh-btn--gold{background:#252019;border-color:#252019;color:#f8e2b3}
 .fkh-x{position:absolute;inset-block-start:7px;inset-inline-end:7px;width:30px;height:30px;border:0;border-radius:50%;background:transparent;color:#6a635b;font-size:20px;line-height:1;cursor:pointer}
 .fkh-x:hover{background:#eee7da}
-.fkh-guide{position:fixed;z-index:1900;inset:auto 0 0 0;max-height:min(82dvh,620px);overflow:auto;background:#fffdf8;color:#211913;border-radius:18px 18px 0 0;box-shadow:0 -16px 40px #1d140c40;padding:18px 16px calc(16px + env(safe-area-inset-bottom));font:600 14px/1.6 'Cairo',system-ui,sans-serif;direction:rtl;text-align:right}
-@media (min-width:700px){.fkh-guide{inset:auto auto 90px 22px;width:360px;border-radius:16px}}
+.fkh-guide{position:fixed;z-index:1900;inset:auto 0 0 0;max-height:min(88dvh,640px);overflow:auto;background:#fffdf8;color:#211913;border-radius:18px 18px 0 0;box-shadow:0 -16px 40px #1d140c40;padding:18px 16px calc(16px + env(safe-area-inset-bottom));font:600 14px/1.6 'Cairo',system-ui,sans-serif;direction:rtl;text-align:right}
+@media (min-width:700px){.fkh-guide{inset:auto auto 84px 22px;width:370px;max-height:calc(100dvh - 110px);border-radius:16px}}
 .fkh-guide h2{margin:0;font-size:18px;font-weight:900;outline:0}
-.fkh-guide>p{margin:2px 0 12px;color:#6a635b;font-size:13px}
-.fkh-list{display:grid;gap:7px;margin:0 0 12px;padding:0;list-style:none}
-.fkh-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid #ded8ce;border-radius:10px;background:#f7f4ee;color:#211913;text-decoration:none}
+.fkh-guide>p{margin:0 0 10px;color:#6a635b;font-size:13px}
+.fkh-list{display:grid;gap:6px;margin:0 0 10px;padding:0;list-style:none}
+.fkh-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 12px;border:1px solid #ded8ce;border-radius:10px;background:#f7f4ee;color:#211913;text-decoration:none}
 .fkh-item:hover{border-color:#c6a66b;background:#fff}
-.fkh-item strong{display:block;font-weight:900;font-size:14px}
-.fkh-item small{display:block;color:#6a635b;font-size:12px;font-weight:600}
+.fkh-item strong{display:block;font-weight:900;font-size:14px;line-height:1.5}
+.fkh-item small{display:block;color:#6a635b;font-size:12px;font-weight:600;line-height:1.45}
 .fkh-item i{font-style:normal;color:#765324;font-size:18px}
 .fkh-guide .fkh-btn--wa{width:100%;min-height:44px;font-size:14px}
 .fkh-shade{position:fixed;inset:0;z-index:1890;background:#100e0c66}
@@ -191,7 +191,7 @@
                 <h2 id="fkhTitle" tabindex="-1">عايز تعمل إيه؟</h2>
                 <p>اختار وأنا أوديك للصفحة المناسبة.</p>
                 <ul class="fkh-list">${guideFor(page).map(g => `<li><a class="fkh-item" href="${esc(g.href)}" data-key="${esc(g.key)}"><span><strong>${esc(g.title)}</strong><small>${esc(g.sub)}</small></span><i aria-hidden="true">‹</i></a></li>`).join('')}</ul>
-                <a class="fkh-btn fkh-btn--wa" href="${esc(waHref())}" target="_blank" rel="noopener">${waIcon(18)} مش لاقي اللي في دماغك؟ ابعتلنا على واتساب</a>`;
+                <a class="fkh-btn fkh-btn--wa" href="${esc(waHref())}" target="_blank" rel="noopener">${waIcon(18)} مش لاقي اللي عايزه؟ كلّمنا واتساب</a>`;
             guide.querySelector('.fkh-x').addEventListener('click', closeGuide);
             guide.addEventListener('click', e => { const a = e.target.closest('.fkh-item'); if (a) track('helper_guide_pick', { to: a.dataset.key }); });
             guide.addEventListener('keydown', e => {
