@@ -154,6 +154,10 @@
     G.sizeById = id => G.SIZES.find(s => s.id === id) || G.SIZES[0];
     // مقاس السطر: جاهز من الجدول أو حر (size === 'custom' مع cw/ch بالسنتي)
     G.lineSize = ln => {
+        if (G.isClear(ln)) {
+            const w = Math.round(Number(ln.cw) * 10) / 10 || G.CLEAR.min, h = Math.round(Number(ln.ch) * 10) / 10 || G.CLEAR.min, ok = G.clearOk(w, h, ln.mm);
+            return { id: 'custom', w, h, price: ok ? G.clearPlatePrice(w, h, ln.mm) : 0, custom: true, clear: true, ok };
+        }
         if (ln.size !== 'custom') {
             const p = G.sizeById(ln.size), r = p.noOrder ? { ...p, price: 0 } : { ...p };
             // الاتجاه: عرضي (العرض أكبر) أو طولي (الارتفاع أكبر). السعر واحد.
@@ -178,6 +182,15 @@
 
     // سعر سطر واحد (قطعة × عدد). الدبل فيس من غير زيادة، والتخريم = 4 مسامير.
     G.lineUnit = ln => {
+        if (G.isClear(ln)) {
+            // الشفاف: سعر اللوحة + المسمارين + الإضاءة. اللي لسه سعره ما اتحددش بيتعلّم pending وبيتأكد مع العميل
+            const base = G.lineSize(ln).price, C = G.CLEAR, pending = [];
+            let extra = 0;
+            if (!base) return { base: 0, nails: 0, unit: 0, pending: [], quote: false };   // مقاس بره الحدود
+            extra += C.screws * G.nailById(ln.nail).unit;   // مسمارين بصمة بنفس أسعار المسامير
+            if (ln.light) { if (C.lightPrice == null) pending.push('light'); else extra += C.lightPrice; }
+            return { base, nails: extra, unit: base + extra, pending, quote: pending.length > 0 };
+        }
         const base = G.lineSize(ln).price;
         const nails = ln.mount === 'nails' ? G.nailCount(ln) * G.nailById(ln.nail).unit : 0;
         return { base, nails, unit: base + nails };
@@ -190,17 +203,80 @@
     G.cartTotal = lines => {
         const rows = lines.map(G.lineTotal);
         const subTotal = rows.reduce((s, r) => s + r.total, 0);
-        const promoQty = lines.reduce((n, l, i) => n + (G.lineSize(l).presetId === G.PROMO.size || l.size === G.PROMO.size ? rows[i].qty : 0), 0);
+        const promoQty = lines.reduce((n, l, i) => n + (!G.isClear(l) && (G.lineSize(l).presetId === G.PROMO.size || l.size === G.PROMO.size) ? rows[i].qty : 0), 0);
         const freeCount = Math.floor(promoQty / G.PROMO.every);
         const discount = freeCount * G.sizeById(G.PROMO.size).price;
         const toNext = G.PROMO.every - 1 - (promoQty % G.PROMO.every);   // كام قطعة كمان بسعر كامل قبل القطعة الهدية
-        return { rows, subTotal, promoQty, freeCount, discount, total: subTotal - discount, toNext };
+        const hasQuote = rows.some(r => r.quote);
+        return { rows, subTotal, promoQty, freeCount, discount, total: subTotal - discount, toNext, hasQuote };
     };
+
+    // السطر ينفع يتطلب ولا لأ (مقاس جوه الحدود)
+    G.lineOk = ln => G.isClear(ln) ? G.clearOk(ln.cw, ln.ch, ln.mm) : !!G.lineSize(ln).price;
+    G.lightText = ln => !ln.light ? 'من غير إضاءة' : `إضاءة 12 فولت — ${G.lightById(ln.lightColor).label}`;
 
     G.lineLabel = ln => {
         const t = ln.tpl === 'text' ? 'نص: ' + (ln.text || '') : ln.tpl === 'upload' ? 'تصميم العميل' : (G.templateById(ln.tpl) || {}).label || ln.tpl;
         return t;
     };
+
+    // ---------- لوحة أكريليك شفاف للشركات ----------
+    // «لوح إرشادية للشركات»: أكريليك شفاف أو أبيض 3 / 4 / 6 / 8 / 10 ملي، كتابة أسود أو ذهبي أو فضي،
+    // بتتركب بمسمارين بصمة (سعرهم بيتضاف لوحده من نفس أسعار مسامير البصمة اللي فوق)، وإضاءة 12 فولت اختياري.
+    // زرار «لوح إرشادية للشركات» بيفتح الشفاف على 6 ملي على طول (companyMm).
+    // السعر: المساحة × (سعر لوح الشفاف + لوح خامة الكتابة + 1000 تقطيع + 500 مصاريف) ÷ مساحة اللوح، وبعدين +20%.
+    // من غير دبل فيس (اللوحة بتتركب بالبصمة).
+    G.CLEAR = {
+        sheet: { long: 200, short: 130 },        // اللوح الخام 2 م × 1.30 م = أكبر لوحة شفاف بنعملها
+        min: 5,
+        inkSheet: 2000,                          // لوح خامة الكتابة (ذهبي مراية) 2 م × 1.30 م. الأسود والفضي بنفس السعر لحد ما يتأكد
+        perSheet: 1000 + 500,                    // تقطيع + مصاريف لكل لوح (من غير دبل فيس)
+        markup: 0.20,
+        thicknesses: [
+            { mm: 3, sheetPrice: 2600, maxLong: 30, maxShort: 20 },   // الـ3 ملي ما يعديش 30×20
+            { mm: 4, sheetPrice: 3000, maxLong: 80, maxShort: 70 },   // الـ4 ملي ما يعديش 80×70
+            { mm: 6, sheetPrice: 5000 },
+            { mm: 8, sheetPrice: 7000 },
+            { mm: 10, sheetPrice: 8000 }
+        ],
+        defaultMm: 6,
+        companyMm: 6,
+        inks: ['acrylic-black', 'gold-mirror', 'silver-mirror'],
+        plates: [
+            { id: 'clear', short: 'شفاف', label: 'أكريليك شفاف' },
+            { id: 'white', short: 'أبيض', label: 'أكريليك أبيض' }
+        ],
+        screws: 2,
+        lightPrice: null,     // سعر الإضاءة 12 فولت: لسه هيتحدد. null = بيتأكد مع العميل
+        quickSizes: [[20, 10], [30, 20], [40, 30], [60, 40], [80, 60], [100, 70], [120, 80]]
+    };
+    G.LIGHTS = [
+        { id: 'white', label: 'أبيض', color: '#eef6ff' },
+        { id: 'warm', label: 'أبيض دافي (وورم)', color: '#ffc56e' },
+        { id: 'blue', label: 'أزرق', color: '#2f8cff' },
+        { id: 'red', label: 'أحمر', color: '#ff3b3b' },
+        { id: 'green', label: 'أخضر', color: '#2fe07a' },
+        { id: 'purple', label: 'بنفسجي', color: '#b25bff' },
+        { id: 'rgb', label: 'RGB بريموت (تغيّر اللون بنفسك)', color: '#ff3bd4', rgb: true }
+    ];
+    G.lightById = id => G.LIGHTS.find(l => l.id === id) || G.LIGHTS[0];
+    G.isClear = ln => !!ln && ln.kind === 'clear';
+    G.clearThickness = mm => G.CLEAR.thicknesses.find(t => t.mm === Number(mm)) || G.CLEAR.thicknesses.find(t => t.mm === G.CLEAR.defaultMm);
+    G.clearMax = mm => { const t = G.clearThickness(mm); return { long: t.maxLong || G.CLEAR.sheet.long, short: t.maxShort || G.CLEAR.sheet.short }; };
+    G.clearOk = (w, h, mm) => {
+        w = Number(w); h = Number(h);
+        if (!(w >= G.CLEAR.min && h >= G.CLEAR.min)) return false;
+        const m = G.clearMax(mm);
+        return Math.max(w, h) <= m.long && Math.min(w, h) <= m.short;
+    };
+    G.clearPlate = id => G.CLEAR.plates.find(p => p.id === id) || G.CLEAR.plates[0];
+    G.clearInk = id => G.CLEAR.inks.includes(id) ? id : 'gold-mirror';
+    // سعر الشفاف للسنتي المربع حسب السُمك
+    G.clearRate = mm => {
+        const t = G.clearThickness(mm), S = G.CLEAR.sheet;
+        return (t.sheetPrice + G.CLEAR.inkSheet + G.CLEAR.perSheet) * (1 + G.CLEAR.markup) / (S.long * S.short);
+    };
+    G.clearPlatePrice = (w, h, mm) => Math.round(w * h * G.clearRate(mm) / 5) * 5;
 
     // أبعاد الصورة المرفوعة تكفي ولا لأ
     G.uploadOk = (w, h) => Math.min(w, h) >= G.MIN_UPLOAD_SIDE;
