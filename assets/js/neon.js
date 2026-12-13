@@ -328,6 +328,27 @@
             if (n < minA && !(keepEdge && edge)) for (const i of comp) m[i] = val ? 0 : 1;
         }
     };
+    // الحتت المتصلة في الرسمة، من الأكبر للأصغر (lastLabels: رقم الحتة لكل نقطة حسب الترتيب ده)
+    N.components = (m, w, h) => {
+        const lab = new Int32Array(w * h).fill(-1), st = new Int32Array(w * h), out = [];
+        for (let s0 = 0; s0 < w * h; s0++) {
+            if (!m[s0] || lab[s0] >= 0) continue;
+            const id = out.length; let top = 0, area = 0; st[top++] = s0; lab[s0] = id;
+            while (top) {
+                const i = st[--top], x = i % w, y = (i - x) / w; area++;
+                for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+                    const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= w || Y >= h) continue;
+                    const j = Y * w + X; if (m[j] && lab[j] < 0) { lab[j] = id; st[top++] = j; }
+                }
+            }
+            out.push({ id, area });
+        }
+        const order = out.map((c, k) => k).sort((a, b) => out[b].area - out[a].area), rank = new Int32Array(out.length);
+        order.forEach((k, r) => { rank[k] = r; });
+        for (let i = 0; i < w * h; i++) if (lab[i] >= 0) lab[i] = rank[lab[i]];
+        N.components.lastLabels = lab;
+        return order.map(k => ({ area: out[k].area }));
+    };
     N.logoInk = (data, w, h, opt) => {
         opt = opt || {};
         const n = w * h, ink = new Uint8Array(n);
@@ -361,7 +382,21 @@
         const minA = Math.max(8, Math.round(n * 0.00012));
         dropSmall(sm, w, h, 1, minA, false);   // نقط ملمس ودوشة
         dropSmall(sm, w, h, 0, minA, true);    // خروم صغيرة جوه الرسمة
-        return { bin: sm, w, h, alpha, mode, threshold: T };
+        // صورة مليانة تفاصيل (حتت كتير صغيرة زي ورق شجر أو صورة فوتوغرافيا): نسيب الأشكال الأساسية بس
+        const comps = N.components(sm, w, h), pieces = comps.length;
+        // ألوان كتير متدرجة = صورة فوتوغرافيا أو رسمة مجسمة، مش لوجو بألوان سادة
+        const bins = new Uint32Array(4096); let nS = 0;
+        for (let i = 0; i < n; i++) if (solid[i]) { nS++; bins[(data[i * 4] >> 4) << 8 | (data[i * 4 + 1] >> 4) << 4 | (data[i * 4 + 2] >> 4)]++; }
+        let colors = 0; for (const b of bins) if (b > nS * 0.0005) colors++;
+        const simplified = pieces > 70, detailed = simplified || (colors > 45 && pieces > 30);
+        if (simplified) {
+            // نسيب الأشكال والكلام الأساسي بس ونشيل النمش والتفاصيل الصغيرة
+            const keep = new Set(), big = comps[0].area;
+            comps.slice(0, 40).forEach((c, k) => { if (c.area >= Math.max(minA * 3, big * 0.012)) keep.add(k); });
+            const lab = N.components.lastLabels;
+            for (let i = 0; i < n; i++) if (sm[i] && !keep.has(lab[i])) sm[i] = 0;
+        }
+        return { bin: sm, w, h, alpha, mode, threshold: T, pieces, colors, simplified, detailed };
     };
     // الشكل من غير خروم: أي فراغ مقفول جوه الرسمة بيتملي (عشان لوح الخلفية يبقى قطعة واحدة)
     N.fillHoles = (bin, w, h) => {

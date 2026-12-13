@@ -118,6 +118,37 @@ test('logo ink: a one-colour transparent icon keeps its whole silhouette; tiny s
   near(count(r2.bin), 120 * 120, 2);
 });
 
+test('components: separate pieces are counted, biggest first', () => {
+  const w = 60, h = 30, m = new Uint8Array(w * h);
+  for (let y = 2; y < 12; y++) for (let x = 2; x < 22; x++) m[y * w + x] = 1; // 200
+  for (let y = 15; y < 20; y++) for (let x = 30; x < 35; x++) m[y * w + x] = 1; // 25
+  m[25 * w + 50] = 1; m[26 * w + 51] = 1; // diagonal touch = one piece
+  const c = N.components(m, w, h);
+  assert.deepEqual(c.map(p => p.area), [200, 25, 2]);
+});
+
+test('logo ink: a busy drawing keeps its main frame, circle and title and drops the scattered bits', () => {
+  const w = 400, h = 300; let seed = 7; const rnd = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+  const frame = (x, y) => (x >= 8 && x < 392 && y >= 8 && y < 292) && !(x >= 16 && x < 384 && y >= 16 && y < 284);
+  const ring = (x, y) => { const d = Math.hypot(x - 140, y - 150); return d > 70 && d < 80; };
+  const title = (x, y) => x >= 250 && x < 360 && y >= 220 && y < 250;
+  const bits = []; for (let i = 0; i < 150; i++) bits.push([30 + Math.floor(rnd() * 330), 30 + Math.floor(rnd() * 230)]);
+  const bit = (x, y) => bits.some(([bx, by]) => x >= bx && x < bx + 7 && y >= by && y < by + 3);
+  const r = N.logoInk(rgba(w, h, (x, y) => frame(x, y) || ring(x, y) || title(x, y) ? [90, 50, 30, 255] : bit(x, y) ? [40, 120, 40, 255] : [240, 230, 205, 255]), w, h);
+  assert.ok(r.detailed && r.simplified, 'busy drawing is flagged');
+  const lit = (f) => { let a = 0, b = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (f(x, y)) { b++; a += r.bin[y * w + x]; } return a / b; };
+  assert.ok(lit(frame) > 0.9 && lit(ring) > 0.85 && lit(title) > 0.9, 'main shapes stay');
+  const strayBits = bits.filter(([bx, by]) => !ring(bx, by) && !title(bx, by) && !frame(bx, by) && !ring(bx + 6, by + 2) && !title(bx + 6, by + 2));
+  const leftOn = strayBits.filter(([bx, by]) => r.bin[(by + 1) * w + bx + 1]).length;
+  assert.ok(leftOn < strayBits.length * 0.15, `scattered bits dropped (${leftOn}/${strayBits.length} left)`);
+});
+
+test('logo ink: a clean logo is not flagged as too detailed', () => {
+  const w = 200, h = 200, sq = (x, y) => x >= 40 && x < 160 && y >= 40 && y < 160;
+  const r = N.logoInk(rgba(w, h, (x, y) => sq(x, y) ? [20, 20, 20, 255] : [255, 255, 255, 255]), w, h);
+  assert.equal(r.detailed, false);
+});
+
 test('backing fill: holes inside a ring are filled, outside stays empty', () => {
   const w = 100, h = 100, ring = shape(w, h, (x, y) => { const r = Math.hypot(x - 50, y - 50); return r > 30 && r < 36; });
   const f = N.fillHoles(ring, w, h);

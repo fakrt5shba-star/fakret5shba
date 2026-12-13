@@ -132,7 +132,11 @@ document.addEventListener('DOMContentLoaded', function () {
         S.logo = { data, w: c.width, h: c.height, alpha: transparent > data.length / 4 * 0.05, full: f.toDataURL('image/jpeg', .9), fw: f.width, fh: f.height, name: String(file.name || 'logo').slice(0, 80) };
         S.invert = false; $('logoInvert').checked = false;
         $('logoBtn').textContent = 'غيّر اللوجو';
-        $('logoMsg').innerHTML = `<p class="rule-note"><i class="fa-solid fa-check"></i> اللوجو اتحمّل (${esc(S.logo.name)}). ده شكل تقريبي، وبنراجع الملف معاك قبل التنفيذ.</p>`;
+        // صورة فوتوغرافيا أو رسمة فيها تفاصيل كتير: نقول للعميل إن فريقنا هيعيد رسمها نيون
+        S.logo.detailed = N.logoInk(data, c.width, c.height, { alpha: S.logo.alpha }).detailed;
+        $('logoMsg').innerHTML = S.logo.detailed
+            ? `<div class="notice" id="logoRedraw"><i class="fa-solid fa-pen-nib"></i><span>الصورة دي فيها تفاصيل كتير على النيون، فاللي قدامك شكل تقريبي للخطوط الأساسية بس. فريقنا هيعيد رسمها نيون بخطوط نظيفة ويبعتهالك تشوفها قبل التنفيذ.</span></div>`
+            : `<p class="rule-note"><i class="fa-solid fa-check"></i> اللوجو اتحمّل (${esc(S.logo.name)}). ده شكل تقريبي، وبنراجع الملف معاك قبل التنفيذ.</p>`;
         renderMode(); update(true, true);
     }
 
@@ -167,19 +171,19 @@ document.addEventListener('DOMContentLoaded', function () {
         } else { rim = mkCanvas(w2, h2); const rx = rim.getContext('2d'); rx.setTransform(sc, 0, 0, sc, 0, 0); drawMask(rx, 2); }
         const tint = (mk, style) => { const c = mkCanvas(cw, ch), x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(mk, 0, 0, cw, ch); x.globalCompositeOperation = 'source-in'; x.fillStyle = style; x.fillRect(0, 0, cw, ch); return c; };
         g.save();
-        g.shadowColor = clear ? (light ? 'rgba(0,0,0,.12)' : 'rgba(0,0,0,.2)') : (light ? 'rgba(0,0,0,.3)' : 'rgba(0,0,0,.55)');
+        g.shadowColor = clear ? (light ? 'rgba(0,0,0,.06)' : 'rgba(0,0,0,.08)') : (light ? 'rgba(0,0,0,.3)' : 'rgba(0,0,0,.55)');
         g.shadowBlur = Math.max(8, box.m * .9); g.shadowOffsetY = Math.max(3, box.m * .35);
-        g.drawImage(tint(rim, clear ? (light ? 'rgba(255,255,255,.6)' : 'rgba(255,255,255,.26)') : mat.edge), 0, 0);
+        g.drawImage(tint(rim, clear ? (light ? 'rgba(255,255,255,.35)' : 'rgba(255,255,255,.12)') : mat.edge), 0, 0);
         g.restore();
-        g.drawImage(tint(body, clear ? (light ? 'rgba(255,255,255,.16)' : 'rgba(255,255,255,.07)') : fillFor(g, mat, box.x, box.y, box.w, box.h)), 0, 0);
+        g.drawImage(tint(body, clear ? (light ? 'rgba(255,255,255,.07)' : 'rgba(255,255,255,.025)') : fillFor(g, mat, box.x, box.y, box.w, box.h)), 0, 0);
     }
     function paintRect(g, rx, ry, rw, rh, mat, clear, m, light) {
         const r = Math.min(14, m * .7), path = () => { g.beginPath(); if (g.roundRect) g.roundRect(rx, ry, rw, rh, r); else g.rect(rx, ry, rw, rh); };
         g.save();
-        g.shadowColor = clear ? (light ? 'rgba(0,0,0,.12)' : 'rgba(0,0,0,.2)') : (light ? 'rgba(0,0,0,.3)' : 'rgba(0,0,0,.55)');
+        g.shadowColor = clear ? (light ? 'rgba(0,0,0,.06)' : 'rgba(0,0,0,.08)') : (light ? 'rgba(0,0,0,.3)' : 'rgba(0,0,0,.55)');
         g.shadowBlur = Math.max(8, m * .9); g.shadowOffsetY = Math.max(3, m * .35);
-        path(); g.fillStyle = clear ? (light ? 'rgba(255,255,255,.16)' : 'rgba(255,255,255,.07)') : fillFor(g, mat, rx, ry, rw, rh); g.fill(); g.restore();
-        g.save(); path(); g.lineWidth = Math.max(1, m * (mat.goldTrim ? .22 : .06)); g.strokeStyle = clear ? (light ? 'rgba(255,255,255,.65)' : 'rgba(255,255,255,.4)') : mat.edge; g.stroke(); g.restore();
+        path(); g.fillStyle = clear ? (light ? 'rgba(255,255,255,.07)' : 'rgba(255,255,255,.025)') : fillFor(g, mat, rx, ry, rw, rh); g.fill(); g.restore();
+        g.save(); path(); g.lineWidth = Math.max(1, m * (mat.goldTrim ? .22 : .06)); g.strokeStyle = clear ? (light ? 'rgba(255,255,255,.4)' : 'rgba(255,255,255,.16)') : mat.edge; g.stroke(); g.restore();
         // مسامير التثبيت في الأركان
         const sr = Math.max(1.6, m * .16), ins = Math.max(sr * 2.2, m * .45);
         [[rx + ins, ry + ins], [rx + rw - ins, ry + ins], [rx + ins, ry + rh - ins], [rx + rw - ins, ry + rh - ins]].forEach(([x, y]) => {
@@ -518,7 +522,7 @@ document.addEventListener('DOMContentLoaded', function () {
     function specsNow() {
         const lines = linesNow(), f = N.fontById(S.font), col = N.colorById(S.color), b = N.backingById(backingId()), m = N.mountById(S.mount), p = priceNow(), x = extra();
         const what = M.kind === 'logo'
-            ? [{ k: 'التصميم', v: `لوجو العميل (${S.logo ? S.logo.name : ''}) — الملف اتبعت مع الطلب` }, { k: 'النيون ماشي', v: S.logoMode === 'center' ? 'على خطوط اللوجو (نص الخط)' : 'على حواف اللوجو' }]
+            ? [{ k: 'التصميم', v: `لوجو العميل (${S.logo ? S.logo.name : ''}) — الملف اتبعت مع الطلب${S.logo && S.logo.detailed ? ' (محتاج إعادة رسم نيون)' : ''}` }, { k: 'النيون ماشي', v: S.logoMode === 'center' ? 'على خطوط اللوجو (نص الخط)' : 'على حواف اللوجو' }]
             : lines.map((t, i) => ({ k: lines.length > 1 ? `الكلام — السطر ${i + 1}` : 'الكلام بالظبط', v: `«${t}»` })).concat({ k: 'الخط', v: `${f.label} (${f.name})` });
         return what.concat([
             { k: 'لون النيون', v: col.label },
