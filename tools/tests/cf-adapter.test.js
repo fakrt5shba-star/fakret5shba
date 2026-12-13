@@ -134,6 +134,6 @@ test('the Cloudflare build ships only public files, a 404 page and the function 
   const dist = path.join(root, 'dist');
   for (const f of ['index.html', 'lightbox.html', 'm.html', '404.html', 'product.html', '_headers', '_routes.json', 'media', 'assets']) assert.ok(fs.existsSync(path.join(dist, f)), f);
   for (const f of ['api', 'tools', 'functions', 'cf', 'database.rules.json', 'wrangler.toml', 'vercel.json', '.git']) assert.ok(!fs.existsSync(path.join(dist, f)), f);
-  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dist, '_routes.json'))).include, ['/api/*', '/product', '/meta-catalog.csv']);
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dist, '_routes.json'))).include, ['/api/*', '/product', '/meta-catalog.csv', '/sitemap-products.xml']);
   assert.equal(fs.readFileSync(path.join(dist, 'product.html'), 'utf8'), fs.readFileSync(path.join(root, 'product-page.html'), 'utf8'));
 });

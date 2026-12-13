@@ -75,6 +75,10 @@
       "destination": "/api/meta-catalog"
     },
     {
+      "source": "/sitemap-products.xml",
+      "destination": "/api/sitemap-products"
+    },
+    {
       "source": "/product",
       "has": [
         {

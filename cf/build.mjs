@@ -24,7 +24,7 @@ fs.copyFileSync(path.join(ROOT, 'product-page.html'), path.join(OUT, 'product.ht
 const vercel = JSON.parse(fs.readFileSync(path.join(ROOT, 'vercel.json'), 'utf8'));
 fs.writeFileSync(path.join(OUT, '_headers'), headersFile(vercel.headers));
 // الدوال بتشتغل على المسارات دي بس؛ أي حاجة تانية ملف عادي ببلاش ومن غير حد
-fs.writeFileSync(path.join(OUT, '_routes.json'), JSON.stringify({ version: 1, include: ['/api/*', '/product', '/meta-catalog.csv'], exclude: [] }, null, 2) + '\n');
+fs.writeFileSync(path.join(OUT, '_routes.json'), JSON.stringify({ version: 1, include: ['/api/*', '/product', '/meta-catalog.csv', '/sitemap-products.xml'], exclude: [] }, null, 2) + '\n');
 
 const walk = d => fs.readdirSync(d, { withFileTypes: true }).reduce((n, e) => n + (e.isDirectory() ? walk(path.join(d, e.name)) : 1), 0);
 files = walk(OUT);

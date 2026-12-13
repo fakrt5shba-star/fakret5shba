@@ -3,3 +3,4 @@ Allow: /
 Disallow: /admin
 
 Sitemap: https://fakret5shba.com/sitemap.xml
+Sitemap: https://fakret5shba.com/sitemap-products.xml
