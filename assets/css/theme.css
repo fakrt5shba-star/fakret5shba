@@ -278,3 +278,20 @@ html[data-theme="light"] .category-card { box-shadow: 0 0 0 1px var(--t-line), v
 html[data-theme="light"] :is(.studio-card, .product-card, .step-card, .service-card, .follow-link, .sp-tile) { box-shadow: 0 1px 2px rgba(60, 44, 14, 0.06); }
 html[data-theme="light"] .portfolio { background: var(--t-bg-2); }
 html[data-theme] .studio-sign i { color: #0a0805; background: var(--t-gold-grad); }
+
+/* ===== Header fit: 8 links + theme toggle must fit without sideways scroll ===== */
+@media (min-width: 1181px) and (max-width: 1500px) {
+  html[data-theme] .site-header .wrap { width: calc(100% - 48px); }
+  html[data-theme] .nav-inner { gap: 14px; }
+  html[data-theme] .nav-main { gap: clamp(10px, 1.05vw, 18px); }
+  html[data-theme] .nav-main a { font-size: 12.5px; }
+  html[data-theme] .header-actions { gap: 2px; }
+  html[data-theme] .header-actions .icon-button { width: 38px; }
+  html[data-theme] .header-quote { padding-inline: 12px; gap: 8px; font-size: 12.5px; }
+  html[data-theme] .brand strong { font-size: 20px; }
+}
+@media (min-width: 1181px) and (max-width: 1300px) {
+  html[data-theme] .header-quote svg { display: none; }
+  html[data-theme] .nav-main { gap: 10px; }
+}
+html, body { overflow-x: clip; }
