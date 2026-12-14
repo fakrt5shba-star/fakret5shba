@@ -582,11 +582,13 @@
     }
     // صورة التحويل اللي العميل رفعها مع الطلب (صاحب الشغل بس اللي بيشوفها — مش دليل لوحدها)
     function proofHTML(o) {
-        const p = o.paymentProof;
+        const arc = o.archive && o.archive.proof && /^https:\/\/drive\.google\.com\//.test(o.archive.proof.url || '') ? o.archive.proof : null;
+        const drive = arc ? `<a class="small" href="${esc(arc.url)}" target="_blank" rel="noopener">صورة التحويل على جوجل درايف</a>` : '';
+        const p = o.paymentProof || arc;
         if (!p || typeof p !== 'object') return '';
         const img = imgOk(p.image) ? `<div class="gallery"><a href="${esc(p.image)}" target="_blank" rel="noopener" data-img><img src="${esc(p.image)}" alt="صورة التحويل اللي العميل بعتها"><span class="cap">صورة التحويل من العميل</span></a></div>` : '';
         const line = [Number(p.amount) > 0 ? `قال إنه حوّل ${money(p.amount)}` : '', p.method ? `على ${esc(p.method)}` : '', p.from ? `من ${esc(p.from)}` : ''].filter(Boolean).join(' · ');
-        return `<div style="display:grid; gap:6px">${img}${line ? `<div class="small">${line}</div>` : ''}
+        return `<div style="display:grid; gap:6px">${img}${drive}${line ? `<div class="small">${line}</div>` : ''}
             ${p.rejectedAt ? `<div class="small" style="color:#ff8a80">✖ اتعلّم «مالقيتش التحويل» ${esc(fmtDate(p.rejectedAt))}</div>` : ''}
             <div class="muted small">الصورة لوحدها مش دليل. افتح المحفظة أو البنك بتوعك واتأكد إن المبلغ وصل فعلًا.</div></div>`;
     }
