@@ -1,5 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+require('../../assets/js/sign-icons-more.js');   // بيضيف مكتبة الأيقونات الكبيرة على sign-icons.js
 const G = require('../../assets/js/signs.js');
 
 const line = (o = {}) => Object.assign({ tpl: 'wc', size: '20x10', plate: 'acrylic-black', ink: 'gold-mirror', mount: 'tape', nail: 'silver', qty: 1 }, o);
@@ -189,4 +190,25 @@ test('clear plaque line: 2 stand-off screws priced from the nail table, lighting
   assert.equal(G.clearInk('acrylic-red'), 'gold-mirror'); assert.equal(G.clearInk('silver-mirror'), 'silver-mirror');
   assert.ok(G.LIGHTS.some(x => x.rgb));
   assert.match(G.lightText(l({ light: true, lightColor: 'blue' })), /12 فولت/);
+});
+
+test('150 guidance signs with different text, grouped by place, door pairs both ways', () => {
+  assert.ok(new Set(G.TEMPLATES.map(t => t.label)).size >= 150);
+  for (const c of ['أبواب', 'مكاتب', 'عيادات', 'مطاعم وكافيهات', 'محلات ومولات', 'استوديوهات', 'مدارس وحضانات', 'فنادق وجيم', 'مصانع وورش', 'عمارات'])
+    assert.ok(G.TEMPLATES.filter(t => t.cat === c).length >= 3, c);
+  const pairs = G.TEMPLATES.filter(t => t.pair);
+  assert.ok(pairs.length >= 4);
+  for (const t of pairs) assert.equal(G.templateById(t.pair).pair, t.id, t.id);
+  assert.equal(G.templateById('i-push').pair, 'i-pull');
+  assert.ok(G.templateMatch(G.templateById('i-cafe'), 'قهوة'));
+  assert.ok(G.templateMatch(G.templateById('i-gym'), 'gym'));
+});
+test('big icon library: phone, WhatsApp, location and more, with license noted', () => {
+  assert.ok(ICONS.ICONS.length >= 300);
+  for (const [q, id] of [['واتساب', 'm-whatsapp'], ['لوكيشن', 'm-location'], ['تليفون', 'm-phone'], ['ايميل', 'm-email'], ['قهوة', 'm-coffee']])
+    assert.ok(ICONS.search(q).some(i => i.id === id), q);
+  for (const c of ['تواصل', 'أكل وشرب', 'صحة']) assert.ok(ICONS.CATS.includes(c), c);
+  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '../../assets/js/sign-icons-more.js'), 'utf8');
+  assert.ok(/Apache 2\.0/.test(src) && /Pictogrammers/.test(src));
+  assert.equal(G.sideIconsText({ tpl: 'wc', iconR: 'm-whatsapp' }, id => ICONS.byId(id).label), 'يمين: واتساب');
 });
