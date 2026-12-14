@@ -196,15 +196,25 @@
             `الباب: ${str(o.doorDetails, 80)}${cn.door ? ` — أرضيته ${cn.door}، لون الكلام ${cn.doorText || ''}` : ''}`, light
         ];
         const f = sp.front || {}, b = sp.back || {}, lines = (Array.isArray(sp.doorLines) ? sp.doorLines : Object.values(sp.doorLines || {})).map(t => str(t, 60)).filter(Boolean);
-        const door = sp.doorKind === 'none' || !lines.length ? 'من غير كلام'
-            : sp.doorKind === 'custom' ? `كلام مخصص بكونتور — ${lines.map((t, n) => `السطر ${n + 1}: ${q(t)}`).join(' · ')}`
-            : q(lines.join(' / '));
+        const doorText = (kind, ls) => kind === 'none' || !ls.length ? 'من غير كلام'
+            : kind === 'custom' ? `كلام مخصص بكونتور — ${ls.map((t, n) => `السطر ${n + 1}: ${q(t)}`).join(' · ')}`
+            : q(ls.join(' / '));
+        const door = doorText(sp.doorKind, lines);
+        // الطلبات الجديدة فيها كلام الباب من جوّه (الضهر) لوحده
+        const hasBack = sp.doorBackLines !== undefined || sp.doorBackKind !== undefined;
+        const bLines = hasBack ? (Array.isArray(sp.doorBackLines) ? sp.doorBackLines : Object.values(sp.doorBackLines || {})).map(t => str(t, 60)).filter(Boolean) : [];
+        const back = hasBack ? doorText(sp.doorBackKind, bLines) : '';
+        const sameBoth = hasBack && lines.join('/') === bLines.join('/');
         return [
             `الوش (من برّه): يمين ${q(f.right)} — شمال ${q(f.left)}`,
             `الظهر (من جوّه): يمين ${q(b.right)} — شمال ${q(b.left)}`,
             `لون أرضية القاعدة: ${str(sp.baseColor, 30)}`,
             `لون كلام القاعدة: ${str(sp.baseText, 30)}`,
-            `كلام الباب: ${door}${lines.length ? ' (نفس الكلام على الوش والظهر)' : ''}`,
+            ...(hasBack ? [
+                `كلام الباب من برّه (الوش): ${door}`,
+                `كلام الباب من جوّه (الظهر): ${back}${sameBoth && lines.length ? ' (نفس الكلام على الناحيتين، العميل اختاره كده)' : ''}`,
+                sp.reviewedBothSides ? 'العميل راجع صورة الوش والظهر قبل ما يأكد الطلب' : ''
+            ] : [`كلام الباب: ${door}${lines.length ? ' (نفس الكلام على الوش والظهر)' : ''}`]),
             `لون أرضية الباب: ${str(sp.doorColor, 30)}`,
             `لون كلام الباب: ${str(sp.doorText, 30)}`,
             `الحوامل اللي على الجنبين: ${str(sp.baseColor, 30)} (نفس لون القاعدة)`,
