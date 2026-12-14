@@ -163,6 +163,11 @@
         MSG_IDS.forEach(id => { const el = doc.getElementById(id); if (el) mount(el); });
     }
 
+    // أول ما العميل يكتب المبلغ، رسالة الخطأ تختفي
+    doc.addEventListener('input', e => {
+        const t = e.target;
+        if (t && t.classList && t.classList.contains('pp-amount') && P.parseAmount(t.value) > 0) t.closest('.field').classList.remove('has-error');
+    });
     // ---------- التحقق قبل الإرسال (قبل كود الصفحة نفسها) ----------
     function check(box) {
         const q = s => box.querySelector(s);
