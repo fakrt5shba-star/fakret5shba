@@ -135,6 +135,8 @@
                 const methods = O.depositMethods();
                 const needsDeposit = !canceled && deposit > 0 && paid < deposit && idx < O.statusIndex('shipped');
                 const pillCls = canceled ? 'is-canceled' : (t.status === 'delivered' ? 'is-done' : '');
+                // العميل بعت صورة تحويل: «قيد المراجعة» لحد ما نشوف الفلوس بنفسنا
+                const review = O.inPayReview(t), shown = review ? O.PAY_REVIEW : st;
 
                 const steps = O.STATUSES.map((s, i) => {
                     const cls = canceled ? (hist[s.id] ? 'is-done' : '') : (i < idx ? 'is-done' : i === idx ? 'is-current' : '');
@@ -156,7 +158,10 @@
                 }
 
                 let depositBox = '';
-                if (needsDeposit) {
+                if (review) {
+                    const c = t.depositClaim || {};
+                    depositBox = `<div class="trk-section"><h2 class="h3" style="margin-bottom:12px">العربون</h2><div class="notice"><i class="fa-solid ${O.PAY_REVIEW.icon}"></i><span>${c.proof ? 'استلمنا صورة التحويل' : 'استلمنا بيانات التحويل'}${Number(c.amount) > 0 ? ` (${FK.money(c.amount)})` : ''}. بنراجع إن الفلوس وصلت المحفظة عندنا، وأول ما نأكدها الطلب يدخل التنفيذ.</span></div></div>`;
+                } else if (needsDeposit) {
                     const due = deposit - paid;
                     if (t.depositClaim) {
                         depositBox = `<div class="notice success"><i class="fa-solid fa-circle-check"></i><span>استلمنا بيانات التحويل بتاعتك، وهنأكد العربون ونحدّث حالة الطلب في أقرب وقت.</span></div>`;
@@ -181,9 +186,9 @@
                     <div class="form-card">
                         <div class="trk-head">
                             <div><span class="small muted">رقم الطلب</span><div class="ref">${esc(ref)}</div><span class="small muted">اتعمل يوم ${esc(fmtDate(t.createdAt))}</span></div>
-                            <span class="trk-pill ${pillCls}"><i class="fa-solid ${st.icon}"></i> ${esc(st.label)}</span>
+                            <span class="trk-pill ${pillCls}"><i class="fa-solid ${shown.icon}"></i> ${esc(shown.label)}</span>
                         </div>
-                        <p>${esc(st.customer)}</p>
+                        <p>${esc(shown.customer)}</p>
                         ${t.message ? `<div class="notice" style="margin-top:12px"><i class="fa-solid fa-message"></i><span>${esc(t.message)}</span></div>` : ''}
                         ${canceled ? '' : `<ol class="trk-steps">${steps}</ol>`}
                         <div class="trk-section" style="${canceled ? '' : 'margin-top:0; padding-top:0; border-top:0'}">

@@ -22,6 +22,18 @@
     O.CANCELED = { id: 'canceled', label: 'اتلغى', icon: 'fa-ban', customer: 'الطلب ده اتلغى. لو ده حصل بالغلط كلمنا واتساب.' };
     O.statusById = id => O.STATUSES.find(s => s.id === id) || (id === 'canceled' ? O.CANCELED : O.STATUSES[0]);
     O.statusIndex = id => O.STATUSES.findIndex(s => s.id === id);
+    // العميل بعت صورة تحويل وقال إنه حوّل: الطلب «قيد المراجعة» لحد ما صاحب الشغل يشوف الفلوس بنفسه
+    // (الصورة لوحدها مش دليل إن الفلوس وصلت — مفيش أي تأكيد تلقائي)
+    O.PAY_REVIEW = { id: 'pay_review', label: 'قيد المراجعة', icon: 'fa-hourglass-half', customer: 'استلمنا صورة التحويل. بنراجع إن الفلوس وصلت عندنا، وأول ما نأكدها طلبك يدخل التنفيذ.' };
+    // t = سجل التتبع (tracking/<ref>): فيه بلاغ تحويل ولسه العربون متأكدش
+    O.inPayReview = t => !!(t && t.depositClaim && t.status !== 'canceled' && O.statusIndex(t.status || 'new') < O.statusIndex('deposit_paid'));
+    // نص بلاغ التحويل اللي بيتكتب في tracking/<ref>/depositClaim/note (القواعد: 300 حرف بالكتير)
+    O.claimNote = ({ amount, method, from } = {}) => [
+        'صورة تحويل مع الطلب',
+        Number(amount) > 0 ? `المبلغ ${money(amount)}` : '',
+        method ? `على ${String(method).slice(0, 30)}` : '',
+        from ? `من ${String(from).slice(0, 40)}` : ''
+    ].filter(Boolean).join(' — ').slice(0, 300);
 
     // ---------- الفلوس ----------
     O.depositPercent = () => { const p = Number(OC.depositPercent); return p > 0 && p <= 100 ? p : 0; };

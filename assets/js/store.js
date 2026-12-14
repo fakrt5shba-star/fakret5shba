@@ -442,6 +442,9 @@
         if (typeof data.note === 'string') data.note += ` · المصدر: ${data.trafficSource.source}`;
         data.status = 'new';
         data.statusHistory = { new: data.timestamp || Date.now() };
+        // العميل رفع صورة التحويل: الطلب «قيد المراجعة» لحد ما صاحب الشغل يشوف الفلوس بنفسه (مفيش تأكيد تلقائي)
+        const proof = FK.PayProof && FK.PayProof.take ? FK.PayProof.take() : null;
+        if (proof) { data.paymentProof = proof; data.paymentReview = true; }
         const base = { ['orders/' + orderKey]: data };
         if (O && tracking && O.isRef(data.orderRef)) base['tracking/' + data.orderRef] = await O.buildTracking({ ref: data.orderRef, phone, ...tracking });
         // خانة 1 ثم خانة 2، ولو القواعد الجديدة لسه مش متطبقة على قاعدة البيانات نسجل الطلب زي الأول
@@ -461,6 +464,15 @@
             catch (e) { if (!isDenied(e)) throw e; }
         }
         if (!saved) throw limitError();
+        // بلاغ التحويل في سجل التتبع (من غير الصورة) — ده اللي بيخلي العميل يشوف «قيد المراجعة»
+        if (proof && base['tracking/' + data.orderRef]) {
+            try {
+                await db.ref('tracking/' + data.orderRef + '/depositClaim').set({
+                    at: firebase.database.ServerValue.TIMESTAMP, note: O.claimNote(proof),
+                    amount: proof.amount, method: proof.method || null, proof: true
+                });
+            } catch (e) { console.warn('depositClaim', e); }
+        }
         try {
             localStorage.setItem('fk_last_order', String(orderKey)); localStorage.setItem('fk_last_notif_time', Date.now());
             const mine = JSON.parse(localStorage.getItem('fk_my_orders') || '[]').filter(o => o.ref !== data.orderRef);
@@ -470,10 +482,12 @@
         // تنبيه لصاحب المتجر على واتساب بكل تفاصيل الطلب (لو اتظبط) — مش بيأثر على الطلب لو فشل
         try {
             const slim = Object.assign({}, data, { cartItems: Array.isArray(data.cartItems) ? data.cartItems.map(({ image, ...rest }) => rest) : data.cartItems });
+            if (proof) slim.paymentProof = { amount: proof.amount, method: proof.method, from: proof.from, image: 'مع الطلب في الأبلكيشن' };
             fetch('/api/notify-order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ref: data.orderRef, key: orderKey, order: slim }), keepalive: true }).catch(() => { });
         } catch (e) { }
         listenToMyOrder();
-        return { key: orderKey, ref: data.orderRef };
+        if (proof) setTimeout(() => FK.PayProof.markSuccess(data.orderRef), 0);
+        return { key: orderKey, ref: data.orderRef, review: !!proof };
     };
     FK.myOrders = () => { try { return JSON.parse(localStorage.getItem('fk_my_orders') || '[]'); } catch (e) { return []; } };
 
@@ -707,6 +721,13 @@
             pj.src = '/assets/js/proof.js?v=20261214b';
             document.body.appendChild(pj);
         }
+        // «حوّلت العربون؟ ارفع صورة التحويل» جوه فورم الطلب — كله في payproof.js
+        if (!document.getElementById('fkPayProofJs')) {
+            const pp = document.createElement('script');
+            pp.id = 'fkPayProofJs';
+            pp.src = '/assets/js/payproof.js?v=20261213pp';
+            document.body.appendChild(pp);
+        }
         // أيقونة على الجنب لاستوديو اللوح الإرشادية (مش بتظهر في صفحة الاستوديو نفسها)
         if (!document.querySelector('.signs-float') && active !== 'signs') {
             const sg = document.createElement('a');
@@ -879,6 +900,7 @@
 
         if (step === 'review') {
             const t = totals();
+            if (FK.PayProof) FK.PayProof.hint = t.deposit || 0;
             body.innerHTML = `
                 <dl class="review-list">
                     <div><dt>الاسم</dt><dd>${esc(customer.name)}</dd></div>
