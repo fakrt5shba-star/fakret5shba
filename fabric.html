@@ -76,7 +76,8 @@
     <script src="/assets/js/fabric.js?v=20261213p" defer></script>
     <script src="/assets/js/orders.js?v=20261214pp" defer></script>
     <script src="/assets/js/store.js?v=20261214pp" defer></script>
-    <script src="/assets/js/fabric-ui.js?v=20261213i" defer></script>
+    <script src="/assets/js/photo-fix.js?v=20261214ph" defer></script>
+    <script src="/assets/js/fabric-ui.js?v=20261214ph" defer></script>
     <link rel="stylesheet" href="/assets/css/theme.css?v=20261213i">
     <script src="/assets/js/theme.js?v=20261213i"></script>
 </head>
@@ -306,6 +307,7 @@
                 return `<span class="up-row"><span class="up-thumb" style="background-image:url('${img.url}')"></span>
                     <span><b dir="ltr">${img.w} × ${img.h}</b><br><span class="q ${q}"><i class="fa-solid ${U.qIcon(q)}"></i> ${U.qLabel(q)} للمقاس ده</span>
                     ${f.trimmed ? '<br><span class="rule-note">نسبتها مختلفة عن الستاند، فهتتقص شوية من الجناب.</span>' : ''}
+                    ${img.fixHTML || ''}
                     ${q === 'weak' ? '<br><span class="rule-note">ممكن تطلع مش واضحة في الطباعة. ابعت الأصل بأعلى جودة، وهنراجعها معاك قبل ما نطبع.</span>' : ''}</span></span>`;
             }
             function renderUploads() {
@@ -421,7 +423,7 @@
                         { k: 'الفريم', v: `ألومنيوم ${F.STAND_DEPTH_CM} سم وش وظهر، إضاءة LED` },
                         { k: 'الضهر', v: S.same ? 'نفس صورة الوش' : 'صورة مختلفة' }
                     ].concat(done.map(d => ({ k: 'ملف ' + d.label, v: fileLine(d).replace(d.label + ': ', '') })),
-                        [{ k: 'صور العميل الأصلية', v: `الوش ${S.front.w}×${S.front.h}` + (S.same ? '' : ` · الضهر ${S.back.w}×${S.back.h}`) }],
+                        [{ k: 'صور العميل الأصلية', v: `الوش ${S.front.origW || S.front.w}×${S.front.origH || S.front.h}` + (S.front.fixNote ? ` (${S.front.fixNote})` : '') + (S.same ? '' : ` · الضهر ${S.back.origW || S.back.w}×${S.back.origH || S.back.h}` + (S.back.fixNote ? ` (${S.back.fixNote})` : '')) }],
                         p.qty > 1 ? [{ k: 'العدد', v: `${p.qty} ستاند` }] : []),
                     note: [`ستاند فابريك مضيء ${s.h}×${s.w} سم ${s.foldable ? '(بيتطوي)' : '(ثابت)'} — شامل الطباعة وش وظهر`, S.same ? 'الضهر نفس صورة الوش' : '', ...done.map(fileLine)].filter(Boolean).join(' — '),
                     isLink: false, priceText: String(p.total), finalPrice: p.total

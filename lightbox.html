@@ -143,6 +143,7 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js" defer></script>
     <script src="/assets/js/config.js?v=20261212b" defer></script>
     <script src="/assets/js/lightbox.js" defer></script>
+    <script src="/assets/js/photo-fix.js?v=20261214ph" defer></script>
     <script src="/assets/js/orders.js?v=20261214pp" defer></script>
     <script src="/assets/js/store.js?v=20261214pp" defer></script>
     <link rel="stylesheet" href="/assets/css/theme.css?v=20261213i">
@@ -366,7 +367,7 @@
                 const f = fitOf(S.size);
                 $('upload').classList.add('has-img');
                 $('upNote').innerHTML = `<span class="up-row"><span class="up-thumb" style="background-image:url('${S.previewUrl}')"></span>
-                    <span><b dir="ltr">${S.imgW} × ${S.imgH}</b><br><span class="q ${L.quality(f.pxPerCm)}"><i class="fa-solid fa-circle-check"></i> ${qLabel(f.pxPerCm)} للمقاس ده</span></span></span>`;
+                    <span><b dir="ltr">${S.imgW} × ${S.imgH}</b><br><span class="q ${L.quality(f.pxPerCm)}"><i class="fa-solid fa-circle-check"></i> ${qLabel(f.pxPerCm)} للمقاس ده</span>${FK_PHOTO.noteHTML(S.fix)}</span></span>`;
                 $('upBtnText').textContent = 'غيّر الصورة';
             }
             function rejectHTML(w, h, reason) {
@@ -377,12 +378,15 @@
                 const file = this.files && this.files[0]; this.value = '';
                 if (!file) return;
                 $('upMsg').innerHTML = '<p class="rule-note"><i class="fa-solid fa-spinner fa-spin"></i> بنفحص الصورة…</p>';
-                if (file.size > 60 * 1024 * 1024) { $('upMsg').innerHTML = rejectHTML(0, 0, 'الملف كبير أوي (أكتر من 60 ميجا).'); return; }
+                $('upMsg').innerHTML = '<p class="rule-note"><i class="fa-solid fa-spinner fa-spin"></i> بنحسّن الصورة ونظبط مقاسها…</p>';
+                // بنحسّن الصورة ونكبّرها لو صغيرة بدل ما نرفضها (100×70 محتاج حوالي 3000 بيكسل)
+                const fix = await FK_PHOTO.improve(file, { minLong: 3200, minShort: 2200, maxUpscale: 6 });
+                if (fix.error) { $('upMsg').innerHTML = rejectHTML(0, 0, fix.error); return; }
                 let img;
-                try { img = await decode(file); } catch (e) { $('upMsg').innerHTML = rejectHTML(0, 0, 'مش قادرين نفتح الملف ده. ابعته JPG أو PNG.'); return; }
+                try { img = await decode(fix.file); } catch (e) { $('upMsg').innerHTML = rejectHTML(0, 0, 'مش قادرين نفتح الملف ده. ابعته JPG أو PNG.'); return; }
                 const { w, h } = dimsOf(img);
-                if (!L.anySizeFits(w, h)) { $('upMsg').innerHTML = rejectHTML(w, h); $('upMsg').scrollIntoView({ behavior: 'smooth', block: 'center' }); FK.track('lightbox_image_rejected', { w, h }); return; }
-                S.file = file; S.imgW = w; S.imgH = h; S.px = 50; S.py = 50;
+                if (!L.anySizeFits(w, h)) { if (img.close) img.close(); $('upMsg').innerHTML = rejectHTML(fix.origW, fix.origH, `صورتك ${fix.origW}×${fix.origH} بيكسل، وصغيرة أوي حتى بعد ما كبّرناها ×${fix.upscale}.`); $('upMsg').scrollIntoView({ behavior: 'smooth', block: 'center' }); FK.track('lightbox_image_rejected', { w: fix.origW, h: fix.origH }); return; }
+                S.file = fix.file; S.fix = fix; S.imgW = w; S.imgH = h; S.px = 50; S.py = 50;
                 S.previewUrl = preview(img, w, h);
                 if (img.close) img.close();
                 S.orient = L.bestOrientation(w, h);
@@ -539,13 +543,13 @@
                         { k: 'المقاس', v: `${d.w}×${d.h} سم (العرض × الارتفاع) — ${orientLabel}` },
                         { k: 'الطباعة', v: 'شامل أول طباعة' + (S.extra ? ` + طباعة إضافية من نفس الصورة` : '') },
                         { k: 'ملف الطباعة', v: printOk ? `اتبعت مع الطلب (${files.w}×${files.h} بيكسل)` : '⚠ ماوصلش — اطلبه من العميل على واتساب' },
-                        { k: 'صورة العميل الأصلية', v: `${S.imgW}×${S.imgH} بيكسل` }
+                        { k: 'صورة العميل الأصلية', v: `${S.fix ? S.fix.origW + '×' + S.fix.origH : S.imgW + '×' + S.imgH} بيكسل` + (FK_PHOTO.orderNote(S.fix) ? ` — ${FK_PHOTO.orderNote(S.fix)}` : '') }
                     ].concat(p.qty > 1 ? [{ k: 'العدد', v: `${p.qty} قطع` }] : []),
                     note: [
                         `${t.label} (${t.en}) — ${d.w}×${d.h} سم ${orientLabel} — شامل أول طباعة`,
                         S.extra ? `+ طباعة إضافية من نفس الصورة (${money(p.extra)} للقطعة)` : '',
                         printOk ? `ملف الطباعة اتبعت مع الطلب (${files.w}×${files.h} بيكسل)` : '⚠ ملف الطباعة ماوصلش — اطلبه من العميل على واتساب',
-                        `صورة العميل الأصلية ${S.imgW}×${S.imgH}`
+                        `صورة العميل الأصلية ${S.fix ? S.fix.origW + '×' + S.fix.origH : S.imgW + '×' + S.imgH}`, FK_PHOTO.orderNote(S.fix)
                     ].filter(Boolean).join(' — '),
                     isLink: false, priceText: String(p.total), finalPrice: p.total
                 };

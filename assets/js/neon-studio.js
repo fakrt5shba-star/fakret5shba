@@ -116,13 +116,15 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     async function readLogo(file) {
         $('logoMsg').innerHTML = '<p class="rule-note"><i class="fa-solid fa-spinner fa-spin"></i> بنحوّل اللوجو لنيون…</p>';
+        // بنحسّن اللوجو ونكبّره لو صغير بدل ما نرفضه
+        if (window.FK_PHOTO) { const fx = await FK_PHOTO.improve(file, { minShort: 400, maxLong: 2400, keepAlpha: true, tone: false }); if (fx.error) { $('logoMsg').innerHTML = `<div class="notice error"><span>${esc(fx.error)}</span></div>`; return; } file = fx.file; }
         if (file.size > 25 * 1024 * 1024) { $('logoMsg').innerHTML = '<div class="notice error"><span>الملف كبير أوي. ابعت صورة أقل من 25 ميجا.</span></div>'; return; }
         const url = URL.createObjectURL(file);
         let im;
         try { im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; }); }
         catch (e) { URL.revokeObjectURL(url); $('logoMsg').innerHTML = '<div class="notice error"><span>مش قادرين نفتح الملف ده. ابعته PNG أو JPG.</span></div>'; return; }
         const W0 = im.naturalWidth, H0 = im.naturalHeight;
-        if (Math.min(W0, H0) < 120) { URL.revokeObjectURL(url); $('logoMsg').innerHTML = '<div class="notice error"><span>الصورة صغيرة أوي. ابعت لوجو أوضح (أكبر من 120 بيكسل).</span></div>'; return; }
+        if (Math.min(W0, H0) < 120) { URL.revokeObjectURL(url); $('logoMsg').innerHTML = '<div class="notice error"><span>الصورة صغيرة أوي. ابعت لوجو أوضح، أو ابعتهولنا واتساب ونرسمهولك.</span></div>'; return; }
         // نسخة للقياس (صغيرة) ونسخة تتبعت مع الطلب
         const k = Math.min(1, 520 / Math.max(W0, H0)), c = document.createElement('canvas'); c.width = Math.round(W0 * k); c.height = Math.round(H0 * k);
         const g = c.getContext('2d'); g.drawImage(im, 0, 0, c.width, c.height);
@@ -446,6 +448,7 @@ document.addEventListener('DOMContentLoaded', function () {
     async function readWall(file) {
         if (!file) return;
         if (!/^image\//.test(file.type || 'image/')) { $('camMsg').textContent = 'الملف ده مش صورة. صوّر الحيطة أو اختار صورة.'; return; }
+        if (window.FK_PHOTO) { const fx = await FK_PHOTO.improve(file, { maxLong: 1600, sharpen: false }); if (!fx.error) file = fx.file; }
         let img; try { img = await decodeImg(file); } catch (e) { $('camMsg').textContent = 'معرفناش نفتح الصورة دي. جرّب تصوّر تاني أو اختار صورة JPG.'; return; }
         const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height, k = Math.min(1, 1600 / Math.max(w, h));
         const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);

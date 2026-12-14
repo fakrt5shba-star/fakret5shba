@@ -72,7 +72,8 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     async function readWall(file) {
         if (!file) return;
-        if (file.size > 30 * 1024 * 1024) return alertNote('الصورة كبيرة أوي. جرّب صورة أقل من 30 ميجا.');
+        if (window.FK_PHOTO) { const fx = await FK_PHOTO.improve(file, { maxLong: 1600, sharpen: false }); if (fx.error) return alertNote(fx.error); file = fx.file; }
+        else if (file.size > 30 * 1024 * 1024) return alertNote('الصورة كبيرة أوي. جرّب صورة أقل من 30 ميجا.');
         const url = URL.createObjectURL(file);
         try {
             const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
@@ -383,13 +384,15 @@ document.addEventListener('DOMContentLoaded', function () {
     // ---------- اللوجو ----------
     async function readLogo(file) {
         $('logoMsg').innerHTML = '<p class="rule-note"><i class="fa-solid fa-spinner fa-spin"></i> بنحوّل اللوجو فيكتور…</p>';
+        // بنحسّن اللوجو ونكبّره لو صغير بدل ما نرفضه
+        if (window.FK_PHOTO) { const fx = await FK_PHOTO.improve(file, { minShort: 400, maxLong: 2400, keepAlpha: true, tone: false }); if (fx.error) { $('logoMsg').innerHTML = `<div class="notice error"><span>${esc(fx.error)}</span></div>`; return; } file = fx.file; }
         if (file.size > 25 * 1024 * 1024) { $('logoMsg').innerHTML = '<div class="notice error"><span>الملف كبير أوي. ابعت صورة أقل من 25 ميجا.</span></div>'; return; }
         const url = URL.createObjectURL(file);
         let im;
         try { im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; }); }
         catch (e) { URL.revokeObjectURL(url); $('logoMsg').innerHTML = '<div class="notice error"><span>مش قادرين نفتح الملف ده. ابعته PNG أو JPG.</span></div>'; return; }
         const W0 = im.naturalWidth, H0 = im.naturalHeight;
-        if (Math.min(W0, H0) < W.MIN_LOGO_SIDE) { URL.revokeObjectURL(url); $('logoMsg').innerHTML = '<div class="notice error"><span>الصورة صغيرة أوي. ابعت لوجو أوضح (أكبر من 120 بيكسل).</span></div>'; return; }
+        if (Math.min(W0, H0) < W.MIN_LOGO_SIDE) { URL.revokeObjectURL(url); $('logoMsg').innerHTML = '<div class="notice error"><span>الصورة صغيرة أوي. ابعت لوجو أوضح، أو ابعتهولنا واتساب ونرسمهولك.</span></div>'; return; }
         const k = Math.min(1, 520 / Math.max(W0, H0)), c = mk(W0 * k, H0 * k), x = c.getContext('2d'); x.drawImage(im, 0, 0, c.width, c.height);
         const data = x.getImageData(0, 0, c.width, c.height).data;
         let tr = 0; for (let i = 3; i < data.length; i += 4) if (data[i] < 200) tr++;
