@@ -146,6 +146,16 @@
         .wl-tpls button { border: 1px solid var(--line); background: #f4f1ea; border-radius: 8px; padding: 6px; cursor: pointer; display: grid; gap: 4px; font: inherit; font-size: .72rem; color: #222; }
         .wl-tpls button[aria-pressed="true"] { outline: 2px solid var(--gold); border-color: var(--gold); }
         .wl-tpls img { width: 100%; aspect-ratio: 1.6; object-fit: contain; }
+        .wl-tpls { max-height: 430px; overflow-y: auto; padding: 2px; scrollbar-width: thin; }
+        .wl-tpls button { position: relative; padding: 8px 6px 6px; }
+        .wl-tpls button span { line-height: 1.4; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; min-height: 2.8em; }
+        .wl-tpls button::after { content: ''; position: absolute; inset: 8px 6px auto; aspect-ratio: 1.6; background: url(/assets/img/brand/logo-192.png) center/28% no-repeat; opacity: .12; pointer-events: none; }
+        #modeTpl { display: grid; gap: 8px; }
+        #modeTpl[hidden] { display: none; }
+        .wl-camhint { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: .8rem; line-height: 1.6; background: rgba(212,175,55,.08); border: 1px solid rgba(212,175,55,.35); border-radius: var(--r-sm); padding: 8px 10px; }
+        .wl-camhint i { color: var(--gold); }
+        .wl-camhint span { flex: 1 1 180px; }
+        .wl-tplbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
         .wl-approx { font-size: .85rem; line-height: 1.7; color: var(--text); background: rgba(212,175,55,.12); border: 1px solid rgba(212,175,55,.45); border-radius: var(--r-sm); padding: 8px 10px; }
         .wl-approx i { color: var(--gold); }
         .modal-box .wl-approx { color: var(--ink); }
@@ -195,7 +205,7 @@
         <div class="container studio" id="appBody">
             <section class="studio-stage" aria-label="معاينة الحروف على الحيطة">
                 <div class="stage-head">
-                    <div><span class="eyebrow"><i class="fa-solid fa-camera"></i> استوديو الحروف على الحيطة</span><h1 class="h2">شوف حروفك الأكريليك على حيطتك</h1><p class="wl-sub">صوّر حيطتك، واكتب جملتك بلون الأكريليك والخط اللي يعجبك، أو ارفع اللوجو، وشوفها متركّبة مطفية ومنوّرة وسعرها التقريبي قبل ما تطلب.</p></div>
+                    <div><span class="eyebrow"><i class="fa-solid fa-camera"></i> استوديو الحروف على الحيطة</span><h1 class="h2">شوف حروفك الأكريليك على حيطتك</h1><p class="wl-sub">صوّر حيطتك، واكتب جملتك بلون الأكريليك والخط اللي يعجبك، أو ارفع اللوجو، وشوفها متركّبة مطفية ومنوّرة وسعرها التقريبي قبل ما تطلب.</p><button type="button" class="btn btn-ghost btn-sm" id="heroTpl" hidden><i class="fa-solid fa-images"></i> أو اختار من <span id="heroTplN"></span> رسمة وعبارة جاهزة</button></div>
                 </div>
                 <div class="wl-scene" id="scene">
                     <div class="wl-tools">
@@ -253,8 +263,13 @@
                             <div id="logoMsg" aria-live="assertive"></div>
                         </div>
                         <div id="modeTpl" hidden>
-                            <span class="rule-note">اختار تصميم وشوفه على حيطتك باللون والمقاس اللي يعجبك.</span>
+                            <div class="wl-camhint" id="camHint"><i class="fa-solid fa-camera"></i><span>تقدر تصوّر حيطتك بكاميرا موبايلك، ولما تدوس على أي تصميم يظهر عليها على طول.</span><label class="btn btn-ghost btn-sm" for="wallCam">صوّر الحيطة</label></div>
+                            <div class="chips" id="tplLang" role="group" aria-label="لغة التصميم"></div>
+                            <div class="chips" id="tplCats" role="group" aria-label="نوع التصميم"></div>
+                            <div class="wl-tplbar"><span class="rule-note" id="tplCount" aria-live="polite"></span><button type="button" class="btn btn-gold btn-sm" id="tplRandom"><i class="fa-solid fa-shuffle"></i> اختار لي تصميم</button></div>
                             <div class="wl-tpls" id="tpls" role="group" aria-label="تصميمات جاهزة"></div>
+                            <label class="check" id="tplColorsRow" hidden><input type="checkbox" id="tplColors" checked> <span>اعرضه بألوانه زي الصورة (طباعة على أكريليك)</span></label>
+                            <span class="rule-note">الصور دي معاينة للتصميم، والألوان للمعاينة بس. بنجهّز ملف التنفيذ حسب المقاس والخامة اللي تختارها قبل ما نبدأ.</span>
                         </div>
                     </div>
                     <div class="panel-section" id="fontSec">
@@ -364,6 +379,6 @@
     </div>
 
     <script src="/assets/js/photo-fix.js?v=20261214ph" defer></script>
-    <script src="/assets/js/wall-studio.js?v=20261214ph" defer></script>
+    <script src="/assets/js/wall-studio.js?v=20261214wa2" defer></script>
 </body>
 </html>
