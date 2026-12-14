@@ -203,6 +203,14 @@ test('150 guidance signs with different text, grouped by place, door pairs both 
   assert.ok(G.templateMatch(G.templateById('i-cafe'), 'قهوة'));
   assert.ok(G.templateMatch(G.templateById('i-gym'), 'gym'));
 });
+test('about 50 more guidance signs: 195+ distinct texts, new places, real icons', () => {
+  assert.ok(new Set(G.TEMPLATES.map(t => t.label)).size >= 195);
+  for (const c of ['تجميل وسبا', 'بنوك ومصالح']) { assert.ok(G.CATEGORIES.includes(c), c); assert.ok(G.TEMPLATES.filter(t => t.cat === c).length >= 5, c); }
+  assert.equal(G.CATEGORIES[1], 'لوائح طوارئ'); assert.equal(G.CATEGORIES[G.CATEGORIES.length - 1], 'أرقام');
+  for (const t of G.TEMPLATES) { assert.ok(G.CATEGORIES.includes(t.cat), t.id); if (t.icon) assert.ok(ICONS.byId(t.icon), t.id); }
+  assert.ok(G.templateMatch(G.templateById('i-take-number'), 'طابور'));
+  assert.ok(G.templateMatch(G.templateById('i-barber'), 'حلاق'));
+});
 test('big icon library: phone, WhatsApp, location and more, with license noted', () => {
   assert.ok(ICONS.ICONS.length >= 300);
   for (const [q, id] of [['واتساب', 'm-whatsapp'], ['لوكيشن', 'm-location'], ['تليفون', 'm-phone'], ['ايميل', 'm-email'], ['قهوة', 'm-coffee']])
