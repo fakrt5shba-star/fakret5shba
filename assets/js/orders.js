@@ -72,6 +72,21 @@
     };
     // بصمة الموبايل: صفحة التتبع بتطلب رقم الطلب + الموبايل، والسجل العام مفيهوش الرقم نفسه
     O.phoneHash = (phone, ref) => O.sha256(O.normPhone(phone) + '|' + ref);
+    // ---------- حد الطلبات: طلبين بالكتير في اليوم لنفس رقم الموبايل ----------
+    // القاعدة الحقيقية في database.rules.json (orderQuota/<موبايل>/s1|s2): كل طلب بياخد خانة من الاتنين،
+    // والخانة مبتتفضاش غير في يوم جديد. اليوم = يوم القاهرة بتوقيت +2 (في الصيف بيبدأ الساعة 1 بالليل).
+    O.ORDER_LIMIT = 2;
+    O.QUOTA_SLOTS = ['s1', 's2'];
+    O.cairoDay = ms => Math.floor((Number(ms) + 7200000) / 86400000);
+    O.quotaEntry = (orderKey, day) => ({ order: orderKey, day, at: { '.sv': 'timestamp' } });
+    // عدد الطلبات اللي اتعملت من الجهاز ده النهارده (من أي رقم) ومن الرقم ده بالذات
+    O.todayCounts = (mine, phone, nowMs) => {
+        const day = O.cairoDay(nowMs), p = O.normPhone(phone);
+        const today = (Array.isArray(mine) ? mine : []).filter(o => o && O.cairoDay(+o.at || 0) === day);
+        return { device: today.length, phone: today.filter(o => O.normPhone(o.phone) === p).length };
+    };
+    O.LIMIT_MESSAGE = 'وصلنا طلبين منك النهارده، وده أقصى عدد طلبات من الموقع في اليوم لنفس الشخص. لو محتاج طلب تالت، ابعتلنا على واتساب وهنظبطهولك، أو اطلبه من بكرة.';
+
     O.trackUrl = ref => `${CFG.siteUrl || ''}/track?ref=${encodeURIComponent(ref)}`;
 
     // سجل التتبع العام (tracking/<ref>) — بدون اسم ولا موبايل ولا عنوان
