@@ -94,3 +94,19 @@ test('a customer can place an order from a link (same create rule as every order
     'orderQuota/01012345678/s1': { order: 'new1', day: Math.floor((Date.now() + 7200000) / 86400000), at: { '.sv': 'timestamp' } }
   }), 'create order');
 });
+
+// عداد زيارات الموقع (assets/js/proof.js): أي حد يقرا الرقم، وأي حد يزوّده 1 بس — محدش يكتب رقم من عنده
+test('visit counter: anyone reads it and can only add exactly one', () => {
+  const db3 = targaryen.database(rules, Object.assign({}, data, { stats: { visits: 41 } }));
+  const a = db3.as(null);
+  ok(a.read('/stats/visits'), 'read count');
+  ok(a.write('/stats/visits', 42), '+1');
+  no(a.write('/stats/visits', 43), '+2');
+  no(a.write('/stats/visits', 100000), 'big jump');
+  no(a.write('/stats/visits', 40), 'down');
+  no(a.write('/stats/visits', null), 'delete');
+  no(a.write('/stats/visits', '42'), 'text');
+  no(a.write('/stats/other', 1), 'other path');
+  no(a.read('/stats'), 'read whole stats');
+  ok(targaryen.database(rules, data).as(null).write('/stats/visits', 1), 'first visit starts at 1');
+});
