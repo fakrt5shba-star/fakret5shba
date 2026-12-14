@@ -155,7 +155,7 @@
         },
         {
             id: 'thanks', label: 'شكر بعد الاستلام وطلب رأي', status: 'delivered',
-            build: o => `أهلًا ${firstName(o)}، طلبك رقم ${o.orderRef || ''} وصلك؟ نتمنى يكون عجبك!\nلو تقدر ابعتلنا صورته في مكانه أو رأيك في كلمتين، ده بيفرق معانا جدًا. ولو حبيت تطلب تاني إحنا موجودين.`
+            build: o => `أهلًا ${firstName(o)}، طلبك رقم ${o.orderRef || ''} وصلك؟ نتمنى يكون عجبك!\nلو تقدر ابعتلنا صورته في مكانه أو رأيك في كلمتين، ده بيفرق معانا جدًا. ولو حبيت تطلب تاني إحنا موجودين.` + (O.REVIEW_URL ? `\n\nولو عندك دقيقة، رأيك على جوجل بيساعد ناس تانية تعرفنا:\n${O.REVIEW_URL}` : '')
         }
     ];
     // ---------- حالة الطلب (طلبات قديمة وجديدة) — نفس منطق لوحة الإدارة ----------
@@ -300,6 +300,8 @@
     O.orderLinkUrl = id => `${CFG.siteUrl || ''}/order${id ? '?l=' + encodeURIComponent(id) : ''}`;
     O.sheetUrl = key => `${CFG.siteUrl || ''}/m?o=${encodeURIComponent(key)}`;
 
+    // صفحة فكرة خشبه على خرايط جوجل (فيها زرار «كتابة مراجعة»)
+    O.REVIEW_URL = 'https://www.google.com/maps?cid=2075125352633000389';
     O.templateForStatus = status => ({ new: 'confirm', confirmed: 'deposit_reminder', deposit_paid: 'deposit_received', in_production: 'ready', ready: 'shipped', shipped: 'thanks', delivered: 'thanks' }[status] || 'confirm');
     O.waPhone = raw => { let p = String(raw || '').replace(/\D/g, '').replace(/^0+/, ''); if (!p.startsWith('20')) p = '20' + p; return p; };
     O.waLinkTo = (phone, text) => `https://wa.me/${O.waPhone(phone)}?text=${encodeURIComponent(text)}`;
