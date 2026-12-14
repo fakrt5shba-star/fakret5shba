@@ -1,0 +1,41 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>تجربة الأرشيف (بيانات وهمية)</title><style>body{background:#0b0b0b;color:#eee;font-family:sans-serif;padding:16px}.action-btn-order{background:#d4af37;color:#000;border:0;padding:8px 12px;border-radius:6px;cursor:pointer}.action-btn-order:disabled{opacity:.5}input{padding:6px}</style></head>
+<body><h3>تجربة أرشيف درايف ببيانات وهمية</h3><div id="archiveBox"></div><pre id="log" style="font-size:12px;white-space:pre-wrap"></pre>
+<script src="/assets/js/archive.js?v=h1"></script>
+<script>
+(async function () {
+  // قاعدة بيانات وهمية في الذاكرة
+  const data = { orders: {}, printFiles: {} };
+  const enc = s => btoa(unescape(encodeURIComponent(s)));
+  for (let i = 0; i < 105; i++) {
+    const id = 'o' + String(i).padStart(3, '0');
+    data.orders[id] = { orderRef: 'FK-T' + String(i).padStart(5, '0'), timestamp: 1000 + i };
+    if (i % 2 === 0) data.orders[id].paymentProof = { image: 'data:image/jpeg;base64,' + enc('proof ' + i), amount: 250, method: 'InstaPay' };
+    if (i % 3 === 0) { const k = 'k' + i + '-front', b = enc(('print ' + i).repeat(50)); data.printFiles[k] = { meta: { orderRef: 'x', chunks: 2, mime: 'image/jpeg', w: 1, h: 1, at: 1 }, c: [b.slice(0, 40), b.slice(40)] }; data.orders[id].printFiles = [{ key: k, chunks: 2, w: 1, h: 1 }]; }
+  }
+  const get = p => p.split('/').filter(Boolean).reduce((o, k) => (o == null ? undefined : o[k]), data);
+  const put = (p, v) => { const ks = p.split('/').filter(Boolean); let o = data; ks.slice(0, -1).forEach(k => { if (o[k] == null) o[k] = {}; o = o[k]; }); if (v === null) delete o[ks.at(-1)]; else o[ks.at(-1)] = JSON.parse(JSON.stringify(v)); };
+  let arc;
+  const changed = () => { log(); arc && arc.refresh(); };
+  const db = { ref: p => ({ once: async () => ({ val: () => { const v = get(p || ''); return v === undefined ? null : JSON.parse(JSON.stringify(v)); } }), set: async v => { put(p, v); changed(); }, update: async up => { Object.entries(up).forEach(([k, v]) => put((p ? p + '/' : '') + k, v)); changed(); } }) };
+  // Apps Script وهمي
+  const files = [];
+  const realFetch = window.fetch;
+  window.fetch = async (url, opt) => {
+    if (!/script\.google\.com/.test(url)) return realFetch(url, opt);
+    const b = JSON.parse(opt.body); await new Promise(r => setTimeout(r, 15));
+    const reply = o => ({ json: async () => o });
+    if (b.secret !== localStorage.getItem('harness_secret')) return reply({ ok: false, error: 'auth' });
+    if (b.action === 'ping') return reply({ ok: true });
+    const bin = atob(b.b64), arr = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    files.push(b.folder.join('/') + '/' + b.name);
+    return reply({ ok: true, id: 'f' + files.length, url: 'https://drive.google.com/file/d/f' + files.length + '/view', size: arr.length, sha256: await FK_ARCHIVE.sha256(arr) });
+  };
+  const orders = () => Object.entries(data.orders).map(([id, o]) => Object.assign({ id }, JSON.parse(JSON.stringify(o))));
+  function log() { document.getElementById('log').textContent = `ملفات على درايف الوهمي: ${files.length}\nصور تحويل لسه على الموقع: ${Object.values(data.orders).filter(o => o.paymentProof).length}\nملفات طباعة لسه على الموقع: ${Object.keys(data.printFiles).length}\nطلبات اتنقلت: ${Object.values(data.orders).filter(o => o.archive && o.archive.done).length}\n` + files.slice(-3).join('\n'); }
+  localStorage.removeItem('fk_archive_cfg');
+  arc = FK_ARCHIVE.mount(document.getElementById('archiveBox'), { db, getOrders: orders });
+  localStorage.setItem('harness_secret', JSON.parse(localStorage.getItem('fk_archive_cfg')).secret);
+  log();
+})();
+</script></body></html>
