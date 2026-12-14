@@ -230,6 +230,8 @@ document.addEventListener('DOMContentLoaded', function () {
         try { a = S.mode === 'logo' ? buildLogo() : S.mode === 'tpl' ? await buildTpl() : await buildText(); } catch (e) { a = null; }
         if (my !== building) return;
         ART = a; cache = {};
+        // أول ما العميل يختار تصميم جاهز، نظبط العرض عشان التصميم كله يبان على الحيطة (الطويل مايتقصش)
+        if (S.mode === 'tpl' && ART && S.fitFor !== S.tpl) { S.fitFor = S.tpl; S.width = W.clampWidth(Math.min(W.SIZE.def, 100 * ART.w / ART.h)); renderSize(); }
         draw(); renderPrice();
     }
 
