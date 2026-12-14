@@ -318,7 +318,7 @@
                 const thumb = S.file ? `<div aria-hidden="true" style="display:flex;justify-content:center;margin-bottom:10px"><div style="aspect-ratio:${d.w}/${d.h};height:${d.h >= d.w ? 150 : Math.round(150 * d.h / d.w * (d.w / d.h > 1.6 ? 1.2 : 1) + 40)}px;max-width:100%;border:5px solid ${frame};border-radius:4px;box-shadow:0 3px 10px rgba(0,0,0,.3);background-color:#fff;background-image:url('${S.previewUrl}');background-size:${cs.backgroundSize};background-position:${cs.backgroundPosition};background-repeat:no-repeat"></div></div>` : '';
                 return `${thumb}<div>النوع: <b>${t.label}</b></div>
                     <div>المقاس: <b><span dir="ltr">${d.w} × ${d.h}</span> سم</b> (${S.orient === 'portrait' ? 'طولي' : 'عرضي'})</div>
-                    <div>الطباعة: <b>${S.file ? `صورتك (${S.imgW}×${S.imgH}) — ${qLabel(f.pxPerCm)}` : 'لسه مرفعتش صورة'}</b></div>
+                    <div>الطباعة: <b>${S.file ? `صورتك (${S.imgW}×${S.imgH}) — ${qLabel(effPx(f))}` : 'لسه مرفعتش صورة'}</b></div>
                     ${S.extra ? `<div>طباعة إضافية: <b>أيوه</b></div>` : ''}`;
             }
             function priceHTML(qty) {
@@ -326,7 +326,9 @@
                 return `<div class="st-price-new">${p.qty > 1 ? `${money(p.unit)} × ${p.qty} = ${money(p.total)}` : money(p.total)}</div>
                     <div class="st-price-note">شامل الطباعة${p.extra ? ` + طباعة إضافية ${money(p.extra)}` : ''} · من غير الشحن</div>`;
             }
-            const qLabel = px => ({ excellent: 'جودة ممتازة', good: 'جودة كويسة', weak: 'جودة ضعيفة' })[L.quality(px)];
+            const qLabel = px => ({ excellent: 'جودة ممتازة', good: 'جودة كويسة', weak: 'جودة مقبولة' })[L.quality(px)];
+            // الجودة الحقيقية: التكبير لحد ×2 بيطلع كويس، وأكتر من كده بنحسب على الأصل
+            const effPx = f => (S.fix && S.fix.upscale > 1 ? f.pxPerCm / S.fix.upscale * Math.min(S.fix.upscale, 2) : f.pxPerCm);
 
             // رسالة الواتساب فيها اختيارات العميل الحالية والسعر
             function waText() {
@@ -367,7 +369,7 @@
                 const f = fitOf(S.size);
                 $('upload').classList.add('has-img');
                 $('upNote').innerHTML = `<span class="up-row"><span class="up-thumb" style="background-image:url('${S.previewUrl}')"></span>
-                    <span><b dir="ltr">${S.imgW} × ${S.imgH}</b><br><span class="q ${L.quality(f.pxPerCm)}"><i class="fa-solid fa-circle-check"></i> ${qLabel(f.pxPerCm)} للمقاس ده</span>${FK_PHOTO.noteHTML(S.fix)}</span></span>`;
+                    <span><b dir="ltr">${S.imgW} × ${S.imgH}</b><br><span class="q ${L.quality(effPx(f))}"><i class="fa-solid ${L.quality(effPx(f)) === 'weak' ? 'fa-circle-info' : 'fa-circle-check'}"></i> ${qLabel(effPx(f))} للمقاس ده</span>${FK_PHOTO.noteHTML(S.fix)}</span></span>`;
                 $('upBtnText').textContent = 'غيّر الصورة';
             }
             function rejectHTML(w, h, reason) {
