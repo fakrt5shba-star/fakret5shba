@@ -104,3 +104,16 @@ test('/api/reviews with a key asks Google once and caches for a day; falls back 
   assert.equal(j.source, 'snapshot');
   delete process.env.GOOGLE_PLACES_API_KEY;
 });
+
+test('after delivery the thank-you WhatsApp gently offers the Google review link, once', () => {
+  globalThis.FK_CONFIG = globalThis.FK_CONFIG || require('../../assets/js/config.js');
+  require('../../assets/js/orders.js');
+  const O = globalThis.FK_ORDERS || globalThis.FKOrders || (globalThis.FK && globalThis.FK.orders);
+  assert.ok(O, 'orders module');
+  assert.equal(O.REVIEW_URL, P.REVIEWS.url);
+  const t = O.TEMPLATES.find(x => x.id === 'thanks');
+  const msg = t.build({ orderRef: 'FK-1', customer: { name: 'أحمد علي' } });
+  assert.equal(msg.split(O.REVIEW_URL).length - 1, 1);
+  assert.match(msg, /رأيك على جوجل/);
+  assert.equal(P.REVIEWS.writeUrl, P.REVIEWS.url);
+});

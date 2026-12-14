@@ -192,6 +192,7 @@
                             ${money}
                         </div>
                         ${depositBox}
+                        ${t.status === 'delivered' && O.REVIEW_URL ? `<div class="trk-section trk-review"><h2 class="h3" style="margin-bottom:6px">يهمنا رأيك</h2><p class="small muted" style="margin-bottom:12px">لو عندك دقيقة، اكتب رأيك في الشغل على صفحتنا في جوجل. ده بيساعد ناس تانية تعرفنا.</p><a class="btn btn-outline btn-block" target="_blank" rel="noopener" href="${esc(O.REVIEW_URL)}" data-review-link><i class="fa-brands fa-google"></i> اكتب رأيك على جوجل</a></div>` : ''}
                         <div class="trk-section" style="display:grid; gap:12px">
                             <a class="btn btn-wa btn-block" target="_blank" rel="noopener" href="${FK.waLink(`السلام عليكم، بخصوص طلبي رقم ${ref}`)}"><i class="fa-brands fa-whatsapp"></i> كلمنا عن الطلب ده</a>
                         </div>

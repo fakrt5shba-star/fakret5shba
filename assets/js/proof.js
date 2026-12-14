@@ -22,7 +22,7 @@
         rating: 4.7,
         count: 28,
         url: MAPS_URL,
-        writeUrl: '',
+        writeUrl: 'https://www.google.com/maps?cid=2075125352633000389',
         items: [
             { name: 'Bahaa Sherif', rating: 5, date: '2026-12-07', text: 'ناس محترمه ومحترفه في نفس الوقت ماشاء الله تبارك الرحمن شغلهم زي الفل وكل الناس بتسألني عملت المنيو فين من كتر ما هو جميل وبيشد انتباه الناس' },
             { name: 'Abdelrahman Elgamal', rating: 5, date: '2026-12-06', text: 'اكثر من رائع… عملت شغل مره وانبهرت بالنتيجه …. وطلبت شغل تاني بعد فتره وكالعاده كواليتي محترمه جدا وانبهرت تااااني بالنتيجه … قمه في الذوق والرقي😍😍😍 …' },
@@ -141,7 +141,7 @@
         const l = doc.createElement('link');
         l.id = 'fkProofCss';
         l.rel = 'stylesheet';
-        l.href = '/assets/css/proof.css?v=20261213b';
+        l.href = '/assets/css/proof.css?v=20261214a';
         doc.head.appendChild(l);
     }
 
