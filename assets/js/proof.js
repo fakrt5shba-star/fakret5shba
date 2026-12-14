@@ -141,7 +141,7 @@
         const l = doc.createElement('link');
         l.id = 'fkProofCss';
         l.rel = 'stylesheet';
-        l.href = '/assets/css/proof.css?v=20261214a';
+        l.href = '/assets/css/proof.css?v=20261214b';
         doc.head.appendChild(l);
     }
 
@@ -187,7 +187,8 @@
         const already = ss && ss.getItem('fkVisitCounted') === '1';
         if (!already && shouldCount({ host: root.location.hostname, ua: nav.userAgent, webdriver: nav.webdriver })) {
             try { ss && ss.setItem('fkVisitCounted', '1'); } catch (e) { /* */ }
-            ref.transaction(n => (typeof n === 'number' ? n : 0) + 1).catch(() => { try { ss && ss.removeItem('fkVisitCounted'); } catch (e) { /* */ } });
+            // applyLocally=false: الرقم ميظهرش غير لما السيرفر يأكد الزيادة، فمفيش رقم مؤقت يظهر ويختفي
+            ref.transaction(n => (typeof n === 'number' ? n : 0) + 1, undefined, false).catch(() => { try { ss && ss.removeItem('fkVisitCounted'); } catch (e) { /* */ } });
         }
         // للتجربة بس على نسخ المعاينة (مش على الموقع الحقيقي): ?fkVisitsDemo=1234 بيعرض الشكل برقم تجريبي
         const demo = /(?:^|[?&])fkVisitsDemo=(\d+)/.exec(root.location.search || '');
