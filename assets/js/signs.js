@@ -129,7 +129,7 @@
         { id: "room2", label: "ROOM 2 / قاعة 2", cat: "أرقام", w: 1684, h: 834 }
     ];
     // لوح «أيقونة + كلام»: الأيقونة من مكتبة الأيقونات (sign-icons.js) والكلام بخط القاهرة، عربي وتحته إنجليزي
-    const C = (id, icon, label, en, cat, k) => ({ id: 'i-' + id, icon, label, text: label, en, cat, k: k || '', w: 1684, h: 833 });
+    const C = (id, icon, label, en, cat, k, pair) => Object.assign({ id: 'i-' + id, icon, label, text: label, en, cat, k: k || '', w: 1684, h: 833 }, pair ? { pair: 'i-' + pair } : {});
     G.TEMPLATES.push(
         C('fire-ext', 'fire-ext', 'طفاية حريق', 'FIRE EXTINGUISHER', 'لوائح طوارئ', 'طفايه'),
         C('fire-alarm', 'fire-alarm', 'إنذار حريق', 'FIRE ALARM', 'لوائح طوارئ', 'جرس انذار'),
@@ -167,9 +167,85 @@
         C('clock', 'clock', 'غرفة الانتظار', 'WAITING ROOM', 'خدمات', 'انتظار'),
         C('box', 'box', 'المخزن', 'STORE', 'خدمات', 'مخزن'),
         C('sink', 'sink', 'مكان الوضوء', 'ABLUTION', 'خدمات', 'وضوء حوض'),
-        C('baby', 'baby', 'غرفة الأطفال', 'BABY ROOM', 'خدمات', 'اطفال بيبي')
+        C('baby', 'baby', 'غرفة الأطفال', 'BABY ROOM', 'خدمات', 'اطفال بيبي'),
+        // أبواب: لوحات ليها ناحية تانية (ادفع من برّه = اسحب من جوّه)
+        C('push', 'm-push', 'ادفع', 'PUSH', 'أبواب', 'زق باب push', 'pull'),
+        C('pull', 'm-hand', 'اسحب', 'PULL', 'أبواب', 'شد باب pull', 'push'),
+        C('open', 'm-door-open', 'مفتوح', 'OPEN', 'أبواب', 'فاتح open', 'closed'),
+        C('closed', 'lock', 'مغلق', 'CLOSED', 'أبواب', 'مقفول قافل closed', 'open'),
+        C('close-door', 'door', 'برجاء غلق الباب', 'PLEASE CLOSE THE DOOR', 'أبواب', 'اقفل الباب'),
+        C('knock', 'm-doorbell', 'برجاء الطرق قبل الدخول', 'PLEASE KNOCK', 'أبواب', 'خبط استئذان'),
+        C('private', 'm-lock', 'خاص', 'PRIVATE', 'أبواب', 'خاص private'),
+        C('welcome', 'star', 'أهلاً وسهلاً', 'WELCOME', 'أبواب', 'اهلا مرحبا ترحيب'),
+        // مكاتب وشركات
+        C('hr', 'm-team', 'شؤون الموظفين', 'HUMAN RESOURCES', 'مكاتب', 'hr موارد بشرية شئون'),
+        C('accounts', 'm-calculator', 'الحسابات', 'ACCOUNTS', 'مكاتب', 'محاسبة حسابات'),
+        C('it', 'laptop', 'تكنولوجيا المعلومات', 'IT DEPARTMENT', 'مكاتب', 'it كمبيوتر سيستم'),
+        C('sales', 'm-handshake', 'المبيعات', 'SALES', 'مكاتب', 'مبيعات بيع'),
+        C('marketing', 'm-globe', 'التسويق', 'MARKETING', 'مكاتب', 'تسويق ماركتنج'),
+        C('legal', 'm-certificate', 'الشؤون القانونية', 'LEGAL AFFAIRS', 'مكاتب', 'محامي قانوني شئون'),
+        C('secretary', 'm-desk', 'السكرتارية', 'SECRETARY', 'مكاتب', 'سكرتير سكرتيرة'),
+        C('archive', 'box', 'الأرشيف', 'ARCHIVE', 'مكاتب', 'ارشيف ملفات'),
+        C('customer-service', 'm-headset', 'خدمة العملاء', 'CUSTOMER SERVICE', 'مكاتب', 'كول سنتر عملاء'),
+        C('training', 'm-projector', 'قاعة التدريب', 'TRAINING ROOM', 'مكاتب', 'تدريب كورسات'),
+        // عيادات ومستشفيات
+        C('xray', 'm-radiation', 'الأشعة', 'X-RAY', 'عيادات', 'اشعه سونار'),
+        C('er', 'm-ambulance', 'قسم الطوارئ', 'EMERGENCY', 'عيادات', 'طوارئ استقبال اسعاف'),
+        C('nursing', 'm-needle', 'التمريض', 'NURSING', 'عيادات', 'ممرضة حقن'),
+        C('physio', 'm-walk', 'العلاج الطبيعي', 'PHYSIOTHERAPY', 'عيادات', 'علاج طبيعي'),
+        C('pediatrics', 'm-baby', 'عيادة الأطفال', 'PEDIATRICS', 'عيادات', 'اطفال'),
+        C('booking', 'm-calendar', 'الحجز والمواعيد', 'APPOINTMENTS', 'عيادات', 'حجز مواعيد كشف'),
+        C('operating', 'm-medical-bag', 'غرفة العمليات', 'OPERATING ROOM', 'عيادات', 'عمليات جراحة'),
+        C('pharmacy24', 'm-pill', 'صيدلية 24 ساعة', '24H PHARMACY', 'عيادات', 'صيدليه دوا 24'),
+        // مطاعم وكافيهات
+        C('restaurant', 'm-restaurant', 'المطعم', 'RESTAURANT', 'مطاعم وكافيهات', 'مطعم اكل'),
+        C('cafe', 'm-coffee', 'الكافيه', 'CAFE', 'مطاعم وكافيهات', 'كافيه قهوة كوفي'),
+        C('order-here', 'm-room-service', 'اطلب هنا', 'ORDER HERE', 'مطاعم وكافيهات', 'طلب اوردر'),
+        C('pay-here', 'm-cash-register', 'الدفع هنا', 'PAY HERE', 'مطاعم وكافيهات', 'كاشير حساب دفع'),
+        C('pickup', 'm-package', 'استلام الطلبات', 'PICK UP', 'مطاعم وكافيهات', 'استلام اوردر'),
+        C('family', 'man-woman', 'قسم العائلات', 'FAMILY SECTION', 'مطاعم وكافيهات', 'عائلات عائلي'),
+        C('takeaway', 'm-bag', 'تيك أواي', 'TAKE AWAY', 'مطاعم وكافيهات', 'تيك اواي سفري'),
+        C('wash-hands', 'sink', 'اغسل يديك', 'WASH YOUR HANDS', 'مطاعم وكافيهات', 'غسيل ايد نظافة'),
+        // محلات ومولات
+        C('fitting', 'm-hanger', 'غرف القياس', 'FITTING ROOMS', 'محلات ومولات', 'بروفة قياس'),
+        C('returns', 'm-arrow-back', 'الاستبدال والاسترجاع', 'RETURNS & EXCHANGE', 'محلات ومولات', 'مرتجعات استرجاع'),
+        C('sale', 'm-sale', 'تخفيضات', 'SALE', 'محلات ومولات', 'اوكازيون خصم sale'),
+        C('atm', 'm-cash', 'صراف آلي', 'ATM', 'محلات ومولات', 'atm فيزا فلوس'),
+        C('escalator', 'm-stairs', 'السلم المتحرك', 'ESCALATOR', 'محلات ومولات', 'سلم كهربا'),
+        C('kids-area', 'm-playground', 'منطقة ألعاب الأطفال', 'KIDS AREA', 'محلات ومولات', 'العاب اطفال'),
+        C('food-court', 'm-burger', 'ساحة الطعام', 'FOOD COURT', 'محلات ومولات', 'فود كورت مطاعم'),
+        C('lost-found', 'm-help', 'المفقودات', 'LOST & FOUND', 'محلات ومولات', 'مفقودات ضايع'),
+        // استوديوهات
+        C('photo-studio', 'm-camera', 'استوديو التصوير', 'PHOTO STUDIO', 'استوديوهات', 'تصوير فوتو'),
+        C('sound-studio', 'm-music', 'استوديو الصوت', 'SOUND STUDIO', 'استوديوهات', 'صوت ريكورد'),
+        C('on-air', 'm-mic', 'جاري التسجيل', 'ON AIR', 'استوديوهات', 'تسجيل on air بث'),
+        C('dressing', 'm-tshirt', 'غرفة الملابس', 'DRESSING ROOM', 'استوديوهات', 'لبس ملابس'),
+        C('makeup', 'm-lipstick', 'غرفة المكياج', 'MAKEUP ROOM', 'استوديوهات', 'ميك اب مكياج'),
+        C('salon', 'm-scissors', 'الكوافير', 'HAIR SALON', 'استوديوهات', 'كوافير حلاق شعر'),
+        // مدارس وحضانات
+        C('classroom', 'm-school', 'الفصل', 'CLASSROOM', 'مدارس وحضانات', 'فصل مدرسة'),
+        C('library', 'm-library', 'المكتبة', 'LIBRARY', 'مدارس وحضانات', 'مكتبه كتب'),
+        C('teachers', 'm-teacher', 'غرفة المدرسين', 'TEACHERS ROOM', 'مدارس وحضانات', 'مدرسين معلمين'),
+        C('students', 'm-book-open', 'شؤون الطلاب', 'STUDENT AFFAIRS', 'مدارس وحضانات', 'طلبة طلاب شئون'),
+        C('nursery', 'm-stroller', 'الحضانة', 'NURSERY', 'مدارس وحضانات', 'حضانه اطفال'),
+        // فنادق وجيم
+        C('dnd', 'm-moon', 'برجاء عدم الإزعاج', 'DO NOT DISTURB', 'فنادق وجيم', 'ازعاج فندق'),
+        C('clean-room', 'm-broom', 'برجاء تنظيف الغرفة', 'PLEASE CLEAN THE ROOM', 'فنادق وجيم', 'تنظيف فندق'),
+        C('pool', 'm-pool', 'حمام السباحة', 'SWIMMING POOL', 'فنادق وجيم', 'بيسين سباحة'),
+        C('gym', 'm-dumbbell', 'صالة الجيم', 'GYM', 'فنادق وجيم', 'جيم رياضة'),
+        C('men-changing', 'man', 'غرفة تغيير ملابس رجال', "MEN'S CHANGING ROOM", 'فنادق وجيم', 'لوكر رجالي'),
+        C('women-changing', 'woman', 'غرفة تغيير ملابس سيدات', "WOMEN'S CHANGING ROOM", 'فنادق وجيم', 'لوكر حريمي'),
+        // مصانع وورش
+        C('helmet', 'm-helmet', 'ارتدِ الخوذة', 'WEAR HELMET', 'مصانع وورش', 'خوذه سلامة'),
+        C('electric-room', 'm-electric', 'غرفة الكهرباء', 'ELECTRICAL ROOM', 'مصانع وورش', 'كهربا لوحة'),
+        C('maintenance', 'm-wrench', 'غرفة الصيانة', 'MAINTENANCE', 'مصانع وورش', 'صيانه'),
+        C('flammable', 'flame', 'مواد قابلة للاشتعال', 'FLAMMABLE', 'مصانع وورش', 'نار اشتعال خطر'),
+        // عمارات
+        C('doorman', 'm-profile', 'البواب', 'CONCIERGE', 'عمارات', 'بواب حارس'),
+        C('roof', 'm-sun', 'السطح', 'ROOF', 'عمارات', 'سطوح'),
+        C('basement', 'arrow-d', 'البدروم', 'BASEMENT', 'عمارات', 'جراج تحت')
     );
-    G.CATEGORIES = ["حمام", "لوائح طوارئ", "تحذير وممنوعات", "خدمات", "مكاتب", "ضيافة", "عيادات", "أرقام"];
+    G.CATEGORIES = ["حمام", "لوائح طوارئ", "أبواب", "تحذير وممنوعات", "خدمات", "مكاتب", "عيادات", "مطاعم وكافيهات", "ضيافة", "محلات ومولات", "استوديوهات", "مدارس وحضانات", "فنادق وجيم", "مصانع وورش", "عمارات", "أرقام"];
     // الكلام الطويل بيتقسم سطرين عند أقرب مسافة للنص
     G.twoLines = t => {
         t = String(t || ''); if (t.length <= 14 || !t.includes(' ')) return t;
