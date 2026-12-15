@@ -188,7 +188,11 @@
     </style>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js" defer></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js" defer></script>
-    <script src="/assets/js/config.js?v=20261212b" defer></script>
+    <script src="/assets/js/config.js?v=20261212b"></script>
+    <script>
+        // Open/Closed has its own ad dataset; the shared default stays unchanged.
+        if (window.FK_CONFIG) window.FK_CONFIG.metaPixelId = '2407257030062040';
+    </script>
     <script src="/assets/js/studio.js?v=20261213oc" defer></script>
     <script src="/assets/js/orders.js?v=20261214pp" defer></script>
     <script src="/assets/js/store.js?v=20261214pp" defer></script>
