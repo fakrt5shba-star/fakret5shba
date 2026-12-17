@@ -18,7 +18,7 @@ function fakeFirebase(rules, state) {
   let n = 0;
   const denied = () => Object.assign(new Error('PERMISSION_DENIED: Permission denied'), { code: 'PERMISSION_DENIED' });
   const ref = p => ({
-    push: () => ({ key: 'k' + (++n) + Math.random().toString(36).slice(2, 6) }),
+    push: () => ({ key: ('-K' + (++n) + Math.random().toString(36).slice(2, 8) + '0000000000000000').slice(0, 20) }),
     once: async () => ({ val: () => (p === '.info/serverTimeOffset' ? 0 : null) }),
     on() { }, off() { },
     update: async raw => {

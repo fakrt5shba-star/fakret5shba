@@ -11,8 +11,11 @@ module.exports = async (req, res) => {
         const src = p && productImages(p)[n];
         if (!src) return res.status(404).send('not found');
         if (isHttps(src)) { res.setHeader('Cache-Control', 'public, s-maxage=3600'); return res.redirect(302, src); }
-        const m = src.match(/^data:(image\/[\w+.-]+);base64,(.+)$/);
-        res.setHeader('Content-Type', m[1]);
+        const m = src.match(/^data:(image\/(?:jpeg|jpg|png|webp|gif|avif));base64,(.+)$/i);
+        // صور SVG ممكن يبقى جواها كود، فمبنقدمهاش من دومين الموقع
+        if (!m) return res.status(415).send('unsupported image');
+        res.setHeader('Content-Type', m[1].toLowerCase());
+        res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox");
         res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400');
         res.status(200).send(Buffer.from(m[2], 'base64'));
     } catch (e) {

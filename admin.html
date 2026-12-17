@@ -1151,7 +1151,9 @@
             database.ref('orders').on('value', snapshot => {
                 allOrders = [];
                 snapshot.forEach(child => {
-                    let order = child.val(); order.id = child.key;
+                    // رقم الطلب بيتحط جوه أزرار الصفحة، فأي رقم فيه رموز غريبة بيتجاهل (حماية من طلبات مزيفة فيها كود)
+                    if (!/^[A-Za-z0-9_-]{1,40}$/.test(child.key)) { console.warn('skipped order with unsafe id'); return; }
+                    let order = child.val(); if (!order || typeof order !== 'object') return; order.id = child.key;
                     order.orderState = order.orderState || 'active'; // Default state
                     allOrders.push(order);
                 });
