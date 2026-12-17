@@ -37,3 +37,16 @@ test('التحديد مابيلمسش الشفافية', () => {
   P.sharpen(d, w, h, 0.7, 3);
   for (let i = 3; i < d.length; i += 4) assert.equal(d[i], 77);
 });
+test('الموبايل بيشتغل بمقاس أصغر عشان الصورة تفتح', () => {
+  const ph = P.limits(true), pc = P.limits(false);
+  assert.ok(ph.maxArea < pc.maxArea && ph.sharpenMaxArea < pc.sharpenMaxArea);
+  assert.ok(ph.maxArea <= 9000000);
+  // صورة موبايل 1080×1350 على الموبايل بتتكبر بس من غير ما تعدي الحد
+  const k = P.scaleFor(1080, 1350, { minLong: 3200, maxArea: ph.maxArea });
+  assert.ok(1080 * 1350 * k * k <= ph.maxArea + 1);
+  assert.ok(P.SAFE_AREA < ph.maxArea);
+});
+test('الدالة الأساسية مابترميش غلط على ملف مش صورة', async () => {
+  const r = await P.improve({ name: 'a.txt', type: 'text/plain', size: 10 }, {});
+  assert.ok(r.error);
+});
