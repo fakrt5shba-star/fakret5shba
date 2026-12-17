@@ -19,6 +19,10 @@ const place = (db, id, extra, now = T0) => db.as(null).update('/', {
 test('a normal order with a normal key still goes in', () => {
   assert.equal(place(fresh(), GOOD).allowed, true);
 });
+test('Open/Closed studio order (key is a 13-digit time number) still goes in', () => {
+  assert.equal(place(fresh(), '1797490000000').allowed, true);
+  assert.equal(place(fresh(), '17974900000001').allowed, false);
+});
 test('an order key with code in it is refused (it would run in the owner page)', () => {
   for (const bad of ["x');alert(1);//00000", '<img src=x onerror=1>', 'short', "-AAAAAAAAAAAAAAAAAA'"]) {
     assert.equal(place(fresh(), bad).allowed, false, bad);
