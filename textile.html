@@ -18,9 +18,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/assets/css/site.css">
-    <link rel="stylesheet" href="/assets/css/storefront.css?v=20261213b">
+    <link rel="stylesheet" href="/assets/css/storefront.css?v=20261213i">
     <link rel="stylesheet" href="/assets/css/sign-fonts.css">
-    <link rel="stylesheet" href="/assets/css/fabric.css?v=20261213a">
+    <link rel="stylesheet" href="/assets/css/fabric.css?v=20261217up">
     <style>
         /* الحيطة اللي اللوحة متعلقة عليها */
         .tx-scene { position: relative; height: clamp(320px, 44vw, 540px); border-radius: var(--r-lg); border: 1px solid var(--line); overflow: hidden;
@@ -71,16 +71,22 @@
         .swatches button[aria-pressed="true"] { outline: 3px solid var(--gold); outline-offset: 2px; }
         .swatches input[type=color] { width: 34px; height: 34px; border: 0; background: none; padding: 0; cursor: pointer; }
         .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); }
-        @media (max-width: 960px) { .tx-scene { height: clamp(240px, 36vh, 330px); } }
+        @media (max-width: 960px) { .tx-scene { height: clamp(150px, 27vh, 300px); } }
+        .pick-photo { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 12px; border: 1px dashed var(--gold); border-radius: var(--r-md, 12px); }
+        .pick-photo span { font-weight: 700; }
+        @media (max-width: 960px) { .pick-photo { flex-direction: column; align-items: stretch; text-align: center; } .pick-photo .btn { width: 100%; justify-content: center; } }
         @media (max-width: 380px) { .size-grid, .row2 { grid-template-columns: 1fr; } }
     </style>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js" defer></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js" defer></script>
     <script src="/assets/js/config.js?v=20261212b" defer></script>
     <script src="/assets/js/fabric.js?v=20261213p" defer></script>
-    <script src="/assets/js/orders.js?v=20261212c" defer></script>
-    <script src="/assets/js/store.js?v=20261213b" defer></script>
-    <script src="/assets/js/fabric-ui.js?v=20261213a" defer></script>
+    <script src="/assets/js/orders.js?v=20261214pp" defer></script>
+    <script src="/assets/js/store.js?v=20261214pp" defer></script>
+    <script src="/assets/js/photo-fix.js?v=20261217up" defer></script>
+    <script src="/assets/js/fabric-ui.js?v=20261217up" defer></script>
+    <link rel="stylesheet" href="/assets/css/theme.css?v=20261213i">
+    <script src="/assets/js/theme.js?v=20261213i"></script>
 </head>
 <body class="surface-dark">
     <a class="skip-link" href="#main">تخطي للمحتوى</a>
@@ -134,10 +140,11 @@
                     <div class="panel-section">
                         <h2><i class="fa-solid fa-pen-ruler"></i> ٣. التصميم</h2>
                         <div class="tabs" role="tablist" aria-label="طريقة التصميم">
-                            <button type="button" role="tab" id="tabDesign" aria-selected="true" aria-controls="paneDesign"><i class="fa-solid fa-font"></i> لوجو وكلامي</button>
-                            <button type="button" role="tab" id="tabUpload" aria-selected="false" aria-controls="paneUpload"><i class="fa-solid fa-image"></i> عندي تصميم جاهز</button>
+                            <button type="button" role="tab" id="tabDesign" aria-selected="true" aria-controls="paneDesign"><i class="fa-solid fa-font"></i> اكتب كلامك ولوجو</button>
+                            <button type="button" role="tab" id="tabUpload" aria-selected="false" aria-controls="paneUpload"><i class="fa-solid fa-image"></i> ارفع صورة أو تصميم</button>
                         </div>
                         <div id="paneDesign" role="tabpanel" aria-labelledby="tabDesign" style="display:grid; gap:12px">
+                            <div class="pick-photo"><span><i class="fa-solid fa-image"></i> عندك صورة أو تصميم جاهز؟</span><button class="btn btn-gold btn-sm" type="button" id="goUpload"><i class="fa-solid fa-upload"></i> ارفع صورة</button></div>
                             <div class="upload" id="upLogo">
                                 <div id="infoLogo"><p class="rule-note">ارفع اللوجو بتاعك (PNG من غير خلفية يبقى أحلى). اختياري.</p></div>
                                 <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center"><label class="btn btn-gold btn-sm" for="fileLogo"><i class="fa-solid fa-upload"></i> <span id="logoBtnText">ارفع اللوجو</span></label><button class="btn btn-ghost btn-sm" type="button" id="removeLogo" hidden>شيل اللوجو</button></div>
@@ -154,8 +161,8 @@
                         </div>
                         <div id="paneUpload" role="tabpanel" aria-labelledby="tabUpload" hidden style="display:grid; gap:12px">
                             <div class="upload" id="upImg">
-                                <div id="infoImg"><p class="rule-note">ارفع التصميم اللي هيتطبع. الصورة بتملا اللوحة كلها.</p></div>
-                                <label class="btn btn-gold btn-sm" for="fileImg"><i class="fa-solid fa-upload"></i> <span id="imgBtnText">ارفع تصميمك</span></label>
+                                <div id="infoImg"><p class="rule-note">ارفع الصورة أو التصميم اللي هيتطبع. الصورة بتملا اللوحة كلها.</p></div>
+                                <label class="btn btn-gold btn-sm" for="fileImg"><i class="fa-solid fa-upload"></i> <span id="imgBtnText">اختار صورة من موبايلك</span></label>
                                 <input type="file" id="fileImg" accept="image/*" hidden>
                             </div>
                             <p class="rule-note" id="needNote"></p>
@@ -266,7 +273,7 @@
                 }
                 if (!hasText && !logoSrc) {
                     ctx.fillStyle = S.tx; ctx.globalAlpha = .55; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'rtl';
-                    ctx.font = fontCss(S.font, Math.min(W, H) * 0.09); ctx.fillText('اكتب كلامك أو ارفع اللوجو', W / 2, H / 2);
+                    ctx.font = fontCss(S.font, Math.min(W, H) * 0.09); ctx.fillText('ارفع صورة أو اكتب كلامك', W / 2, H / 2);
                     ctx.restore(); return;
                 }
                 ctx.fillStyle = S.tx; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'rtl';
@@ -392,16 +399,25 @@
             }
             $('tabDesign').onclick = () => setMode('design');
             $('tabUpload').onclick = () => setMode('upload');
+            // يودّي العميل لجزء التصميم تحت المعاينة اللي فوق (مش تحتها)
+            const showDesign = () => {
+                const sec = $('tabUpload').closest('.panel-section'), stage = document.querySelector('.studio-stage');
+                const top = stage && getComputedStyle(stage).position === 'sticky' ? stage.getBoundingClientRect().bottom : 80;
+                window.scrollTo({ top: window.scrollY + sec.getBoundingClientRect().top - top - 8, behavior: 'smooth' });
+            };
+            $('goUpload').onclick = () => { setMode('upload'); $('fileImg').click(); };
 
             // ---------- رفع اللوجو والتصميم ----------
             const toImg = url => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = url; });
+            const OPEN_FAIL = 'حصلت مشكلة وإحنا بنفتح الصورة. جرّب تاني، أو ابعتهالنا على واتساب.';
             const errBox = t => `<div class="notice error"><i class="fa-solid fa-triangle-exclamation"></i><span>${esc(t)}</span></div>`;
             $('fileLogo').addEventListener('change', async function () {
                 const file = this.files && this.files[0]; this.value = ''; if (!file) return;
                 $('upMsg').innerHTML = '<p class="rule-note"><i class="fa-solid fa-spinner fa-spin"></i> بنفتح اللوجو…</p>';
-                const r = await U.readImage(file, { keepAlpha: true, max: 1600 });
+                const r = await U.readImage(file, { keepAlpha: true, max: 1600, minLong: 1200 });
                 if (r.error) { $('upMsg').innerHTML = errBox(r.error); return; }
-                S.logo = r; S.logoImg = await toImg(r.url); $('upMsg').innerHTML = '';
+                try { S.logoImg = await toImg(r.url); } catch (e) { $('upMsg').innerHTML = errBox(OPEN_FAIL); return; }
+                S.logo = r; $('upMsg').innerHTML = '';
                 FK.track('textile_logo', { w: r.w, h: r.h });
                 paint(); update();
             });
@@ -411,7 +427,8 @@
                 $('upMsg').innerHTML = '<p class="rule-note"><i class="fa-solid fa-spinner fa-spin"></i> بنفتح الصورة…</p>';
                 const r = await U.readImage(file, { max: 2400 });
                 if (r.error) { $('upMsg').innerHTML = errBox(r.error); return; }
-                S.img = r; S.imgEl = await toImg(r.url); $('upMsg').innerHTML = '';
+                try { S.imgEl = await toImg(r.url); } catch (e) { $('upMsg').innerHTML = errBox(OPEN_FAIL); return; }
+                S.img = r; $('upMsg').innerHTML = '';
                 FK.track('textile_image', { w: r.w, h: r.h });
                 paint(); update();
             });
@@ -425,7 +442,7 @@
                 $('imgBtnText').textContent = S.img ? 'غيّر التصميم' : 'ارفع تصميمك';
                 if (S.img) {
                     const f = F.fit(S.img.w, S.img.h, S.w, S.h), q = F.quality(f.pxPerCm, 'wall');
-                    $('infoImg').innerHTML = `<span class="up-row"><span class="up-thumb" style="background-image:url('${S.img.url}')"></span><span><b dir="ltr">${S.img.w} × ${S.img.h}</b><br><span class="q ${q}"><i class="fa-solid ${U.qIcon(q)}"></i> ${U.qLabel(q)} للمقاس ده</span>
+                    $('infoImg').innerHTML = `<span class="up-row"><span class="up-thumb" style="background-image:url('${S.img.url}')"></span><span><b dir="ltr">${S.img.w} × ${S.img.h}</b><br><span class="q ${q}"><i class="fa-solid ${U.qIcon(q)}"></i> ${U.qLabel(q)} للمقاس ده</span>${S.img.fixHTML || ''}
                         ${f.trimmed ? '<br><span class="rule-note">نسبتها مختلفة عن اللوحة، فهتتقص شوية من الأطراف.</span>' : ''}
                         ${q === 'weak' ? '<br><span class="rule-note">ممكن تطلع مش واضحة على المقاس ده. ابعت الأصل بأعلى جودة، وهنراجعها معاك قبل ما نطبع.</span>' : ''}</span></span>`;
                 }
@@ -467,7 +484,7 @@
                 $('ctaPrice').textContent = money(F.wallPrice({ w: S.w, h: S.h, qty: 1 }).total);
                 refreshWa();
                 $('openOrder').innerHTML = hasDesign() ? '<i class="fa-solid fa-check"></i> اطلب دلوقتي'
-                    : S.mode === 'upload' ? '<i class="fa-solid fa-upload"></i> ارفع تصميمك الأول' : '<i class="fa-solid fa-pen"></i> اكتب كلامك أو ارفع اللوجو';
+                    : S.mode === 'upload' ? '<i class="fa-solid fa-upload"></i> ارفع صورتك الأول' : '<i class="fa-solid fa-pen"></i> ارفع صورة أو اكتب كلامك';
                 if (ai) ai.refresh();
             }
             ai = U.mountAiBox($('aiBox'), () => ({ w: S.w, h: S.h, kind: 'wall' }));
@@ -478,7 +495,7 @@
             $('orderQuantity').addEventListener('input', updateModalPrice);
             $('openOrder').onclick = () => {
                 if (!hasDesign()) {
-                    if (S.mode === 'upload') $('fileImg').click(); else { $('tMain').focus(); $('tMain').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+                    if (S.mode === 'upload') $('fileImg').click(); else showDesign();
                     return;
                 }
                 $('modalSummary').innerHTML = summaryHTML(canvas ? canvas.toDataURL('image/jpeg', 0.8) : ''); updateModalPrice(); modal.classList.add('is-open'); $('customerName').focus();
@@ -536,7 +553,7 @@
                 $('upProgressText').textContent = 'بنسجل الطلب…';
                 const ok = done.filter(d => !d.failed), missing = done.filter(d => d.failed).map(d => d.label);
                 const fileLine = d => d.failed ? `⚠ ${d.label}: ماوصلش — اطلبه من العميل على واتساب` : `${d.label}: اتبعت مع الطلب (${d.w}×${d.h} بيكسل)`;
-                const design = S.mode === 'upload' ? { mode: 'upload', imageW: S.img.w, imageH: S.img.h }
+                const design = S.mode === 'upload' ? { mode: 'upload', imageW: S.img.w, imageH: S.img.h, origW: S.img.origW, origH: S.img.origH, fixNote: S.img.fixNote || '' }
                     : { mode: 'design', main: S.main || null, sub: S.sub || null, font: FONTS[S.font][0].replace('FKS ', ''), bg: S.bg, color: S.tx, logo: S.logo ? { w: S.logo.w, h: S.logo.h, pos: S.logoPos } : null };
                 const specs = [
                     { k: 'المقاس', v: `${S.w}×${S.h} سم (العرض × الارتفاع) = ${p.m2} م²` },
@@ -583,9 +600,9 @@
                             <a class="btn btn-wa btn-block" target="_blank" rel="noopener" href="${FK.waLink(waMsg)}"><i class="fa-brands fa-whatsapp"></i> ابعت رقم الطلب على واتساب${missing.length ? '' : ' (اختياري)'}</a>
                             <button class="btn btn-ghost btn-sm" type="button" onclick="location.reload()">لوحة جديدة</button>
                         </div>`;
-                }).catch(() => {
+                }).catch(err => {
                     btn.classList.remove('is-loading'); $('upProgress').hidden = true;
-                    $('orderMsg').innerHTML = '<div class="notice error"><i class="fa-solid fa-triangle-exclamation"></i><span>الطلب ماتسجلش بسبب مشكلة في الاتصال. جرّب تاني أو كلمنا واتساب.</span></div>';
+                    $('orderMsg').innerHTML = FK.isOrderLimit(err) ? FK.orderLimitHTML() : '<div class="notice error"><i class="fa-solid fa-triangle-exclamation"></i><span>الطلب ماتسجلش بسبب مشكلة في الاتصال. جرّب تاني أو كلمنا واتساب.</span></div>';
                 });
             });
 

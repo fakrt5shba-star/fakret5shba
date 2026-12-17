@@ -12,7 +12,7 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
     <script src="/assets/js/config.js"></script>
-    <script src="/assets/js/orders.js?v=20261212c"></script>
+    <script src="/assets/js/orders.js?v=20261214pp"></script>
     <script src="/assets/js/auth-check.js"></script>
     <meta name="robots" content="noindex, nofollow">
 
@@ -1345,6 +1345,7 @@
 
                     ${stepsHtml}
                     ${claim ? `<div class="claim-box"><span><i class="fa-solid fa-money-bill-transfer"></i> العميل بلّغ إنه حوّل العربون: <strong>${escAdmin(claim.note)}</strong>${claim.at ? ` <span style="color:#888">(${new Date(claim.at).toLocaleString('ar-EG')})</span>` : ''}</span><button type="button" onclick="confirmDeposit('${orderId}')">تأكيد استلام العربون</button></div>` : ''}
+                    ${order.paymentProof && typeof order.paymentProof.image === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(order.paymentProof.image) ? `<div class="claim-box" style="justify-content:flex-start"><a href="${order.paymentProof.image}" target="_blank" rel="noopener"><img src="${order.paymentProof.image}" alt="صورة التحويل" style="width:90px;height:90px;object-fit:cover;border-radius:6px"></a><span>صورة التحويل اللي العميل رفعها${Number(order.paymentProof.amount) > 0 ? ` — قال ${escAdmin(String(order.paymentProof.amount))} ج` : ''}. الصورة لوحدها مش دليل، اتأكد من المحفظة.</span></div>` : ''}
 
                     <div style="margin-bottom:15px; font-size:13px; color:#888;">${isQuote ? 'تفاصيل الطلب' : `المنتجات (${order.cartItems ? order.cartItems.length : 1})`}</div>
                     ${productsHtml}

@@ -22,7 +22,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/assets/css/site.css">
-    <link rel="stylesheet" href="/assets/css/storefront.css?v=20261213c">
+    <link rel="stylesheet" href="/assets/css/storefront.css?v=20261213i">
     <link rel="stylesheet" href="/assets/css/sign-font.css">
     <link rel="preload" as="image" href="/assets/img/studios/open-closed-shop.jpg">
     <script type="application/ld+json">
@@ -35,8 +35,10 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js" defer></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js" defer></script>
     <script src="/assets/js/config.js?v=20261212b" defer></script>
-    <script src="/assets/js/orders.js" defer></script>
-    <script src="/assets/js/store.js?v=20261213b" defer></script>
+    <script src="/assets/js/orders.js?v=20261214pp" defer></script>
+    <script src="/assets/js/store.js?v=20261214pp" defer></script>
+    <link rel="stylesheet" href="/assets/css/theme.css?v=20261213i">
+    <script src="/assets/js/theme.js?v=20261213i"></script>
 </head>
 <body class="surface-light storefront">
     <a class="skip-link" href="#main">تخطي للمحتوى</a>
@@ -57,6 +59,7 @@
                     <a class="sp-tile" href="/neon" data-promo="neon-studio"><span class="sp-img"><img src="/assets/img/work/neon-moka.jpg" alt="" width="120" height="120"></span><b>يافطة نيون</b></a>
                     <a class="sp-tile" href="/lightbox" data-promo="lightbox-studio"><span class="sp-img"><img src="/assets/img/studios/lightbox-logo.jpg" alt="" width="120" height="120"></span><b>لايت بوكس</b></a>
                     <a class="sp-tile" href="/wall" data-promo="wall-studio"><span class="sp-img"><img src="/assets/img/work/letters-together.jpg" alt="" width="120" height="120"></span><b>حروف على الحيطة</b></a>
+                    <a class="sp-tile" href="/wall?tab=designs" data-promo="wall-designs"><span class="sp-img" style="background:#f6f6ee"><img src="/assets/img/wall-designs/art/wallart-E12.webp" alt="" width="120" height="120" style="object-fit:contain;padding:6px"></span><b>رسومات وعبارات للحيطة</b></a>
                     <a class="sp-tile" href="/fabric" data-promo="fabric-studio"><span class="sp-img"><img src="/assets/img/work/fabric-stand-lit.jpg" alt="" width="120" height="120" style="object-position:center 30%"></span><b>ستاند فابريك</b></a>
                     <a class="sp-tile" href="/textile" data-promo="textile-studio"><span class="sp-img"><img src="/assets/img/work/lightbox-coc-storefront.jpg" alt="" width="120" height="120"></span><b>تكستايل</b></a>
                 </nav>
@@ -93,7 +96,7 @@
                         <span class="sc-body">
                             <b class="sc-title">يافطة <bdi>نيون</bdi></b>
                             <span class="sc-text">اكتب كلامك أو ارفع اللوجو وشوفه نيون منوّر</span>
-                            <span class="sc-price">تبدأ من <strong>1,650 ج.م</strong> تقريبًا</span>
+                            <span class="sc-price">تبدأ من <strong>900 ج.م</strong> تقريبًا</span>
                             <span class="sc-cta">صمّم النيون <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"/></svg></span>
                         </span>
                     </a>
@@ -128,7 +131,7 @@
             </div>
         </section>
         <script src="/assets/js/lightbox.js" defer></script>
-        <script src="/assets/js/signs.js?v=20261213f" defer></script>
+        <script src="/assets/js/signs.js?v=20261213i" defer></script>
         <script>
             document.addEventListener('DOMContentLoaded', function () {
                 var fmt = function (n) { return n.toLocaleString('en-US') + ' ج.م'; };
@@ -164,6 +167,7 @@
             <button type="button" class="pf-more" id="pfMore">اعرض شغل أكتر</button>
             <div class="pf-cta"><a class="action action--primary" href="/quote"><span>اطلب عرض سعر</span></a><a class="action action--outline" href="/neon"><span>صمّم يافطة نيون</span></a><a class="action action--outline" href="/lightbox"><span>صمّم اللايت بوكس بصورتك</span></a></div>
         </div></section>
+        <section class="store-section reviews-section" id="reviews" aria-labelledby="reviewsTitle" data-google-reviews hidden></section>
         <script>
             (function () {
                 var grid = document.getElementById('pfGrid'), chips = document.getElementById('pfChips'), more = document.getElementById('pfMore'), cat = 'all', open = false, LIMIT = 9;

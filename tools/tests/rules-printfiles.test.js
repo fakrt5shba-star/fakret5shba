@@ -39,7 +39,7 @@ test('only the owner reads or deletes print files', () => {
 });
 test('orders and tracking rules still work as before', () => {
   const db = base();
-  assert.equal(db.write('orders/o1', { a: 1 }).allowed, true);
+  assert.equal(db.write('orders/o1', { a: 1 }).allowed, false); // من غير خانة الحد اليومي (rules-order-limit.test.js)
   assert.equal(db.read('orders').allowed, false);
   assert.equal(db.as(ADMIN).read('orders').allowed, true);
 });

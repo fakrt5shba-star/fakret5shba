@@ -90,6 +90,8 @@
     .wa-float { bottom: 84px; inset-block-end: 84px; }
     .studio-cta-fixed { position: sticky; bottom: 0; background: var(--bg); padding-block: var(--s2); border-top: 1px solid var(--line); z-index: 6; }
     .stage-hint { display: none; }
+    /* زرار «ساعدني أختار» بيبقى علامة ؟ بس، عشان ميغطيش أزرار الرفع والاختيارات */
+    .fkh-help > span { display: none !important; }
 }
 @media (max-width: 380px) { .opts.two { grid-template-columns: 1fr; } }
 

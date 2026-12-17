@@ -17,7 +17,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/assets/css/site.css">
-    <link rel="stylesheet" href="/assets/css/storefront.css?v=20261213b">
+    <link rel="stylesheet" href="/assets/css/storefront.css?v=20261213i">
     <style>
         .studio { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: var(--s6); align-items: start; padding-block: var(--s5) var(--s7); }
         .studio-stage { position: sticky; top: calc(var(--header-h) + var(--s4)); display: grid; gap: var(--s3); }
@@ -49,6 +49,9 @@
         .tab { border: 1px solid var(--line); background: #0F0F12; color: var(--text); border-radius: var(--r-sm); padding: 10px 6px; font-weight: 800; font-size: .86rem; cursor: pointer; font-family: inherit; }
         .tab[aria-selected="true"] { border-color: var(--gold); background: rgba(212,175,55,.1); color: var(--gold-2); }
         .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+        .chip .cnt { font-size: .72em; opacity: .7; font-weight: 700; }
+        .pair-box { display: grid; gap: 6px; border: 1px dashed var(--gold); border-radius: var(--r-sm); padding: 9px 10px; margin-bottom: 8px; }
+        .pair-box p { margin: 0; font-size: .82rem; color: var(--muted); }
         .chip { flex: none; border: 1px solid var(--line); background: #0F0F12; color: var(--text); border-radius: 999px; padding: 6px 13px; font-size: .8rem; font-weight: 700; cursor: pointer; font-family: inherit; }
         .chip[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: #1a1408; }
         .tpl-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-height: 330px; overflow-y: auto; padding: 2px; }
@@ -149,6 +152,31 @@
         .wk figcaption { padding: 8px 10px; font-size: .74rem; color: var(--muted); line-height: 1.5; }
         @media (min-width: 900px) { .work-grid { columns: 3; column-gap: 14px; } .wk { margin-bottom: 14px; } }
         @media (prefers-reduced-motion: reduce) { .sg-plate { transition: none; } .sg-glow.rgb { animation: none; } }
+        /* أيقونات جنب اللوحة ولوح «أيقونة + كلام» */
+        .sg-ic { position: absolute; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; -webkit-mask-size: contain; mask-size: contain; }
+        .sg-text small { display: block; font-size: .42em; letter-spacing: .04em; line-height: 1.35; margin-top: .15em; }
+        .tpl u.cmp { display: flex; align-items: center; gap: 4px; aspect-ratio: 2 / 1; text-decoration: none; padding-inline: 2px; overflow: hidden; }
+        .tpl u.cmp b { flex: none; width: 42%; aspect-ratio: 1; background: var(--tile-ink, #c9a45e); -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
+        .tpl u.cmp em { flex: 1; min-width: 0; font-style: normal; font-weight: 800; font-size: .6rem; line-height: 1.25; text-align: center; background: var(--tile-ink, #c9a45e); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .ic-box { display: grid; gap: 8px; border: 1px dashed var(--line); border-radius: var(--r-sm); padding: 10px; }
+        .ic-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+        .ic-head b { font-size: .86rem; }
+        .ic-slots { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .ic-slot { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: #0F0F12; color: var(--text); border-radius: var(--r-sm); padding: 7px 9px; cursor: pointer; font-family: inherit; font-weight: 800; font-size: .82rem; text-align: start; }
+        .ic-slot[aria-expanded="true"] { border-color: var(--gold); color: var(--gold-2); }
+        .ic-slot .ic-prev { flex: none; width: 30px; height: 30px; border-radius: 6px; background: #1c1c21; display: grid; place-items: center; }
+        .ic-slot .ic-prev i { width: 22px; height: 22px; background: var(--gold); -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
+        .ic-slot .ic-prev .fa-plus { color: var(--muted); font-size: .8rem; }
+        .ic-slot small { display: block; font-weight: 600; color: var(--muted); font-size: .7rem; }
+        .ic-panel { display: grid; gap: 8px; }
+        .ic-panel input { background: #0F0F12; border: 1px solid var(--line); border-radius: var(--r-sm); color: var(--text); padding: 9px 11px; font-family: inherit; font-size: .95rem; width: 100%; box-sizing: border-box; }
+        .ic-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; max-height: 236px; overflow-y: auto; padding: 2px; }
+        .ic { aspect-ratio: 1; border: 1px solid var(--line); background: #0F0F12; border-radius: 8px; cursor: pointer; display: grid; place-items: center; padding: 0; }
+        .ic i { width: 70%; height: 70%; background: var(--text); -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
+        .ic[aria-pressed="true"] { border-color: var(--gold); outline: 2px solid var(--gold); outline-offset: 1px; }
+        .ic[aria-pressed="true"] i { background: var(--gold); }
+        .ic-actions { display: flex; gap: 6px; justify-content: space-between; }
+        @media (max-width: 560px) { .ic-grid { grid-template-columns: repeat(6, 1fr); } }
         /* لوحة الشفاف للشركات */
         #artHost { position: absolute; inset: 0; }
         .sg-scene { transition: background .4s; }
@@ -181,9 +209,14 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js" defer></script>
     <script src="/assets/js/config.js?v=20261212b" defer></script>
     <link rel="stylesheet" href="/assets/css/sign-fonts.css?v=20261211c">
-    <script src="/assets/js/signs.js?v=20261213f" defer></script>
-    <script src="/assets/js/orders.js?v=20261212c" defer></script>
-    <script src="/assets/js/store.js?v=20261213b" defer></script>
+    <script src="/assets/js/sign-icons.js?v=20261213a" defer></script>
+    <script src="/assets/js/sign-icons-more.js?v=20261214a" defer></script>
+    <script src="/assets/js/signs.js?v=20261214t" defer></script>
+    <script src="/assets/js/photo-fix.js?v=20261217up" defer></script>
+    <script src="/assets/js/orders.js?v=20261214pp" defer></script>
+    <script src="/assets/js/store.js?v=20261214pp" defer></script>
+    <link rel="stylesheet" href="/assets/css/theme.css?v=20261213i">
+    <script src="/assets/js/theme.js?v=20261213i"></script>
 </head>
 <body class="surface-dark">
     <a class="skip-link" href="#main">تخطي للمحتوى</a>
@@ -238,7 +271,7 @@
                             <button class="tab" role="tab" type="button" data-tab="upload" aria-selected="false">ارفع تصميمك</button>
                         </div>
                         <div id="tabReady">
-                            <div class="field-row"><input type="text" id="q" placeholder="دوّر: حمام، مكتب، Exit…" autocomplete="off" aria-label="دوّر على لوحة"></div>
+                            <div class="field-row"><input type="text" id="q" placeholder="دوّر: حمام، ادفع، مطعم، Exit…" autocomplete="off" aria-label="دوّر على لوحة"></div>
                             <div class="chips" id="chips" role="group" aria-label="الأقسام" style="margin-top:8px"></div>
                             <div class="tpl-grid" id="tplGrid" style="margin-top:8px"></div>
                         </div>
@@ -258,6 +291,19 @@
                             </div>
                             <label class="check" style="margin-top:8px"><input type="checkbox" id="rights"> <span>أؤكد إن التصميم ده مسموح لي أستخدمه وأطبعه (بتاعي أو عندي إذن بيه).</span></label>
                             <div id="upMsg" aria-live="assertive"></div>
+                        </div>
+                        <div class="ic-box" id="icBox">
+                            <div class="ic-head"><b>ضيف أيقونة جنب اللوحة</b><span class="rule-note">اختياري ومن غير زيادة: تليفون، واتساب، لوكيشن وأكتر، على اليمين أو الشمال</span></div>
+                            <div class="ic-slots">
+                                <button type="button" class="ic-slot" data-side="r" aria-expanded="false" aria-controls="icPanel"><span class="ic-prev" id="icPrevR"></span><span>يمين<small id="icNameR">من غير</small></span></button>
+                                <button type="button" class="ic-slot" data-side="l" aria-expanded="false" aria-controls="icPanel"><span class="ic-prev" id="icPrevL"></span><span>شمال<small id="icNameL">من غير</small></span></button>
+                            </div>
+                            <div class="ic-panel" id="icPanel" hidden>
+                                <input type="text" id="icq" placeholder="دوّر: تليفون، واتساب، لوكيشن، قهوة…" autocomplete="off" aria-label="دوّر على أيقونة">
+                                <div class="chips" id="icChips" role="group" aria-label="أقسام الأيقونات"></div>
+                                <div class="ic-grid" id="icGrid" role="group" aria-label="الأيقونات"></div>
+                                <div class="ic-actions"><button type="button" class="chip" id="icNone">من غير أيقونة</button><button type="button" class="chip" id="icDone" aria-pressed="true">تمام</button></div>
+                            </div>
                         </div>
                     </div>
                     <div class="panel-section">
@@ -301,6 +347,7 @@
                             <span class="line-price" id="linePrice"></span>
                         </div>
                         <p class="rule-note" style="margin-top:-4px">الأسعار غير شاملة التوصيل والتوريد والتركيب.</p>
+                        <div class="pair-box" id="pairBox" hidden><p id="pairNote"></p><button class="btn btn-outline btn-block" type="button" id="addPair"></button></div>
                         <button class="btn btn-gold btn-block" type="button" id="addLine"><i class="fa-solid fa-plus"></i> أضف اللوحة لطلبي</button>
                         <div id="addMsg" aria-live="polite"></div>
                     </div>
@@ -354,7 +401,7 @@
             const G = window.FK_SIGNS;
             const money = n => Number(n).toLocaleString('en-US') + ' ج.م';
             const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-            const S = { orient: 'landscape', cw: 40, ch: 15, tab: 'ready', tpl: 'wc', text: '', font: 'cairo', size: '20x10', plate: 'acrylic-black', ink: 'gold-mirror', mount: 'tape', nail: 'silver', nailCount: 4, qty: 1, cat: 'all', q: '', up: null,
+            const S = { orient: 'landscape', cw: 40, ch: 15, tab: 'ready', tpl: 'wc', text: '', font: 'cairo', size: '20x10', plate: 'acrylic-black', ink: 'gold-mirror', mount: 'tape', nail: 'silver', nailCount: 4, qty: 1, cat: 'all', q: '', up: null, iconR: null, iconL: null, icSide: null, icCat: 'all', icQ: '',
                 kind: 'color', mm: G.CLEAR.defaultMm, cplate: 'clear', light: false, lightColor: 'white', night: false, stash: null };
             if (/[?&]type=(company|clear)\b/.test(location.search) || /^#(company|clear)$/.test(location.hash)) { S.kind = 'clear'; S.mm = G.CLEAR.companyMm; S.size = 'custom'; S.cw = 30; S.ch = 20; S.ink = 'gold-mirror'; }
             const isC = () => S.kind === 'clear';
@@ -374,6 +421,9 @@
             ['ftAr', 'ftEn'].forEach(id => $(id).addEventListener('click', e => { const b = e.target.closest('.ft'); if (!b) return; S.font = b.dataset.font; renderFonts(); renderPlate(); }));
             const fontsSeen = new Set();
             const mUrl = id => `/assets/img/signs/${id}.webp?v=${G.ASSET_V || 1}`;
+            const IC = window.FK_SIGN_ICONS, icUrl = id => IC.uri(id), icName = id => (IC.byId(id) || {}).label || id;
+            // الماسك بتاع اللوحة: صورة اللوحة الجاهزة، أو الأيقونة لو اللوحة «أيقونة + كلام»
+            const tplMask = t => t.icon ? `url('${icUrl(t.icon)}')` : `url(${mUrl(t.id)})`;
 
             // ---------- المعاينة ----------
             function renderPlate() {
@@ -414,28 +464,40 @@
                 $('dimW').textContent = sz.w + ' سم'; $('dimH').textContent = sz.h + ' سم';
                 // الرسمة
                 const host = $('artHost'); host.innerHTML = '';
-                if (S.tab === 'ready' && G.templateById(S.tpl)) {
-                    const t = G.templateById(S.tpl), a = document.createElement('div'); a.className = 'sg-art';
-                    const u = `url(${mUrl(t.id)})`; a.style.webkitMaskImage = a.style.maskImage = u; a.style.background = ink.css;
-                    // ما تكبرش اللوحة الطويلة جدًا: نسبة الرسمة محفوظة بـ contain
-                    host.appendChild(a);
-                } else if (S.tab === 'text') {
-                    const f = G.fontById(S.font), a = document.createElement('div'), sp = document.createElement('span');
-                    a.className = 'sg-text' + (ink.mirror ? ' mirror' : '');
-                    sp.textContent = S.text || 'اكتب نصك'; a.appendChild(sp);
+                const side = S.tab === 'upload' ? null : { r: S.iconR, l: S.iconL }, LY = G.artLayout(w, h, side);
+                const box = (el, b) => { el.style.inset = 'auto'; el.style.left = b.x + 'px'; el.style.top = b.y + 'px'; el.style.width = b.w + 'px'; el.style.height = b.h + 'px'; };
+                const icEl = (id, b) => { const d = document.createElement('div'); d.className = 'sg-ic'; d.style.webkitMaskImage = d.style.maskImage = `url('${icUrl(id)}')`; d.style.background = ink.css; box(d, b); host.appendChild(d); };
+                // كلام بيصغر لحد ما يدخل في المكان بتاعه
+                const textEl = (b, fill, f, start, dim) => {
+                    const a = document.createElement('div'), sp = document.createElement('span');
+                    a.className = 'sg-text' + (ink.mirror ? ' mirror' : ''); fill(sp); a.appendChild(sp); box(a, b);
                     a.style.fontFamily = f.css; a.style.fontWeight = f.weight;
                     if (ink.mirror) a.style.backgroundImage = ink.css; else a.style.color = ink.solid;
-                    if (!S.text) a.style.opacity = .35;
+                    if (dim) a.style.opacity = .35;
                     host.appendChild(a);
-                    // الكلام بيصغر لحد ما يدخل في اللوحة
-                    let fs = Math.max(10, Math.round(h * 0.42)); a.style.fontSize = fs + 'px';
-                    for (let k = 0; k < 40 && fs > 8 && (sp.offsetWidth > a.clientWidth || sp.offsetHeight > a.clientHeight); k++) { fs = Math.floor(fs * 0.92); a.style.fontSize = fs + 'px'; }
+                    let fs = Math.max(10, Math.round(start)); a.style.fontSize = fs + 'px';
+                    for (let k = 0; k < 40 && fs > 6 && (sp.offsetWidth > a.clientWidth || sp.offsetHeight > a.clientHeight); k++) { fs = Math.floor(fs * 0.92); a.style.fontSize = fs + 'px'; }
                     // أول مرة الخط يتحمّل نرسم تاني بمقاسه الحقيقي
                     if (document.fonts && !fontsSeen.has(f.id)) { fontsSeen.add(f.id); document.fonts.load(`${f.weight} 20px ${f.css.split(',')[0]}`).then(() => renderPlate()).catch(() => { }); }
+                };
+                if (S.tab === 'ready' && G.templateById(S.tpl)) {
+                    const t = G.templateById(S.tpl);
+                    if (t.icon) {
+                        const cl = G.composedLayout(LY.main); icEl(t.icon, cl.icon);
+                        textEl(cl.text, sp => { sp.textContent = G.twoLines(t.text); if (t.en) { const e = document.createElement('small'); e.textContent = t.en; sp.appendChild(e); } }, G.fontById('cairo'), cl.text.h * .36);
+                    } else {
+                        const a = document.createElement('div'); a.className = 'sg-art';
+                        a.style.webkitMaskImage = a.style.maskImage = tplMask(t); a.style.background = ink.css; box(a, LY.main);
+                        host.appendChild(a);
+                    }
+                } else if (S.tab === 'text') {
+                    textEl(LY.main, sp => { sp.textContent = S.text || 'اكتب نصك'; }, G.fontById(S.font), h * 0.42, !S.text);
                 } else if (S.tab === 'upload') {
                     if (S.up) { const im = document.createElement('img'); im.className = 'sg-img'; im.alt = 'تصميمك'; im.src = S.up.preview; host.appendChild(im); }
                     else { const a = document.createElement('div'); a.className = 'sg-text'; a.style.color = ink.solid; a.style.opacity = .45; a.style.fontWeight = 800; a.style.fontSize = Math.max(10, Math.round(h * .14)) + 'px'; a.textContent = 'ارفع تصميمك'; host.appendChild(a); }
                 }
+                if (LY.r) icEl(S.iconR, LY.r);
+                if (LY.l) icEl(S.iconL, LY.l);
                 // المسامير
                 const nailOn = isC() || S.mount === 'nails', nl = G.nailById(S.nail);
                 const nd = isC() ? Math.max(9, Math.round(Math.min(w, h) * .085)) : Math.max(5, Math.round(Math.min(w, h) * (nl.tall ? .055 : .042))), off = Math.max(6, Math.round(Math.min(w, h) * (isC() ? .06 : .07)));
@@ -463,7 +525,8 @@
             $('camFile').addEventListener('change', async function () {
                 const file = this.files && this.files[0]; this.value = '';
                 if (!file) return;
-                let img; try { img = await decode(file); } catch (e) { return; }
+                const fix = await FK_PHOTO.improve(file, { maxLong: 1600, sharpen: false });
+                let img; try { img = await decode(fix.error ? file : fix.file); } catch (e) { return; }
                 const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height, k = Math.min(1, 1600 / Math.max(w, h));
                 const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
                 c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); if (img.close) img.close();
@@ -488,11 +551,36 @@
 
             // ---------- الاختيارات ----------
             function renderTemplates() {
-                $('chips').innerHTML = ['all', ...G.CATEGORIES].map(c => `<button type="button" class="chip" data-cat="${esc(c)}" aria-pressed="${S.cat === c}">${c === 'all' ? 'الكل' : esc(c)}</button>`).join('');
+                const nT = c => c === 'all' ? G.TEMPLATES.length : G.TEMPLATES.filter(t => t.cat === c).length;
+                $('chips').innerHTML = ['all', ...G.CATEGORIES].map(c => `<button type="button" class="chip" data-cat="${esc(c)}" aria-pressed="${S.cat === c}">${c === 'all' ? 'الكل' : esc(c)} <small class="cnt">${nT(c)}</small></button>`).join('');
                 const q = S.q.trim().toLowerCase();
-                const list = G.TEMPLATES.filter(t => (S.cat === 'all' || t.cat === S.cat) && (!q || t.label.toLowerCase().includes(q) || t.id.includes(q)));
-                $('tplGrid').innerHTML = list.length ? list.map(t => `<button type="button" class="tpl" data-id="${t.id}" aria-pressed="${S.tpl === t.id}" title="${esc(t.label)}"><i style="--m:url(${mUrl(t.id)})"></i><span>${esc(t.label)}</span></button>`).join('')
+                const list = G.TEMPLATES.filter(t => (q || S.cat === 'all' || t.cat === S.cat) && G.templateMatch(t, q));   // البحث بيدوّر في كل الأقسام
+                const art = t => t.icon ? `<u class="cmp" style="--m:url('${icUrl(t.icon)}')"><b></b><em>${esc(t.text)}</em></u>` : `<i style="--m:${tplMask(t)}"></i>`;
+                $('tplGrid').innerHTML = list.length ? list.map(t => `<button type="button" class="tpl" data-id="${t.id}" aria-pressed="${S.tpl === t.id}" title="${esc(t.label)}">${art(t)}<span>${esc(t.label)}</span></button>`).join('')
                     : '<p class="rule-note" style="grid-column:1/-1">مفيش لوحة بالاسم ده. جرّب "اكتب نصك" أو "ارفع تصميمك".</p>';
+                renderPair();
+            }
+            // لوح الأبواب ليها ناحية تانية: «ادفع» من برّه يبقى «اسحب» من جوّه
+            const pairOf = () => { if (S.tab !== 'ready') return null; const t = G.TEMPLATES.find(x => x.id === S.tpl); return t && t.pair ? [t, G.TEMPLATES.find(x => x.id === t.pair)] : null; };
+            function renderPair() {
+                const p = pairOf(); $('pairBox').hidden = !p || !p[1]; if (!p || !p[1]) return;
+                $('pairNote').textContent = `الباب ليه ناحيتين: لو هنا «${p[0].label}» يبقى الناحية التانية «${p[1].label}». تقدر تطلب الاتنين بنفس المقاس واللون.`;
+                $('addPair').innerHTML = `<i class="fa-solid fa-plus"></i> أضف «${esc(p[0].label)}» و«${esc(p[1].label)}» لطلبي`;
+            }
+            // ---------- الأيقونات اللي جنب اللوحة ----------
+            function renderIcons() {
+                ['r', 'l'].forEach(k => {
+                    const id = k === 'r' ? S.iconR : S.iconL, K = k.toUpperCase();
+                    $('icPrev' + K).innerHTML = id ? `<i style="--m:url('${icUrl(id)}')"></i>` : '<i class="fa-solid fa-plus" aria-hidden="true"></i>';
+                    $('icName' + K).textContent = id ? icName(id) : 'من غير';
+                });
+                document.querySelectorAll('.ic-slot').forEach(b => b.setAttribute('aria-expanded', S.icSide === b.dataset.side));
+                $('icPanel').hidden = !S.icSide;
+                if (!S.icSide) return;
+                $('icChips').innerHTML = ['all', ...IC.CATS].map(c => `<button type="button" class="chip" data-cat="${esc(c)}" aria-pressed="${S.icCat === c}">${c === 'all' ? 'الكل' : esc(c)} <small class="cnt">${IC.search('', c).length}</small></button>`).join('');
+                const cur = S.icSide === 'r' ? S.iconR : S.iconL, list = IC.search(S.icQ, S.icCat);
+                $('icGrid').innerHTML = list.length ? list.map(x => `<button type="button" class="ic" data-ic="${x.id}" aria-pressed="${cur === x.id}" title="${esc(x.label)}" aria-label="${esc(x.label)}"><i style="--m:url('${icUrl(x.id)}')"></i></button>`).join('')
+                    : '<p class="rule-note" style="grid-column:1/-1">مفيش أيقونة بالاسم ده. جرّب كلمة تانية.</p>';
             }
             const swHTML = (name, cur) => G.MATERIALS.map(m => `<label class="sw" title="${m.label}"><input type="radio" name="${name}" value="${m.id}" ${cur === m.id ? 'checked' : ''}><i style="background:${m.css}"></i>${m.short}</label>`).join('');
             function renderOptions() {
@@ -536,8 +624,9 @@
                 }
             }
             function currentLine() {
-                if (isC()) return { kind: 'clear', tpl: S.tab === 'ready' ? S.tpl : S.tab, size: 'custom', cw: S.cw, ch: S.ch, mm: S.mm, cplate: S.cplate, plate: 'acrylic-white', ink: G.clearInk(S.ink), mount: 'standoff', nail: S.nail, nailCount: 2, light: !!S.light, lightColor: S.light ? S.lightColor : null, qty: S.qty, text: S.text, font: S.font };
-                return { tpl: S.tab === 'ready' ? S.tpl : S.tab, size: S.size, orient: S.orient, cw: S.cw, ch: S.ch, plate: S.plate, ink: G.resolveInk(S.plate, S.ink), mount: S.mount, nail: S.nail, nailCount: G.nailCount({ nailCount: S.nailCount }), qty: S.qty, text: S.text, font: S.font }; }
+                if (isC()) return { kind: 'clear', tpl: S.tab === 'ready' ? S.tpl : S.tab, size: 'custom', cw: S.cw, ch: S.ch, mm: S.mm, cplate: S.cplate, plate: 'acrylic-white', ink: G.clearInk(S.ink), mount: 'standoff', nail: S.nail, nailCount: 2, light: !!S.light, lightColor: S.light ? S.lightColor : null, qty: S.qty, text: S.text, font: S.font, ...sideOf() };
+                return { tpl: S.tab === 'ready' ? S.tpl : S.tab, size: S.size, orient: S.orient, cw: S.cw, ch: S.ch, plate: S.plate, ink: G.resolveInk(S.plate, S.ink), mount: S.mount, nail: S.nail, nailCount: G.nailCount({ nailCount: S.nailCount }), qty: S.qty, text: S.text, font: S.font, ...sideOf() }; }
+            const sideOf = () => S.tab === 'upload' ? {} : Object.assign({}, S.iconR ? { iconR: S.iconR } : {}, S.iconL ? { iconL: S.iconL } : {});
             function sizeReady() { return isC() ? G.clearOk(S.cw, S.ch, S.mm) : (S.size !== 'custom' || G.customOk(S.cw, S.ch)); }
             const pendingText = r => r.pending && r.pending.length ? `+ ${r.pending.map(x => x === 'light' ? 'الإضاءة' : 'المسمارين').join(' و')} بنأكدهم معاك` : '';
             function designReady() {
@@ -554,14 +643,15 @@
                 const plate = G.materialById(ln.plate), ink = G.materialById(ln.ink);
                 const bg = G.isClear(ln) ? (ln.cplate === 'white' ? '#f4f3ee' : 'linear-gradient(125deg,#c9c4ba,#e4e0d8)') + (ln.light ? `;box-shadow:0 0 8px ${G.lightById(ln.lightColor).color}` : '') : plate.css;
                 let inner = '';
-                if (G.templateById(ln.tpl)) inner = `<i style="--m:url(${mUrl(ln.tpl)});background:${ink.css}"></i>`;
+                if (G.templateById(ln.tpl)) inner = `<i style="--m:${tplMask(G.templateById(ln.tpl))};background:${ink.css}"></i>`;
                 else if (ln.tpl === 'upload' && ln.up) inner = `<img src="${ln.up.preview}" alt="">`;
                 else { const f = G.fontById(ln.font); inner = `<b style="color:${ink.solid};font-family:${esc(f.css)};font-weight:${f.weight}">${esc((ln.text || '').slice(0, 14))}</b>`; }
                 return `<span class="th" style="background:${bg};${extra || ''}">${inner}</span>`;
             }
-            const descLine = ln => G.isClear(ln)
+            const descLine = ln => (G.isClear(ln)
                 ? `${G.clearPlate(ln.cplate).label} ${ln.mm} ملي + كتابة ${G.materialById(ln.ink).label}<br>مسمارين بصمة · ${G.lightText(ln)}`
-                : `${G.materialById(ln.plate).label} + ${G.materialById(ln.ink).label}<br>${ln.mount === 'nails' ? `تخريم + ${G.nailCount(ln)} ${G.nailById(ln.nail).label}` : 'دبل فيس'}`;
+                : `${G.materialById(ln.plate).label} + ${G.materialById(ln.ink).label}<br>${ln.mount === 'nails' ? `تخريم + ${G.nailCount(ln)} ${G.nailById(ln.nail).label}` : 'دبل فيس'}`)
+                + (G.sideIconsText(ln) ? ` · أيقونات: ${esc(G.sideIconsText(ln, icName))}` : '');
             function renderCart() {
                 const c = G.cartTotal(lines);
                 $('cartSec').hidden = !lines.length;
@@ -645,6 +735,13 @@
             $('swapSize').addEventListener('click', () => { const t = $('cw').value; $('cw').value = $('ch').value; $('ch').value = t; readCustom(); });
             $('chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; S.cat = b.dataset.cat; renderTemplates(); });
             $('q').addEventListener('input', e => { S.q = e.target.value; renderTemplates(); });
+            document.querySelectorAll('.ic-slot').forEach(b => b.addEventListener('click', () => { S.icSide = S.icSide === b.dataset.side ? null : b.dataset.side; renderIcons(); }));
+            $('icChips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; S.icCat = b.dataset.cat; renderIcons(); });
+            $('icq').addEventListener('input', e => { S.icQ = e.target.value; renderIcons(); });
+            const setIcon = id => { if (S.icSide === 'r') S.iconR = id; else if (S.icSide === 'l') S.iconL = id; renderIcons(); update(); };
+            $('icGrid').addEventListener('click', e => { const b = e.target.closest('.ic'); if (!b) return; setIcon(b.dataset.ic); FK.track('signs_icon', { side: S.icSide, icon: b.dataset.ic }); });
+            $('icNone').addEventListener('click', () => setIcon(null));
+            $('icDone').addEventListener('click', () => { S.icSide = null; renderIcons(); });
             $('tplGrid').addEventListener('click', e => { const b = e.target.closest('.tpl'); if (!b) return; S.tpl = b.dataset.id; S.orient = G.templateById(S.tpl).portrait ? 'portrait' : 'landscape';
                 if (isC() && (G.templateById(S.tpl).portrait ? S.cw > S.ch : S.ch > S.cw)) { $('cw').value = S.ch; $('ch').value = S.cw; renderTemplates(); readCustom(); update(); return; }
                 renderTemplates(); update(); });
@@ -652,8 +749,8 @@
             document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => {
                 S.tab = b.dataset.tab;
                 document.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-selected', x === b));
-                $('tabReady').hidden = S.tab !== 'ready'; $('tabText').hidden = S.tab !== 'text'; $('tabUpload').hidden = S.tab !== 'upload';
-                renderPlate();
+                $('tabReady').hidden = S.tab !== 'ready'; $('tabText').hidden = S.tab !== 'text'; $('tabUpload').hidden = S.tab !== 'upload'; $('icBox').hidden = S.tab === 'upload';
+                renderPlate(); renderPair();
             }));
             const setQty = v => { S.qty = Math.max(1, Math.min(999, parseInt(v, 10) || 1)); $('qty').value = S.qty; updateLinePrice(); };
             $('qm').onclick = () => setQty(S.qty - 1); $('qp').onclick = () => setQty(S.qty + 1); $('qty').addEventListener('input', e => setQty(e.target.value));
@@ -667,19 +764,21 @@
                 const file = this.files && this.files[0]; this.value = '';
                 if (!file) return;
                 $('upMsg').innerHTML = '<p class="rule-note"><i class="fa-solid fa-spinner fa-spin"></i> بنفحص التصميم…</p>';
-                if (file.size > 40 * 1024 * 1024) { $('upMsg').innerHTML = '<div class="notice error"><span>الملف كبير أوي. ابعت صورة أقل من 40 ميجا.</span></div>'; return; }
-                let img; try { img = await decode(file); } catch (e) { $('upMsg').innerHTML = '<div class="notice error"><span>مش قادرين نفتح الملف ده. ابعته JPG أو PNG.</span></div>'; return; }
+                // بنحسّن التصميم ونكبّره لو صغير بدل ما نرفضه
+                const fix = await FK_PHOTO.improve(file, { minShort: G.MIN_UPLOAD_SIDE, minLong: 1600, maxLong: 4000, tone: false });
+                if (fix.error) { $('upMsg').innerHTML = `<div class="notice error"><span>${esc(fix.error)}</span></div>`; return; }
+                let img; try { img = await decode(fix.file); } catch (e) { $('upMsg').innerHTML = '<div class="notice error"><span>مش قادرين نفتح الملف ده. ابعته JPG أو PNG.</span></div>'; return; }
                 const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
-                if (!G.uploadOk(w, h)) { $('upMsg').innerHTML = `<div class="notice error"><i class="fa-solid fa-triangle-exclamation"></i><span><b>عفوًا، هذه الصورة لا تصلح للتحويل.</b><br>صورتك ${w}×${h} بيكسل، ومحتاجين ضلع على الأقل ${G.MIN_UPLOAD_SIDE} بيكسل. ابعت أعلى جودة عندك أو كلمنا واتساب.</span></div>`; if (img.close) img.close(); return; }
+                if (!G.uploadOk(w, h)) { $('upMsg').innerHTML = `<div class="notice error"><i class="fa-solid fa-triangle-exclamation"></i><span><b>التصميم صغير أوي.</b><br>صورتك ${fix.origW}×${fix.origH} بيكسل، وحتى بعد ما كبّرناها ×${fix.upscale} مش هتطلع واضحة. ابعت أعلى جودة عندك أو كلمنا واتساب ونرسمهولك.</span></div>`; if (img.close) img.close(); return; }
                 const k = Math.min(1, 2400 / Math.max(w, h)), c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
                 const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(img, 0, 0, c.width, c.height);
                 const kp = Math.min(1, 700 / Math.max(w, h)), p = document.createElement('canvas'); p.width = Math.round(w * kp); p.height = Math.round(h * kp);
                 p.getContext('2d').drawImage(c, 0, 0, p.width, p.height);
-                S.up = { full: c.toDataURL('image/jpeg', .9), preview: p.toDataURL('image/jpeg', .85), w: c.width, h: c.height, name: file.name, origW: w, origH: h };
+                S.up = { full: c.toDataURL('image/jpeg', .9), preview: p.toDataURL('image/jpeg', .85), w: c.width, h: c.height, name: file.name, origW: fix.origW, origH: fix.origH, fixNote: FK_PHOTO.orderNote(fix) };
                 if (img.close) img.close();
                 $('upload').classList.add('has-img'); $('upBtnText').textContent = 'غيّر التصميم';
-                $('upNote').innerHTML = `<b dir="ltr">${w} × ${h}</b> · وصل تمام. هنحوّله لفيكتور من غير زيادة.`;
-                $('upMsg').innerHTML = ''; FK.track('signs_upload_ok', { w, h }); renderPlate();
+                $('upNote').innerHTML = `<b dir="ltr">${fix.origW} × ${fix.origH}</b> · وصل تمام. هنحوّله لفيكتور من غير زيادة.${FK_PHOTO.noteHTML(fix)}`;
+                $('upMsg').innerHTML = ''; FK.track('signs_upload_ok', { w: fix.origW, h: fix.origH, up: fix.upscale }); renderPlate();
             });
 
             // إضافة اللوحة لطلبي
@@ -695,6 +794,14 @@
                 $('addMsg').innerHTML = '<p class="rule-note" style="color:#4ADE80"><i class="fa-solid fa-circle-check"></i> اتضافت. تقدر تضيف لوحة تانية أو تطلب.</p>';
                 renderCart();
                 $('cartSec').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            });
+            $('addPair').addEventListener('click', () => {
+                const p = pairOf(); if (!p || !p[1]) return;
+                const n = lines.length; $('addLine').click(); if (lines.length === n) return;
+                const ln = Object.assign({}, lines[lines.length - 1], { tpl: p[1].id }); lines.push(ln);
+                FK.track('add_to_cart', { item_id: 'sign-' + ln.tpl, pair: 1 });
+                $('addMsg').innerHTML = `<p class="rule-note" style="color:#4ADE80"><i class="fa-solid fa-circle-check"></i> اتضافت «${esc(p[0].label)}» و«${esc(p[1].label)}». تقدر تضيف لوحة تانية أو تطلب.</p>`;
+                renderCart();
             });
             $('cartList').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (!b) return; lines.splice(+b.dataset.rm, 1); renderCart(); });
 
@@ -736,19 +843,32 @@
                         g.strokeRect(4, 4, w - 8, h - 8); g.restore(); }
                     else { g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 3; g.strokeRect(3, 3, w - 6, h - 6); }
                 } else { g.fillStyle = paintOf(g, plate, w, h); g.fillRect(0, 0, w, h); }
-                const ix = w * .09, iy = h * .09, iw = w * .82, ih = h * .82;
-                const contain = (im, ctx) => { const k = Math.min(iw / im.width, ih / im.height), dw = im.width * k, dh = im.height * k; ctx.drawImage(im, ix + (iw - dw) / 2, iy + (ih - dh) / 2, dw, dh); };
-                if (G.templateById(ln.tpl)) {
-                    const im = await loadImg(mUrl(ln.tpl)), o = document.createElement('canvas'); o.width = w; o.height = h; const og = o.getContext('2d');
-                    contain(im, og); og.globalCompositeOperation = 'source-in'; og.fillStyle = paintOf(og, ink, w, h); og.fillRect(0, 0, w, h); g.drawImage(o, 0, 0);
-                } else if (ln.tpl === 'text') {
-                    const f = G.fontById(ln.font), rows = String(ln.text || '').split('\n').filter(Boolean);
+                const LY = G.artLayout(w, h, G.sideIcons(ln));
+                const contain = (im, ctx, bx) => { const k = Math.min(bx.w / im.width, bx.h / im.height), dw = im.width * k, dh = im.height * k; ctx.drawImage(im, bx.x + (bx.w - dw) / 2, bx.y + (bx.h - dh) / 2, dw, dh); };
+                // الرسمة بلون الكتابة: نرسم الماسك ونلوّنه
+                const inkMask = async (src, bx) => { const im = await loadImg(src), o = document.createElement('canvas'); o.width = w; o.height = h; const og = o.getContext('2d');
+                    contain(im, og, bx); og.globalCompositeOperation = 'source-in'; og.fillStyle = paintOf(og, ink, w, h); og.fillRect(0, 0, w, h); g.drawImage(o, 0, 0); };
+                // كلام في مربع: يصغر لحد ما يدخل، وسطر إنجليزي صغير تحته لو فيه
+                const inkText = async (f, rows, en, bx) => {
                     try { await document.fonts.load(`${f.weight} 40px ${f.css.split(',')[0]}`); } catch (e) { }
-                    let fs = ih / Math.max(1, rows.length * 1.25); const setF = () => { g.font = `${f.weight} ${fs}px ${f.css}`; }; setF();
-                    while (fs > 8 && Math.max(...rows.map(t => g.measureText(t).width)) > iw) { fs *= .92; setF(); }
+                    const enK = .42, tall = () => rows.length * 1.2 + (en ? enK * 1.35 : 0);
+                    let fs = bx.h / Math.max(1, tall()); const setF = k => { g.font = `${f.weight} ${fs * k}px ${f.css}`; };
+                    const wide = () => { setF(1); let m = Math.max(...rows.map(t => g.measureText(t).width)); if (en) { setF(enK); m = Math.max(m, g.measureText(en).width); } return m; };
+                    while (fs > 6 && wide() > bx.w) fs *= .92;
                     g.fillStyle = paintOf(g, ink, w, h); g.textAlign = 'center'; g.textBaseline = 'middle';
-                    rows.forEach((t, i) => g.fillText(t, w / 2, h / 2 + (i - (rows.length - 1) / 2) * fs * 1.2));
-                } else if (ln.tpl === 'upload' && ln.up) contain(await loadImg(ln.up.preview), g);
+                    const cx = bx.x + bx.w / 2, top = bx.y + (bx.h - tall() * fs) / 2;
+                    setF(1); rows.forEach((t, i) => g.fillText(t, cx, top + (i + .5) * fs * 1.2));
+                    if (en) { setF(enK); g.fillText(en, cx, top + rows.length * fs * 1.2 + enK * 1.35 * fs / 2); }
+                };
+                const t = G.templateById(ln.tpl);
+                if (t && t.icon) {
+                    const cl = G.composedLayout(LY.main); await inkMask(icUrl(t.icon), cl.icon);
+                    await inkText(G.fontById('cairo'), G.twoLines(t.text).split('\n'), t.en, cl.text);
+                } else if (t) await inkMask(mUrl(ln.tpl), LY.main);
+                else if (ln.tpl === 'text') await inkText(G.fontById(ln.font), String(ln.text || '').split('\n').filter(Boolean), '', LY.main);
+                else if (ln.tpl === 'upload' && ln.up) contain(await loadImg(ln.up.preview), g, LY.main);
+                if (LY.r) await inkMask(icUrl(ln.iconR), LY.r);
+                if (LY.l) await inkMask(icUrl(ln.iconL), LY.l);
                 if (ln.mount === 'nails' || G.isClear(ln)) {
                     const nl = G.nailById(ln.nail), r = Math.max(4, Math.min(w, h) * (G.isClear(ln) ? .05 : .035)), off = Math.min(w, h) * .08;
                     g.fillStyle = nl.solid; G.nailSpots(ln, w, h, off).forEach(([x, y]) => { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); });
@@ -789,12 +909,15 @@
                     }
                 } catch (err) { printOk = false; if (!key) { try { key = FK.db().ref('orders').push().key; } catch (e2) { } } }
                 $('upProgressText').textContent = 'بنسجل الطلب…';
+                const iconSpec = ln => { const t = G.sideIconsText(ln, icName); return t ? [{ k: 'أيقونات جنب اللوحة', v: t + ' (بنفس لون الكتابة)' }] : []; };
+                const iconNote = ln => { const t = G.sideIconsText(ln, icName); return t ? ` — أيقونات: ${t}` : ''; };
                 function clearItem(ln, r, sz, im, img, i) {
                     const cp = G.clearPlate(ln.cplate), nl = G.nailById(ln.nail), rows = ln.tpl === 'text' ? String(ln.text || '').split('\n').map(t => t.trim()).filter(Boolean) : [];
-                    const shape = ln.tpl === 'upload' ? 'تصميم العميل (تحويل فيكتور مجاني)' + (printOk ? ' — الملف اتبعت مع الطلب' : ' — ⚠ الملف ماوصلش، اطلبه واتساب') : `لوحة جاهزة «${G.lineLabel(ln)}» زي الصورة بالظبط`;
+                    const shape = ln.tpl === 'upload' ? 'تصميم العميل (تحويل فيكتور مجاني)' + (printOk ? ' — الملف اتبعت مع الطلب' : ' — ⚠ الملف ماوصلش، اطلبه واتساب') + (ln.up && ln.up.fixNote ? ` — ${ln.up.fixNote}` : '') : `لوحة جاهزة «${G.lineLabel(ln)}»${G.tplDetail(ln)} زي الصورة بالظبط`;
                     const specs = [{ k: 'النوع', v: 'لوحة إرشادية للشركات (أكريليك سميك)' }, { k: 'المقاس', v: `${sz.w}×${sz.h} سم (العرض × الارتفاع) — ${sz.w === sz.h ? 'مربعة' : sz.w > sz.h ? 'عرضي' : 'طولي'}` }]
                         .concat(ln.tpl === 'text' ? rows.map((t, n) => ({ k: rows.length > 1 ? `الكلام — السطر ${n + 1}` : 'الكلام بالظبط', v: `«${t}»` })).concat({ k: 'الخط', v: G.fontById(ln.font).label }) : [{ k: 'الشكل', v: shape }])
                         .concat([
+                            ...iconSpec(ln),
                             { k: 'الخامة', v: `${cp.label} ${ln.mm} ملي` },
                             { k: ln.tpl === 'text' ? 'لون الكلام' : 'لون الكلام والرسمة', v: im.label },
                             { k: 'التثبيت', v: `تخريم ${G.nailPlaceText(ln)} + 2 مسمار بصمة (${nl.label}) — ${money(2 * nl.unit)}` },
@@ -804,7 +927,7 @@
                         id: 'sign-company-' + ln.mm, name: `لوحة للشركات ${cp.short} ${ln.mm} ملي ${sz.w}×${sz.h} سم — ${G.lineLabel(ln)}`, image: img || '', qty: r.qty,
                         imageLabel: `${lines.length > 1 ? `اللوحة ${i + 1}: ` : ''}${G.lineLabel(ln)}`.slice(0, 60), specs,
                         option: `${sz.w}×${sz.h} — ${cp.label} ${ln.mm} ملي — كتابة ${im.label} — مسمارين بصمة${ln.light ? ' — ' + G.lightText(ln) : ''}`,
-                        note: `${ln.tpl === 'text' ? `نص: "${ln.text}" — خط ${G.fontById(ln.font).label}` : shape} — ${cp.label} ${ln.mm} ملي وكتابة ${im.label} — مسمارين ${nl.label} — ${G.lightText(ln)}`,
+                        note: `${ln.tpl === 'text' ? `نص: "${ln.text}" — خط ${G.fontById(ln.font).label}` : shape} — ${cp.label} ${ln.mm} ملي وكتابة ${im.label} — مسمارين ${nl.label} — ${G.lightText(ln)}${iconNote(ln)}`,
                         isLink: false, priceText: String(r.total) + (r.quote ? ' + الإضاءة (بتتأكد)' : ''), finalPrice: r.total
                     };
                 }
@@ -813,15 +936,16 @@
                     const r = c.rows[i], sz = G.lineSize(ln), pm = G.materialById(ln.plate), im = G.materialById(ln.ink);
                     if (G.isClear(ln)) return clearItem(ln, r, sz, im, lineImgs[i], i);
                     const mount = ln.mount === 'nails' ? `تخريم + ${G.nailCount(ln)} ${G.nailById(ln.nail).label} ${G.nailPlaceText(ln)} (${money(G.nailCount(ln) * G.nailById(ln.nail).unit)})` : 'دبل فيس';
-                    const what = ln.tpl === 'upload' ? 'تصميم العميل (تحويل فيكتور مجاني)' + (printOk ? ' — الملف اتبعت مع الطلب' : ' — ⚠ الملف ماوصلش، اطلبه واتساب') : ln.tpl === 'text' ? `نص: "${ln.text}" — خط ${G.fontById(ln.font).label}` : `لوحة جاهزة: ${G.lineLabel(ln)}`;
+                    const what = ln.tpl === 'upload' ? 'تصميم العميل (تحويل فيكتور مجاني)' + (printOk ? ' — الملف اتبعت مع الطلب' : ' — ⚠ الملف ماوصلش، اطلبه واتساب') + (ln.up && ln.up.fixNote ? ` — ${ln.up.fixNote}` : '') : ln.tpl === 'text' ? `نص: "${ln.text}" — خط ${G.fontById(ln.font).label}` : `لوحة جاهزة: ${G.lineLabel(ln)}`;
                     // تفاصيل الورشة سطر سطر: المقاس، الكلام بالظبط، الخط، لون الأرضية، لون الكلام، التثبيت
                     const orientTxt = sz.w === sz.h ? 'مربعة' : (sz.w > sz.h ? 'عرضي' : 'طولي');
                     const rows = ln.tpl === 'text' ? String(ln.text || '').split('\n').map(t => t.trim()).filter(Boolean) : [];
                     const specs = [{ k: 'المقاس', v: `${sz.w}×${sz.h} سم (العرض × الارتفاع) — ${orientTxt}` }]
                         .concat(ln.tpl === 'text'
                             ? rows.map((t, n) => ({ k: rows.length > 1 ? `الكلام — السطر ${n + 1}` : 'الكلام بالظبط', v: `«${t}»` })).concat({ k: 'الخط', v: G.fontById(ln.font).label })
-                            : [{ k: 'الشكل', v: ln.tpl === 'upload' ? 'تصميم العميل (تحويل فيكتور مجاني)' + (printOk ? ' — الملف اتبعت مع الطلب' : ' — ⚠ الملف ماوصلش، اطلبه واتساب') : `لوحة جاهزة «${G.lineLabel(ln)}» زي الصورة بالظبط` }])
+                            : [{ k: 'الشكل', v: ln.tpl === 'upload' ? 'تصميم العميل (تحويل فيكتور مجاني)' + (printOk ? ' — الملف اتبعت مع الطلب' : ' — ⚠ الملف ماوصلش، اطلبه واتساب') + (ln.up && ln.up.fixNote ? ` — ${ln.up.fixNote}` : '') : `لوحة جاهزة «${G.lineLabel(ln)}»${G.tplDetail(ln)} زي الصورة بالظبط` }])
                         .concat([
+                            ...iconSpec(ln),
                             { k: 'سُمك الأكريليك', v: `${G.ACRYLIC_MM} ملي` },
                             { k: 'لون أرضية اللوحة', v: pm.label },
                             { k: ln.tpl === 'text' ? 'لون الكلام' : 'لون الكلام والرسمة', v: im.label },
@@ -831,7 +955,7 @@
                         id: 'sign-' + ln.tpl, name: `لوحة إرشادية ${sz.w}×${sz.h} سم — ${G.lineLabel(ln)}`, image: lineImgs[i] || '', qty: r.qty,
                         imageLabel: `${lines.length > 1 ? `اللوحة ${i + 1}: ` : ''}${G.lineLabel(ln)}`.slice(0, 60), specs,
                         option: `${sz.w}×${sz.h} — أكريليك ${G.ACRYLIC_MM} ملي ${pm.label} — كتابة ${im.label} — ${ln.mount === 'nails' ? 'تخريم' : 'دبل فيس'}`,
-                        note: `${what} — لوحة ${pm.label} (أكريليك ${G.ACRYLIC_MM} ملي) وكتابة ${im.label} — ${mount}`,
+                        note: `${what} — لوحة ${pm.label} (أكريليك ${G.ACRYLIC_MM} ملي) وكتابة ${im.label} — ${mount}${iconNote(ln)}`,
                         isLink: false, priceText: String(r.total), finalPrice: r.total
                     };
                 });
@@ -858,13 +982,13 @@
                             <a class="btn btn-wa btn-block" target="_blank" rel="noopener" href="${FK.waLink(waText)}"><i class="fa-brands fa-whatsapp"></i> ابعت رقم الطلب على واتساب${upLine && !printOk ? '' : ' (اختياري)'}</a>
                             <button class="btn btn-ghost btn-sm" type="button" onclick="location.reload()">طلب جديد</button>
                         </div>`;
-                }).catch(() => {
+                }).catch(err => {
                     btn.classList.remove('is-loading'); $('upProgress').hidden = true;
-                    $('orderMsg').innerHTML = '<div class="notice error"><i class="fa-solid fa-triangle-exclamation"></i><span>الطلب ماتسجلش بسبب مشكلة في الاتصال. جرّب تاني أو كلمنا واتساب.</span></div>';
+                    $('orderMsg').innerHTML = FK.isOrderLimit(err) ? FK.orderLimitHTML() : '<div class="notice error"><i class="fa-solid fa-triangle-exclamation"></i><span>الطلب ماتسجلش بسبب مشكلة في الاتصال. جرّب تاني أو كلمنا واتساب.</span></div>';
                 });
             });
 
-            renderTemplates(); update();
+            renderTemplates(); renderIcons(); update();
         });
     </script>
 </body>

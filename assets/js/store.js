@@ -18,37 +18,111 @@
     // نقطة واحدة لأحداث التحليلات — لا ترسل لأي أداة حاليًا ولا تحتوي بيانات شخصية
     // كل حدث بيتسجل هنا، ولو بيكسل ميتا شغال بيتبعت له بالاسم القياسي بتاعه
     const PIXEL_EVENTS = { view_item: 'ViewContent', add_to_cart: 'AddToCart', begin_checkout: 'InitiateCheckout', purchase_request: 'Lead', generate_lead: 'Lead', search: 'Search' };
+    // كل استوديو ليه id واسم ثابتين بيتبعتوا مع كل حدث في صفحته، عشان جمهور كل استوديو يتعمل في Events Manager
+    // لو اتضاف استوديو جديد: سطر واحد هنا بالمسار بتاعه
+    FK.STUDIOS = {
+        '/index2': ['open-closed-3d', 'استوديو لوحة Open/Closed'], '/lightbox': ['lightbox', 'استوديو اللايت بوكس'],
+        '/signs': ['signs', 'استوديو اللوحة الإرشادية'], '/neon': ['neon', 'استوديو النيون'],
+        '/fabric': ['fabric-stand', 'استوديو ستاند الفابريك'], '/textile': ['textile-wall', 'استوديو التكستايل'],
+        '/wall': ['wall-letters', 'استوديو الحروف على الحيطة'], '/house': ['house-plate', 'استوديو لوحة بيتك'],
+        '/print': ['print', 'استوديو الطباعة']
+    };
+    FK.pagePath = () => (location.pathname.replace(/\.html$/, '').replace(/\/+$/, '') || '/');
+    FK.studioInfo = () => { const s = FK.STUDIOS[FK.pagePath()]; return s ? { id: s[0], name: s[1] } : null; };
+    // بيانات الاستوديو اللي بتتبعت لميتا (فاضية برا الاستوديوهات)
+    const studioData = (extra) => {
+        const st = FK.studioInfo();
+        const d = st ? { content_ids: [st.id], content_name: st.name, content_type: 'product', content_category: 'studio' } : {};
+        return Object.assign(d, extra || {});
+    };
+    // كل نداء لميتا بيعدي من هنا. ?pixel_debug=1 في أي لينك بيظهر شريط صغير بالأحداث اللي اتبعتت (للتجربة بس، مش بيظهر للعملاء)
+    let dbgBox = null; const dbgWait = [];
+    const dbgOn = () => { try { if (FK.qs('pixel_debug') === '1') sessionStorage.setItem('fk_pxdbg', '1'); if (FK.qs('pixel_debug') === '0') sessionStorage.removeItem('fk_pxdbg'); return sessionStorage.getItem('fk_pxdbg') === '1'; } catch (e) { return false; } };
+    const dbgLog = (line) => {
+        if (!dbgOn()) return;
+        if (!document.body) { if (!dbgWait.length) document.addEventListener('DOMContentLoaded', () => dbgWait.splice(0).forEach(dbgLog)); dbgWait.push(line); return; }
+        if (!dbgBox) {
+            dbgBox = document.createElement('div');
+            dbgBox.id = 'fkPixelDebug';
+            dbgBox.setAttribute('dir', 'ltr');
+            dbgBox.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:99999;max-width:min(92vw,420px);max-height:40vh;overflow:auto;background:#111;color:#9f9;font:12px/1.5 monospace;padding:8px 10px;border-radius:8px;opacity:.92;pointer-events:none';
+            document.body.appendChild(dbgBox);
+            const lib = () => { const ok = typeof window.fbq === 'function' && typeof window.fbq.callMethod === 'function'; dbgLog(ok ? 'fbevents.js loaded OK' : 'fbevents.js NOT loaded (blocked?)'); };
+            setTimeout(lib, 4000);
+        }
+        const row = document.createElement('div'); row.textContent = line; dbgBox.appendChild(row);
+    };
+    FK.fbq = (...args) => {
+        window.fbq(...args);
+        try { const d = args[2] || {}; dbgLog(args[0] + ' ' + args[1] + (d.content_ids ? ' [' + d.content_ids.join(',') + ']' : '') + (d.variant ? ' ' + d.variant : '') + (d.value ? ' ' + d.value + ' ' + d.currency : '')); } catch (e) { }
+    };
     FK.track = (event, params) => {
         (window.fkEvents = window.fkEvents || []).push({ event, ...(params || {}), t: Date.now() });
         try {
             const name = PIXEL_EVENTS[event];
             if (!name || typeof window.fbq !== 'function') return;
-            const p = params || {}, data = {};
-            if (p.item_id) { data.content_ids = [String(p.item_id)]; data.content_type = 'product'; }
+            const p = params || {}, data = studioData();
+            if (p.item_id) {
+                // جوه الاستوديو: id الاستوديو ثابت، والنوع المختار (مثلًا lightbox-easy) بيروح variant
+                if (data.content_ids) { if (String(p.item_id) !== data.content_ids[0]) data.variant = String(p.item_id); }
+                else { data.content_ids = [String(p.item_id)]; data.content_type = 'product'; }
+            }
             if (Number(p.value) > 0) { data.value = Number(p.value); data.currency = 'EGP'; }
             if (p.lead_type) data.content_category = String(p.lead_type);
             if (p.search_term) data.search_string = String(p.search_term).slice(0, 100);
-            window.fbq('track', name, data);
+            FK.fbq('track', name, data);
         } catch (e) { }
+    };
+    // "السعر المعروض: 1,250 ج.م" في رسالة واتساب الاستوديو → 1250
+    FK.priceFromWa = (href) => {
+        try {
+            const text = decodeURIComponent((String(href).split('text=')[1] || '').split('&')[0]);
+            const m = toLatinDigits(text).match(/السعر المعروض:\s*([\d,٬.]+)/);
+            const n = m ? Number(m[1].replace(/[,٬]/g, '')) : 0;
+            return n > 0 ? n : 0;
+        } catch (e) { return 0; }
     };
 
     // ---------- بيكسل ميتا (Meta Pixel) ----------
     // رقم البيكسل في مكان واحد: metaPixelId في assets/js/config.js. لو فاضي مفيش أي كود لميتا بيتحمل.
-    // PageView في كل صفحة · ViewContent في صفحات الاستوديو والمنتج · AddToCart · InitiateCheckout
-    // Lead لما الطلب يتسجل · Contact لما حد يدوس على أي زرار واتساب · Search
+    // PageView في كل صفحة · ViewContent لما حد يفتح استوديو · CustomizeProduct أول ما يبدأ يصمم
+    // AddToCart · InitiateCheckout · Lead لما الطلب يتسجل · Contact لما حد يدوس واتساب (ومعاه السعر لو الاستوديو عارضه) · Search
     FK.initPixel = () => {
         const id = String(CFG.metaPixelId || '').trim();
         if (!/^\d{8,20}$/.test(id) || window.fbq) return false;
         /* Meta Pixel base code */
         !function (f, b, e, v, n, t, s) { if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments) }; if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = []; t = b.createElement(e); t.async = !0; t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s) }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
-        window.fbq('init', id);
-        window.fbq('track', 'PageView');
-        const page = location.pathname.replace(/\.html$/, '').replace(/\/+$/, '') || '/';
-        const studios = { '/index2': ['open-closed-3d', 'استوديو لوحة Open/Closed'], '/lightbox': ['lightbox', 'استوديو اللايت بوكس'], '/signs': ['signs', 'استوديو اللوحة الإرشادية'], '/neon': ['neon', 'استوديو النيون'], '/fabric': ['fabric-stand', 'استوديو ستاند الفابريك'], '/textile': ['textile-wall', 'استوديو التكستايل'], '/wall': ['wall-letters', 'استوديو الحروف على الحيطة'] };
-        if (studios[page]) window.fbq('track', 'ViewContent', { content_ids: [studios[page][0]], content_name: studios[page][1], content_type: 'product', content_category: 'studio' });
+        FK.fbq('init', id);
+        FK.fbq('track', 'PageView');
+        const st = FK.studioInfo();
+        if (st) {
+            FK.fbq('track', 'ViewContent', studioData());
+            // أول ما العميل يلمس أي اختيار في التصميم (مرة واحدة في الزيارة للصفحة) — مش الهيدر ولا الفوتر ولا شباك الطلب
+            let customized = false;
+            const SKIP = 'header, footer, nav, #site-header, #site-footer, .modal, .modal-box, dialog, [role="dialog"], [class*="fkh-"], a[href]';
+            const onDesign = (e) => {
+                if (customized) return;
+                const t = e.target;
+                if (!t || !t.closest || t.closest(SKIP)) return;
+                if (e.type === 'click' && !t.closest('button, [role="button"], label, input, select, .swatch, [data-value], [data-tpl], [data-color]')) return;
+                customized = true;
+                (window.fkEvents = window.fkEvents || []).push({ event: 'customize_product', studio: st.id, t: Date.now() });
+                try { FK.fbq('track', 'CustomizeProduct', studioData()); } catch (err) { }
+            };
+            ['input', 'change', 'click'].forEach(type => document.addEventListener(type, onDesign, true));
+        }
         document.addEventListener('click', e => {
             const a = e.target && e.target.closest && e.target.closest('a[href*="wa.me/"], a[href*="api.whatsapp.com"], a[href^="whatsapp:"]');
-            if (a) { try { window.fbq('track', 'Contact', { content_name: 'whatsapp', content_category: page }); } catch (err) { } }
+            if (!a) return;
+            // الاستوديوهات بتحدّث رسالة واتساب (التصميم والسعر) وقت الضغطة نفسها، فبنقرا اللينك بعدها
+            setTimeout(() => {
+                try {
+                    const value = FK.priceFromWa(a.href);
+                    const data = studioData(st ? {} : { content_name: 'whatsapp', content_category: FK.pagePath() });
+                    if (value) { data.value = value; data.currency = 'EGP'; }
+                    FK.fbq('track', 'Contact', data);
+                } catch (err) { }
+            }, 0);
         }, true);
         return true;
     };
@@ -336,21 +410,69 @@
     };
     const toArr = v => (Array.isArray(v) ? v : Object.values(v || {})).filter(x => x != null);
 
+    // حد الطلبات: طلبين بالكتير في اليوم لنفس الشخص (رقم الموبايل، والجهاز كمان)
+    const limitError = () => Object.assign(new Error('order-limit'), { code: 'order-limit' });
+    FK.isOrderLimit = err => !!(err && err.code === 'order-limit');
+    FK.orderLimitHTML = () => {
+        const O = window.FK_ORDERS || {};
+        return `<div class="notice error"><i class="fa-solid fa-circle-info"></i><span>${esc(O.LIMIT_MESSAGE || 'وصلنا طلبين منك النهارده. لو محتاج طلب تالت ابعتلنا على واتساب.')} <a style="text-decoration:underline" target="_blank" rel="noopener" href="${FK.waLink('السلام عليكم، عملت طلبين من الموقع النهارده ومحتاج أطلب حاجة كمان')}">كلّمنا على واتساب</a></span></div>`;
+    };
+    const isDenied = e => !!e && (e.code === 'PERMISSION_DENIED' || /permission[_ ]denied/i.test(String(e.message || e)));
+    const serverNow = async db => {
+        try {
+            const snap = await Promise.race([db.ref('.info/serverTimeOffset').once('value'), new Promise((_, rej) => setTimeout(() => rej(new Error('t')), 3000))]);
+            return Date.now() + (Number(snap.val()) || 0);
+        } catch (e) { return Date.now(); }
+    };
+
     // تسجيل أي طلب (سلة / عرض سعر / الاستوديو): الطلب الكامل في orders (للأدمن بس)
     // وسجل تتبع عام في tracking/<رقم الطلب> بدون بيانات شخصية — الاتنين في كتابة واحدة
+    // ومعاهم خانة من خانتين الحد اليومي (orderQuota) — قاعدة البيانات بترفض التالت لنفس الرقم في نفس اليوم
     FK.submitOrder = async ({ key, data, tracking }) => {
         const db = FK.db(), O = window.FK_ORDERS;
         const orderKey = key || db.ref('orders').push().key;
         const phone = data.customerPhone || data.phone || '';
+        if (O && O.todayCounts) {
+            const c = O.todayCounts(FK.myOrders(), phone, Date.now());
+            if (c.device >= O.ORDER_LIMIT || c.phone >= O.ORDER_LIMIT) throw limitError();
+        }
         const src = FK.getSource();
         data.trafficSource = src ? { source: src.source, medium: src.medium || null, campaign: src.campaign || null, landing: src.landing || null } : { source: 'direct' };
         // يظهر للأدمن في الملاحظات لحد ما لوحة الإدارة يبقى فيها عمود للمصدر
         if (typeof data.note === 'string') data.note += ` · المصدر: ${data.trafficSource.source}`;
         data.status = 'new';
         data.statusHistory = { new: data.timestamp || Date.now() };
-        const updates = { ['orders/' + orderKey]: data };
-        if (O && tracking && O.isRef(data.orderRef)) updates['tracking/' + data.orderRef] = await O.buildTracking({ ref: data.orderRef, phone, ...tracking });
-        await db.ref().update(updates);
+        // العميل رفع صورة التحويل: الطلب «قيد المراجعة» لحد ما صاحب الشغل يشوف الفلوس بنفسه (مفيش تأكيد تلقائي)
+        const proof = FK.PayProof && FK.PayProof.take ? FK.PayProof.take() : null;
+        if (proof) { data.paymentProof = proof; data.paymentReview = true; }
+        const base = { ['orders/' + orderKey]: data };
+        if (O && tracking && O.isRef(data.orderRef)) base['tracking/' + data.orderRef] = await O.buildTracking({ ref: data.orderRef, phone, ...tracking });
+        // خانة 1 ثم خانة 2، ولو القواعد الجديدة لسه مش متطبقة على قاعدة البيانات نسجل الطلب زي الأول
+        const attempts = [];
+        const qPhone = String(data.customerPhone || '');
+        if (O && O.QUOTA_SLOTS && /^01[0125]\d{8}$/.test(qPhone)) {
+            const day = O.cairoDay(await serverNow(db));
+            O.QUOTA_SLOTS.forEach(slot => attempts.push(Object.assign({}, base, {
+                ['orders/' + orderKey]: Object.assign({}, data, { quotaSlot: slot }),
+                [`orderQuota/${qPhone}/${slot}`]: O.quotaEntry(orderKey, day)
+            })));
+        }
+        attempts.push(base);
+        let saved = false;
+        for (const updates of attempts) {
+            try { await db.ref().update(updates); saved = true; break; }
+            catch (e) { if (!isDenied(e)) throw e; }
+        }
+        if (!saved) throw limitError();
+        // بلاغ التحويل في سجل التتبع (من غير الصورة) — ده اللي بيخلي العميل يشوف «قيد المراجعة»
+        if (proof && base['tracking/' + data.orderRef]) {
+            try {
+                await db.ref('tracking/' + data.orderRef + '/depositClaim').set({
+                    at: firebase.database.ServerValue.TIMESTAMP, note: O.claimNote(proof),
+                    amount: proof.amount, method: proof.method || null, proof: true
+                });
+            } catch (e) { console.warn('depositClaim', e); }
+        }
         try {
             localStorage.setItem('fk_last_order', String(orderKey)); localStorage.setItem('fk_last_notif_time', Date.now());
             const mine = JSON.parse(localStorage.getItem('fk_my_orders') || '[]').filter(o => o.ref !== data.orderRef);
@@ -360,10 +482,12 @@
         // تنبيه لصاحب المتجر على واتساب بكل تفاصيل الطلب (لو اتظبط) — مش بيأثر على الطلب لو فشل
         try {
             const slim = Object.assign({}, data, { cartItems: Array.isArray(data.cartItems) ? data.cartItems.map(({ image, ...rest }) => rest) : data.cartItems });
+            if (proof) slim.paymentProof = { amount: proof.amount, method: proof.method, from: proof.from, image: 'مع الطلب في الأبلكيشن' };
             fetch('/api/notify-order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ref: data.orderRef, key: orderKey, order: slim }), keepalive: true }).catch(() => { });
         } catch (e) { }
         listenToMyOrder();
-        return { key: orderKey, ref: data.orderRef };
+        if (proof) setTimeout(() => FK.PayProof.markSuccess(data.orderRef), 0);
+        return { key: orderKey, ref: data.orderRef, review: !!proof };
     };
     FK.myOrders = () => { try { return JSON.parse(localStorage.getItem('fk_my_orders') || '[]'); } catch (e) { return []; } };
 
@@ -590,6 +714,20 @@
             h.dataset.page = active || '';
             document.body.appendChild(h);
         }
+        // عداد زيارات الموقع + آراء جوجل (proof.js)
+        if (!document.getElementById('fkProofJs')) {
+            const pj = document.createElement('script');
+            pj.id = 'fkProofJs';
+            pj.src = '/assets/js/proof.js?v=20261214b';
+            document.body.appendChild(pj);
+        }
+        // «حوّلت العربون؟ ارفع صورة التحويل» جوه فورم الطلب — كله في payproof.js
+        if (!document.getElementById('fkPayProofJs')) {
+            const pp = document.createElement('script');
+            pp.id = 'fkPayProofJs';
+            pp.src = '/assets/js/payproof.js?v=20261213pp';
+            document.body.appendChild(pp);
+        }
         // أيقونة على الجنب لاستوديو اللوح الإرشادية (مش بتظهر في صفحة الاستوديو نفسها)
         if (!document.querySelector('.signs-float') && active !== 'signs') {
             const sg = document.createElement('a');
@@ -762,6 +900,7 @@
 
         if (step === 'review') {
             const t = totals();
+            if (FK.PayProof) FK.PayProof.hint = t.deposit || 0;
             body.innerHTML = `
                 <dl class="review-list">
                     <div><dt>الاسم</dt><dd>${esc(customer.name)}</dd></div>
@@ -854,9 +993,9 @@
             FK.track('purchase_request', { value: t.total, items: cartItems.length });
             cart = []; saveCart(); appliedPromo = null; customer.vip = false;
             drawer.dataset.lastRef = ref; step = 'done'; renderDrawer();
-        }).catch(() => {
+        }).catch(err => {
             btn.classList.remove('is-loading');
-            msg.innerHTML = `<div class="notice error"><i class="fa-solid fa-triangle-exclamation"></i><span>الطلب ماتسجلش بسبب مشكلة في الاتصال. جرّب تاني، أو ابعتلنا على واتساب.</span></div>`;
+            msg.innerHTML = FK.isOrderLimit(err) ? FK.orderLimitHTML() : `<div class="notice error"><i class="fa-solid fa-triangle-exclamation"></i><span>الطلب ماتسجلش بسبب مشكلة في الاتصال. جرّب تاني، أو ابعتلنا على واتساب.</span></div>`;
         });
     }
 

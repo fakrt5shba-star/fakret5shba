@@ -17,7 +17,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/assets/css/site.css">
-    <link rel="stylesheet" href="/assets/css/storefront.css?v=20261213b">
+    <link rel="stylesheet" href="/assets/css/storefront.css?v=20261213i">
     <style>
         .studio { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: var(--s6); align-items: start; padding-block: var(--s5) var(--s7); }
         .studio-stage { position: sticky; top: calc(var(--header-h) + var(--s4)); display: grid; gap: var(--s3); }
@@ -143,8 +143,11 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js" defer></script>
     <script src="/assets/js/config.js?v=20261212b" defer></script>
     <script src="/assets/js/lightbox.js" defer></script>
-    <script src="/assets/js/orders.js?v=20261212c" defer></script>
-    <script src="/assets/js/store.js?v=20261213b" defer></script>
+    <script src="/assets/js/photo-fix.js?v=20261217up" defer></script>
+    <script src="/assets/js/orders.js?v=20261214pp" defer></script>
+    <script src="/assets/js/store.js?v=20261214pp" defer></script>
+    <link rel="stylesheet" href="/assets/css/theme.css?v=20261213i">
+    <script src="/assets/js/theme.js?v=20261213i"></script>
 </head>
 <body class="surface-dark">
     <a class="skip-link" href="#main">تخطي للمحتوى</a>
@@ -315,7 +318,7 @@
                 const thumb = S.file ? `<div aria-hidden="true" style="display:flex;justify-content:center;margin-bottom:10px"><div style="aspect-ratio:${d.w}/${d.h};height:${d.h >= d.w ? 150 : Math.round(150 * d.h / d.w * (d.w / d.h > 1.6 ? 1.2 : 1) + 40)}px;max-width:100%;border:5px solid ${frame};border-radius:4px;box-shadow:0 3px 10px rgba(0,0,0,.3);background-color:#fff;background-image:url('${S.previewUrl}');background-size:${cs.backgroundSize};background-position:${cs.backgroundPosition};background-repeat:no-repeat"></div></div>` : '';
                 return `${thumb}<div>النوع: <b>${t.label}</b></div>
                     <div>المقاس: <b><span dir="ltr">${d.w} × ${d.h}</span> سم</b> (${S.orient === 'portrait' ? 'طولي' : 'عرضي'})</div>
-                    <div>الطباعة: <b>${S.file ? `صورتك (${S.imgW}×${S.imgH}) — ${qLabel(f.pxPerCm)}` : 'لسه مرفعتش صورة'}</b></div>
+                    <div>الطباعة: <b>${S.file ? `صورتك (${S.imgW}×${S.imgH}) — ${qLabel(effPx(f))}` : 'لسه مرفعتش صورة'}</b></div>
                     ${S.extra ? `<div>طباعة إضافية: <b>أيوه</b></div>` : ''}`;
             }
             function priceHTML(qty) {
@@ -323,7 +326,9 @@
                 return `<div class="st-price-new">${p.qty > 1 ? `${money(p.unit)} × ${p.qty} = ${money(p.total)}` : money(p.total)}</div>
                     <div class="st-price-note">شامل الطباعة${p.extra ? ` + طباعة إضافية ${money(p.extra)}` : ''} · من غير الشحن</div>`;
             }
-            const qLabel = px => ({ excellent: 'جودة ممتازة', good: 'جودة كويسة', weak: 'جودة ضعيفة' })[L.quality(px)];
+            const qLabel = px => ({ excellent: 'جودة ممتازة', good: 'جودة كويسة', weak: 'جودة مقبولة' })[L.quality(px)];
+            // الجودة الحقيقية: التكبير لحد ×2 بيطلع كويس، وأكتر من كده بنحسب على الأصل
+            const effPx = f => (S.fix && S.fix.upscale > 1 ? f.pxPerCm / S.fix.upscale * Math.min(S.fix.upscale, 2) : f.pxPerCm);
 
             // رسالة الواتساب فيها اختيارات العميل الحالية والسعر
             function waText() {
@@ -364,7 +369,7 @@
                 const f = fitOf(S.size);
                 $('upload').classList.add('has-img');
                 $('upNote').innerHTML = `<span class="up-row"><span class="up-thumb" style="background-image:url('${S.previewUrl}')"></span>
-                    <span><b dir="ltr">${S.imgW} × ${S.imgH}</b><br><span class="q ${L.quality(f.pxPerCm)}"><i class="fa-solid fa-circle-check"></i> ${qLabel(f.pxPerCm)} للمقاس ده</span></span></span>`;
+                    <span><b dir="ltr">${S.imgW} × ${S.imgH}</b><br><span class="q ${L.quality(effPx(f))}"><i class="fa-solid ${L.quality(effPx(f)) === 'weak' ? 'fa-circle-info' : 'fa-circle-check'}"></i> ${qLabel(effPx(f))} للمقاس ده</span>${FK_PHOTO.noteHTML(S.fix)}</span></span>`;
                 $('upBtnText').textContent = 'غيّر الصورة';
             }
             function rejectHTML(w, h, reason) {
@@ -375,12 +380,15 @@
                 const file = this.files && this.files[0]; this.value = '';
                 if (!file) return;
                 $('upMsg').innerHTML = '<p class="rule-note"><i class="fa-solid fa-spinner fa-spin"></i> بنفحص الصورة…</p>';
-                if (file.size > 60 * 1024 * 1024) { $('upMsg').innerHTML = rejectHTML(0, 0, 'الملف كبير أوي (أكتر من 60 ميجا).'); return; }
+                $('upMsg').innerHTML = '<p class="rule-note"><i class="fa-solid fa-spinner fa-spin"></i> بنحسّن الصورة ونظبط مقاسها…</p>';
+                // بنحسّن الصورة ونكبّرها لو صغيرة بدل ما نرفضها (100×70 محتاج حوالي 3000 بيكسل)
+                const fix = await FK_PHOTO.improve(file, { minLong: 3200, minShort: 2200, maxUpscale: 6 });
+                if (fix.error) { $('upMsg').innerHTML = rejectHTML(0, 0, fix.error); return; }
                 let img;
-                try { img = await decode(file); } catch (e) { $('upMsg').innerHTML = rejectHTML(0, 0, 'مش قادرين نفتح الملف ده. ابعته JPG أو PNG.'); return; }
+                try { img = await decode(fix.file); } catch (e) { $('upMsg').innerHTML = rejectHTML(0, 0, 'مش قادرين نفتح الملف ده. ابعته JPG أو PNG.'); return; }
                 const { w, h } = dimsOf(img);
-                if (!L.anySizeFits(w, h)) { $('upMsg').innerHTML = rejectHTML(w, h); $('upMsg').scrollIntoView({ behavior: 'smooth', block: 'center' }); FK.track('lightbox_image_rejected', { w, h }); return; }
-                S.file = file; S.imgW = w; S.imgH = h; S.px = 50; S.py = 50;
+                if (!L.anySizeFits(w, h)) { if (img.close) img.close(); $('upMsg').innerHTML = rejectHTML(fix.origW, fix.origH, `صورتك ${fix.origW}×${fix.origH} بيكسل، وصغيرة أوي حتى بعد ما كبّرناها ×${fix.upscale}.`); $('upMsg').scrollIntoView({ behavior: 'smooth', block: 'center' }); FK.track('lightbox_image_rejected', { w: fix.origW, h: fix.origH }); return; }
+                S.file = fix.file; S.fix = fix; S.imgW = w; S.imgH = h; S.px = 50; S.py = 50;
                 S.previewUrl = preview(img, w, h);
                 if (img.close) img.close();
                 S.orient = L.bestOrientation(w, h);
@@ -537,13 +545,13 @@
                         { k: 'المقاس', v: `${d.w}×${d.h} سم (العرض × الارتفاع) — ${orientLabel}` },
                         { k: 'الطباعة', v: 'شامل أول طباعة' + (S.extra ? ` + طباعة إضافية من نفس الصورة` : '') },
                         { k: 'ملف الطباعة', v: printOk ? `اتبعت مع الطلب (${files.w}×${files.h} بيكسل)` : '⚠ ماوصلش — اطلبه من العميل على واتساب' },
-                        { k: 'صورة العميل الأصلية', v: `${S.imgW}×${S.imgH} بيكسل` }
+                        { k: 'صورة العميل الأصلية', v: `${S.fix ? S.fix.origW + '×' + S.fix.origH : S.imgW + '×' + S.imgH} بيكسل` + (FK_PHOTO.orderNote(S.fix) ? ` — ${FK_PHOTO.orderNote(S.fix)}` : '') }
                     ].concat(p.qty > 1 ? [{ k: 'العدد', v: `${p.qty} قطع` }] : []),
                     note: [
                         `${t.label} (${t.en}) — ${d.w}×${d.h} سم ${orientLabel} — شامل أول طباعة`,
                         S.extra ? `+ طباعة إضافية من نفس الصورة (${money(p.extra)} للقطعة)` : '',
                         printOk ? `ملف الطباعة اتبعت مع الطلب (${files.w}×${files.h} بيكسل)` : '⚠ ملف الطباعة ماوصلش — اطلبه من العميل على واتساب',
-                        `صورة العميل الأصلية ${S.imgW}×${S.imgH}`
+                        `صورة العميل الأصلية ${S.fix ? S.fix.origW + '×' + S.fix.origH : S.imgW + '×' + S.imgH}`, FK_PHOTO.orderNote(S.fix)
                     ].filter(Boolean).join(' — '),
                     isLink: false, priceText: String(p.total), finalPrice: p.total
                 };
@@ -580,9 +588,9 @@
                             <button class="btn btn-ghost btn-sm" type="button" onclick="location.reload()">لايت بوكس جديد</button>
                         </div>`;
                     if (canShare) $('shareImg').onclick = () => navigator.share({ files: [shareFile], text: waText }).catch(() => { });
-                }).catch(() => {
+                }).catch(err => {
                     btn.classList.remove('is-loading'); $('upProgress').hidden = true;
-                    $('orderMsg').innerHTML = '<div class="notice error"><i class="fa-solid fa-triangle-exclamation"></i><span>الطلب ماتسجلش بسبب مشكلة في الاتصال. جرّب تاني أو كلمنا واتساب.</span></div>';
+                    $('orderMsg').innerHTML = FK.isOrderLimit(err) ? FK.orderLimitHTML() : '<div class="notice error"><i class="fa-solid fa-triangle-exclamation"></i><span>الطلب ماتسجلش بسبب مشكلة في الاتصال. جرّب تاني أو كلمنا واتساب.</span></div>';
                 });
             });
 

@@ -49,6 +49,16 @@
       "permanent": false
     },
     {
+      "source": "/wall-art",
+      "destination": "/wall?tab=designs",
+      "permanent": false
+    },
+    {
+      "source": "/designs",
+      "destination": "/wall?tab=designs",
+      "permanent": false
+    },
+    {
       "source": "/n",
       "destination": "/neon",
       "permanent": false

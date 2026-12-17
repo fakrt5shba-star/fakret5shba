@@ -44,6 +44,14 @@
         { value: 'SPINGERE', label: 'SPINGERE (ادفع بالإيطالي)' }
     ];
     S.CUSTOM_MAX = 20;
+    // الباب ليه وشين: من برّه (الوش) ومن جوّه (الضهر). عادة لو برّه «اسحب» يبقى جوّه «ادفع» والعكس،
+    // بس العميل ممكن فعلًا يعوز نفس الكلمة على الناحيتين، فالضهر بيتغير لوحده لحد ما العميل يختاره بنفسه
+    S.DOOR_PAIRS = { 'PULL': 'PUSH', 'PUSH': 'PULL', 'اسحب': 'ادفع', 'ادفع': 'اسحب', 'НА СЕБЯ': 'ОТ СЕБЯ', 'ОТ СЕБЯ': 'НА СЕБЯ', 'TIRARE': 'SPINGERE', 'SPINGERE': 'TIRARE' };
+    S.DOOR_SAME = 'SAME';
+    // الاختيار الافتراضي للضهر حسب الوش: الكلمة العكس، والكلام المخصص نفسه على الناحيتين، ومن غير كلام يفضل من غير كلام
+    S.backDefault = front => S.DOOR_PAIRS[front] || (front === 'NONE' ? 'NONE' : S.DOOR_SAME);
+    // سطور كلام الضهر: SAME = نفس سطور الوش
+    S.backLines = (backValue, frontLines) => backValue === S.DOOR_SAME ? (frontLines || []).slice() : (backValue === 'NONE' || !backValue ? [] : [backValue]);
 
     S.colorById = id => S.COLORS.find(c => c.id === id) || S.COLORS[0];
     S.lightById = id => S.LIGHTS.find(l => l.id === id) || S.LIGHTS[0];
