@@ -196,6 +196,8 @@
     <script src="/assets/js/store.js?v=20261214pp" defer></script>
     <link rel="stylesheet" href="/assets/css/theme.css?v=20261213i">
     <script src="/assets/js/theme.js?v=20261213i"></script>
+    <link rel="stylesheet" href="/assets/css/studio-mobile.css?v=20261217sm">
+    <script src="/assets/js/studio-mobile.js?v=20261217sm" defer></script>
 </head>
 <body class="surface-dark">
     <a class="skip-link" href="#main">تخطي للمحتوى</a>
@@ -220,7 +222,7 @@
 
             <section aria-label="اختيارات التصميم">
                 <div class="panel">
-                    <div class="panel-section">
+                    <div class="panel-section" data-sm-label="حيطتك">
                         <h2><i class="fa-solid fa-image"></i> ١. صورة حيطتك</h2>
                         <div class="wl-upload">
                             <label class="btn btn-gold" for="wallCam"><i class="fa-solid fa-camera"></i> صوّر الحيطة</label>
@@ -238,7 +240,7 @@
                         </div>
                         <span class="rule-note">ده بيخلّي مقاس الحروف على الصورة قريب من الحقيقة.</span>
                     </div>
-                    <div class="panel-section">
+                    <div class="panel-section" data-sm-label="الكلام">
                         <h2><i class="fa-solid fa-pen"></i> ٢. كلامك أو اللوجو</h2>
                         <div class="tabs" role="tablist" aria-label="نوع التصميم">
                             <button class="tab" role="tab" type="button" data-mode="text" aria-selected="true">اكتب كلام</button>
@@ -286,16 +288,16 @@
                     <div class="panel-section" id="logoBaseSec" hidden>
                         <span class="rule-note">اللوجو بيتطبع بألوانه على أكريليك أبيض، ويتقص على حدوده بهامش صغير.</span>
                     </div>
-                    <div class="panel-section">
+                    <div class="panel-section" data-sm-label="التخانة">
                         <h2><i class="fa-solid fa-layer-group"></i> <span class="step-n">٥.</span> تخانة الأكريليك</h2>
                         <div class="mm-grid" id="mms" role="radiogroup" aria-label="تخانة الأكريليك"></div>
                     </div>
-                    <div class="panel-section">
+                    <div class="panel-section" data-sm-label="المقاس">
                         <h2><i class="fa-solid fa-ruler-horizontal"></i> <span class="step-n">٦.</span> المقاس (العرض)</h2>
                         <div class="wl-row"><input type="range" id="wRange" aria-label="العرض بالسنتي"><input type="number" id="wNum" inputmode="numeric" aria-label="العرض بالسنتي"><span class="muted small">سم</span></div>
                         <span class="rule-note" id="sizeNote"></span>
                     </div>
-                    <div class="panel-section">
+                    <div class="panel-section" data-sm-label="الإضاءة">
                         <h2><i class="fa-solid fa-lightbulb"></i> <span class="step-n">٧.</span> عادي ولا مضيء؟</h2>
                         <div class="opts two" id="kinds" role="radiogroup" aria-label="نوع الحروف">
                             <label class="opt start"><input type="radio" name="kind" value="flat" checked><b>عادي</b><small>بيتلزق على الحيطة بدبل فيس</small></label>
@@ -303,7 +305,7 @@
                         </div>
                         <p class="wl-rails-note" id="railsNote" hidden>الأكريليك المضيء لازم يتركّب على خطين (مجرتين) على الحيطة، والسلك بيعدّي جواهم. دوس «منوّر» فوق الصورة عشان تشوفه بالليل.</p>
                     </div>
-                    <div class="panel-section">
+                    <div class="panel-section" data-sm-label="السعر" data-sm-icon="fa-solid fa-receipt">
                         <div class="qty-row">
                             <span class="stepper"><button type="button" id="qm" aria-label="أنقص">−</button><input id="qty" type="number" inputmode="numeric" min="1" value="1" aria-label="العدد"><button type="button" id="qp" aria-label="زوّد">+</button></span>
                             <span class="line-price" id="linePrice"></span>

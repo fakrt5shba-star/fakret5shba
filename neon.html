@@ -249,6 +249,8 @@
     <script src="/assets/js/store.js?v=20261214pp" defer></script>
     <link rel="stylesheet" href="/assets/css/theme.css?v=20261213i">
     <script src="/assets/js/theme.js?v=20261213i"></script>
+    <link rel="stylesheet" href="/assets/css/studio-mobile.css?v=20261217sm">
+    <script src="/assets/js/studio-mobile.js?v=20261217sm" defer></script>
 </head>
 <body class="surface-dark">
     <a class="skip-link" href="#main">تخطي للمحتوى</a>
@@ -260,7 +262,7 @@
                 <div class="stage-head">
                     <div><span class="eyebrow"><i class="fa-solid fa-lightbulb"></i> استوديو النيون</span><h1 class="h2">صمّم يافطة النيون بتاعتك</h1><p class="nn-sub">اكتب كلامك أو ارفع اللوجو، واختار الخط واللون والمقاس، وشوف يافطتك منوّرة قبل ما تطلب.</p></div>
                 </div>
-                <div class="nn-scene dark lit" id="scene" style="--scene-img:url('/assets/img/neon-scenes/brick.webp')">
+                <div class="nn-scene dark lit" id="scene" data-sm-canvas style="--scene-img:url('/assets/img/neon-scenes/brick.webp')">
                     <div class="nn-dimmer" id="dimmer"></div>
                     <div class="nn-tools">
                         <button type="button" id="tOn" aria-pressed="true"><i class="fa-solid fa-power-off"></i> منوّر</button>
@@ -276,7 +278,7 @@
 
             <section aria-label="اختيارات النيون">
                 <div class="panel">
-                    <div class="panel-section">
+                    <div class="panel-section" data-sm-label="الكلام">
                         <h2><i class="fa-solid fa-pen"></i> ١. كلامك أو اللوجو</h2>
                         <div class="tabs" role="tablist" aria-label="نوع التصميم">
                             <button class="tab" role="tab" type="button" data-mode="text" aria-selected="true">اكتب كلام</button>
@@ -312,7 +314,7 @@
                         <h2><i class="fa-solid fa-palette"></i> <span class="step-n">٣.</span> اختار لون النيون</h2>
                         <div class="nn-colors" id="colors" role="radiogroup" aria-label="لون النيون"></div>
                     </div>
-                    <div class="panel-section">
+                    <div class="panel-section" data-sm-label="المقاس">
                         <h2><i class="fa-solid fa-ruler-horizontal"></i> <span class="step-n">٤.</span> اختار المقاس (العرض)</h2>
                         <div class="nn-width">
                             <div class="chips" id="presets" role="group" aria-label="مقاسات جاهزة"></div>
@@ -321,18 +323,18 @@
                             <div class="nn-warn" id="warn" aria-live="polite"></div>
                         </div>
                     </div>
-                    <div class="panel-section">
+                    <div class="panel-section" data-sm-label="الخلفية">
                         <h2><i class="fa-solid fa-vector-square"></i> <span class="step-n">٥.</span> شكل الخلفية</h2>
                         <div class="opts two" id="shapes" role="radiogroup" aria-label="شكل الخلفية"></div>
                         <h2 style="margin-top:6px"><i class="fa-solid fa-layer-group"></i> <span class="step-n">٦.</span> خامة الخلفية</h2>
                         <div class="opts two" id="materials" role="radiogroup" aria-label="خامة الخلفية"></div>
                         <label class="check" id="goldWrap" hidden><input type="checkbox" id="goldInlay"> <span><b>تطعيم ذهبي مراية</b> بيتلزق على الأسود أو الخشب ويجمّل الشغل، ومش بيزوّد السعر.</span></label>
                     </div>
-                    <div class="panel-section">
+                    <div class="panel-section" data-sm-label="التعليق">
                         <h2><i class="fa-solid fa-screwdriver-wrench"></i> <span class="step-n">٧.</span> طريقة التعليق</h2>
                         <div class="opts two" id="mounts" role="radiogroup" aria-label="التعليق"></div>
                     </div>
-                    <div class="panel-section" id="bgSec">
+                    <div class="panel-section" id="bgSec" data-sm-label="حيطتك">
                         <h2><i class="fa-solid fa-image"></i> <span class="step-n">٨.</span> شوفها على حيطتك</h2>
                         <span class="rule-note">صوّر الحيطة أو المحل اللي اليافطة هتتعلق فيه وشوفها عليه، أو اختار مكان جاهز من تحت المعاينة.</span>
                         <div class="cam-row">
@@ -348,7 +350,7 @@
                         </div>
                         <span class="rule-note" id="camMsg">الصورة بتفضل على جهازك ومش بتتبعت لحد.</span>
                     </div>
-                    <div class="panel-section">
+                    <div class="panel-section" data-sm-label="السعر" data-sm-icon="fa-solid fa-receipt">
                         <div class="qty-row">
                             <span class="stepper"><button type="button" id="qm" aria-label="أنقص">−</button><input id="qty" type="number" inputmode="numeric" min="1" value="1" aria-label="العدد"><button type="button" id="qp" aria-label="زوّد">+</button></span>
                             <span class="line-price" id="linePrice"></span>

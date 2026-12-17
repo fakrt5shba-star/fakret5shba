@@ -1,0 +1,67 @@
+/* وضع المحرر على الموبايل لكل الاستوديوهات (بيشتغل لما studio-mobile.js يحط sm-on على الصفحة)
+   - المعاينة ثابتة فوق وأكبر
+   - الأدوات على الجنب في عمود رفيع زي الفوتوشوب، وكل مرة يظهر قسم واحد بس
+   - الألوان مثبتة فوق الأدوات على طول
+   - شريط الطلب تحت أرفع */
+
+html.sm-on .studio { gap: 10px; padding-top: 8px; }
+
+/* العنوان الكبير بيستخبى من على الشاشة (بيفضل للبحث وقارئ الشاشة) عشان المعاينة تاخد مكانه */
+html.sm-on .studio-stage .stage-head .eyebrow,
+html.sm-on .studio-stage .stage-head p { display: none; }
+html.sm-on .studio-stage .stage-head h1 { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+html.sm-on .studio-stage .stage-head { margin: 0 !important; min-height: 0; justify-content: flex-start; gap: 6px; }
+html.sm-on .studio-stage .stage-head:not(:has(.stage-tools, button, label)) { display: none; }
+html.sm-on .studio-stage .stage-tools .btn { min-height: 32px; padding: 4px 10px; font-size: .78rem; }
+
+/* المعاينة (أو الجزء اللي متعلّم data-sm-canvas) ثابتة تحت الهيدر */
+html.sm-on .sm-canvas { position: sticky !important; top: var(--header-h); z-index: 7; background: var(--bg); }
+html.sm-on .studio-stage.sm-canvas { padding-block: 4px 8px; gap: 6px; }
+
+/* الأدوات: عمود أيقونات على اليمين، والقسم المفتوح جنبه */
+html.sm-on .sm-tools { display: grid !important; grid-template-columns: 62px minmax(0, 1fr); column-gap: 8px; row-gap: 8px; align-items: start; }
+html.sm-on .sm-tools > * { grid-column: 1 / -1; min-width: 0; }
+html.sm-on .sm-tools > .sm-rail { grid-column: 1; grid-row: 1; }
+html.sm-on .sm-tools > .panel { grid-column: 2; grid-row: 1; }
+.sm-rail { display: none; }
+html.sm-on .sm-rail { display: flex; flex-direction: column; gap: 6px; position: sticky; top: calc(var(--header-h) + var(--sm-stage-h, 0px) + 8px); max-height: calc(100svh - var(--header-h) - var(--sm-stage-h, 0px) - 84px); overflow-y: auto; scrollbar-width: none; padding-bottom: 4px; }
+html.sm-on .sm-rail::-webkit-scrollbar { display: none; }
+.sm-tab { display: grid; justify-items: center; align-content: center; gap: 3px; min-height: 58px; padding: 6px 2px; border-radius: 12px; border: 1px solid var(--line); background: var(--card, #17171a); color: var(--muted); font: inherit; font-size: .66rem; font-weight: 800; line-height: 1.25; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.sm-tab i { font-size: 1.15rem; color: var(--gold); }
+.sm-tab[aria-selected="true"] { background: var(--gold); border-color: var(--gold); color: #17130a; }
+.sm-tab[aria-selected="true"] i { color: #17130a; }
+.sm-tab:focus-visible { outline: 3px dashed var(--gold); outline-offset: 2px; }
+
+/* القسم المفتوح بس هو اللي باين */
+html.sm-on .sm-tools > .panel { display: flex !important; flex-direction: column; gap: 12px; padding: 12px; scroll-margin-top: calc(var(--header-h) + var(--sm-stage-h, 0px) + 8px); }
+html.sm-on .sm-tools .panel-section.sm-hide { display: none !important; }
+html.sm-on .sm-tools .panel-section { padding: 0 !important; border: 0 !important; margin: 0 !important; }
+html.sm-on .sm-tools .panel-section h2 { font-size: .9rem; margin-bottom: 8px; }
+
+/* الألوان مثبتة فوق القسم المفتوح، في سطر واحد بيتسحب بالعرض */
+html.sm-on .sm-tools .panel-section.sm-pin { order: -1; padding-bottom: 10px !important; border-bottom: 1px solid var(--line) !important; }
+html.sm-on .sm-pin h2 { font-size: .78rem; margin-bottom: 6px; }
+html.sm-on .sm-pin [role="radiogroup"] { display: flex !important; flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; gap: 8px; padding: 4px 2px 6px; grid-template-columns: none !important; }
+html.sm-on .sm-pin [role="radiogroup"]::-webkit-scrollbar { display: none; }
+html.sm-on .sm-pin [role="radiogroup"] > * { flex: 0 0 auto; }
+
+/* شريط الطلب تحت: أرفع */
+html.sm-on .studio-cta-fixed { padding-block: 6px !important; margin-top: 0 !important; gap: 6px; }
+html.sm-on .studio-cta-fixed .btn { min-height: 44px; padding-block: 8px; font-size: .95rem; }
+html.sm-on .studio-cta-fixed .btn-sm { min-height: 32px; padding-block: 4px; font-size: .78rem; }
+html.sm-on .studio-cta-fixed .cta-price { font-size: .95rem; }
+
+/* زرار الواتساب و«ساعدني أختار» العايمين بيستخبوا وانت شغال في الاستوديو (فيه واتساب جوه الاستوديو)، ويرجعوا بعده */
+html.sm-on.sm-in-studio .wa-float, html.sm-on.sm-in-studio .fkh-help, html.sm-on.sm-in-studio .fkh-bubble { opacity: 0; pointer-events: none; transform: translateY(12px); transition: opacity .2s, transform .2s; }
+
+/* النيون: المعاينة أكبر في وضع المحرر */
+html.sm-on .nn-scene.sm-canvas { height: clamp(240px, 40vh, 340px) !important; }
+
+/* ألوان فيها كذا اختيار (زي الأوبن كلوز): كلهم في سطر واحد بيتسحب بالعرض */
+html.sm-on .sm-pin .ctl-grid { display: flex !important; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 16px; padding-bottom: 4px; }
+html.sm-on .sm-pin .ctl-grid::-webkit-scrollbar { display: none; }
+html.sm-on .sm-pin .ctl-grid > .field { flex: 0 0 auto; gap: 4px; }
+html.sm-on .sm-pin .lbl { font-size: .72rem; color: var(--muted); }
+html.sm-on .sm-pin .swatch .dot { width: 28px; height: 28px; }
+html.sm-on .sm-pin .swatch-note:empty { display: none; }
+html.sm-on .sm-pin .swatch-note { font-size: .7rem; max-width: 220px; }

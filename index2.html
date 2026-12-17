@@ -91,14 +91,18 @@
         .dLine { display: block; white-space: nowrap; unicode-bidi: plaintext; }
         .dText.two-lines { line-height: 1.3; gap: 2px; }
         .contour-effect { -webkit-text-stroke: var(--stroke, 3.5px) var(--door-text); paint-order: stroke fill; text-shadow: var(--shadow, 2px) var(--shadow, 2px) 0px var(--door-text), calc(-1 * var(--shadow, 2px)) calc(-1 * var(--shadow, 2px)) 0px var(--door-text); letter-spacing: 0; }
-        /* معاينة بالليل: الحتت بتغمق وألوانها باينة، والحروف بتنور بلون الإضاءة */
-        .light-mode-active .base .face, .light-mode-active .mount .face, .light-mode-active .door .face { box-shadow: inset 0 0 0 999px rgba(0,0,0,0.16); border-color: rgba(255,255,255,0.08); }
-        .light-mode-active .base .front, .light-mode-active .base .back, .light-mode-active .door .front, .light-mode-active .door .back { color: var(--glow); text-shadow: 0 0 3px var(--glow), 0 0 10px var(--glow), 0 0 22px var(--glow); -webkit-text-stroke: 0.7px rgba(0,0,0,0.55); paint-order: stroke fill; }
-        .light-mode-active .contour-effect { -webkit-text-stroke: 0.7px rgba(0,0,0,0.55); color: var(--glow); text-shadow: 0 0 3px var(--glow), 0 0 10px var(--glow), 0 0 22px var(--glow) !important; }
-
-        /* بالليل على الحتت الفاتحة (أبيض/أصفر): الحروف بلونها والإضاءة حواليها، عشان تتقري */
-        .light-mode-active.light-base .base .front, .light-mode-active.light-base .base .back { color: var(--base-text); -webkit-text-stroke: 0; }
-        .light-mode-active.light-door .door .front, .light-mode-active.light-door .door .back, .light-mode-active.light-door .contour-effect { color: var(--door-text); -webkit-text-stroke: 0; }
+        /* منوّرة بالليل: الحيطة بتضلّم، والقاعدة بتنوّر من جوّه: حروفها بلون الإضاءة بقلب فاتح وهالة حواليها (من غير أي أسود)،
+           والباب مش متوصل بكهربا فبيفضل بلونه وكلامه، وعليه شوية نور من القاعدة اللي وراه */
+        .light-mode-active .base .face, .light-mode-active .mount .face { box-shadow: inset 0 0 0 999px rgba(0,0,0,0.5); }
+        .light-mode-active .base .front span, .light-mode-active .base .back span { color: var(--glow); color: color-mix(in srgb, var(--glow) 45%, #fff); -webkit-text-stroke: 0;
+            text-shadow: 0 0 1px var(--glow), 0 0 5px var(--glow), 0 0 12px var(--glow), 0 0 26px var(--glow); }
+        .light-mode-active .door .front, .light-mode-active .door .back { box-shadow: inset 0 0 0 999px rgba(0,0,0,0.32), 0 0 16px -2px var(--glow), 0 3px 9px rgba(0,0,0,0.5); }
+        .light-mode-active .door .top, .light-mode-active .door .bottom, .light-mode-active .door .left, .light-mode-active .door .right { filter: brightness(0.5); }
+        .light-mode-active .sign-shadow { background: var(--glow); opacity: 0.3; filter: blur(30px); transform: translateZ(-26px) scale(1.05, 1.6); }
+        /* زرار منوّر / مطفي على المعاينة نفسها */
+        .lit-toggle { position: absolute; top: 10px; inset-inline-start: 10px; z-index: 3; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.25); background: rgba(0,0,0,0.55); color: #fff; font: inherit; font-size: 0.82rem; font-weight: 800; cursor: pointer; }
+        .lit-toggle[aria-pressed="true"] { background: var(--gold); color: #17130a; border-color: var(--gold); }
+        .lit-toggle[hidden] { display: none; }
 
         /* أزرار الألوان والإضاءة */
         .swatches { display: flex; flex-wrap: wrap; gap: var(--s2); }
@@ -198,6 +202,8 @@
     <script src="/assets/js/store.js?v=20261214pp" defer></script>
     <link rel="stylesheet" href="/assets/css/theme.css?v=20261213i">
     <script src="/assets/js/theme.js?v=20261213i"></script>
+    <link rel="stylesheet" href="/assets/css/studio-mobile.css?v=20261217sm">
+    <script src="/assets/js/studio-mobile.js?v=20261217sm" defer></script>
 </head>
 <body class="surface-dark">
     <a class="skip-link" href="#main">تخطي للمحتوى</a>
@@ -231,6 +237,7 @@
                             </div>
                         </div>
                     </div>
+                    <button class="lit-toggle" type="button" id="litToggle" aria-pressed="false" aria-label="شوف اللوحة منوّرة بالليل"><i class="fa-solid fa-power-off" aria-hidden="true"></i> <span id="litToggleText">نوّرها</span></button>
                     <span class="scene-hint"><i class="fa-solid fa-hand-pointer"></i> اسحب لتلف اللوحة وتشوف الوش التاني</span>
                 </div>
                 <div class="door-slider">
@@ -253,14 +260,14 @@
                             <label class="toggle"><span>معاينة بالليل</span><input type="checkbox" id="lightMode"></label>
                         </div>
                     </div>
-                    <div class="panel-section">
+                    <div class="panel-section" data-sm-label="القاعدة">
                         <h2><i class="fa-solid fa-font"></i> كلمات القاعدة</h2>
                         <div class="ctl-grid">
                             <div class="field"><label for="wordRight">الكلمة اليمنى</label><select id="wordRight"></select></div>
                             <div class="field"><label for="wordLeft">الكلمة اليسرى</label><select id="wordLeft"></select></div>
                         </div>
                     </div>
-                    <div class="panel-section">
+                    <div class="panel-section" data-sm-label="الباب">
                         <h2><i class="fa-solid fa-door-open"></i> الباب المتحرك</h2>
                         <div class="ctl-grid">
                             <div class="field full"><label for="doorAction">كلام الباب من برّه (الوش)</label><select id="doorAction"></select></div>
@@ -274,7 +281,7 @@
                             <div class="field full"><span class="lbl" id="doorTextColorLbl">لون كتابة الباب</span><div class="swatches" id="doorTextColorGroup" role="radiogroup" aria-labelledby="doorTextColorLbl"></div><span class="swatch-note" id="doorTextColorNote"></span></div>
                         </div>
                     </div>
-                    <div class="panel-section">
+                    <div class="panel-section" data-sm-pin>
                         <h2><i class="fa-solid fa-palette"></i> الألوان</h2>
                         <div class="ctl-grid">
                             <div class="field full"><span class="lbl" id="baseColorLbl">لون القاعدة</span><div class="swatches" id="baseColorGroup" role="radiogroup" aria-labelledby="baseColorLbl"></div></div>
@@ -282,7 +289,7 @@
                             <div class="field full"><span class="lbl" id="doorColorLbl">لون الباب</span><div class="swatches" id="doorColorGroup" role="radiogroup" aria-labelledby="doorColorLbl"></div></div>
                         </div>
                     </div>
-                    <div class="panel-section">
+                    <div class="panel-section" data-sm-label="الملخص">
                         <h2><i class="fa-solid fa-list-check"></i> ملخص تصميمك</h2>
                         <div class="summary" id="summary"></div>
                         <div class="st-price-box" id="priceBox" aria-live="polite"></div>
@@ -574,12 +581,22 @@
             $('doorBack').addEventListener('change', () => { backTouched = true; updateDoor(); });
             ['customLine1', 'customLine2'].forEach(id => $(id).addEventListener('input', updateDoor));
             document.querySelectorAll('.swatch input').forEach(i => i.addEventListener('change', e => updateColors(e.target.name)));
-            $('lightMode').addEventListener('change', function () { appBody.classList.toggle('light-mode-active', this.checked); updateSummary(); });
+            // معاينة منوّرة: زرار على المعاينة نفسها ومتربط بخانة «معاينة بالليل»
+            function setNight(on) {
+                $('lightMode').checked = !!on; appBody.classList.toggle('light-mode-active', !!on);
+                $('litToggle').setAttribute('aria-pressed', on ? 'true' : 'false');
+                $('litToggleText').textContent = on ? 'منوّرة' : 'نوّرها';
+            }
+            $('lightMode').addEventListener('change', function () { setNight(this.checked); updateSummary(); });
+            $('litToggle').addEventListener('click', () => { setNight(!$('lightMode').checked); updateSummary(); });
+            // لما يختار لون إضاءة نوّرهاله على طول عشان يشوف اللون
+            document.querySelectorAll('input[name="lightColor"]').forEach(i => i.addEventListener('change', () => { if (isLit()) setNight(true); }));
             // مضيئة ولا من غير إضاءة: لون الإضاءة والمعاينة بالليل للمضيئة بس
             function updateLit() {
                 const lit = isLit();
                 $('litOptions').hidden = !lit;
-                if (!lit && $('lightMode').checked) { $('lightMode').checked = false; appBody.classList.remove('light-mode-active'); }
+                $('litToggle').hidden = !lit;
+                setNight(lit);
                 updateSummary();
             }
             document.querySelectorAll('input[name="litChoice"]').forEach(i => i.addEventListener('change', updateLit));
@@ -614,8 +631,8 @@
                 Object.entries(DEFAULTS).forEach(([k, v]) => $(k).value = v);
                 document.querySelectorAll('.swatch-note').forEach(n => { n.textContent = ''; });
                 Object.entries(DEFAULT_PICKS).forEach(([k, v]) => setPick(k, v));
-                $('lightMode').checked = false; appBody.classList.remove('light-mode-active');
-                document.querySelector('input[name="litChoice"][value="lit"]').checked = true; $('litOptions').hidden = false;
+                setNight(false);
+                document.querySelector('input[name="litChoice"][value="lit"]').checked = true; $('litOptions').hidden = false; $('litToggle').hidden = false;
                 updateTexts(); updateDoor(); updateColors(); $('resetView').onclick();
             };
             updateTexts(); updateDoor(); updateColors();

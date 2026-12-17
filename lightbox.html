@@ -84,6 +84,18 @@
         .q { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; font-size: .85rem; }
         .q.excellent { color: #4ADE80; } .q.good { color: var(--gold-2); } .q.weak { color: #F87171; }
         .rule-note { font-size: .78rem; color: var(--muted); line-height: 1.7; }
+        /* شرح الإيزي أوبن جنب المقاسات */
+        .eo-explain { margin: 12px 0 0; padding: 12px; border: 1px solid rgba(212,175,55,.45); border-radius: var(--r-sm); background: rgba(212,175,55,.07); display: grid; gap: 10px; }
+        .eo-explain[hidden] { display: none; }
+        .eo-title { font-weight: 800; font-size: .9rem; color: var(--text); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+        .eo-title i { color: var(--gold); }
+        .eo-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; counter-reset: eo; }
+        .eo-steps li { counter-increment: eo; display: grid; gap: 6px; justify-items: center; text-align: center; }
+        .eo-steps svg { width: 100%; max-width: 92px; height: auto; display: block; }
+        .eo-steps span { font-size: .74rem; line-height: 1.55; color: var(--muted); }
+        .eo-steps b { display: block; color: var(--text); font-size: .82rem; }
+        .eo-steps b::before { content: counter(eo, arabic-indic) ". "; color: var(--gold); }
+        #eoPlay { justify-self: start; }
         .opts { display: grid; gap: var(--s2); }
         .opts.two { grid-template-columns: 1fr 1fr; }
         .opts.three { grid-template-columns: repeat(3, 1fr); }
@@ -148,6 +160,8 @@
     <script src="/assets/js/store.js?v=20261214pp" defer></script>
     <link rel="stylesheet" href="/assets/css/theme.css?v=20261213i">
     <script src="/assets/js/theme.js?v=20261213i"></script>
+    <link rel="stylesheet" href="/assets/css/studio-mobile.css?v=20261217sm">
+    <script src="/assets/js/studio-mobile.js?v=20261217sm" defer></script>
 </head>
 <body class="surface-dark">
     <a class="skip-link" href="#main">تخطي للمحتوى</a>
@@ -194,11 +208,20 @@
                         <h2><i class="fa-solid fa-ruler-combined"></i> ٣. المقاس</h2>
                         <div class="opts three" id="sizes" role="radiogroup" aria-label="المقاس"></div>
                         <div class="opts two" id="orients" role="radiogroup" aria-label="الاتجاه"></div>
+                        <figure class="eo-explain" id="eoExplain">
+                            <figcaption class="eo-title"><i class="fa-solid fa-circle-info"></i> البرواز الإيزي أوبن <span dir="ltr" id="eoSize">40 × 60</span> بيتفتح ويتقفل كده</figcaption>
+                            <ol class="eo-steps">
+                                <li><svg viewBox="0 0 90 116" aria-hidden="true"><rect x="9" y="4" width="72" height="104" rx="6" fill="#fff6d6" opacity=".35"/><rect x="13" y="8" width="64" height="96" rx="3" fill="#1d1d21"/><rect x="15" y="10" width="60" height="92" rx="2" fill="none" stroke="#45454c" stroke-width="1"/><rect x="19" y="14" width="52" height="84" fill="#9fc7e8"/><circle cx="58" cy="30" r="6" fill="#ffe08a"/><path d="M19 98 L19 70 L36 52 L50 66 L60 58 L71 70 L71 98 Z" fill="#5f9b6a"/></svg><span><b>مقفول</b>الإطار الألومنيوم ماسك الطباعة على اللوح المنوّر</span></li>
+                                <li><svg viewBox="0 0 90 116" aria-hidden="true"><rect x="19" y="14" width="52" height="84" fill="#fdfcf6" stroke="#d6d5cc"/><polygon points="19,14 71,14 80,3 10,3" fill="#2c2c31"/><polygon points="19,98 71,98 80,109 10,109" fill="#2c2c31"/><polygon points="19,14 19,98 8,105 8,7" fill="#36363c"/><polygon points="71,14 71,98 82,105 82,7" fill="#36363c"/><g transform="translate(14 -10) rotate(14 45 56)"><rect x="25" y="24" width="40" height="64" fill="#f3c9a8" stroke="#fff" stroke-width="1.5"/><circle cx="45" cy="48" r="9" fill="#e0703f"/><rect x="31" y="66" width="28" height="5" rx="2.5" fill="#7a3b1e"/></g><path d="M60 112 q14 -4 18 -18" fill="none" stroke="#D4AF37" stroke-width="2.2" stroke-linecap="round"/><path d="M73 96 l5 -3 l1 6" fill="none" stroke="#D4AF37" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>افتح الحروف</b>الأربع جناب بيتقلبوا لبرّه، طلّع الطباعة وحط الجديدة</span></li>
+                                <li><svg viewBox="0 0 90 116" aria-hidden="true"><rect x="9" y="4" width="72" height="104" rx="6" fill="#fff6d6" opacity=".35"/><rect x="13" y="8" width="64" height="96" rx="3" fill="#1d1d21"/><rect x="15" y="10" width="60" height="92" rx="2" fill="none" stroke="#45454c" stroke-width="1"/><rect x="19" y="14" width="52" height="84" fill="#f3c9a8"/><circle cx="45" cy="44" r="13" fill="#e0703f"/><rect x="27" y="68" width="36" height="6" rx="3" fill="#7a3b1e"/><rect x="31" y="80" width="28" height="5" rx="2.5" fill="#7a3b1e" opacity=".7"/><circle cx="74" cy="100" r="10" fill="#2e9e5b"/><path d="M69 100 l4 4 l7 -8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>اقفلها</b>اقفل الحروف تاني وخلاص، في ثواني ومن غير عدّة</span></li>
+                            </ol>
+                            <button class="btn btn-ghost btn-sm" type="button" id="eoPlay"><i class="fa-solid fa-play"></i> شوفه بيتفتح على صورتك</button>
+                        </figure>
                     </div>
                     <div class="panel-section">
                         <label class="toggle"><span>طباعة إضافية من نفس الصورة <small id="extraNote"></small></span><input type="checkbox" id="extra"></label>
                     </div>
-                    <div class="panel-section">
+                    <div class="panel-section" data-sm-label="الملخص">
                         <h2><i class="fa-solid fa-list-check"></i> ملخص طلبك</h2>
                         <div class="summary" id="summary"></div>
                         <div class="st-price-box" id="priceBox" aria-live="polite"></div>
@@ -292,6 +315,8 @@
                         <b><i class="fa-solid ${o.id === 'portrait' ? 'fa-mobile-screen' : 'fa-tv'}"></i> ${o.label}</b></label>`;
                 }).join('');
                 $('extraNote').textContent = `(+${money(L.extraPrintPrice(S.size))}) تبدّل بيها وقت ما تحب`;
+                $('eoExplain').hidden = S.type !== 'easy';
+                $('eoSize').textContent = L.sizeById(S.size).label;
             }
             document.addEventListener('change', e => {
                 const n = e.target.name;
@@ -455,6 +480,11 @@
                 say('خلاص! من غير ما تفك أي حاجة');
                 await wait(1200);
             }
+            // زرار الشرح: يطلع للمعاينة ويشغّل الفتح والقفل
+            $('eoPlay').addEventListener('click', () => {
+                $('scene').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                setTimeout(() => $('play').click(), 450);
+            });
             $('play').addEventListener('click', async () => {
                 if (animating) return; animating = true; $('play').disabled = true; scene.classList.add('is-animating');
                 FK.track('lightbox_play', { type: S.type });
