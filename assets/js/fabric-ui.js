@@ -8,7 +8,7 @@
 
     U.decode = async file => {
         if (window.createImageBitmap) { try { return await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch (e) { } }
-        return await new Promise((res, rej) => { const url = URL.createObjectURL(file); const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('decode')); im.src = url; });
+        return await new Promise((res, rej) => { const url = URL.createObjectURL(file); const im = new Image(); im.onload = () => { URL.revokeObjectURL(url); res(im); }; im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('decode')); }; im.src = url; });
     };
     U.dims = img => ({ w: img.naturalWidth || img.width, h: img.naturalHeight || img.height });
 
@@ -24,22 +24,36 @@
 
     // يفتح الصورة ويرجع مقاسها ومعاينة، أو سبب الرفض
     U.readImage = async (file, opts) => {
+        // مابيرميش غلط أبدًا: يا إما الصورة يا إما سبب بالعربي، عشان العميل ميفضلش مستني
+        try { return await readImage(file, opts); }
+        catch (e) { return { error: 'حصلت مشكلة وإحنا بنفتح الصورة. جرّب تاني، أو ابعتهالنا على واتساب.' }; }
+    };
+    async function readImage(file, opts) {
         if (!file) return { error: 'مفيش ملف' };
+        const orig = file;
         // بنحسّن الصورة ونكبّرها لو صغيرة بدل ما نرفضها، والطباعة بتتعمل من النسخة المحسّنة
         let fix = null;
         if (window.FK_PHOTO) {
-            fix = await window.FK_PHOTO.improve(file, { minLong: (opts && opts.minLong) || 3200, keepAlpha: !!(opts && opts.keepAlpha), tone: !(opts && opts.keepAlpha) });
-            if (fix.error) return { error: fix.error };
-            file = fix.file;
-        } else if (file.size > 60 * 1024 * 1024) return { error: 'الملف كبير أوي (أكتر من 60 ميجا).' };
+            try { fix = await window.FK_PHOTO.improve(file, { minLong: (opts && opts.minLong) || 3200, keepAlpha: !!(opts && opts.keepAlpha), tone: !(opts && opts.keepAlpha) }); }
+            catch (e) { fix = null; }
+            if (fix && fix.error) return { error: fix.error };
+            if (fix) file = fix.file;
+        }
+        if (!fix && file.size > 60 * 1024 * 1024) return { error: 'الملف كبير أوي (أكتر من 60 ميجا).' };
         let img;
-        try { img = await U.decode(file); } catch (e) { return { error: 'مش قادرين نفتح الملف ده. ابعته JPG أو PNG.' }; }
+        try { img = await U.decode(file); }
+        catch (e) {
+            if (file === orig) return { error: 'مش قادرين نفتح الملف ده. ابعته JPG أو PNG.' };
+            // النسخة المحسّنة مفتحتش؟ نرجع للأصل
+            fix = null; file = orig;
+            try { img = await U.decode(file); } catch (er) { return { error: 'مش قادرين نفتح الملف ده. ابعته JPG أو PNG.' }; }
+        }
         const { w, h } = U.dims(img);
         const png = opts && opts.keepAlpha && /png|webp|svg/.test(file.type);
         const url = U.preview(img, w, h, (opts && opts.max) || 1400, png ? 'image/png' : 'image/jpeg');
         if (img.close) img.close();
         return { file, w, h, url, fix, origW: fix ? fix.origW : w, origH: fix ? fix.origH : h, fixHTML: fix ? window.FK_PHOTO.noteHTML(fix) : '', fixNote: fix ? window.FK_PHOTO.orderNote(fix) : '' };
-    };
+    }
 
     U.qLabel = q => ({ excellent: 'جودة ممتازة', good: 'جودة كويسة', weak: 'جودة ضعيفة' })[q];
     U.qIcon = q => (q === 'weak' ? 'fa-triangle-exclamation' : 'fa-circle-check');

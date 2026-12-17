@@ -9,6 +9,18 @@
     P.MAX_LONG = 6000;                // أطول ضلع بنشتغل عليه
     P.MAX_AREA = 15000000;            // حد آيفون للكانفاس حوالي 16.7 ميجابيكسل
     P.SHARPEN_MAX_AREA = 12000000;     // فوق كده الصورة أصلًا كبيرة ومش محتاجة تحديد
+    // الموبايل (وخصوصًا الآيفون) ذاكرة الكانفاس فيه محدودة، فبنشتغل بمقاس أصغر عشان الصورة تفتح ومتعلقش
+    P.PHONE_MAX_AREA = 9000000;
+    P.PHONE_SHARPEN_MAX_AREA = 6000000;
+    P.SAFE_AREA = 4000000;            // آخر محاولة لو الجهاز مقدرش: صورة أصغر من غير تحسين
+    P.limits = phone => (phone ? { maxArea: P.PHONE_MAX_AREA, sharpenMaxArea: P.PHONE_SHARPEN_MAX_AREA } : { maxArea: P.MAX_AREA, sharpenMaxArea: P.SHARPEN_MAX_AREA });
+    P.isPhone = () => {
+        try {
+            const n = root.navigator || {}, s = root.screen || {};
+            if (n.deviceMemory && n.deviceMemory <= 4) return true;
+            return (n.maxTouchPoints || 0) > 0 && Math.min(s.width || 9999, s.height || 9999) < 900;
+        } catch (e) { return false; }
+    };
 
     // معامل التكبير/التصغير المطلوب: بنكبّر عشان نوصل للمقاس اللي المنتج محتاجه، وبنصغّر لو الصورة أكبر من اللازم
     P.scaleFor = (w, h, o) => {
@@ -94,16 +106,23 @@
     const isImage = file => /^image\//.test(file.type || '') || /\.(jpe?g|png|webp|heic|heif|gif|bmp|avif)$/i.test(file.name || '');
 
     // تكبير على خطوات (×2 كل مرة) بجودة عالية، أنضف من تكبير مرة واحدة
-    function resize(src, sw, sh, tw, th) {
+    // بنفضّي الكانفاسات اللي خلصنا منها عشان الآيفون ميتملاش وميرفضش يعمل الجديدة
+    const free = c => { if (c && c.getContext) { c.width = 0; c.height = 0; } };
+    const ctx2d = c => { const x = c.getContext('2d'); if (!x) throw new Error('canvas'); return x; };
+    function resize(src, sw, sh, tw, th, white) {
         let cur = src, cw = sw, ch = sh;
         while (tw > cw * 2 + 1 || th > ch * 2 + 1) {
-            const c = mk(cw * 2, ch * 2), x = c.getContext('2d');
+            const c = mk(cw * 2, ch * 2), x = ctx2d(c);
             x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
-            x.drawImage(cur, 0, 0, c.width, c.height); cur = c; cw = c.width; ch = c.height;
+            x.drawImage(cur, 0, 0, c.width, c.height);
+            if (cur !== src) free(cur);
+            cur = c; cw = c.width; ch = c.height;
         }
-        const out = mk(tw, th), x = out.getContext('2d');
+        const out = mk(tw, th), x = ctx2d(out);
+        if (white) { x.fillStyle = '#fff'; x.fillRect(0, 0, out.width, out.height); }
         x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
         x.drawImage(cur, 0, 0, out.width, out.height);
+        if (cur !== src) free(cur);
         return out;
     }
     const toBlob = (c, type, q) => new Promise(res => c.toBlob(b => res(b), type, q));
@@ -120,29 +139,30 @@
         try { img = await P.decode(file); } catch (e) { return { error: 'مش قادرين نفتح الملف ده. ابعته JPG أو PNG، أو ابعتهولنا على واتساب.' }; }
         const ow = img.naturalWidth || img.width, oh = img.naturalHeight || img.height;
         if (!ow || !oh) { if (img.close) img.close(); return { error: 'مش قادرين نفتح الملف ده. ابعته JPG أو PNG.' }; }
+        const lim = P.limits(o.phone != null ? o.phone : P.isPhone());
+        const opt = Object.assign({ maxArea: lim.maxArea }, o);
+        let r = null;
+        try { r = await work(file, img, ow, oh, opt, lim.sharpenMaxArea); } catch (e) { r = null; }
+        // الجهاز مقدرش؟ نجرب تاني بصورة أصغر من غير تحسين بدل ما نسيب العميل مستني
+        if (!r) { try { r = await work(file, img, ow, oh, Object.assign({}, opt, { maxArea: P.SAFE_AREA, minLong: 0, minShort: 0, tone: false, sharpen: false }), 0); } catch (e) { r = null; } }
+        if (img.close) img.close();
+        return r || { error: 'الصورة تقيلة على الجهاز ده. جرّب صورة أصغر أو ابعتهالنا على واتساب.' };
+    };
+    async function work(file, img, ow, oh, o, sharpenMax) {
         const fixes = [];
         const k = P.scaleFor(ow, oh, o), tw = Math.max(1, Math.round(ow * k)), th = Math.max(1, Math.round(oh * k));
         if (k > 1.05) fixes.push('upscale'); else if (k < 0.999) fixes.push('downscale');
         await tick();
         const alpha = !!o.keepAlpha && /png|webp|gif/.test(file.type || '');
         let c;
-        try {
-            if (k > 1.001) c = resize(img, ow, oh, tw, th);
-            else { c = mk(tw, th); const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; if (!alpha) { x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); } x.drawImage(img, 0, 0, c.width, c.height); }
-        } catch (e) { if (img.close) img.close(); return { error: 'الصورة تقيلة على الجهاز ده. جرّب صورة أصغر أو ابعتهالنا على واتساب.' }; }
-        if (img.close) img.close();
-        const x = c.getContext('2d', { willReadFrequently: true });
-        if (alpha && k > 1.001) { /* الشفافية محفوظة في الكانفاس */ }
-        else if (!alpha && k > 1.001) {
-            // ورا الصورة أبيض بدل الشفاف
-            const bg = mk(c.width, c.height), bx = bg.getContext('2d'); bx.fillStyle = '#fff'; bx.fillRect(0, 0, bg.width, bg.height); bx.drawImage(c, 0, 0); c = bg;
-        }
-        const ctx = c.getContext('2d', { willReadFrequently: true });
+        if (k > 1.001) c = resize(img, ow, oh, tw, th, !alpha);
+        else { c = mk(tw, th); const x = ctx2d(c); x.imageSmoothingQuality = 'high'; if (!alpha) { x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); } x.drawImage(img, 0, 0, c.width, c.height); }
         let tone = null;
         try {
-            const doSharp = o.sharpen && c.width * c.height <= P.SHARPEN_MAX_AREA;
+            const doSharp = o.sharpen && c.width * c.height <= sharpenMax;
             if (o.tone || doSharp) {
                 await tick();
+                const ctx = c.getContext('2d', { willReadFrequently: true });
                 const id = ctx.getImageData(0, 0, c.width, c.height), d = id.data;
                 if (o.tone) {
                     tone = P.toneLut(P.histogram(d, Math.max(1, Math.floor(c.width * c.height / 400000))));
@@ -154,12 +174,14 @@
         } catch (e) { /* لو الجهاز مقدرش، بنكمل بالصورة من غير تحسين */ }
         const type = alpha ? 'image/png' : 'image/jpeg';
         const blob = await toBlob(c, type, 0.93);
-        if (!blob) return { error: 'الصورة تقيلة على الجهاز ده. جرّب صورة أصغر أو ابعتهالنا على واتساب.' };
+        const w = c.width, h = c.height;
+        free(c);
+        if (!blob) return null;
         const base = String(file.name || 'photo').replace(/\.[^.]+$/, '').slice(0, 60);
         let out;
         try { out = new File([blob], `${base}-fk.${alpha ? 'png' : 'jpg'}`, { type }); } catch (e) { out = blob; out.name = `${base}-fk.${alpha ? 'png' : 'jpg'}`; }
-        return { file: out, original: file, w: c.width, h: c.height, origW: ow, origH: oh, upscale: Math.round(k * 10) / 10, fixes, tone };
-    };
+        return { file: out, original: file, w, h, origW: ow, origH: oh, upscale: Math.round(k * 10) / 10, fixes, tone };
+    }
 
     // سطر صغير للعميل بيقول عملنا إيه في صورته
     P.noteHTML = r => {
