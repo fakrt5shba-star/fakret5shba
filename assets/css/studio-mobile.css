@@ -65,3 +65,11 @@ html.sm-on .sm-pin .lbl { font-size: .72rem; color: var(--muted); }
 html.sm-on .sm-pin .swatch .dot { width: 28px; height: 28px; }
 html.sm-on .sm-pin .swatch-note:empty { display: none; }
 html.sm-on .sm-pin .swatch-note { font-size: .7rem; max-width: 220px; }
+
+/* اللايت بوكس: المعاينة كبيرة بس سايبة مكان للاختيارات تحتها */
+html.sm-on .lb-scene { height: clamp(220px, 34vh, 300px) !important; }
+html.sm-on .lb-under .btn { min-height: 34px; padding-block: 4px; font-size: .82rem; }
+
+/* حاجات بتتنقل جوه قسم في وضع المحرر */
+html.sm-on .sm-off-only { display: none; }
+html.sm-on .nn-scenes-wrap.sm-moved { margin: 4px 0 10px; }

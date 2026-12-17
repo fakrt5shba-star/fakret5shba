@@ -5,6 +5,7 @@
 //   data-sm-label / data-sm-icon  على .panel-section عشان اسم وأيقونة الزرار
 //   data-sm-pin  على القسم اللي يفضل ظاهر فوق على طول (الألوان)، data-sm-pin="no" يلغيه
 //   data-sm-join  على قسم من غير عنوان عشان يتضم للقسم اللي قبله
+//   data-sm-move="#id"  على حاجة تحت المعاينة تتنقل جوه قسم (بعد عنوانه) في وضع المحرر، وترجع مكانها بعده
 (function () {
     'use strict';
     const MQ = window.matchMedia('(max-width: 760px)');
@@ -116,13 +117,32 @@
     function on() {
         if (!built && !build()) return;
         html.classList.add('sm-on');
+        moveIn();
         select(active, false);
         measure();
         if (window.ResizeObserver && !ro) { ro = new ResizeObserver(measure); ro.observe(canvas); }
     }
     function off() {
         html.classList.remove('sm-on', 'sm-in-studio');
+        moveOut();
         if (built) groups.forEach(g => g.secs.forEach(s => s.classList.remove('sm-hide')));
+    }
+    // حاجات بتتنقل جوه قسم في وضع المحرر وترجع مكانها بعده
+    const moved = [];
+    function moveIn() {
+        document.querySelectorAll('[data-sm-move]').forEach(el => {
+            const to = document.querySelector(el.dataset.smMove);
+            if (!to || to.contains(el)) return;
+            const mark = document.createComment('sm-move');
+            el.parentNode.insertBefore(mark, el);
+            const h = to.querySelector('h2, h3');
+            to.insertBefore(el, h ? h.nextSibling : to.firstChild);
+            el.classList.add('sm-moved');
+            moved.push([el, mark]);
+        });
+    }
+    function moveOut() {
+        while (moved.length) { const [el, mark] = moved.pop(); mark.parentNode.insertBefore(el, mark); mark.remove(); el.classList.remove('sm-moved'); }
     }
     function apply() { MQ.matches ? on() : off(); }
 
