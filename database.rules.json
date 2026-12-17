@@ -146,7 +146,7 @@
         },
         "items": {
           "$i": {
-            ".validate": "$i.matches(/^([0-9]|[12][0-9])$/) && (!newData.child('name').exists() || (newData.child('name').isString() && newData.child('name').val().length <= 120))"
+            ".validate": "$i.matches(/^[0-9]{1,2}$/) && (!newData.child('name').exists() || (newData.child('name').isString() && newData.child('name').val().length <= 300))"
           }
         }
       }

@@ -42,7 +42,7 @@ test('tracking record: fields have sane sizes', () => {
   const db = fresh();
   assert.equal(db.as(null).write('/tracking/FK-ABC123', t).allowed, true, 'normal');
   assert.equal(db.as(null).write('/tracking/FK-ABC123', Object.assign({}, t, { phoneHash: 'x'.repeat(500) })).allowed, false, 'hash');
-  assert.equal(db.as(null).write('/tracking/FK-ABC123', Object.assign({}, t, { items: [{ name: 'x'.repeat(121), qty: 1 }] })).allowed, false, 'item name');
+  assert.equal(db.as(null).write('/tracking/FK-ABC123', Object.assign({}, t, { items: [{ name: 'x'.repeat(301), qty: 1 }] })).allowed, false, 'item name');
   assert.equal(db.as(null).write('/tracking/FK-ABC123', Object.assign({}, t, { governorate: 'x'.repeat(101) })).allowed, false, 'governorate');
 });
 test('print files: only order-style keys and real order numbers', () => {
