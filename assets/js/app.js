@@ -6,6 +6,7 @@
     'use strict';
     const CFG = window.FK_CONFIG, O = window.FK_ORDERS, AC = window.FK_AUTH_CHECK;
     if (!firebase.apps.length) firebase.initializeApp(CFG.firebase);
+    CFG.startAppCheck && CFG.startAppCheck();
     const auth = firebase.auth(), db = firebase.database();
     window.FK_APP_STARTED = true;
 
