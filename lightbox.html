@@ -96,6 +96,10 @@
         .eo-steps b { display: block; color: var(--text); font-size: .82rem; }
         .eo-steps b::before { content: counter(eo, arabic-indic) ". "; color: var(--gold); }
         #eoPlay { justify-self: start; }
+        .eo-real { display: grid; grid-template-columns: 116px 1fr; gap: 10px; align-items: center; }
+        .eo-real video { width: 116px; height: 116px; object-fit: cover; border-radius: 10px; background: #222; display: block; }
+        .eo-real span { font-size: .8rem; line-height: 1.6; color: var(--muted); }
+        .eo-real b { display: block; color: var(--text); }
         .opts { display: grid; gap: var(--s2); }
         .opts.two { grid-template-columns: 1fr 1fr; }
         .opts.three { grid-template-columns: repeat(3, 1fr); }
@@ -210,6 +214,10 @@
                         <div class="opts two" id="orients" role="radiogroup" aria-label="الاتجاه"></div>
                         <figure class="eo-explain" id="eoExplain">
                             <figcaption class="eo-title"><i class="fa-solid fa-circle-info"></i> البرواز الإيزي أوبن <span dir="ltr" id="eoSize">40 × 60</span> بيتفتح ويتقفل كده</figcaption>
+                            <div class="eo-real">
+                                <video src="/assets/img/studios/easy-open.mp4" poster="/assets/img/studios/easy-open-open.webp" muted loop playsinline autoplay preload="metadata" width="480" height="480" aria-label="فيديو من الورشة: حرف البرواز الإيزي أوبن بيتفتح بالصباع ويتقفل تاني"></video>
+                                <span><b>من الورشة</b>الحرف بيتفتح بصباعك من عند الركن، وبيتقفل تاني بضغطة.</span>
+                            </div>
                             <ol class="eo-steps">
                                 <li><svg viewBox="0 0 90 116" aria-hidden="true"><rect x="9" y="4" width="72" height="104" rx="6" fill="#fff6d6" opacity=".35"/><rect x="13" y="8" width="64" height="96" rx="3" fill="#1d1d21"/><rect x="15" y="10" width="60" height="92" rx="2" fill="none" stroke="#45454c" stroke-width="1"/><rect x="19" y="14" width="52" height="84" fill="#9fc7e8"/><circle cx="58" cy="30" r="6" fill="#ffe08a"/><path d="M19 98 L19 70 L36 52 L50 66 L60 58 L71 70 L71 98 Z" fill="#5f9b6a"/></svg><span><b>مقفول</b>الإطار الألومنيوم ماسك الطباعة على اللوح المنوّر</span></li>
                                 <li><svg viewBox="0 0 90 116" aria-hidden="true"><rect x="19" y="14" width="52" height="84" fill="#fdfcf6" stroke="#d6d5cc"/><polygon points="19,14 71,14 80,3 10,3" fill="#2c2c31"/><polygon points="19,98 71,98 80,109 10,109" fill="#2c2c31"/><polygon points="19,14 19,98 8,105 8,7" fill="#36363c"/><polygon points="71,14 71,98 82,105 82,7" fill="#36363c"/><g transform="translate(14 -10) rotate(14 45 56)"><rect x="25" y="24" width="40" height="64" fill="#f3c9a8" stroke="#fff" stroke-width="1.5"/><circle cx="45" cy="48" r="9" fill="#e0703f"/><rect x="31" y="66" width="28" height="5" rx="2.5" fill="#7a3b1e"/></g><path d="M60 112 q14 -4 18 -18" fill="none" stroke="#D4AF37" stroke-width="2.2" stroke-linecap="round"/><path d="M73 96 l5 -3 l1 6" fill="none" stroke="#D4AF37" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>افتح الحروف</b>الأربع جناب بيتقلبوا لبرّه، طلّع الطباعة وحط الجديدة</span></li>
