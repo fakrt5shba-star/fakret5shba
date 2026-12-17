@@ -68,6 +68,8 @@
         .st-badge bdi { direction: ltr; }
         .st-side-label { position: absolute; top: 10px; inset-inline-end: 10px; z-index: 31; background: var(--gold); color: #141312; padding: 4px 12px; border-radius: 999px; font-size: .78rem; font-weight: 900; }
         @media (max-width: 960px) { .st-scene { height: clamp(200px, 34vh, 380px); } }
+        /* وقت «فك بإيدك» على الموبايل: المعاينة أطول شوية والستاند يعلى فوق الزراير */
+        @media (max-width: 960px) { .st-scene.fit-room { height: clamp(300px, 50vh, 460px); } }
         @media (prefers-reduced-motion: reduce) { .st-rig.smooth { transition: none; } }
     </style>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js" defer></script>
@@ -221,7 +223,7 @@
             let k = 1, W = 0, H = 0;
             function layout() {
                 const s = F.standById(S.stand), r = scene.getBoundingClientRect();
-                const floor = Math.max(26, r.height * 0.09);
+                const floor = Math.max(scene.classList.contains('fit-room') ? 58 : 26, r.height * 0.09);
                 const tallest = Math.max(...F.STANDS.map(m => m.h)) + FOOT.gap + FOOT.t;
                 k = Math.min((r.height - floor - 46) / tallest, (r.width * 0.42) / Math.max(...F.STANDS.map(m => m.w)));
                 W = s.w * k; H = s.h * k;
@@ -334,6 +336,7 @@
             }
             function enterFit() {
                 stopSpin(); pressView(null);
+                scene.classList.add('fit-room'); layout();
                 S.ry = S.ry + ((((0 - S.ry) % 360) + 540) % 360 - 180); S.rx = 0; applyView(true);
                 fitWasOut = false;
                 clearTimeout(fitTimer);
@@ -349,7 +352,7 @@
             function exitFit(turn) {
                 clearTimeout(fitTimer);
                 FIT.exit(); FIT.reset(); hideHand();
-                scene.classList.remove('fitting'); $('fitUi').hidden = true;
+                scene.classList.remove('fitting', 'fit-room'); $('fitUi').hidden = true; layout();
                 scene.setAttribute('aria-label', 'ستاند الفابريك 3D، اسحب عشان تلفّه');
                 $('stageHint').innerHTML = '<i class="fa-solid fa-hand-pointer"></i> اسحب الستاند بصباعك أو بالماوس عشان تلفّه';
                 if (turn) { S.ry = -28; S.rx = -6; applyView(true); }
