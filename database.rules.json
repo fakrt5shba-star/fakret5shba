@@ -21,7 +21,7 @@
     "orders": {
       ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
       "$orderId": {
-        ".write": "(!data.exists() && newData.child('customerPhone').isString() && newData.child('customerPhone').val().matches(/^01[0125][0-9]{8}$/) && (newData.child('quotaSlot').val() === 's1' || newData.child('quotaSlot').val() === 's2') && newData.parent().parent().child('orderQuota').child(newData.child('customerPhone').val()).child(newData.child('quotaSlot').val()).child('order').val() === $orderId && newData.parent().parent().child('orderQuota').child(newData.child('customerPhone').val()).child(newData.child('quotaSlot').val()).child('at').val() === now) || (auth != null && root.child('admins').child(auth.uid).val() === true)",
+        ".write": "(!data.exists() && newData.child('customerPhone').isString() && newData.child('customerPhone').val().matches(/^01[0125][0-9]{8}$/) && (newData.child('quotaSlot').val() === 's1' || newData.child('quotaSlot').val() === 's2') && newData.parent().parent().child('orderQuota').child(newData.child('customerPhone').val()).child(newData.child('quotaSlot').val()).child('order').val() === $orderId && newData.parent().parent().child('orderQuota').child(newData.child('customerPhone').val()).child(newData.child('quotaSlot').val()).child('at').val() === now && ($orderId.matches(/^[A-Za-z0-9_-]{20}$/) || $orderId.matches(/^[0-9]{13}$/)) && (!newData.child('customerName').exists() || (newData.child('customerName').isString() && newData.child('customerName').val().length <= 200)) && (!newData.child('name').exists() || (newData.child('name').isString() && newData.child('name').val().length <= 200)) && (!newData.child('address').exists() || (newData.child('address').isString() && newData.child('address').val().length <= 1000)) && (!newData.child('governorate').exists() || (newData.child('governorate').isString() && newData.child('governorate').val().length <= 100)) && (!newData.child('note').exists() || (newData.child('note').isString() && newData.child('note').val().length <= 4000)) && (!newData.child('notes').exists() || (newData.child('notes').isString() && newData.child('notes').val().length <= 4000)) && (!newData.child('orderRef').exists() || (newData.child('orderRef').isString() && newData.child('orderRef').val().length <= 20))) || (auth != null && root.child('admins').child(auth.uid).val() === true)",
         "latestNotification": {
           ".read": true
         },
@@ -112,8 +112,8 @@
       "$key": {
         ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
         "meta": {
-          ".write": "!data.exists() && newData.exists()",
-          ".validate": "newData.hasChildren(['orderRef', 'chunks', 'mime', 'w', 'h', 'at']) && newData.child('chunks').isNumber() && newData.child('chunks').val() >= 1 && newData.child('chunks').val() <= 24 && newData.child('mime').val() === 'image/jpeg'"
+          ".write": "!data.exists() && newData.exists() && $key.matches(/^[A-Za-z0-9_-]{20}(-[a-z0-9]{1,12})?$/)",
+          ".validate": "newData.hasChildren(['orderRef', 'chunks', 'mime', 'w', 'h', 'at']) && newData.child('chunks').isNumber() && newData.child('chunks').val() >= 1 && newData.child('chunks').val() <= 24 && newData.child('mime').val() === 'image/jpeg' && newData.child('orderRef').isString() && newData.child('orderRef').val().matches(/^FK-[A-Z0-9]{6}$/) && newData.child('w').isNumber() && newData.child('h').isNumber()"
         },
         "c": {
           "$i": {
@@ -128,7 +128,7 @@
       "$ref": {
         ".read": true,
         ".write": "(auth != null && root.child('admins').child(auth.uid).val() === true) || (!data.exists() && $ref.matches(/^FK-[A-Z0-9]{6}$/) && newData.child('status').val() === 'new' && !newData.child('paid').exists() && !newData.child('depositAmount').exists() && !newData.child('depositClaim').exists() && !newData.child('message').exists())",
-        ".validate": "newData.hasChildren(['status', 'createdAt', 'phoneHash'])",
+        ".validate": "newData.hasChildren(['status', 'createdAt', 'phoneHash']) && newData.child('phoneHash').isString() && newData.child('phoneHash').val().length <= 128 && (!newData.child('governorate').exists() || (newData.child('governorate').isString() && newData.child('governorate').val().length <= 100))",
         "status": {
           ".write": "auth != null && root.child('team').child(auth.uid).child('active').val() === true && data.parent().exists() && newData.isString() && newData.val().matches(/^(in_production|ready|shipped)$/)"
         },
@@ -143,6 +143,11 @@
         "depositClaim": {
           ".write": "!data.exists() && newData.exists() && data.parent().child('phoneHash').exists()",
           ".validate": "newData.hasChildren(['at', 'note']) && newData.child('note').isString() && newData.child('note').val().length <= 300"
+        },
+        "items": {
+          "$i": {
+            ".validate": "$i.matches(/^[0-9]{1,2}$/) && (!newData.child('name').exists() || (newData.child('name').isString() && newData.child('name').val().length <= 300))"
+          }
         }
       }
     },

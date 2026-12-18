@@ -58,6 +58,18 @@
         // رقم بيكسل ميتا (Meta Pixel ID) من Events Manager — أرقام بس، مثلًا '123456789012345'
         // فاضي = البيكسل مش شغال ومفيش أي كود لميتا بيتحمل في الموقع
         metaPixelId: '794319625251424',
+        // مفتاح الموقع (Site key) بتاع reCAPTCHA v3 لحماية App Check — المفتاح ده عام عادي، أما المفتاح السري بيتحط في Firebase بس
+        // فاضي = الحماية مش شغالة. وطول ما App Check مش "Enforced" في Firebase، العملاء مبيتقفلش عليهم حاجة
+        appCheckSiteKey: '',
+        // بيشغّل App Check مرة واحدة قبل أي قراءة أو كتابة في قاعدة البيانات
+        startAppCheck() {
+            try {
+                if (this._appCheckOn || !this.appCheckSiteKey || typeof firebase === 'undefined' || typeof firebase.appCheck !== 'function') return false;
+                firebase.appCheck().activate(this.appCheckSiteKey, true);
+                this._appCheckOn = true;
+                return true;
+            } catch (e) { console.warn('app check off', e && e.message); return false; }
+        },
         socials: {
             facebook: 'https://www.facebook.com/fkrt.khshbh',
             instagram: 'https://www.instagram.com/fakrt5shba',

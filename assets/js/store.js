@@ -405,6 +405,7 @@
         if (database) return database;
         if (!window.firebase) throw new Error('Firebase SDK not loaded');
         if (!firebase.apps.length) firebase.initializeApp(CFG.firebase);
+        CFG.startAppCheck && CFG.startAppCheck();
         database = firebase.database();
         return database;
     };
@@ -692,7 +693,7 @@
                         <div><h2>فكرة خشبة</h2><a href="/about">عن فكرة خشبة</a><a href="/business">حلول الشركات</a><a href="/index2">استوديو التصميم</a><a href="/lightbox">لايت بوكس بصورتك</a><a href="/neon">صمّم النيون</a><a href="/fabric">ستاند فابريك مضيء</a><a href="/textile">تكستايل بمقاسك</a><a href="/wall">حروف على حيطتك</a><a href="/signs">صفحة اللوحة الإرشادية</a><a href="/quote">اطلب عرض سعر</a></div>
                         <div><h2>مساعدة</h2><a href="/contact">تواصل معنا</a><a href="/track">تابع طلبك</a><a href="/privacy">سياسة الخصوصية</a><a href="${whatsapp}" target="_blank" rel="noopener" dir="ltr">${esc(CFG.phoneSalesDisplay)}</a></div>
                     </div>
-                    <div class="footer-bottom"><span>© ${new Date().getFullYear()} فكرة خشبة · صُنع في مصر</span><a href="/links">روابط فكرة خشبة ${icon('outward', 13)}</a></div>
+                    <div class="footer-bottom"><span>© ${new Date().getFullYear()} فكرة خشبة · صُنع في مصر</span>${CFG.appCheckSiteKey ? '<small class="recaptcha-note" dir="ltr">Protected by reCAPTCHA · <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Privacy</a> · <a href="https://policies.google.com/terms" target="_blank" rel="noopener">Terms</a></small>' : ''}<a href="/links">روابط فكرة خشبة ${icon('outward', 13)}</a></div>
                 </div>`;
         }
         document.querySelectorAll('[data-follow]').forEach(el => {

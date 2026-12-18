@@ -67,8 +67,8 @@ test('owner can do everything', () => {
 });
 test('customers can still place orders and see their own tracking (site keeps working)', () => {
   ok(anon.update('/', {
-    'orders/new1': { orderRef: 'FK-BBBBBB', name: 'x', customerPhone: '01012345678', quotaSlot: 's1', status: 'new' },
-    'orderQuota/01012345678/s1': { order: 'new1', day: Math.floor((Date.now() + 7200000) / 86400000), at: { '.sv': 'timestamp' } },
+    'orders/-New1000000000000000': { orderRef: 'FK-BBBBBB', name: 'x', customerPhone: '01012345678', quotaSlot: 's1', status: 'new' },
+    'orderQuota/01012345678/s1': { order: '-New1000000000000000', day: Math.floor((Date.now() + 7200000) / 86400000), at: { '.sv': 'timestamp' } },
     'tracking/FK-BBBBBB': { status: 'new', createdAt: 1, phoneHash: 'h2', items: [] }
   }), 'new order');
   ok(anon.read('/tracking/FK-AAAAAA'), 'public tracking');
@@ -90,8 +90,8 @@ test('order links: only the owner makes them, anyone with the 16-letter id reads
 });
 test('a customer can place an order from a link (same create rule as every order form: one of the two daily slots)', () => {
   ok(anon.update('/', {
-    'orders/new1': { orderType: 'link', orderRef: 'FK-BBBBBB', productName: 'x', customerPhone: '01012345678', quotaSlot: 's1', status: 'new' },
-    'orderQuota/01012345678/s1': { order: 'new1', day: Math.floor((Date.now() + 7200000) / 86400000), at: { '.sv': 'timestamp' } }
+    'orders/-New1000000000000000': { orderType: 'link', orderRef: 'FK-BBBBBB', productName: 'x', customerPhone: '01012345678', quotaSlot: 's1', status: 'new' },
+    'orderQuota/01012345678/s1': { order: '-New1000000000000000', day: Math.floor((Date.now() + 7200000) / 86400000), at: { '.sv': 'timestamp' } }
   }), 'create order');
 });
 

@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app-check.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
     <script src="/assets/js/config.js"></script>
@@ -25,10 +26,17 @@
             var username = document.getElementById('adminEmailInput').value.trim().toLowerCase();
             var pass = document.getElementById('adminPassInput').value;
             if(!username || !pass) { alert("اكتب اسم المستخدم وكلمة المرور."); return; }
+            // بعد 5 محاولات غلط ورا بعض بنقفل الدخول دقيقة (وFirebase نفسه كمان بيقفل لو المحاولات كترت)
+            var lock = 0, fails = 0;
+            try { lock = Number(localStorage.getItem('fk_admin_lock')) || 0; fails = Number(localStorage.getItem('fk_admin_fails')) || 0; } catch (e) { }
+            if (lock > Date.now()) { alert("محاولات كتير غلط. استنى دقيقة وجرب تاني."); return; }
             var email = username.includes('@') ? username : username + '@fakret5shba.com';
             try {
                 await firebase.auth().signInWithEmailAndPassword(email, pass);
+                try { localStorage.removeItem('fk_admin_fails'); localStorage.removeItem('fk_admin_lock'); } catch (e) { }
             } catch (e) {
+                fails++;
+                try { localStorage.setItem('fk_admin_fails', String(fails)); if (fails >= 5) { localStorage.setItem('fk_admin_lock', String(Date.now() + 60000)); localStorage.setItem('fk_admin_fails', '0'); } } catch (e2) { }
                 var code = (e && e.code) || '';
                 if (code === 'auth/too-many-requests') alert("محاولات كتير غلط. استنى شوية وجرب تاني.");
                 else if (code === 'auth/network-request-failed') alert("مفيش اتصال بالإنترنت. اتأكد من النت وجرب تاني.");
@@ -45,7 +53,6 @@
                 alert("تعذر الدخول بجوجل. جرب تاني.");
             }
         }
-        function hasTempSession() { return false; }
         function logoutAdmin() { try { localStorage.removeItem('fk_admin_temp'); } catch (e) { } firebase.auth().signOut().then(function () { location.reload(); }); }
         document.addEventListener('DOMContentLoaded', function() {
             var passInput = document.getElementById('adminPassInput');
@@ -286,6 +293,7 @@
             <input type="text" id="adminEmailInput" placeholder="اسم المستخدم" autocomplete="username" autocapitalize="off" style="margin-bottom: 0;">
             <input type="password" id="adminPassInput" placeholder="كلمة المرور">
             <button onclick="checkPassword()">دخول</button>
+            <p id="loginMsg" role="alert" style="color:#e74c3c; font-size:14px; margin:12px 0 0;" hidden></p>
             <div class="persist-warning" id="persistWarning" hidden></div>
         </div>
     </div>
@@ -528,6 +536,7 @@
     <script>
         const firebaseConfig = window.FK_CONFIG.firebase;
         if (!firebase.apps.length) { firebase.initializeApp(firebaseConfig); }
+        if (window.FK_CONFIG.startAppCheck) window.FK_CONFIG.startAppCheck();
         const database = firebase.database();
 
         let ordersListenerStarted = false;
@@ -543,13 +552,42 @@
         // الجلسة بتتحفظ على الجهاز (الافتراضي في Firebase) — ولو المتصفح مانع الحفظ بنقول ده صراحة
         const showPersistWarning = () => { const w = document.getElementById('persistWarning'); w.textContent = window.FK_AUTH_CHECK.MESSAGE; w.hidden = false; };
         setTimeout(() => document.getElementById('loginOverlay').classList.remove('checking'), 8000);
-        firebase.auth().onAuthStateChanged(user => {
-            document.getElementById('loginOverlay').classList.remove('checking');
-            if(user || hasTempSession()) {
+        const loginMsg = text => { const m = document.getElementById('loginMsg'); m.textContent = text || ''; m.hidden = !text; };
+        // أي حد يقدر يعمل حساب أو يدخل بجوجل، فالدخول للوحة بس للحسابات المسجلة في admins/ (نفس شرط قواعد قاعدة البيانات)
+        const denied = e => /permission/i.test(String((e && (e.code || e.message)) || ''));
+        async function isAdminUser(user) {
+            try {
+                const snap = await database.ref('admins/' + user.uid).once('value');
+                return snap.val() === true;
+            } catch (e) {
+                if (!denied(e)) throw e;
+                // قواعد قديمة مش بتسمح بقراءة admins/<uid>: الطلبات نفسها مقفولة على الإدارة، فلو قريناها يبقى أدمن
+                try { await database.ref('orders').limitToFirst(1).once('value'); return true; }
+                catch (e2) { if (denied(e2)) return false; throw e2; }
+            }
+        }
+        firebase.auth().onAuthStateChanged(async user => {
+            if(user) {
+                let allowed = false;
+                try { allowed = await isAdminUser(user); }
+                catch (e) {
+                    document.getElementById('loginOverlay').classList.remove('checking');
+                    document.getElementById('loginOverlay').style.display = 'flex';
+                    loginMsg('مقدرناش نتأكد من صلاحية الحساب. اتأكد من النت واعمل تحديث للصفحة.');
+                    return;
+                }
+                if (!allowed) {
+                    await firebase.auth().signOut();
+                    loginMsg('الحساب ده مش من حسابات الإدارة، فمش مسموح له يدخل.');
+                    return;
+                }
+                loginMsg('');
+                document.getElementById('loginOverlay').classList.remove('checking');
                 unlockAdmin();
                 setTimeout(() => window.FK_AUTH_CHECK.sessionSaved(firebaseConfig.apiKey).then(ok => { if (!ok) alert(window.FK_AUTH_CHECK.MESSAGE); }), 1500);
                 return;
             }
+            document.getElementById('loginOverlay').classList.remove('checking');
             document.getElementById('loginOverlay').style.display = 'flex';
             window.FK_AUTH_CHECK.canPersist().then(ok => { if (!ok) showPersistWarning(); });
             if(ordersListenerStarted) { location.reload(); }
@@ -1151,7 +1189,9 @@
             database.ref('orders').on('value', snapshot => {
                 allOrders = [];
                 snapshot.forEach(child => {
-                    let order = child.val(); order.id = child.key;
+                    // رقم الطلب بيتحط جوه أزرار الصفحة، فأي رقم فيه رموز غريبة بيتجاهل (حماية من طلبات مزيفة فيها كود)
+                    if (!/^[A-Za-z0-9_-]{1,40}$/.test(child.key)) { console.warn('skipped order with unsafe id'); return; }
+                    let order = child.val(); if (!order || typeof order !== 'object') return; order.id = child.key;
                     order.orderState = order.orderState || 'active'; // Default state
                     allOrders.push(order);
                 });
