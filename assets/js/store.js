@@ -450,6 +450,8 @@
         if (O && tracking && O.isRef(data.orderRef)) base['tracking/' + data.orderRef] = await O.buildTracking({ ref: data.orderRef, phone, ...tracking });
         // خانة 1 ثم خانة 2، ولو القواعد الجديدة لسه مش متطبقة على قاعدة البيانات نسجل الطلب زي الأول
         const attempts = [];
+        // استوديو Open/Closed بيبعت الرقم في phone؛ قواعد قاعدة البيانات بتقرا customerPhone
+        if (!data.customerPhone && data.phone) data.customerPhone = String(data.phone);
         const qPhone = String(data.customerPhone || '');
         if (O && O.QUOTA_SLOTS && /^01[0125]\d{8}$/.test(qPhone)) {
             const day = O.cairoDay(await serverNow(db));
@@ -464,7 +466,8 @@
             try { await db.ref().update(updates); saved = true; break; }
             catch (e) { if (!isDenied(e)) throw e; }
         }
-        if (!saved) throw limitError();
+        // الرفض بعد ما جربنا الخانتين = الحد اليومي؛ غير كده مشكلة تانية مش «طلبين النهارده»
+        if (!saved) { if (attempts.length > 1) throw limitError(); throw new Error('order-denied'); }
         // بلاغ التحويل في سجل التتبع (من غير الصورة) — ده اللي بيخلي العميل يشوف «قيد المراجعة»
         if (proof && base['tracking/' + data.orderRef]) {
             try {

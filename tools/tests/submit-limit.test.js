@@ -98,3 +98,19 @@ test('a connection error is not shown as the daily limit', async () => {
   shared.firebase.database = () => ({ ref: () => ({ push: () => ({ key: 'kx' }), once: async () => ({ val: () => 0 }), on() { }, off() { }, update: async () => { throw new Error('network'); } }) });
   await assert.rejects(FK.submitOrder(order('01094324500', 1)), e => !FK.isOrderLimit(e));
 });
+
+// استوديو Open/Closed: المفتاح رقم وقت (13 رقم) والموبايل في phone مش customerPhone
+const ocOrder = (phone, i) => ({ key: String(1797550000000 + i), data: { id: 1797550000000 + i, orderRef: 'FK-OCTST' + i, name: 'تجربة', phone, notes: 'x', timestamp: Date.now() }, tracking: { type: 'studio', items: [{ name: 'لوحة 3D مفتوح/مغلق', qty: 1 }], total: 1100, estimate: false, governorate: 'القاهرة' } });
+
+test('Open/Closed studio orders (phone field, time-number id) go in under the live rules, third same phone refused', async () => {
+  const shared = { newDb: true };
+  let { FK, state } = loadSite(NEW_RULES, shared);
+  await FK.submitOrder(ocOrder('01094324500', 1));
+  const saved = state.db.root.$value().orders['1797550000001'];
+  assert.equal(saved.customerPhone, '01094324500');
+  ({ FK } = loadSite(NEW_RULES, { state, firebase: shared.firebase, storage: {} }));
+  await FK.submitOrder(ocOrder('01094324500', 2));
+  ({ FK } = loadSite(NEW_RULES, { state, firebase: shared.firebase, storage: {} }));
+  await assert.rejects(FK.submitOrder(ocOrder('01094324500', 3)), e => FK.isOrderLimit(e));
+  assert.equal(Object.keys(state.db.root.$value().orders || {}).length, 2);
+});
