@@ -1,5 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+require('../../assets/js/sign-icons-more.js');   // بيضيف مكتبة الأيقونات الكبيرة على sign-icons.js
 const G = require('../../assets/js/signs.js');
 
 const line = (o = {}) => Object.assign({ tpl: 'wc', size: '20x10', plate: 'acrylic-black', ink: 'gold-mirror', mount: 'tape', nail: 'silver', qty: 1 }, o);
@@ -32,8 +33,51 @@ test('templates all have a mask file and a category', () => {
   assert.ok(G.TEMPLATES.length >= 40);
   for (const t of G.TEMPLATES) {
     assert.ok(G.CATEGORIES.includes(t.cat), t.id);
-    assert.ok(fs.existsSync(path.join(__dirname, '../../assets/img/signs', t.id + '.webp')), t.id);
+    if (t.icon) assert.ok(ICONS.byId(t.icon), t.id + ' icon');
+    else assert.ok(fs.existsSync(path.join(__dirname, '../../assets/img/signs', t.id + '.webp')), t.id);
   }
+});
+const ICONS = require('../../assets/js/sign-icons.js');
+test('icon library: 70+ original icons, unique ids, every category listed, valid svg', () => {
+  assert.ok(ICONS.ICONS.length >= 70);
+  assert.equal(new Set(ICONS.ICONS.map(i => i.id)).size, ICONS.ICONS.length);
+  for (const i of ICONS.ICONS) {
+    assert.ok(ICONS.CATS.includes(i.cat), i.id);
+    const svg = ICONS.svg(i.id);
+    assert.ok(svg.startsWith('<svg') && svg.endsWith('</svg>'), i.id);
+    assert.equal((svg.match(/<path|<circle|<rect|<g/g) || []).length > 0, true, i.id);
+    assert.ok(!/undefined|NaN/.test(svg), i.id);
+    assert.ok(ICONS.uri(i.id).startsWith('data:image/svg+xml'), i.id);
+  }
+  assert.ok(ICONS.search('طفاية').some(i => i.id === 'fire-ext'));
+  assert.ok(ICONS.search('camera').some(i => i.id === 'cctv'));
+  assert.equal(ICONS.search('', 'أسهم').length, 5);
+});
+test('emergency category and more templates', () => {
+  assert.ok(G.TEMPLATES.length >= 80);
+  assert.equal(new Set(G.TEMPLATES.map(t => t.id)).size, G.TEMPLATES.length);
+  const em = G.TEMPLATES.filter(t => t.cat === 'لوائح طوارئ').map(t => t.label);
+  for (const l of ['طفاية حريق', 'مخرج طوارئ', 'نقطة تجمع', 'إسعافات أولية', 'إنذار حريق']) assert.ok(em.includes(l), l);
+  assert.equal(G.CATEGORIES[1], 'لوائح طوارئ');
+  assert.ok(G.TEMPLATES.some(t => t.label === 'المكان مراقب بالكاميرات'));
+  assert.ok(G.TEMPLATES.some(t => t.label === 'سلة المهملات'));
+  assert.ok(G.templateMatch(G.templateById('i-fire-ext'), 'extinguisher'));
+  assert.ok(G.templateMatch(G.templateById('i-trash'), 'زبالة'));
+  assert.equal(G.twoLines('لا تستخدم المصعد عند الحريق'), 'لا تستخدم المصعد\nعند الحريق');
+  assert.equal(G.twoLines('طفاية حريق'), 'طفاية حريق');
+});
+test('side icons: layout leaves room and text lists them', () => {
+  const none = G.artLayout(400, 200), both = G.artLayout(400, 200, { r: 'exit', l: 'arrow-l' });
+  assert.equal(none.r, null); assert.ok(Math.abs(none.main.w - 328) < 1e-9);
+  assert.ok(both.main.w < none.main.w && both.r.x > both.main.x + both.main.w && both.l.x + both.l.w < both.main.x);
+  assert.ok(both.r.x + both.r.w <= 400 * .91 + 1e-9 && both.l.x >= 400 * .09 - 1e-9);
+  assert.equal(G.sideIconsText({ tpl: 'wc', iconR: 'exit' }), 'يمين: exit');
+  assert.equal(G.sideIconsText({ tpl: 'upload', iconR: 'exit' }), '');
+  const cl = G.composedLayout(none.main);
+  assert.ok(!cl.stack && cl.icon.x >= none.main.x && cl.text.x + cl.text.w <= cl.icon.x);
+  assert.ok(G.composedLayout({ x: 0, y: 0, w: 100, h: 200 }).stack);
+  assert.match(G.tplDetail({ tpl: 'i-fire-ext' }), /FIRE EXTINGUISHER/);
+  assert.equal(G.tplDetail({ tpl: 'wc' }), '');
 });
 test('upload minimum side and chunking', () => {
   assert.equal(G.uploadOk(500, 2000), false); assert.equal(G.uploadOk(1200, 800), true);
@@ -146,4 +190,33 @@ test('clear plaque line: 2 stand-off screws priced from the nail table, lighting
   assert.equal(G.clearInk('acrylic-red'), 'gold-mirror'); assert.equal(G.clearInk('silver-mirror'), 'silver-mirror');
   assert.ok(G.LIGHTS.some(x => x.rgb));
   assert.match(G.lightText(l({ light: true, lightColor: 'blue' })), /12 فولت/);
+});
+
+test('150 guidance signs with different text, grouped by place, door pairs both ways', () => {
+  assert.ok(new Set(G.TEMPLATES.map(t => t.label)).size >= 150);
+  for (const c of ['أبواب', 'مكاتب', 'عيادات', 'مطاعم وكافيهات', 'محلات ومولات', 'استوديوهات', 'مدارس وحضانات', 'فنادق وجيم', 'مصانع وورش', 'عمارات'])
+    assert.ok(G.TEMPLATES.filter(t => t.cat === c).length >= 3, c);
+  const pairs = G.TEMPLATES.filter(t => t.pair);
+  assert.ok(pairs.length >= 4);
+  for (const t of pairs) assert.equal(G.templateById(t.pair).pair, t.id, t.id);
+  assert.equal(G.templateById('i-push').pair, 'i-pull');
+  assert.ok(G.templateMatch(G.templateById('i-cafe'), 'قهوة'));
+  assert.ok(G.templateMatch(G.templateById('i-gym'), 'gym'));
+});
+test('about 50 more guidance signs: 195+ distinct texts, new places, real icons', () => {
+  assert.ok(new Set(G.TEMPLATES.map(t => t.label)).size >= 195);
+  for (const c of ['تجميل وسبا', 'بنوك ومصالح']) { assert.ok(G.CATEGORIES.includes(c), c); assert.ok(G.TEMPLATES.filter(t => t.cat === c).length >= 5, c); }
+  assert.equal(G.CATEGORIES[1], 'لوائح طوارئ'); assert.equal(G.CATEGORIES[G.CATEGORIES.length - 1], 'أرقام');
+  for (const t of G.TEMPLATES) { assert.ok(G.CATEGORIES.includes(t.cat), t.id); if (t.icon) assert.ok(ICONS.byId(t.icon), t.id); }
+  assert.ok(G.templateMatch(G.templateById('i-take-number'), 'طابور'));
+  assert.ok(G.templateMatch(G.templateById('i-barber'), 'حلاق'));
+});
+test('big icon library: phone, WhatsApp, location and more, with license noted', () => {
+  assert.ok(ICONS.ICONS.length >= 300);
+  for (const [q, id] of [['واتساب', 'm-whatsapp'], ['لوكيشن', 'm-location'], ['تليفون', 'm-phone'], ['ايميل', 'm-email'], ['قهوة', 'm-coffee']])
+    assert.ok(ICONS.search(q).some(i => i.id === id), q);
+  for (const c of ['تواصل', 'أكل وشرب', 'صحة']) assert.ok(ICONS.CATS.includes(c), c);
+  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '../../assets/js/sign-icons-more.js'), 'utf8');
+  assert.ok(/Apache 2\.0/.test(src) && /Pictogrammers/.test(src));
+  assert.equal(G.sideIconsText({ tpl: 'wc', iconR: 'm-whatsapp' }, id => ICONS.byId(id).label), 'يمين: واتساب');
 });

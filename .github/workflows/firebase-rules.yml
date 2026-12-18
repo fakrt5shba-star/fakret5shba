@@ -1,0 +1,39 @@
+# تنزيل قواعد قاعدة بيانات Firebase — بيتشغّل يدوي بس (Actions → Firebase rules → Run workflow)
+# check: بيقارن بس من غير ما يغيّر · deploy: نسخة احتياطي + تنزيل + تأكيد
+name: Firebase rules
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: check أو deploy
+        required: true
+        default: check
+        type: choice
+        options: [check, deploy]
+permissions:
+  contents: read
+concurrency:
+  group: firebase-rules
+  cancel-in-progress: false
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Rules ${{ inputs.mode }}
+        env:
+          FIREBASE_RULES_DEPLOYER: ${{ secrets.FIREBASE_RULES_DEPLOYER }}
+          MODE: ${{ inputs.mode }}
+        run: node tools/deploy-firebase-rules.js "$MODE"
+      - name: Keep backup of the rules that were live
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-rules-backup
+          path: live-rules-backup.json
+          if-no-files-found: ignore
+          retention-days: 90

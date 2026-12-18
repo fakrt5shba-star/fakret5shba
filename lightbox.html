@@ -84,6 +84,22 @@
         .q { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; font-size: .85rem; }
         .q.excellent { color: #4ADE80; } .q.good { color: var(--gold-2); } .q.weak { color: #F87171; }
         .rule-note { font-size: .78rem; color: var(--muted); line-height: 1.7; }
+        /* شرح الإيزي أوبن جنب المقاسات */
+        .eo-explain { margin: 12px 0 0; padding: 12px; border: 1px solid rgba(212,175,55,.45); border-radius: var(--r-sm); background: rgba(212,175,55,.07); display: grid; gap: 10px; }
+        .eo-explain[hidden] { display: none; }
+        .eo-title { font-weight: 800; font-size: .9rem; color: var(--text); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+        .eo-title i { color: var(--gold); }
+        .eo-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; counter-reset: eo; }
+        .eo-steps li { counter-increment: eo; display: grid; gap: 6px; justify-items: center; text-align: center; }
+        .eo-steps svg { width: 100%; max-width: 92px; height: auto; display: block; }
+        .eo-steps span { font-size: .74rem; line-height: 1.55; color: var(--muted); }
+        .eo-steps b { display: block; color: var(--text); font-size: .82rem; }
+        .eo-steps b::before { content: counter(eo, arabic-indic) ". "; color: var(--gold); }
+        #eoPlay { justify-self: start; }
+        .eo-real { display: grid; grid-template-columns: 116px 1fr; gap: 10px; align-items: center; }
+        .eo-real video { width: 116px; height: 116px; object-fit: cover; border-radius: 10px; background: #222; display: block; }
+        .eo-real span { font-size: .8rem; line-height: 1.6; color: var(--muted); }
+        .eo-real b { display: block; color: var(--text); }
         .opts { display: grid; gap: var(--s2); }
         .opts.two { grid-template-columns: 1fr 1fr; }
         .opts.three { grid-template-columns: repeat(3, 1fr); }
@@ -140,13 +156,18 @@
         @media (prefers-reduced-motion: reduce) { .lb-box { transition: none; } }
     </style>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js" defer></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app-check.js" defer></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js" defer></script>
     <script src="/assets/js/config.js?v=20261212b" defer></script>
+    <script src="/assets/js/rush.js?v=20261218rt" defer></script>
     <script src="/assets/js/lightbox.js" defer></script>
-    <script src="/assets/js/orders.js?v=20261212c" defer></script>
-    <script src="/assets/js/store.js?v=20261213px" defer></script>
+    <script src="/assets/js/photo-fix.js?v=20261217up" defer></script>
+    <script src="/assets/js/orders.js?v=20261214pp" defer></script>
+    <script src="/assets/js/store.js?v=20261214pp" defer></script>
     <link rel="stylesheet" href="/assets/css/theme.css?v=20261213i">
     <script src="/assets/js/theme.js?v=20261213i"></script>
+    <link rel="stylesheet" href="/assets/css/studio-mobile.css?v=20261217sm">
+    <script src="/assets/js/studio-mobile.js?v=20261217sm" defer></script>
 </head>
 <body class="surface-dark">
     <a class="skip-link" href="#main">تخطي للمحتوى</a>
@@ -193,11 +214,24 @@
                         <h2><i class="fa-solid fa-ruler-combined"></i> ٣. المقاس</h2>
                         <div class="opts three" id="sizes" role="radiogroup" aria-label="المقاس"></div>
                         <div class="opts two" id="orients" role="radiogroup" aria-label="الاتجاه"></div>
+                        <figure class="eo-explain" id="eoExplain">
+                            <figcaption class="eo-title"><i class="fa-solid fa-circle-info"></i> البرواز الإيزي أوبن <span dir="ltr" id="eoSize">40 × 60</span> بيتفتح ويتقفل كده</figcaption>
+                            <div class="eo-real">
+                                <video src="/assets/img/studios/easy-open.mp4" poster="/assets/img/studios/easy-open-open.webp" muted loop playsinline autoplay preload="metadata" width="480" height="480" aria-label="فيديو من الورشة: حرف البرواز الإيزي أوبن بيتفتح بالصباع ويتقفل تاني"></video>
+                                <span><b>من الورشة</b>الحرف بيتفتح بصباعك من عند الركن، وبيتقفل تاني بضغطة.</span>
+                            </div>
+                            <ol class="eo-steps">
+                                <li><svg viewBox="0 0 90 116" aria-hidden="true"><rect x="9" y="4" width="72" height="104" rx="6" fill="#fff6d6" opacity=".35"/><rect x="13" y="8" width="64" height="96" rx="3" fill="#1d1d21"/><rect x="15" y="10" width="60" height="92" rx="2" fill="none" stroke="#45454c" stroke-width="1"/><rect x="19" y="14" width="52" height="84" fill="#9fc7e8"/><circle cx="58" cy="30" r="6" fill="#ffe08a"/><path d="M19 98 L19 70 L36 52 L50 66 L60 58 L71 70 L71 98 Z" fill="#5f9b6a"/></svg><span><b>مقفول</b>الإطار الألومنيوم ماسك الطباعة على اللوح المنوّر</span></li>
+                                <li><svg viewBox="0 0 90 116" aria-hidden="true"><rect x="19" y="14" width="52" height="84" fill="#fdfcf6" stroke="#d6d5cc"/><polygon points="19,14 71,14 80,3 10,3" fill="#2c2c31"/><polygon points="19,98 71,98 80,109 10,109" fill="#2c2c31"/><polygon points="19,14 19,98 8,105 8,7" fill="#36363c"/><polygon points="71,14 71,98 82,105 82,7" fill="#36363c"/><g transform="translate(14 -10) rotate(14 45 56)"><rect x="25" y="24" width="40" height="64" fill="#f3c9a8" stroke="#fff" stroke-width="1.5"/><circle cx="45" cy="48" r="9" fill="#e0703f"/><rect x="31" y="66" width="28" height="5" rx="2.5" fill="#7a3b1e"/></g><path d="M60 112 q14 -4 18 -18" fill="none" stroke="#D4AF37" stroke-width="2.2" stroke-linecap="round"/><path d="M73 96 l5 -3 l1 6" fill="none" stroke="#D4AF37" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>افتح الحروف</b>الأربع جناب بيتقلبوا لبرّه، طلّع الطباعة وحط الجديدة</span></li>
+                                <li><svg viewBox="0 0 90 116" aria-hidden="true"><rect x="9" y="4" width="72" height="104" rx="6" fill="#fff6d6" opacity=".35"/><rect x="13" y="8" width="64" height="96" rx="3" fill="#1d1d21"/><rect x="15" y="10" width="60" height="92" rx="2" fill="none" stroke="#45454c" stroke-width="1"/><rect x="19" y="14" width="52" height="84" fill="#f3c9a8"/><circle cx="45" cy="44" r="13" fill="#e0703f"/><rect x="27" y="68" width="36" height="6" rx="3" fill="#7a3b1e"/><rect x="31" y="80" width="28" height="5" rx="2.5" fill="#7a3b1e" opacity=".7"/><circle cx="74" cy="100" r="10" fill="#2e9e5b"/><path d="M69 100 l4 4 l7 -8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>اقفلها</b>اقفل الحروف تاني وخلاص، في ثواني ومن غير عدّة</span></li>
+                            </ol>
+                            <button class="btn btn-ghost btn-sm" type="button" id="eoPlay"><i class="fa-solid fa-play"></i> شوفه بيتفتح على صورتك</button>
+                        </figure>
                     </div>
                     <div class="panel-section">
                         <label class="toggle"><span>طباعة إضافية من نفس الصورة <small id="extraNote"></small></span><input type="checkbox" id="extra"></label>
                     </div>
-                    <div class="panel-section">
+                    <div class="panel-section" data-sm-label="الملخص">
                         <h2><i class="fa-solid fa-list-check"></i> ملخص طلبك</h2>
                         <div class="summary" id="summary"></div>
                         <div class="st-price-box" id="priceBox" aria-live="polite"></div>
@@ -245,6 +279,7 @@
             const $ = id => document.getElementById(id);
             const L = window.FK_LIGHTBOX, O = window.FK_ORDERS;
             FK.watermark($('scene')); FK.mountExtras($('orderForm'));
+            if (window.FK_RUSH) FK_RUSH.mountNote($('orderNotes').closest('.field'));
             const money = n => Number(n).toLocaleString('en-US') + ' ج.م';
             const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
             const ORIENTS = [{ id: 'portrait', label: 'طولي' }, { id: 'landscape', label: 'عرضي' }];
@@ -291,6 +326,8 @@
                         <b><i class="fa-solid ${o.id === 'portrait' ? 'fa-mobile-screen' : 'fa-tv'}"></i> ${o.label}</b></label>`;
                 }).join('');
                 $('extraNote').textContent = `(+${money(L.extraPrintPrice(S.size))}) تبدّل بيها وقت ما تحب`;
+                $('eoExplain').hidden = S.type !== 'easy';
+                $('eoSize').textContent = L.sizeById(S.size).label;
             }
             document.addEventListener('change', e => {
                 const n = e.target.name;
@@ -317,7 +354,7 @@
                 const thumb = S.file ? `<div aria-hidden="true" style="display:flex;justify-content:center;margin-bottom:10px"><div style="aspect-ratio:${d.w}/${d.h};height:${d.h >= d.w ? 150 : Math.round(150 * d.h / d.w * (d.w / d.h > 1.6 ? 1.2 : 1) + 40)}px;max-width:100%;border:5px solid ${frame};border-radius:4px;box-shadow:0 3px 10px rgba(0,0,0,.3);background-color:#fff;background-image:url('${S.previewUrl}');background-size:${cs.backgroundSize};background-position:${cs.backgroundPosition};background-repeat:no-repeat"></div></div>` : '';
                 return `${thumb}<div>النوع: <b>${t.label}</b></div>
                     <div>المقاس: <b><span dir="ltr">${d.w} × ${d.h}</span> سم</b> (${S.orient === 'portrait' ? 'طولي' : 'عرضي'})</div>
-                    <div>الطباعة: <b>${S.file ? `صورتك (${S.imgW}×${S.imgH}) — ${qLabel(f.pxPerCm)}` : 'لسه مرفعتش صورة'}</b></div>
+                    <div>الطباعة: <b>${S.file ? `صورتك (${S.imgW}×${S.imgH}) — ${qLabel(effPx(f))}` : 'لسه مرفعتش صورة'}</b></div>
                     ${S.extra ? `<div>طباعة إضافية: <b>أيوه</b></div>` : ''}`;
             }
             function priceHTML(qty) {
@@ -325,7 +362,9 @@
                 return `<div class="st-price-new">${p.qty > 1 ? `${money(p.unit)} × ${p.qty} = ${money(p.total)}` : money(p.total)}</div>
                     <div class="st-price-note">شامل الطباعة${p.extra ? ` + طباعة إضافية ${money(p.extra)}` : ''} · من غير الشحن</div>`;
             }
-            const qLabel = px => ({ excellent: 'جودة ممتازة', good: 'جودة كويسة', weak: 'جودة ضعيفة' })[L.quality(px)];
+            const qLabel = px => ({ excellent: 'جودة ممتازة', good: 'جودة كويسة', weak: 'جودة مقبولة' })[L.quality(px)];
+            // الجودة الحقيقية: التكبير لحد ×2 بيطلع كويس، وأكتر من كده بنحسب على الأصل
+            const effPx = f => (S.fix && S.fix.upscale > 1 ? f.pxPerCm / S.fix.upscale * Math.min(S.fix.upscale, 2) : f.pxPerCm);
 
             // رسالة الواتساب فيها اختيارات العميل الحالية والسعر
             function waText() {
@@ -366,7 +405,7 @@
                 const f = fitOf(S.size);
                 $('upload').classList.add('has-img');
                 $('upNote').innerHTML = `<span class="up-row"><span class="up-thumb" style="background-image:url('${S.previewUrl}')"></span>
-                    <span><b dir="ltr">${S.imgW} × ${S.imgH}</b><br><span class="q ${L.quality(f.pxPerCm)}"><i class="fa-solid fa-circle-check"></i> ${qLabel(f.pxPerCm)} للمقاس ده</span></span></span>`;
+                    <span><b dir="ltr">${S.imgW} × ${S.imgH}</b><br><span class="q ${L.quality(effPx(f))}"><i class="fa-solid ${L.quality(effPx(f)) === 'weak' ? 'fa-circle-info' : 'fa-circle-check'}"></i> ${qLabel(effPx(f))} للمقاس ده</span>${FK_PHOTO.noteHTML(S.fix)}</span></span>`;
                 $('upBtnText').textContent = 'غيّر الصورة';
             }
             function rejectHTML(w, h, reason) {
@@ -377,12 +416,15 @@
                 const file = this.files && this.files[0]; this.value = '';
                 if (!file) return;
                 $('upMsg').innerHTML = '<p class="rule-note"><i class="fa-solid fa-spinner fa-spin"></i> بنفحص الصورة…</p>';
-                if (file.size > 60 * 1024 * 1024) { $('upMsg').innerHTML = rejectHTML(0, 0, 'الملف كبير أوي (أكتر من 60 ميجا).'); return; }
+                $('upMsg').innerHTML = '<p class="rule-note"><i class="fa-solid fa-spinner fa-spin"></i> بنحسّن الصورة ونظبط مقاسها…</p>';
+                // بنحسّن الصورة ونكبّرها لو صغيرة بدل ما نرفضها (100×70 محتاج حوالي 3000 بيكسل)
+                const fix = await FK_PHOTO.improve(file, { minLong: 3200, minShort: 2200, maxUpscale: 6 });
+                if (fix.error) { $('upMsg').innerHTML = rejectHTML(0, 0, fix.error); return; }
                 let img;
-                try { img = await decode(file); } catch (e) { $('upMsg').innerHTML = rejectHTML(0, 0, 'مش قادرين نفتح الملف ده. ابعته JPG أو PNG.'); return; }
+                try { img = await decode(fix.file); } catch (e) { $('upMsg').innerHTML = rejectHTML(0, 0, 'مش قادرين نفتح الملف ده. ابعته JPG أو PNG.'); return; }
                 const { w, h } = dimsOf(img);
-                if (!L.anySizeFits(w, h)) { $('upMsg').innerHTML = rejectHTML(w, h); $('upMsg').scrollIntoView({ behavior: 'smooth', block: 'center' }); FK.track('lightbox_image_rejected', { w, h }); return; }
-                S.file = file; S.imgW = w; S.imgH = h; S.px = 50; S.py = 50;
+                if (!L.anySizeFits(w, h)) { if (img.close) img.close(); $('upMsg').innerHTML = rejectHTML(fix.origW, fix.origH, `صورتك ${fix.origW}×${fix.origH} بيكسل، وصغيرة أوي حتى بعد ما كبّرناها ×${fix.upscale}.`); $('upMsg').scrollIntoView({ behavior: 'smooth', block: 'center' }); FK.track('lightbox_image_rejected', { w: fix.origW, h: fix.origH }); return; }
+                S.file = fix.file; S.fix = fix; S.imgW = w; S.imgH = h; S.px = 50; S.py = 50;
                 S.previewUrl = preview(img, w, h);
                 if (img.close) img.close();
                 S.orient = L.bestOrientation(w, h);
@@ -449,6 +491,11 @@
                 say('خلاص! من غير ما تفك أي حاجة');
                 await wait(1200);
             }
+            // زرار الشرح: يطلع للمعاينة ويشغّل الفتح والقفل
+            $('eoPlay').addEventListener('click', () => {
+                $('scene').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                setTimeout(() => $('play').click(), 450);
+            });
             $('play').addEventListener('click', async () => {
                 if (animating) return; animating = true; $('play').disabled = true; scene.classList.add('is-animating');
                 FK.track('lightbox_play', { type: S.type });
@@ -539,13 +586,13 @@
                         { k: 'المقاس', v: `${d.w}×${d.h} سم (العرض × الارتفاع) — ${orientLabel}` },
                         { k: 'الطباعة', v: 'شامل أول طباعة' + (S.extra ? ` + طباعة إضافية من نفس الصورة` : '') },
                         { k: 'ملف الطباعة', v: printOk ? `اتبعت مع الطلب (${files.w}×${files.h} بيكسل)` : '⚠ ماوصلش — اطلبه من العميل على واتساب' },
-                        { k: 'صورة العميل الأصلية', v: `${S.imgW}×${S.imgH} بيكسل` }
+                        { k: 'صورة العميل الأصلية', v: `${S.fix ? S.fix.origW + '×' + S.fix.origH : S.imgW + '×' + S.imgH} بيكسل` + (FK_PHOTO.orderNote(S.fix) ? ` — ${FK_PHOTO.orderNote(S.fix)}` : '') }
                     ].concat(p.qty > 1 ? [{ k: 'العدد', v: `${p.qty} قطع` }] : []),
                     note: [
                         `${t.label} (${t.en}) — ${d.w}×${d.h} سم ${orientLabel} — شامل أول طباعة`,
                         S.extra ? `+ طباعة إضافية من نفس الصورة (${money(p.extra)} للقطعة)` : '',
                         printOk ? `ملف الطباعة اتبعت مع الطلب (${files.w}×${files.h} بيكسل)` : '⚠ ملف الطباعة ماوصلش — اطلبه من العميل على واتساب',
-                        `صورة العميل الأصلية ${S.imgW}×${S.imgH}`
+                        `صورة العميل الأصلية ${S.fix ? S.fix.origW + '×' + S.fix.origH : S.imgW + '×' + S.imgH}`, FK_PHOTO.orderNote(S.fix)
                     ].filter(Boolean).join(' — '),
                     isLink: false, priceText: String(p.total), finalPrice: p.total
                 };
@@ -582,9 +629,9 @@
                             <button class="btn btn-ghost btn-sm" type="button" onclick="location.reload()">لايت بوكس جديد</button>
                         </div>`;
                     if (canShare) $('shareImg').onclick = () => navigator.share({ files: [shareFile], text: waText }).catch(() => { });
-                }).catch(() => {
+                }).catch(err => {
                     btn.classList.remove('is-loading'); $('upProgress').hidden = true;
-                    $('orderMsg').innerHTML = '<div class="notice error"><i class="fa-solid fa-triangle-exclamation"></i><span>الطلب ماتسجلش بسبب مشكلة في الاتصال. جرّب تاني أو كلمنا واتساب.</span></div>';
+                    $('orderMsg').innerHTML = FK.isOrderLimit(err) ? FK.orderLimitHTML() : '<div class="notice error"><i class="fa-solid fa-triangle-exclamation"></i><span>الطلب ماتسجلش بسبب مشكلة في الاتصال. جرّب تاني أو كلمنا واتساب.</span></div>';
                 });
             });
 

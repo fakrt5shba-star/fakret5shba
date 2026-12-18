@@ -146,6 +146,16 @@
         .wl-tpls button { border: 1px solid var(--line); background: #f4f1ea; border-radius: 8px; padding: 6px; cursor: pointer; display: grid; gap: 4px; font: inherit; font-size: .72rem; color: #222; }
         .wl-tpls button[aria-pressed="true"] { outline: 2px solid var(--gold); border-color: var(--gold); }
         .wl-tpls img { width: 100%; aspect-ratio: 1.6; object-fit: contain; }
+        .wl-tpls { max-height: 430px; overflow-y: auto; padding: 2px; scrollbar-width: thin; }
+        .wl-tpls button { position: relative; padding: 8px 6px 6px; }
+        .wl-tpls button span { line-height: 1.4; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; min-height: 2.8em; }
+        .wl-tpls button::after { content: ''; position: absolute; inset: 8px 6px auto; aspect-ratio: 1.6; background: url(/assets/img/brand/logo-192.png) center/28% no-repeat; opacity: .12; pointer-events: none; }
+        #modeTpl { display: grid; gap: 8px; }
+        #modeTpl[hidden] { display: none; }
+        .wl-camhint { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: .8rem; line-height: 1.6; background: rgba(212,175,55,.08); border: 1px solid rgba(212,175,55,.35); border-radius: var(--r-sm); padding: 8px 10px; }
+        .wl-camhint i { color: var(--gold); }
+        .wl-camhint span { flex: 1 1 180px; }
+        .wl-tplbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
         .wl-approx { font-size: .85rem; line-height: 1.7; color: var(--text); background: rgba(212,175,55,.12); border: 1px solid rgba(212,175,55,.45); border-radius: var(--r-sm); padding: 8px 10px; }
         .wl-approx i { color: var(--gold); }
         .modal-box .wl-approx { color: var(--ink); }
@@ -179,13 +189,16 @@
         .ex-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     </style>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js" defer></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app-check.js" defer></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js" defer></script>
     <script src="/assets/js/config.js?v=20261212b" defer></script>
     <script src="/assets/js/wall.js?v=20261213i" defer></script>
-    <script src="/assets/js/orders.js?v=20261212c" defer></script>
-    <script src="/assets/js/store.js?v=20261213px" defer></script>
+    <script src="/assets/js/orders.js?v=20261214pp" defer></script>
+    <script src="/assets/js/store.js?v=20261214pp" defer></script>
     <link rel="stylesheet" href="/assets/css/theme.css?v=20261213i">
     <script src="/assets/js/theme.js?v=20261213i"></script>
+    <link rel="stylesheet" href="/assets/css/studio-mobile.css?v=20261217sm">
+    <script src="/assets/js/studio-mobile.js?v=20261217sm" defer></script>
 </head>
 <body class="surface-dark">
     <a class="skip-link" href="#main">تخطي للمحتوى</a>
@@ -195,7 +208,7 @@
         <div class="container studio" id="appBody">
             <section class="studio-stage" aria-label="معاينة الحروف على الحيطة">
                 <div class="stage-head">
-                    <div><span class="eyebrow"><i class="fa-solid fa-camera"></i> استوديو الحروف على الحيطة</span><h1 class="h2">شوف حروفك الأكريليك على حيطتك</h1><p class="wl-sub">صوّر حيطتك، واكتب جملتك بلون الأكريليك والخط اللي يعجبك، أو ارفع اللوجو، وشوفها متركّبة مطفية ومنوّرة وسعرها التقريبي قبل ما تطلب.</p></div>
+                    <div><span class="eyebrow"><i class="fa-solid fa-camera"></i> استوديو الحروف على الحيطة</span><h1 class="h2">شوف حروفك الأكريليك على حيطتك</h1><p class="wl-sub">صوّر حيطتك، واكتب جملتك بلون الأكريليك والخط اللي يعجبك، أو ارفع اللوجو، وشوفها متركّبة مطفية ومنوّرة وسعرها التقريبي قبل ما تطلب.</p><button type="button" class="btn btn-ghost btn-sm" id="heroTpl" hidden><i class="fa-solid fa-images"></i> أو اختار من <span id="heroTplN"></span> رسمة وعبارة جاهزة</button></div>
                 </div>
                 <div class="wl-scene" id="scene">
                     <div class="wl-tools">
@@ -210,7 +223,7 @@
 
             <section aria-label="اختيارات التصميم">
                 <div class="panel">
-                    <div class="panel-section">
+                    <div class="panel-section" data-sm-label="حيطتك">
                         <h2><i class="fa-solid fa-image"></i> ١. صورة حيطتك</h2>
                         <div class="wl-upload">
                             <label class="btn btn-gold" for="wallCam"><i class="fa-solid fa-camera"></i> صوّر الحيطة</label>
@@ -228,7 +241,7 @@
                         </div>
                         <span class="rule-note">ده بيخلّي مقاس الحروف على الصورة قريب من الحقيقة.</span>
                     </div>
-                    <div class="panel-section">
+                    <div class="panel-section" data-sm-label="الكلام">
                         <h2><i class="fa-solid fa-pen"></i> ٢. كلامك أو اللوجو</h2>
                         <div class="tabs" role="tablist" aria-label="نوع التصميم">
                             <button class="tab" role="tab" type="button" data-mode="text" aria-selected="true">اكتب كلام</button>
@@ -253,8 +266,13 @@
                             <div id="logoMsg" aria-live="assertive"></div>
                         </div>
                         <div id="modeTpl" hidden>
-                            <span class="rule-note">اختار تصميم وشوفه على حيطتك باللون والمقاس اللي يعجبك.</span>
+                            <div class="wl-camhint" id="camHint"><i class="fa-solid fa-camera"></i><span>تقدر تصوّر حيطتك بكاميرا موبايلك، ولما تدوس على أي تصميم يظهر عليها على طول.</span><label class="btn btn-ghost btn-sm" for="wallCam">صوّر الحيطة</label></div>
+                            <div class="chips" id="tplLang" role="group" aria-label="لغة التصميم"></div>
+                            <div class="chips" id="tplCats" role="group" aria-label="نوع التصميم"></div>
+                            <div class="wl-tplbar"><span class="rule-note" id="tplCount" aria-live="polite"></span><button type="button" class="btn btn-gold btn-sm" id="tplRandom"><i class="fa-solid fa-shuffle"></i> اختار لي تصميم</button></div>
                             <div class="wl-tpls" id="tpls" role="group" aria-label="تصميمات جاهزة"></div>
+                            <label class="check" id="tplColorsRow" hidden><input type="checkbox" id="tplColors" checked> <span>اعرضه بألوانه زي الصورة (طباعة على أكريليك)</span></label>
+                            <span class="rule-note">الصور دي معاينة للتصميم، والألوان للمعاينة بس. بنجهّز ملف التنفيذ حسب المقاس والخامة اللي تختارها قبل ما نبدأ.</span>
                         </div>
                     </div>
                     <div class="panel-section" id="fontSec">
@@ -271,16 +289,16 @@
                     <div class="panel-section" id="logoBaseSec" hidden>
                         <span class="rule-note">اللوجو بيتطبع بألوانه على أكريليك أبيض، ويتقص على حدوده بهامش صغير.</span>
                     </div>
-                    <div class="panel-section">
+                    <div class="panel-section" data-sm-label="التخانة">
                         <h2><i class="fa-solid fa-layer-group"></i> <span class="step-n">٥.</span> تخانة الأكريليك</h2>
                         <div class="mm-grid" id="mms" role="radiogroup" aria-label="تخانة الأكريليك"></div>
                     </div>
-                    <div class="panel-section">
+                    <div class="panel-section" data-sm-label="المقاس">
                         <h2><i class="fa-solid fa-ruler-horizontal"></i> <span class="step-n">٦.</span> المقاس (العرض)</h2>
                         <div class="wl-row"><input type="range" id="wRange" aria-label="العرض بالسنتي"><input type="number" id="wNum" inputmode="numeric" aria-label="العرض بالسنتي"><span class="muted small">سم</span></div>
                         <span class="rule-note" id="sizeNote"></span>
                     </div>
-                    <div class="panel-section">
+                    <div class="panel-section" data-sm-label="الإضاءة">
                         <h2><i class="fa-solid fa-lightbulb"></i> <span class="step-n">٧.</span> عادي ولا مضيء؟</h2>
                         <div class="opts two" id="kinds" role="radiogroup" aria-label="نوع الحروف">
                             <label class="opt start"><input type="radio" name="kind" value="flat" checked><b>عادي</b><small>بيتلزق على الحيطة بدبل فيس</small></label>
@@ -288,7 +306,7 @@
                         </div>
                         <p class="wl-rails-note" id="railsNote" hidden>الأكريليك المضيء لازم يتركّب على خطين (مجرتين) على الحيطة، والسلك بيعدّي جواهم. دوس «منوّر» فوق الصورة عشان تشوفه بالليل.</p>
                     </div>
-                    <div class="panel-section">
+                    <div class="panel-section" data-sm-label="السعر" data-sm-icon="fa-solid fa-receipt">
                         <div class="qty-row">
                             <span class="stepper"><button type="button" id="qm" aria-label="أنقص">−</button><input id="qty" type="number" inputmode="numeric" min="1" value="1" aria-label="العدد"><button type="button" id="qp" aria-label="زوّد">+</button></span>
                             <span class="line-price" id="linePrice"></span>
@@ -330,6 +348,7 @@
                 <details><summary>ليه المضيء لازم يبقى على خطين؟</summary><p>الحروف المضيئة بتتركّب على خطين (مجرتين) على الحيطة، والسلك بيعدّي جواهم لحد الترانس، فالسلك مايبانش والحروف تفضل مستقيمة. سعر المضيء بنأكده معاك.</p></details>
                 <details><summary>اللوجو بيتعمل إزاي؟</summary><p>بنطبع اللوجو بألوانه على أكريليك أبيض ونقصه ليزر على حدوده (برنت آند كت). الموقع بيحوّل صورتك فيكتور عشان تشوف الشكل، وبنراجع الملف معاك قبل التنفيذ. سعر الطباعة بنأكده معاك.</p></details>
                 <details><summary>التخانات المتاحة؟</summary><p>من 2 ملي لحد 10 ملي: 2، 2.5، 3، 4، 6، 8، 10 ملي.</p></details>
+                <details><summary>التنفيذ بياخد قد إيه؟</summary><p>التنفيذ العادي من 7 لـ 8 أيام. ولو مستعجل، بنخلّصها في 3 أيام وبيزيد 20% على السعر. الميعاد ده مش نهائي، وبيتأكد الميعاد النهائي مع المختصين.</p></details>
                 <details><summary>الدفع والشحن؟</summary><p>بتدفع عربون فودافون كاش أو إنستاباي، والباقي عند الاستلام. الشحن لكل المحافظات مع بوسطة، وسعره حسب المكان.</p></details>
             </div>
         </section>
@@ -363,6 +382,8 @@
         </div>
     </div>
 
-    <script src="/assets/js/wall-studio.js?v=20261213i" defer></script>
+    <script src="/assets/js/photo-fix.js?v=20261217up" defer></script>
+    <script src="/assets/js/rush.js?v=20261218rt" defer></script>
+    <script src="/assets/js/wall-studio.js?v=20261218rt" defer></script>
 </body>
 </html>
