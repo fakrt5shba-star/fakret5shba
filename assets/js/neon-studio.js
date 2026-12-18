@@ -354,10 +354,18 @@ document.addEventListener('DOMContentLoaded', function () {
     const APPROX_HTML = '<div class="nn-approx-note" role="note"><i class="fa-solid fa-circle-info"></i> <b>هذه الحسابات تقريبية وسيتم مراجعتها من قبلنا.</b> السعر النهائي بنأكده معاك بعد ما نراجع التصميم وقبل التنفيذ.</div>';
     // صاحب المحل طلب نشيل الأسعار من الاستوديو لحد ما الأسعار الجديدة تتأكد: كل سعر بيبقى «بنأكده معاك»
     const HIDE_PRICES = false;
+    const RUSH_PCT = 20;
+    const rushOn = () => !!(document.getElementById('wantRush') && document.getElementById('wantRush').checked);
     function priceNow(backing) {
         if (!(D && D.meters)) return null;
         const p = N.price({ meters: D.meters, backing: backing || backingId(), qty: S.qty, W: D.W, H: D.H });
-        return HIDE_PRICES ? { ...p, unit: null, total: null, rate: null, quote: true } : p;
+        if (HIDE_PRICES) return { ...p, unit: null, total: null, rate: null, quote: true };
+        // مستعجل (3 أيام): صاحب المحل قال بيزيد 20% على ثمن الشغلانة
+        if (!backing && rushOn() && p && p.total) {
+            const up = n => Math.round(n * (1 + RUSH_PCT / 100) / 50) * 50;
+            return { ...p, unit: up(p.unit), total: up(p.unit) * p.qty, rush: true };
+        }
+        return p;
     }
     // سعر تصميم العميل على كل خامة (جنب اسم الخامة)
     function renderMatPrices() {
@@ -542,7 +550,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // تفاصيل زيادة بيكتبها العميل عشان نساعده أسرع (زي المواقع اللي برّه)
     const extra = () => ({
         place: (document.querySelector('input[name="place"]:checked') || {}).value || 'indoor',
-        when: $('needBy').value || '', install: $('wantInstall').checked, remote: $('wantRemote').checked, proof: !!($('wantProof') && $('wantProof').checked), contact: $('contactTime').value || ''
+        when: $('needBy').value || '', install: $('wantInstall').checked, remote: $('wantRemote').checked, proof: !!($('wantProof') && $('wantProof').checked), rush: rushOn(), contact: $('contactTime').value || ''
     });
     function specsNow() {
         const lines = linesNow(), f = N.fontById(S.font), col = N.colorById(S.color), b = N.backingById(backingId()), m = N.mountById(S.mount), p = priceNow(), x = extra();
@@ -559,7 +567,7 @@ document.addEventListener('DOMContentLoaded', function () {
             { k: 'التعليق', v: `${m.label} (${m.sub})` },
             { k: 'مكانها', v: x.place === 'outdoor' ? 'برّه (خارجي) — محتاجة حماية من المية، السعر بيتأكد' : 'جوّه (داخلي)' },
             { k: 'التركيب', v: x.install ? 'العميل عايز تركيب — نتفق على المكان والسعر' : 'من غير تركيب' }
-        ]).concat(x.remote ? [{ k: 'ريموت', v: 'العميل عايز ريموت للتحكم في الإضاءة — السعر بيتأكد' }] : []).concat(x.proof ? [{ k: 'مراجعة التصميم', v: 'العميل عايز يشوف صورة التصميم النهائي ويوافق قبل التنفيذ' }] : []).concat(x.when ? [{ k: 'محتاجها قبل', v: x.when }] : []).concat(x.contact ? [{ k: 'أنسب وقت نكلمه', v: x.contact }] : []).concat([
+        ]).concat(x.remote ? [{ k: 'ريموت', v: 'العميل عايز ريموت للتحكم في الإضاءة — السعر بيتأكد' }] : []).concat(x.rush ? [{ k: 'مستعجل', v: `العميل عايزها في 3 أيام — السعر زايد ${RUSH_PCT}% (محسوب في السعر)` }] : []).concat(x.proof ? [{ k: 'مراجعة التصميم', v: 'العميل عايز يشوف صورة التصميم النهائي ويوافق قبل التنفيذ' }] : []).concat(x.when ? [{ k: 'محتاجها قبل', v: x.when }] : []).concat(x.contact ? [{ k: 'أنسب وقت نكلمه', v: x.contact }] : []).concat([
             { k: 'السعر', v: p.quote ? 'بيتأكد مع العميل' : `${money(p.total)} تقريبي — اتقال للعميل إنه سعر تقريبي ويتأكد قبل التنفيذ` }
         ]).concat(p.qty > 1 ? [{ k: 'العدد', v: `${p.qty} قطع` }] : []);
     }
@@ -576,6 +584,11 @@ document.addEventListener('DOMContentLoaded', function () {
         modal.classList.add('is-open'); $('customerName').focus();
         FK.track('begin_checkout', { item_id: 'neon' });
     };
+    const paintModalPrice = () => {
+        const p = priceNow();
+        $('modalPrice').innerHTML = (p.quote ? `<span class="st-price-new" style="font-size:1.05rem">السعر بنأكده معاك</span>` : `<span class="st-price-new">${money(p.total)} <small class="nn-approx">سعر تقريبي</small></span><span class="st-price-note">حوالي ${p.meters.toFixed(1)} متر نيون${p.qty > 1 ? ` · ${money(p.unit)} للقطعة × ${p.qty}` : ''}${p.rush ? ` · شامل زيادة المستعجل ${RUSH_PCT}%` : ''} · مش شامل التوصيل ولا التوريد ولا التركيب</span>`) + APPROX_HTML;
+    };
+    if ($('wantRush')) $('wantRush').addEventListener('change', () => { paintModalPrice(); renderPrice(); });
     const closeModal = () => { modal.classList.remove('is-open'); $('openOrder').focus(); };
     $('openOrder').addEventListener('click', openModal);
     $('closeOrder').addEventListener('click', closeModal);
@@ -624,7 +637,7 @@ document.addEventListener('DOMContentLoaded', function () {
             governorate: v('customerGov'), address: `${v('customerGov')} — ${FK.addressText(FK.addressParts('customer', v))}`, addressParts: FK.addressParts('customer', v),
             cartItems: [item], note: v('orderNotes') || 'لا توجد تفاصيل إضافية',
             totalPrice: p.quote ? 0 : p.total, subTotal: p.quote ? 0 : p.total, shippingFee: null, quantity: p.qty,
-            neon: { kind: M.kind, lines: M.kind === 'text' ? lines : null, font: M.kind === 'text' ? S.font : null, logoMode: M.kind === 'logo' ? S.logoMode : null, color: S.color, lineColors: multiColor() ? linesNow().map((t, i) => lineCol(i).id) : null, width: D.W, height: D.H, meters: D.meters, backing: backingId(), pricing: p.cost ? Object.assign({ formula: 'v2', factor: N.PRICING.factor }, p.cost) : null, mount: S.mount, rate: p.rate, place: x.place, install: x.install, remote: x.remote, proof: x.proof, needBy: x.when || null, contactTime: x.contact || null },
+            neon: { kind: M.kind, lines: M.kind === 'text' ? lines : null, font: M.kind === 'text' ? S.font : null, logoMode: M.kind === 'logo' ? S.logoMode : null, color: S.color, lineColors: multiColor() ? linesNow().map((t, i) => lineCol(i).id) : null, width: D.W, height: D.H, meters: D.meters, backing: backingId(), pricing: p.cost ? Object.assign({ formula: 'v2', factor: N.PRICING.factor }, p.cost) : null, mount: S.mount, rate: p.rate, place: x.place, install: x.install, remote: x.remote, proof: x.proof, rush: x.rush, needBy: x.when || null, contactTime: x.contact || null },
             printFile: logoOk ? { key, chunks, w: S.logo.fw, h: S.logo.fh, name: `${ref}-logo.jpg` } : null,
             timestamp: Date.now(), orderState: 'active', source: 'web-v2-neon'
         };
