@@ -2,7 +2,7 @@
 // مساحة Firebase المجانية 1 جيجا، وأكتر حاجة بتاكلها ملفات الطباعة (printFiles) وصور التحويل.
 // كل ما يتجمع 100 طلب لسه متأرشفوش، لوحة الإدارة بتنسخ صورهم لدرايف بتاع صاحب الشغل
 // عن طريق سكريبت Apps Script هو اللي بينشره (tools/drive-archive/Code.gs)، وبتسجل رابط كل ملف في الطلب نفسه.
-// المسح من الموقع بيحصل بس بعد ما بصمة الملف اللي على درايف تطابق الأصل، ولو صاحب الشغل مفعّل المسح.
+// المسح من الموقع شغال من الأول (صاحب الشغل وافق 18 ديسمبر) وبيحصل بس بعد ما بصمة الملف اللي على درايف تطابق الأصل. يتقفل من الخانة في اللوحة.
 (function (root) {
     const BATCH = 100;
     const CHUNK = 900000; // نفس حجم الحتة في الاستوديوهات
@@ -194,7 +194,7 @@
                 <summary style="cursor:pointer;color:#fff"><i class="fa-brands fa-google-drive"></i> أرشيف صور الطلبات على درايف · الصور على الموقع تقريبًا ${mb(used)} ميجا من 1024 (${pct}%) · ${pend} طلب لسه متنقلش</summary>
                 <div style="margin-top:10px;display:grid;gap:8px;font-size:14px;color:#ccc">
                 ${linked ? `<div>كل ما يتجمع ${BATCH} طلب، الصفحة دي بتنسخ صورهم (صورة التحويل وملفات الطباعة) لفولدر «فكرة خشبة - أرشيف الطلبات» على درايف بتاعك، ورابط كل ملف بيتسجل في الطلب.</div>
-                    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="arcRemove" ${cfg.removeAfter ? 'checked' : ''}> امسح الصور من الموقع بعد ما النسخة على درايف تتأكد</label>
+                    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="arcRemove" ${cfg.removeAfter !== false ? 'checked' : ''}> امسح الصور من الموقع بعد ما النسخة على درايف تتأكد</label>
                     <div style="display:flex;gap:8px;flex-wrap:wrap">
                         <button type="button" class="action-btn-order" id="arcRun" ${busy || !pend ? 'disabled' : ''}>${pend >= BATCH ? `انقل أقدم ${BATCH} طلب دلوقتي` : `انقل الـ ${pend} طلب دلوقتي`}</button>
                         ${rem ? `<button type="button" class="action-btn-order" id="arcRemoveNow" ${busy ? 'disabled' : ''}>امسح من الموقع صور ${rem} طلب اتنسخوا</button>` : ''}
@@ -239,7 +239,7 @@
             if (!list.length) return;
             busy = true; render();
             try {
-                const r = await copyBatch({ db, post: postJSON, cfg, orders: list, onProgress: (i, n, t) => setMsg(`${i}/${n} · ${t}`), removeAfter: !!cfg.removeAfter });
+                const r = await copyBatch({ db, post: postJSON, cfg, orders: list, onProgress: (i, n, t) => setMsg(`${i}/${n} · ${t}`), removeAfter: cfg.removeAfter !== false });
                 setMsg(`اتنسخ ${r.done} طلب (${r.files} ملف) في «${r.batch}»` + (r.removed ? ` واتمسح من الموقع صور ${r.removed} طلب` : '') + (r.failed.length ? ` · ${r.failed.length} طلب ما اتنسخش وهيتجرّب تاني: ${r.failed.map(f => f.ref).slice(0, 5).join('، ')}` : ''));
             } catch (e) { setMsg('حصلت مشكلة: ' + ((e && e.message) || e)); }
             busy = false; render();
