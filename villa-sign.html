@@ -50,17 +50,54 @@
 .villa-order:hover{background:#ffd688}.villa-order:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .villa-error{font-size:.85rem;color:#ffb8b8}.villa-muted{font-size:.8rem;color:var(--muted,#bfbab2)}
 @media(max-width:700px){.villa-grid{grid-template-columns:1fr}.villa-panel{padding:16px}.villa-photo img{aspect-ratio:1.25;object-position:center}.villa-main{padding-top:16px}.villa-inputs{grid-template-columns:1fr}}
+
+/* Villa studio: photo-based, live sign rendering */
+.villa-stage{display:grid;gap:12px;min-width:0;position:sticky;top:calc(var(--header-h,70px) + 12px)}
+.villa-stage .villa-photo{margin:0;display:grid;grid-template-columns:85px 1fr;align-items:center}
+.villa-stage .villa-photo img{aspect-ratio:1;object-fit:cover}
+.villa-preview{position:relative;display:block;min-height:0;padding:0;aspect-ratio:4/3;background:center/cover no-repeat url('/assets/img/villa-entry-preview.webp');touch-action:pan-y}
+.v-preview-glow{position:absolute;left:var(--villa-x,39%);top:var(--villa-y,47%);transform:translate(-50%,-50%);width:var(--villa-w,29%);height:auto;display:block;container-type:inline-size;filter:drop-shadow(0 0 10px #ffd08b) drop-shadow(0 0 5px #fff0cd);cursor:grab;touch-action:none}
+.v-preview-glow:active{cursor:grabbing}
+.villa-preview.day .v-preview-glow{filter:drop-shadow(1px 4px 5px #17130e85)}
+.v-plate,.v-plate.round,.v-plate.house,.v-plate.modern,.v-plate.classic{width:100%;height:auto;aspect-ratio:1;box-sizing:border-box;border:0;border-radius:0;padding:13% 13%;overflow:hidden;gap:3%;background:#221d17;box-shadow:none;isolation:isolate}
+.v-plate::before{content:"";position:absolute;inset:4%;border-radius:inherit;background:linear-gradient(135deg,#f7dfbcb0,#f7dfbce6 42%,#fff9e889 54%,#e8c49dbe);box-shadow:inset 0 0 0 1px #fbe7c2;z-index:-1;width:auto;height:auto}
+.v-plate::after{display:none}
+.v-plate.house{clip-path:polygon(50% 0,72% 23%,72% 9%,85% 9%,85% 37%,100% 55%,91% 55%,91% 100%,9% 100%,9% 55%,0 55%);padding:36% 17% 11%}
+.v-plate.house::before{clip-path:polygon(50% 0,72% 23%,72% 9%,85% 9%,85% 37%,100% 55%,91% 55%,91% 100%,9% 100%,9% 55%,0 55%)}
+.v-plate.round{border-radius:50%;padding:14%}
+.v-plate.modern{aspect-ratio:1.4;border-radius:8%;padding:10% 13%}
+.v-plate.classic{border-radius:48% 48% 10% 10%;padding:23% 12% 10%}
+.v-name{font-size:12cqw;line-height:1.28;max-width:100%;position:relative;overflow-wrap:anywhere}
+.v-number{font-size:25cqw;line-height:1.03;max-width:100%;position:relative;overflow-wrap:anywhere}
+.v-screw{position:absolute;top:63%;width:5%;aspect-ratio:1;border-radius:50%;background:linear-gradient(135deg,#fff,#504c46);box-shadow:1px 1px 3px #281d0d;z-index:1}
+.v-screw.r{right:12%}.v-screw.l{left:12%}
+.villa-preview.day .v-plate::before{background:linear-gradient(135deg,#cfc7bcbb,#f9f7ec88 45%,#b4a79a88)}
+.villa-preview .v-name.serif,.villa-preview .v-number.serif{font-family:Georgia,'Times New Roman',serif}
+.villa-preview .v-name.script{font-family:'Segoe Script','Brush Script MT',cursive}
+.villa-scene-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.villa-scene-tools .btn{flex:1;min-width:max-content}.villa-scene-tools [hidden]{display:none!important}
+.villa-config select,.villa-config input[type=number]{box-sizing:border-box;width:100%;padding:10px 12px;border:1px solid var(--line,#62584c);border-radius:9px;background:var(--bg,#171513);color:var(--text,#fff);font:inherit}
+.villa-dimension{display:flex;align-items:center;gap:9px;justify-content:space-between}
+.villa-dimension .villa-muted{white-space:nowrap}
+.villa-stage-title{margin:0;font-size:1.04rem;font-weight:800}
+.villa-scene-note{margin:0}
+@media(max-width:700px){.villa-stage{position:sticky;top:var(--header-h,64px);z-index:3;background:var(--bg,#141312);padding:4px 0 8px;gap:6px}.villa-stage .villa-photo,.villa-stage-title,.villa-scene-note{display:none}.villa-grid{gap:12px}.villa-preview{aspect-ratio:4/3;max-height:31vh}.villa-panel{padding:16px}.villa-scene-tools .btn{font-size:.78rem;padding:7px;min-width:0}}
 </style>
 </head>
 <body class="surface-dark"><a class="skip-link" href="#main">تخطي للمحتوى</a><header id="site-header"></header>
 <main id="main" class="villa-main">
 <a class="villa-back" href="/signs">‹ رجوع لصفحة اليافطات</a>
 <div class="villa-grid">
-<figure class="villa-photo"><img src="/assets/img/villa-sign.webp" alt="تصور توضيحي ليافطة فيلا بأكريليك شفاف وإضاءة دافئة ورقم 263" width="650" height="740"><figcaption class="villa-caption">صورة توضيحية لشكل البيت المضيء.</figcaption></figure>
+<section class="villa-stage" aria-label="استوديو المعاينة">
+<h2 class="villa-stage-title">شوف يافطتك على مدخل الفيلا</h2>
+<div class="villa-preview" role="img" aria-label="معاينة تقريبية لليافطة" id="villa-preview"><div class="v-preview-glow" id="villa-sign-move"><div class="v-plate house" id="villa-plate"><span class="v-name" id="villa-name" dir="auto">Villa</span><span class="v-number" id="villa-number" dir="auto">263</span><i class="v-screw r"></i><i class="v-screw l"></i></div></div></div>
+<div class="villa-scene-tools"><label class="btn btn-ghost btn-sm" for="villa-wall"><i class="fa-solid fa-camera"></i> صوّر مدخل بيتك</label><input type="file" accept="image/*" id="villa-wall" hidden><button class="btn btn-ghost btn-sm" type="button" id="villa-day" aria-pressed="false"><i class="fa-solid fa-sun"></i> إطفاء الإضاءة</button><button class="btn btn-ghost btn-sm" type="button" id="villa-reset" hidden>رجوع للصورة الأصلية</button></div>
+<p class="villa-muted villa-scene-note">اسحب اليافطة للمكان اللي تحبه. صورتك بتفضل على جهازك.</p>
+<figure class="villa-photo"><img src="/assets/img/villa-sign.webp" alt="نموذج شكل البيت المضيء" width="85" height="85"><figcaption class="villa-caption">نموذج توضيحي للأكريليك الشفاف والإضاءة الخلفية.</figcaption></figure></section>
 <section class="villa-panel" aria-labelledby="villa-title">
 <h1 id="villa-title">صمّم يافطة بيتك أو فيلتك</h1>
 <p>خلّي مدخل بيتك له طابع خاص. اختار الاستامبة واكتب اسم البيت أو رقم الفيلا، أو الاتنين مع بعض.</p>
-<div class="villa-spec"><span>أكريليك شفاف 8 مم</span><span>درجة أولى</span><span>25 × 25 سم</span><span>إضاءة Warm White</span></div>
+<div class="villa-spec"><span>أكريليك شفاف 8 مم</span><span>درجة أولى</span><span id="villa-size-spec">25 × 25 سم</span><span>إضاءة Warm White</span></div>
 <form class="villa-config" id="villa-form">
 <fieldset><legend>اختار شكل اليافطة</legend><div class="villa-options">
 <label class="v-option"><input type="radio" name="villa-shape" value="house" checked> شكل البيت</label>
@@ -68,8 +105,10 @@
 <label class="v-option"><input type="radio" name="villa-shape" value="round"> دائري</label>
 <label class="v-option"><input type="radio" name="villa-shape" value="classic"> كلاسيكي</label>
 </div></fieldset>
-<div class="villa-preview" role="img" aria-label="معاينة تقريبية لليافطة" id="villa-preview"><div class="v-preview-glow"><div class="v-plate house" id="villa-plate"><span class="v-name" id="villa-name" dir="auto">Villa</span><span class="v-number" id="villa-number" dir="auto">263</span></div></div></div>
+
 <div class="villa-inputs"><label>الاسم على اليافطة<input id="villa-name-input" type="text" dir="auto" placeholder="مثال: Villa أو بيت العائلة" maxlength="28"></label><label>رقم البيت أو الفيلا<input id="villa-num-input" type="text" dir="auto" placeholder="مثال: 263" maxlength="10"></label></div>
+<div class="villa-inputs"><label>المقاس (سم)<input id="villa-size-input" type="number" inputmode="numeric" min="25" max="130" step="1" value="25" required></label><label>نوع الخط<select id="villa-font-input"><option value="bold">مودرن عريض</option><option value="serif">كلاسيكي</option><option value="script">ناعم</option></select></label></div>
+<p class="villa-muted">المقاس يبدأ من 25 سم. المقاسات الأكبر سعرها بيتحدد حسب المقاس.</p>
 <p class="villa-muted">المعاينة تقريبية؛ التصميم النهائي بيتراجع معاك قبل التنفيذ.</p>
 <div class="villa-price" id="villa-price">السعر في الخاص 👀</div>
 <p class="villa-error" id="villa-error" role="alert" hidden></p>
@@ -82,18 +121,33 @@ document.addEventListener('DOMContentLoaded',function(){
  const form=get('villa-form'), plate=get('villa-plate'), name=get('villa-name-input'), num=get('villa-num-input'), error=get('villa-error');
  const names={house:'شكل البيت',modern:'مستطيل مودرن',round:'دائري',classic:'كلاسيكي'};
  if(!product.hidePrice)get('villa-price').textContent=product.price.toLocaleString('ar-EG')+' جنيه';
+ const scene=get('villa-preview'), mover=get('villa-sign-move'), size=get('villa-size-input'), font=get('villa-font-input');
+ let photoURL=null;
+ function selectedSize(){return Math.max(25,Math.min(130,Math.round(Number(size.value)||25)));}
+ function sizeText(){const n=selectedSize();return n+' × '+n+' سم';}
  function shape(){return form.querySelector('input[name="villa-shape"]:checked').value;}
  function preview(){
   const a=name.value.trim(),b=num.value.trim(),empty=!a&&!b;
-  plate.className='v-plate '+shape();get('villa-name').textContent=empty?'Villa':a;get('villa-number').textContent=empty?'263':b;
+  plate.className='v-plate '+shape();
+  get('villa-name').className='v-name '+font.value;get('villa-number').className='v-number '+font.value;
+  get('villa-size-spec').textContent=sizeText();
+  scene.style.setProperty('--villa-w',Math.min(65,29*Math.pow(selectedSize()/25,0.66))+'%');
+  get('villa-name').textContent=empty?'Villa':a;get('villa-number').textContent=empty?'263':b;
   get('villa-name').hidden=!empty&&!a;get('villa-number').hidden=!empty&&!b;
   get('villa-preview').setAttribute('aria-label','معاينة '+names[shape()]+' '+(empty?'Villa 263':[a,b].filter(Boolean).join(' ')));
   error.hidden=true;
  }
+ get('villa-wall').addEventListener('change',function(){const file=this.files&&this.files[0];if(!file||!file.type.startsWith('image/'))return;if(photoURL)URL.revokeObjectURL(photoURL);photoURL=URL.createObjectURL(file);scene.style.backgroundImage='url("'+photoURL+'")';scene.style.setProperty('--villa-x','50%');scene.style.setProperty('--villa-y','50%');get('villa-reset').hidden=false;});
+ get('villa-reset').addEventListener('click',function(){if(photoURL)URL.revokeObjectURL(photoURL);photoURL=null;scene.style.backgroundImage='';scene.style.setProperty('--villa-x','39%');scene.style.setProperty('--villa-y','47%');get('villa-wall').value='';this.hidden=true;});
+ get('villa-day').addEventListener('click',function(){const off=scene.classList.toggle('day');this.setAttribute('aria-pressed',String(off));this.textContent=off?'تشغيل الإضاءة':'إطفاء الإضاءة';});
+ let drag=null;
+ mover.addEventListener('pointerdown',function(e){if(e.button!==0)return;const rect=mover.getBoundingClientRect();drag={x:e.clientX-(rect.left+rect.width/2),y:e.clientY-(rect.top+rect.height/2)};mover.setPointerCapture(e.pointerId);});
+ mover.addEventListener('pointermove',function(e){if(!drag)return;const rect=scene.getBoundingClientRect();const x=100*(e.clientX-rect.left-drag.x)/rect.width,y=100*(e.clientY-rect.top-drag.y)/rect.height;scene.style.setProperty('--villa-x',Math.max(12,Math.min(88,x))+'%');scene.style.setProperty('--villa-y',Math.max(12,Math.min(88,y))+'%');});
+ mover.addEventListener('pointerup',()=>drag=null);mover.addEventListener('pointercancel',()=>drag=null);
  form.addEventListener('input',preview);form.addEventListener('change',preview);
  form.addEventListener('submit',function(e){e.preventDefault();const a=name.value.trim(),b=num.value.trim();
   if(!a&&!b){error.textContent='اكتب الاسم أو الرقم عشان نقدر نجهّز طلبك.';error.hidden=false;name.focus();return;}
-  const msg=['السلام عليكم، عايز أطلب يافطة بيت أو فيلا من فكرة خشبة.','الشكل: '+names[shape()], 'المقاس: '+product.size,'الخامة: '+product.material,'الإضاءة: '+product.lighting,a?'الاسم: '+a:'',b?'الرقم: '+b:'',!product.hidePrice?'السعر: '+product.price+' جنيه':''].filter(Boolean).join('\n');
+  const msg=['السلام عليكم، عايز أطلب يافطة بيت أو فيلا من فكرة خشبة.','الشكل: '+names[shape()], 'المقاس: '+sizeText(),'الخط: '+font.options[font.selectedIndex].text,'الخامة: '+product.material,'الإضاءة: '+product.lighting,a?'الاسم: '+a:'',b?'الرقم: '+b:'',!product.hidePrice&&selectedSize()===25?'السعر: '+product.price+' جنيه':''].filter(Boolean).join('\n');
   const url=window.FK&&typeof FK.waLink==='function'?FK.waLink(msg):'https://wa.me/201094324500?text='+encodeURIComponent(msg);
   window.location.href=url;
  });
