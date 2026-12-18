@@ -15,6 +15,7 @@
     <script src="/assets/js/config.js"></script>
     <script src="/assets/js/orders.js?v=20261214pp"></script>
     <script src="/assets/js/auth-check.js"></script>
+    <script src="/assets/js/archive.js?v=20261218ar"></script>
     <meta name="robots" content="noindex, nofollow">
 
     <script>
@@ -413,6 +414,7 @@
 
         <!-- Panel 5: Orders Redesign -->
         <div id="orders-panel" class="panel">
+            <div id="archiveBox"></div>
             <div class="alerts-bar" id="alertsBar">
                 <span><i class="fa-solid fa-bell"></i> نبّهني بصوت وإشعار أول ما ييجي طلب جديد (والصفحة مفتوحة)</span>
                 <button type="button" onclick="enableOrderAlerts()">تفعيل التنبيهات</button>
@@ -1199,6 +1201,10 @@
                 if (knownOrderIds) { const fresh = allOrders.filter(o => !knownOrderIds.has(o.id)); if (fresh.length) notifyNewOrders(fresh); }
                 knownOrderIds = ids;
                 renderOrders();
+                if (window.FK_ARCHIVE) {
+                    if (!window.__arc) window.__arc = FK_ARCHIVE.mount(document.getElementById('archiveBox'), { db: database, getOrders: () => allOrders });
+                    window.__arc.refresh();
+                }
             }, error => {
                 document.getElementById('ordersGridContainer').innerHTML = `<p style="color:#e74c3c; text-align:center;">خطأ في قراءة الطلبات (تأكد إن حسابك مضاف في admins).</p>`;
             });
@@ -1342,6 +1348,11 @@
                 // طلبات استوديو اللايت بوكس: ملف الطباعة اللي العميل رفعه
                 // ستاند الفابريك والتكستايل ممكن يبقى ليهم أكتر من ملف (وش وضهر، أو تصميم ولوجو)
                 printFilesOf(order).forEach(pf => {
+                    const arcPf = order.archive && order.archive.print && order.archive.print[pf.key];
+                    if (arcPf && arcPf.url && /^https:\/\/drive\.google\.com\//.test(arcPf.url)) {
+                        productsHtml += `<a class="action-btn-order" style="margin-top:10px;display:inline-block" href="${escAdmin(arcPf.url)}" target="_blank" rel="noopener"><i class="fa-brands fa-google-drive"></i> ملف الطباعة على درايف${pf.label ? ' — ' + escAdmin(pf.label) : ''}</a>`;
+                        if (order.archive.removedAt) return;
+                    }
                     productsHtml += `<button class="action-btn-order" style="margin-top:10px" onclick="downloadPrintFile('${escAdmin(pf.key)}', this)"><i class="fa-solid fa-download"></i> تحميل ملف الطباعة${pf.label ? ' — ' + escAdmin(pf.label) : ''} (${escAdmin(pf.w)}×${escAdmin(pf.h)})</button>`;
                 });
                 productsHtml += `</div>`;
@@ -1386,6 +1397,7 @@
                     ${stepsHtml}
                     ${claim ? `<div class="claim-box"><span><i class="fa-solid fa-money-bill-transfer"></i> العميل بلّغ إنه حوّل العربون: <strong>${escAdmin(claim.note)}</strong>${claim.at ? ` <span style="color:#888">(${new Date(claim.at).toLocaleString('ar-EG')})</span>` : ''}</span><button type="button" onclick="confirmDeposit('${orderId}')">تأكيد استلام العربون</button></div>` : ''}
                     ${order.paymentProof && typeof order.paymentProof.image === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(order.paymentProof.image) ? `<div class="claim-box" style="justify-content:flex-start"><a href="${order.paymentProof.image}" target="_blank" rel="noopener"><img src="${order.paymentProof.image}" alt="صورة التحويل" style="width:90px;height:90px;object-fit:cover;border-radius:6px"></a><span>صورة التحويل اللي العميل رفعها${Number(order.paymentProof.amount) > 0 ? ` — قال ${escAdmin(String(order.paymentProof.amount))} ج` : ''}. الصورة لوحدها مش دليل، اتأكد من المحفظة.</span></div>` : ''}
+                    ${order.archive && order.archive.proof && /^https:\/\/drive\.google\.com\//.test(order.archive.proof.url || '') ? `<div class="claim-box" style="justify-content:flex-start"><a href="${escAdmin(order.archive.proof.url)}" target="_blank" rel="noopener"><i class="fa-brands fa-google-drive"></i> صورة التحويل على درايف</a>${Number(order.archive.proof.amount) > 0 ? `<span>العميل قال ${escAdmin(String(order.archive.proof.amount))} ج</span>` : ''}</div>` : ''}
 
                     <div style="margin-bottom:15px; font-size:13px; color:#888;">${isQuote ? 'تفاصيل الطلب' : `المنتجات (${order.cartItems ? order.cartItems.length : 1})`}</div>
                     ${productsHtml}
