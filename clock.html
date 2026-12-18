@@ -198,13 +198,16 @@
         @media (max-width: 960px) { .wl-scene canvas { max-height: 38vh; } }
     </style>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js" defer></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app-check.js" defer></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js" defer></script>
     <script src="/assets/js/config.js?v=20261212b" defer></script>
-    <script src="/assets/js/clock.js?v=20261213d" defer></script>
-    <script src="/assets/js/orders.js?v=20261212c" defer></script>
-    <script src="/assets/js/store.js?v=20261213px" defer></script>
+    <script src="/assets/js/clock.js?v=20261218a" defer></script>
+    <script src="/assets/js/orders.js?v=20261214pp" defer></script>
+    <script src="/assets/js/store.js?v=20261214pp" defer></script>
     <link rel="stylesheet" href="/assets/css/theme.css?v=20261213i">
     <script src="/assets/js/theme.js?v=20261213i"></script>
+    <link rel="stylesheet" href="/assets/css/studio-mobile.css?v=20261217sm">
+    <script src="/assets/js/studio-mobile.js?v=20261217sm" defer></script>
 </head>
 <body class="surface-dark">
     <a class="skip-link" href="#main">تخطي للمحتوى</a>
@@ -229,49 +232,49 @@
 
             <section aria-label="اختيارات الساعة">
                 <div class="panel">
-                    <div class="panel-section">
+                    <div class="panel-section" data-sm-label="النوع">
                         <h2><i class="fa-regular fa-clock"></i> ١. نوع الساعة</h2>
                         <div class="cl-styles" id="styles" role="radiogroup" aria-label="نوع الساعة"></div>
                     </div>
-                    <div class="panel-section" id="verseSec">
+                    <div class="panel-section" id="verseSec" data-sm-label="الآية">
                         <h2><i class="fa-solid fa-book-quran"></i> الآية</h2>
                         <div class="cl-verses" id="verses" role="radiogroup" aria-label="الآية"></div>
                         <div class="cl-full" id="verseFull" dir="rtl"></div>
                         <span class="rule-note">الآيات مكتوبة بالتشكيل زي المصحف، وبنراجع النص حرف حرف قبل التقطيع. عايز آية تانية؟ اكتبها في الملاحظات أو كلمنا واتساب.</span>
                         <div class="ft-group"><b>خط الآية</b><div class="ft-grid" id="vfonts" role="group" aria-label="خط الآية"></div></div>
                     </div>
-                    <div class="panel-section">
+                    <div class="panel-section" data-sm-label="الأرقام">
                         <h2><i class="fa-solid fa-hashtag"></i> شكل الأرقام</h2>
                         <div class="chips" id="numbers" role="group" aria-label="شكل الأرقام"></div>
                     </div>
-                    <div class="panel-section" id="baseSec">
+                    <div class="panel-section" id="baseSec" data-sm-label="القرص">
                         <h2><i class="fa-solid fa-circle"></i> خامة القرص</h2>
                         <div class="swatches" id="bases" role="radiogroup" aria-label="خامة القرص"></div>
                     </div>
-                    <div class="panel-section" id="accentSec">
+                    <div class="panel-section" id="accentSec" data-sm-label="اللون">
                         <h2><i class="fa-solid fa-palette"></i> <span id="accentTitle">لون الأرقام</span></h2>
                         <div class="swatches" id="accents" role="radiogroup" aria-label="لون الأرقام"></div>
                     </div>
-                    <div class="panel-section" id="neonSec" hidden>
+                    <div class="panel-section" id="neonSec" data-sm-label="النيون" hidden>
                         <h2><i class="fa-solid fa-bolt"></i> لون النيون</h2>
                         <div class="cl-neons" id="neons" role="radiogroup" aria-label="لون النيون"></div>
                     </div>
-                    <div class="panel-section">
+                    <div class="panel-section" data-sm-label="المقاس">
                         <h2><i class="fa-solid fa-ruler"></i> المقاس</h2>
                         <div class="cl-sizes" id="sizes" role="radiogroup" aria-label="المقاس"></div>
                         <span class="rule-note">دوس «مقاسها الحقيقي» فوق الصورة عشان تشوفها جنب كنبة ٢ متر.</span>
                     </div>
-                    <div class="panel-section">
+                    <div class="panel-section" data-sm-label="الإضاءة">
                         <h2><i class="fa-solid fa-lightbulb"></i> الإضاءة</h2>
                         <div class="opts" id="lights" role="radiogroup" aria-label="الإضاءة"></div>
                         <p class="wl-rails-note" id="lightNote" hidden>الساعة المضيئة بتشتغل بمحوّل (أدابتر) في الكهربا، والماكينة بتاعة العقارب بحجر عادي. دوس «بالليل» فوق الصورة عشان تشوفها منوّرة.</p>
                     </div>
-                    <div class="panel-section">
+                    <div class="panel-section" data-sm-label="الكلام">
                         <h2><i class="fa-solid fa-pen"></i> كلام في نص الساعة <span class="muted small">(اختياري)</span></h2>
                         <input type="text" id="center" maxlength="24" placeholder="مثلًا: عائلة الشريف" aria-label="كلام في نص الساعة">
                         <span class="rule-note">اسم العيلة أو تاريخ أو كلمة صغيرة، ٢٤ حرف بالكتير.</span>
                     </div>
-                    <div class="panel-section">
+                    <div class="panel-section" data-sm-label="السعر" data-sm-icon="fa-solid fa-receipt">
                         <div class="qty-row">
                             <span class="stepper"><button type="button" id="qm" aria-label="أنقص">−</button><input id="qty" type="number" inputmode="numeric" min="1" value="1" aria-label="العدد"><button type="button" id="qp" aria-label="زوّد">+</button></span>
                         </div>
@@ -300,6 +303,7 @@
                 <details><summary>الآية بتتكتب إزاي؟</summary><p>بنكتب الآية بالتشكيل زي المصحف، وبنراجع النص حرف حرف قبل التقطيع. لو عايز آية مش في الاختيارات، اكتبها في الملاحظات وهنرجعلك.</p></details>
                 <details><summary>الأرقام البارزة بتتركّب إزاي؟</summary><p>كل رقم بيتقص لوحده أكريليك أو خشب ويتلزق على الحيطة بدبل فيس، والماكينة في النص. بنبعتلك ورقة بمكان كل رقم عشان تركّبها بسهولة، أو نركّبها لك.</p></details>
                 <details><summary>الساعة المضيئة بتشتغل بإيه؟</summary><p>الإضاءة بتشتغل بمحوّل في الكهربا، والعقارب بماكينة بحجر عادي. النيون بخراطيم نيون بمحوّل خاص.</p></details>
+                <details><summary>بتخلص في قد إيه؟</summary><p>التنفيذ بياخد من ٧ لـ ٨ أيام، والميعاد بنأكده معاك قبل ما نبدأ.</p></details>
                 <details><summary>الدفع والشحن؟</summary><p>بتدفع عربون فودافون كاش أو إنستاباي، والباقي عند الاستلام. الشحن لكل المحافظات مع بوسطة، وسعره حسب المكان.</p></details>
             </div>
         </section>
@@ -332,6 +336,6 @@
         </div>
     </div>
 
-    <script src="/assets/js/clock-studio.js?v=20261213d" defer></script>
+    <script src="/assets/js/clock-studio.js?v=20261218a" defer></script>
 </body>
 </html>
