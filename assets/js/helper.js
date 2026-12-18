@@ -10,15 +10,16 @@
         { key: 'signs', href: '/signs', title: 'لوحة إرشادية', sub: 'حمامات، مكاتب، أدوار، أرقام غرف' },
         { key: 'neon', href: '/neon', title: 'نيون باسمك أو باللوجو', sub: 'اكتب الكلام واختار اللون والمقاس' },
         { key: 'wall', href: '/wall', title: 'حروف على حيطتك', sub: 'اسم أو لوجو أو جملة على الحيطة بمقاسك' },
+        { key: 'clock', href: '/clock', title: 'ساعة حيطة', sub: 'آيات قرآنية أو أرقام بارزة أو نيون' },
         { key: 'fabric', also: ['textile'], href: '/fabric', title: 'ستاند فابريك أو تكستايل مضيء', sub: 'صورتك مطبوعة قماش ومنوّرة بمقاسك' },
         { key: 'products', href: '/products', title: 'منتجات جاهزة وهدايا', sub: 'اختار من الشغل الجاهز واطلب في دقيقة' },
         { key: 'business', href: '/business', title: 'شغل لشركة أو كمية كبيرة', sub: 'لوحات وإضاءة لمكانك وعرض سعر' },
         { key: 'track', href: '/track', title: 'تابع طلبك', sub: 'عندك طلب؟ شوف وصل لفين' }
     ];
-    const STUDIOS = ['studio', 'lightbox', 'signs', 'neon', 'wall', 'fabric', 'textile'];
+    const STUDIOS = ['studio', 'lightbox', 'signs', 'neon', 'wall', 'clock', 'fabric', 'textile'];
     // صفحات مفيهاش تذكير (العميل بيملا فورم أو بيتابع طلب)، بس زرار الواتساب والدليل موجودين
     const QUIET = ['quote', 'order', 'track', 'privacy', 'contact', '404'];
-    const PAGE_NAMES = { home: 'الرئيسية', products: 'المنتجات', categories: 'الأقسام', business: 'حلول الشركات', studio: 'استوديو Open / Closed', lightbox: 'استوديو اللايت بوكس', signs: 'استوديو اللوحة الإرشادية', neon: 'استوديو النيون', wall: 'استوديو الحروف على الحيطة', fabric: 'استوديو ستاند الفابريك', textile: 'استوديو التكستايل', about: 'عن فكرة خشبة', quote: 'عرض السعر', track: 'تتبع الطلب' };
+    const PAGE_NAMES = { home: 'الرئيسية', products: 'المنتجات', categories: 'الأقسام', business: 'حلول الشركات', studio: 'استوديو Open / Closed', lightbox: 'استوديو اللايت بوكس', signs: 'استوديو اللوحة الإرشادية', neon: 'استوديو النيون', wall: 'استوديو الحروف على الحيطة', clock: 'استوديو الساعات', fabric: 'استوديو ستاند الفابريك', textile: 'استوديو التكستايل', about: 'عن فكرة خشبة', quote: 'عرض السعر', track: 'تتبع الطلب' };
 
     // ---------- مواعيد التذكير ----------
     const RULES = {

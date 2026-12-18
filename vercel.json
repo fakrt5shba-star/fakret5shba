@@ -1,6 +1,7 @@
 {
   "cleanUrls": true,
   "redirects": [
+    { "source": "/clocks", "destination": "/clock", "permanent": true },
     {
       "source": "/",
       "has": [
