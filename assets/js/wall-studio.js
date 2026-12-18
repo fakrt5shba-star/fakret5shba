@@ -6,12 +6,16 @@ document.addEventListener('DOMContentLoaded', function () {
     const money = n => Number(n).toLocaleString('en-US') + ' ج.م';
     const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; };
-    const S = { mode: 'text', text: 'فكرة خشبة', font: W.DEFAULT_FONT, color: W.DEFAULT_COLOR, inlay: false, mm: W.DEFAULT_MM, width: W.SIZE.def, wallM: W.WALL.def, kind: 'flat', on: true, wall: 'paint', photo: null, pos: { x: 0.5, y: 0.42 }, qty: 1, logo: null, vec: null, invert: false, tpl: null, tplLang: 'all', tplCat: 'all', tplColors: true };
+    const S = { mode: 'text', text: 'Successful', font: 'montserrat', color: W.DEFAULT_COLOR, multi: false, lineCols: [], inlay: false, mm: W.DEFAULT_MM, width: W.SIZE.def, wallM: W.WALL.def, kind: 'flat', on: true, wall: 'paint', photo: null, pos: { x: 0.5, y: 0.42 }, qty: 1, logo: null, vec: null, invert: false, tpl: null, tplLang: 'all', tplCat: 'all', tplColors: true };
     let TPLS = [], ART = null, BG = null, building = 0;
     const cv = $('cv'), g = cv.getContext('2d');
     const isLit = () => S.kind === 'lit';
     const linesNow = () => W.cleanLines(S.text);
     const isAr = () => W.AR_RE.test(S.text);
+    // لون كل سطر (لو العميل اختار «لون لكل سطر»)، وإلا نفس اللون للكل
+    const isMulti = () => S.mode === 'text' && S.multi;
+    const colsNow = () => W.lineColors(Math.max(1, linesNow().length), S.color, S.lineCols, isMulti());
+    const multiNow = () => isMulti() && W.isMultiColor(colsNow());
 
     $('studioWa').href = FK.waLink('السلام عليكم، عندي سؤال عن الحروف الأكريليك على الحيطة');
     $('customerGov').innerHTML = FK.govOptions();
@@ -98,8 +102,23 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     function renderColors() {
         $('colors').innerHTML = W.MATERIALS.map(m => `<label class="opt start"><input type="radio" name="color" value="${m.id}" ${S.color === m.id ? 'checked' : ''}><span class="nn-sw" style="background:${m.sw}"></span><b>${esc(m.label)}</b></label>`).join('');
-        const can = S.color !== W.INLAY.id;
+        const can = isMulti() || S.color !== W.INLAY.id;
         $('inlayRow').hidden = !can; if (!can) S.inlay = false; $('inlay').checked = S.inlay;
+        renderLineCols();
+    }
+    function renderPhrases() {
+        $('phrases').innerHTML = W.PHRASES.map((t, i) => { const on = S.text.trim() === t; return `<button type="button" class="chip${on ? ' is-active' : ''}" data-phrase="${i}" aria-pressed="${on}" dir="auto">${esc(t.replace(/\n/g, ' '))}</button>`; }).join('');
+    }
+    function renderLineCols() {
+        const multiOk = S.mode === 'text';
+        $('multiRow').hidden = !multiOk; $('multi').checked = isMulti();
+        $('colors').hidden = isMulti();
+        const box = $('lineCols');
+        if (!isMulti()) { box.hidden = true; box.innerHTML = ''; return; }
+        const lines = linesNow(), cols = colsNow();
+        box.hidden = false;
+        box.innerHTML = lines.map((t, i) => `<div class="wl-lc"><span class="wl-lc-t">سطر ${i + 1}: <b dir="auto">${esc(t.slice(0, 22))}</b> <small>${esc(W.materialById(cols[i]).label)}</small></span><div class="wl-sws" role="radiogroup" aria-label="لون السطر ${i + 1}">${W.MATERIALS.map(m => `<button type="button" class="wl-sw" role="radio" data-line="${i}" data-mat="${m.id}" aria-checked="${cols[i] === m.id}" title="${esc(m.label)}" aria-label="${esc(m.label)}" style="background:${m.sw}"></button>`).join('')}</div></div>`).join('')
+            + (lines.length < 2 ? '<span class="rule-note">اكتب الكلمة التانية في سطر جديد عشان تديها لون تاني.</span>' : '');
     }
     function renderMm() {
         $('mms').innerHTML = W.THICKNESS.map(t => `<label class="opt"><input type="radio" name="mm" value="${t}" ${S.mm === t ? 'checked' : ''}><b>${t}</b><small>ملي</small></label>`).join('');
@@ -257,6 +276,18 @@ document.addEventListener('DOMContentLoaded', function () {
         for (let a = 0; a < 8; a++) x.drawImage(src, Math.round(Math.cos(a * Math.PI / 4) * r), Math.round(Math.sin(a * Math.PI / 4) * r));
         return c;
     }
+    // كل سطر حروف بلونه: بنلوّن الشكل كله بلون السطر وناخد منه شريحة السطر بس (لحد نص المسافة بين السطور)
+    function banded(w, h, k, fillFor) {
+        const c = mk(w, h), cx = c.getContext('2d'), R = ART.rows;
+        R.forEach((r, i) => {
+            const y0 = i === 0 ? 0 : Math.floor((R[i - 1].y + R[i - 1].h + r.y) / 2 * k);
+            const y1 = i === R.length - 1 ? c.height : Math.ceil((r.y + r.h + R[i + 1].y) / 2 * k);
+            if (y1 <= y0) return;
+            const t = tint(ART.shape, w, h, fillFor(i));
+            cx.drawImage(t, 0, y0, t.width, y1 - y0, 0, y0, c.width, y1 - y0);
+        });
+        return c;
+    }
     const layout = (cw) => {
         const ppc = cw / (S.wallM * 100), wPx = S.width * ppc, k = wPx / ART.w, hPx = ART.h * k;
         return { ppc, k, wPx, hPx };
@@ -271,16 +302,22 @@ document.addEventListener('DOMContentLoaded', function () {
         if (ART) {
             const L = layout(cw), wPx = L.wPx, hPx = L.hPx;
             const X = S.pos.x * cw - wPx / 2, Y = S.pos.y * ch - hPx / 2;
-            const key = [cw, Math.round(wPx), S.mode, S.color, S.inlay, S.mm, S.kind, lit].join('|');
+            const cols = colsNow(), multi = S.mode === 'text' && ART.rows.length > 1 && W.isMultiColor(cols);
+            const key = [cw, Math.round(wPx), S.mode, S.color, cols.join(','), S.inlay, S.mm, S.kind, lit].join('|');
             let C = cache[key];
             if (!C) {
                 const mat = S.mode === 'logo' ? W.materialById(W.DEFAULT_LOGO_BASE) : W.materialById(S.color);
                 C = {};
                 C.sil = tint(ART.shape, wPx, hPx, '#000');
-                C.edge = tint(ART.shape, wPx, hPx, mat.edge);
-                if (ART.face) { C.face = mk(wPx, hPx); C.face.getContext('2d').drawImage(ART.face, 0, 0, C.face.width, C.face.height); }
-                else C.face = tint(ART.shape, wPx, hPx, matFill(mat));
-                if (S.inlay && S.mode !== 'logo' && S.color !== W.INLAY.id) {
+                if (multi) {
+                    C.edge = banded(wPx, hPx, L.k, i => W.materialById(cols[i] || S.color).edge);
+                    C.face = banded(wPx, hPx, L.k, i => matFill(W.materialById(cols[i] || S.color)));
+                } else {
+                    C.edge = tint(ART.shape, wPx, hPx, mat.edge);
+                    if (ART.face) { C.face = mk(wPx, hPx); C.face.getContext('2d').drawImage(ART.face, 0, 0, C.face.width, C.face.height); }
+                    else C.face = tint(ART.shape, wPx, hPx, matFill(mat));
+                }
+                if (S.inlay && S.mode !== 'logo' && (multi || S.color !== W.INLAY.id)) {
                     const rowH = Math.min(...ART.rows.map(r => r.h)) * L.k;
                     const er = erode(C.sil, Math.max(1.5, Math.min(8, rowH * 0.06)));
                     const gold = tint(er, er.width, er.height, matFill(W.materialById(W.INLAY.id)));
@@ -375,14 +412,14 @@ document.addEventListener('DOMContentLoaded', function () {
     const EXCL_HTML = `<span class="st-price-note"><b>${EXCL}</b></span>`;
     function priceNow() {
         if (!ART) return null;
-        const inlay = S.mode !== 'logo' && S.inlay && S.color !== W.INLAY.id;
-        const p = W.price({ wCm: S.width, hCm: heightCm(), mm: S.mm, inlay, lit: isLit(), qty: S.qty });
+        const inlay = S.mode !== 'logo' && S.inlay && (multiNow() || S.color !== W.INLAY.id);
+        const p = W.price({ wCm: S.width, hCm: heightCm(), mm: S.mm, inlay, lit: isLit(), multi: multiNow(), qty: S.qty });
         if (S.mode === 'logo' && !p.quote) return Object.assign({}, p, { quote: true, reason: 'print', acrylic: p.total });
         const t = S.mode === 'tpl' ? curTpl() : null;
         if (t && t.hidePrice) return { quote: true, reason: 'design', area: p.area, qty: S.qty };
         return p.quote ? p : FK_RUSH.apply(p);
     }
-    const quoteWhy = p => p.reason === 'design' ? 'سعر التصميم ده بيتحسب حسب المقاس والخامة.' : p.reason === 'lit' ? 'سعر الأكريليك المضيء (بالخطين والسلك والترانس) بنأكده معاك.' : p.reason === 'thickness' ? `سعر تخانة ${S.mm} ملي بنأكده معاك.` : 'سعر طباعة اللوجو بنأكده معاك بعد ما نراجع الملف.';
+    const quoteWhy = p => p.reason === 'design' ? 'سعر التصميم ده بيتحسب حسب المقاس والخامة.' : p.reason === 'multi' ? 'سعر الحروف بأكتر من لون بنأكده معاك.' : p.reason === 'lit' ? 'سعر الأكريليك المضيء (بالخطين والسلك والترانس) بنأكده معاك.' : p.reason === 'thickness' ? `سعر تخانة ${S.mm} ملي بنأكده معاك.` : 'سعر طباعة اللوجو بنأكده معاك بعد ما نراجع الملف.';
     function canOrder() { return !!ART && (S.mode !== 'logo' || (!!S.logo && $('rights').checked)); }
     function renderPrice() {
         const p = priceNow(), hCm = heightCm();
@@ -442,10 +479,28 @@ document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => {
         S.mode = b.dataset.mode;
         if (S.mode === 'tpl' && !S.tpl && TPLS[0]) S.tpl = (tplList()[0] || TPLS[0]).id;
-        renderMode(); renderTpls(); rebuild();
+        renderMode(); renderTpls(); renderColors(); rebuild();
     }));
     let tt = 0;
-    $('txt').addEventListener('input', e => { S.text = e.target.value; clearTimeout(tt); tt = setTimeout(() => { renderFonts(); rebuild(); }, 180); });
+    $('txt').addEventListener('input', e => { S.text = e.target.value; clearTimeout(tt); tt = setTimeout(() => { renderFonts(); renderPhrases(); renderLineCols(); rebuild(); }, 180); });
+    $('phrases').addEventListener('click', e => {
+        const b = e.target.closest('[data-phrase]'); if (!b) return;
+        S.text = W.PHRASES[+b.dataset.phrase]; $('txt').value = S.text;
+        const ar = W.AR_RE.test(S.text), f = W.fontById(S.font);
+        if (ar && f.lang === 'en') S.font = W.DEFAULT_FONT;
+        if (!ar && f.lang === 'ar') S.font = 'montserrat';
+        renderFonts(); renderPhrases(); renderLineCols(); rebuild();
+    });
+    $('multi').addEventListener('change', e => {
+        S.multi = e.target.checked;
+        if (S.multi && !S.lineCols.length) { const other = S.color === 'gold-mirror' ? 'black' : 'gold-mirror'; S.lineCols = [S.color, other, S.color === 'white' ? 'black' : 'white']; }
+        renderColors(); cache = {}; draw(); renderPrice();
+    });
+    $('lineCols').addEventListener('click', e => {
+        const b = e.target.closest('[data-line]'); if (!b) return;
+        const i = +b.dataset.line, cols = colsNow(); cols[i] = b.dataset.mat; S.lineCols = cols;
+        renderLineCols(); cache = {}; draw(); renderPrice();
+    });
     $('ftAr').parentElement.parentElement.addEventListener('click', e => { const b = e.target.closest('[data-font]'); if (!b) return; S.font = b.dataset.font; renderFonts(); rebuild(); });
     $('colors').addEventListener('change', e => { if (e.target.name === 'color') { S.color = e.target.value; renderColors(); cache = {}; draw(); renderPrice(); } });
     $('inlay').addEventListener('change', e => { S.inlay = e.target.checked; cache = {}; draw(); renderPrice(); });
@@ -493,7 +548,9 @@ document.addEventListener('DOMContentLoaded', function () {
         const Wd = 1000, s = Math.min((Wd - 80) / ART.w, 560 / ART.h), H = Math.round(ART.h * s + 170);
         const c = mk(Wd, H), x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, Wd, H);
         const ox = (Wd - ART.w * s) / 2, oy = 70, sw = ART.w * s, sh = ART.h * s;
-        if (ART.face) x.drawImage(ART.face, ox, oy, sw, sh); else x.drawImage(tint(ART.shape, sw, sh, '#9a9a9a'), ox, oy, sw, sh);
+        if (ART.face) x.drawImage(ART.face, ox, oy, sw, sh);
+        else if (multiNow() && ART.rows.length > 1) { const cols = colsNow(); x.drawImage(banded(sw, sh, s, i => W.materialById(cols[i]).face[1]), ox, oy, sw, sh); }
+        else x.drawImage(tint(ART.shape, sw, sh, '#9a9a9a'), ox, oy, sw, sh);
         if (S.mode === 'logo' && S.vec) {
             const b = S.vec.box, k = sw / b.w; x.save(); x.setTransform(k, 0, 0, k, ox - b.x * k, oy - b.y * k); x.strokeStyle = '#e00'; x.lineWidth = 1.6 / k; x.stroke(new Path2D(S.vec.cut.d)); x.restore();
         }
@@ -517,10 +574,10 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     function specsNow() {
         const lines = linesNow(), f = W.fontById(S.font), col = W.materialById(S.color), p = priceNow(), x = extra();
-        const inlay = S.mode !== 'logo' && S.inlay && S.color !== W.INLAY.id;
+        const inlay = S.mode !== 'logo' && S.inlay && (multiNow() || S.color !== W.INLAY.id), mc = multiNow(), cols = colsNow();
         const what = S.mode === 'logo' ? [{ k: 'التصميم', v: `لوجو العميل (${S.logo ? S.logo.name : ''}) — مطبوع بألوانه على أكريليك أبيض ومتقصوص على حدوده` }]
             : S.mode === 'tpl' ? [{ k: 'التصميم', v: `تصميم جاهز: ${ART ? ART.label : ''}${S.tpl ? ` (${S.tpl})` : ''}` }, tplUsesColors() ? { k: 'الألوان', v: 'بألوان التصميم زي المعاينة (نأكد الخامة مع العميل)' } : { k: 'لون الأكريليك', v: col.label }]
-                : lines.map((t, i) => ({ k: lines.length > 1 ? `الكلام — السطر ${i + 1}` : 'الكلام بالظبط', v: `«${t}»` })).concat([{ k: 'الخط', v: f.label }, { k: 'لون الأكريليك', v: col.label }]);
+                : lines.map((t, i) => ({ k: lines.length > 1 ? `الكلام — السطر ${i + 1}` : 'الكلام بالظبط', v: `«${t}»${mc ? ` — ${W.materialById(cols[i]).label}` : ''}` })).concat([{ k: 'الخط', v: f.label }, { k: 'لون الأكريليك', v: mc ? 'كل سطر بلونه (مكتوب جنب كل سطر)' : col.label }]);
         const rowsCm = S.mode === 'text' && ART ? ART.rows.map(r => Math.round(r.h * S.width / ART.w * 10) / 10) : [];
         return what.concat(inlay ? [{ k: 'التطعيم', v: W.INLAY.label }] : []).concat([
             { k: 'التخانة', v: `${S.mm} ملي` },
@@ -591,7 +648,7 @@ document.addEventListener('DOMContentLoaded', function () {
             id: 'wall-' + S.mode + (isLit() ? '-lit' : ''), name, qty: p.qty,
             image: fit(shot || sceneImage(true), 250000) || '', imageLabel: isLit() ? 'التصميم على الحيطة منوّر' : 'التصميم على الحيطة',
             imageBack: back || '', imageBackLabel: isLogo ? 'برنت آند كت للورشة' : 'شكل القص للورشة',
-            option: `${S.mode === 'text' ? W.fontById(S.font).label : designLabel()} — ${isLogo ? 'مطبوع على أبيض' : W.materialById(S.color).label} — ${S.width}×${hCm} — ${S.mm} ملي${isLit() ? ' — مضيء' : ''}`,
+            option: `${S.mode === 'text' ? W.fontById(S.font).label : designLabel()} — ${isLogo ? 'مطبوع على أبيض' : multiNow() ? colsNow().map(c => W.materialById(c).label).join(' / ') : W.materialById(S.color).label} — ${S.width}×${hCm} — ${S.mm} ملي${isLit() ? ' — مضيء' : ''}`,
             note: `${designLabel()} — ${S.width}×${hCm} سم — ${S.mm} ملي — ${isLit() ? 'مضيء على خطين' : 'دبل فيس'}`,
             specs, isLink: false, priceText: p.quote ? '' : String(p.total), finalPrice: p.quote ? 0 : p.total
         };
@@ -604,7 +661,7 @@ document.addEventListener('DOMContentLoaded', function () {
             totalPrice: p.quote ? 0 : p.total, subTotal: p.quote ? 0 : p.total, shippingFee: null, quantity: p.qty,
             wall: {
                 mode: S.mode, lines: S.mode === 'text' ? linesNow() : null, font: S.mode === 'text' ? S.font : null, template: S.mode === 'tpl' ? S.tpl : null,
-                color: isLogo ? W.DEFAULT_LOGO_BASE : S.color, inlay: !isLogo && S.inlay && S.color !== W.INLAY.id, mm: S.mm, width: S.width, height: hCm, lit: isLit(),
+                color: isLogo ? W.DEFAULT_LOGO_BASE : S.color, lineColors: multiNow() ? colsNow() : null, inlay: !isLogo && S.inlay && (multiNow() || S.color !== W.INLAY.id), mm: S.mm, width: S.width, height: hCm, lit: isLit(),
                 pricing: p.quote ? { quote: true, reason: p.reason, acrylic: p.acrylic || null } : { perM2: p.perM2, area: p.area, base: p.base, inlay: p.inlay, cost: p.cost, profit: W.COST.profit, unit: p.unit },
                 svg: svg && svg.length <= 150000 ? svg : null, offImage: off, rush: FK_RUSH.on(), install: x.install, needBy: x.when || null, contactTime: x.contact || null, wallPhoto: x.wallPhoto
             },
@@ -646,7 +703,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // لينك مباشر: /wall?logo=1 يفتح على رفع اللوجو
     if (/[?&]logo=1/.test(location.search)) S.mode = 'logo';
-    renderWalls(); renderFonts(); renderColors(); renderMm(); renderSize(); renderMode(); setBg();
+    renderWalls(); renderFonts(); renderPhrases(); renderColors(); renderMm(); renderSize(); renderMode(); setBg();
     rebuild();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { renderFonts(); if (S.mode === 'text') rebuild(); });
 });

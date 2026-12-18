@@ -96,3 +96,26 @@ test('vectorize: separate parts (icon + words) are each cut on their own; a wide
     assert.equal(W.vectorize(data, w, h, { marginPx: 22 }).cut.pieces, 1);
     assert.equal(W.vectorize(img(50, 50, () => null), 50, 50), null);
 });
+
+test('motivational phrases: ready examples in Arabic and English', () => {
+    assert.ok(W.PHRASES.length >= 8);
+    assert.ok(W.PHRASES.includes('Successful'));
+    assert.ok(W.PHRASES.some(p => /[؀-ۿ]/.test(p)), 'has Arabic');
+    assert.ok(W.PHRASES.every(p => p.split('\n').length <= W.MAX_LINES));
+});
+
+test('line colours: one colour per line only when multi is on; unknown ids fall back', () => {
+    const ids = W.MATERIALS.map(m => m.id);
+    const other = ids.find(i => i !== W.DEFAULT_COLOR);
+    assert.deepEqual(W.lineColors(2, W.DEFAULT_COLOR, [other, W.DEFAULT_COLOR], false), [W.DEFAULT_COLOR, W.DEFAULT_COLOR]);
+    assert.deepEqual(W.lineColors(2, W.DEFAULT_COLOR, [other, W.DEFAULT_COLOR], true), [other, W.DEFAULT_COLOR]);
+    assert.equal(W.lineColors(3, W.DEFAULT_COLOR, [other], true)[2], W.DEFAULT_COLOR);
+    assert.equal(W.isMultiColor([other, other]), false);
+    assert.equal(W.isMultiColor([other, W.DEFAULT_COLOR]), true);
+});
+
+test('price: several colours in one piece is a quote, not a number', () => {
+    const p = W.price({ wCm: 100, hCm: 50, mm: 3, multi: true });
+    assert.equal(p.quote, true);
+    assert.equal(p.reason, 'multi');
+});
