@@ -164,6 +164,65 @@
         ".read": true,
         ".write": "newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1"
       }
+    },
+    "lp": {
+      "$slug": {
+        ".read": "$slug.matches(/^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$/)",
+        ".write": "(auth != null && root.child('admins').child(auth.uid).val() === true) || ($slug.matches(/^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$/) && newData.exists() && ((!data.exists() && newData.child('status').val() === 'pending' && newData.child('createdAt').val() === now && newData.child('order').isString() && newData.parent().parent().child('orders').child(newData.child('order').val()).child('customerPhone').isString() && !root.child('orders').child(newData.child('order').val()).exists() && newData.parent().parent().child('lpKey').child($slug).isString()) || (data.exists() && root.child('lpKey').child($slug).isString() && newData.child('status').val() === data.child('status').val() && newData.child('order').val() === data.child('order').val() && newData.child('createdAt').val() === data.child('createdAt').val() && newData.parent().parent().child('lpProof').child($slug).child('k').val() === root.child('lpKey').child($slug).val() && newData.parent().parent().child('lpProof').child($slug).child('at').val() === now)))",
+        ".validate": "newData.hasChildren(['title', 'status', 'order', 'createdAt', 'updatedAt', 'links']) && newData.child('title').isString() && newData.child('title').val().length >= 1 && newData.child('title').val().length <= 60 && newData.child('status').val().matches(/^(pending|active|off)$/) && newData.child('createdAt').isNumber() && newData.child('updatedAt').isNumber()",
+        "title": {
+          ".validate": "newData.isString()"
+        },
+        "bio": {
+          ".validate": "newData.isString() && newData.val().length <= 160"
+        },
+        "theme": {
+          ".validate": "newData.val() === 'dark' || newData.val() === 'light'"
+        },
+        "status": {
+          ".validate": "newData.isString()"
+        },
+        "order": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "createdAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "updatedAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "logo": {
+          ".validate": "newData.isString() && newData.val().beginsWith('data:image/jpeg;base64,') && newData.val().length < 90000"
+        },
+        "links": {
+          "$l": {
+            ".validate": "$l.matches(/^l[0-9][0-9]$/) && newData.hasChildren(['t', 'u'])",
+            "t": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 40"
+            },
+            "u": {
+              ".validate": "newData.isString() && newData.val().length <= 300 && newData.val().matches(/^https?:\\/\\/[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}(:[0-9]{1,5})?([\\/?#][^ <>\"'`]*)?$/)"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "lpKey": {
+      "$slug": {
+        ".write": "(auth != null && root.child('admins').child(auth.uid).val() === true) || (!data.exists() && newData.isString() && newData.val().matches(/^[A-Za-z0-9]{24}$/) && newData.parent().parent().child('lp').child($slug).child('status').val() === 'pending' && !root.child('lp').child($slug).exists())"
+      }
+    },
+    "lpProof": {
+      "$slug": {
+        ".write": "root.child('lpKey').child($slug).isString() && newData.child('k').val() === root.child('lpKey').child($slug).val() && newData.child('at').val() === now",
+        ".validate": "newData.hasChildren(['k', 'at'])"
+      }
     }
   }
 }

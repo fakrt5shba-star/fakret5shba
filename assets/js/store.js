@@ -25,7 +25,8 @@
         '/signs': ['signs', 'استوديو اللوحة الإرشادية'], '/neon': ['neon', 'استوديو النيون'],
         '/fabric': ['fabric-stand', 'استوديو ستاند الفابريك'], '/textile': ['textile-wall', 'استوديو التكستايل'],
         '/wall': ['wall-letters', 'استوديو الحروف على الحيطة'], '/house': ['house-plate', 'استوديو لوحة بيتك'],
-        '/print': ['print', 'استوديو الطباعة'], '/clock': ['clock', 'استوديو الساعات']
+        '/print': ['print', 'استوديو الطباعة'], '/clock': ['clock', 'استوديو الساعات'],
+        '/qr': ['qr-stand', 'استوديو ستاند الـQR']
     };
     FK.pagePath = () => (location.pathname.replace(/\.html$/, '').replace(/\/+$/, '') || '/');
     FK.studioInfo = () => { const s = FK.STUDIOS[FK.pagePath()]; return s ? { id: s[0], name: s[1] } : null; };
@@ -429,7 +430,8 @@
     // تسجيل أي طلب (سلة / عرض سعر / الاستوديو): الطلب الكامل في orders (للأدمن بس)
     // وسجل تتبع عام في tracking/<رقم الطلب> بدون بيانات شخصية — الاتنين في كتابة واحدة
     // ومعاهم خانة من خانتين الحد اليومي (orderQuota) — قاعدة البيانات بترفض التالت لنفس الرقم في نفس اليوم
-    FK.submitOrder = async ({ key, data, tracking }) => {
+    // extra: مسارات زيادة بتتكتب مع الطلب في نفس الكتابة (زي صفحة اللينكات بتاعة ستاند الـQR)
+    FK.submitOrder = async ({ key, data, tracking, extra }) => {
         const db = FK.db(), O = window.FK_ORDERS;
         const orderKey = key || db.ref('orders').push().key;
         const phone = data.customerPhone || data.phone || '';
@@ -446,7 +448,7 @@
         // العميل رفع صورة التحويل: الطلب «قيد المراجعة» لحد ما صاحب الشغل يشوف الفلوس بنفسه (مفيش تأكيد تلقائي)
         const proof = FK.PayProof && FK.PayProof.take ? FK.PayProof.take() : null;
         if (proof) { data.paymentProof = proof; data.paymentReview = true; }
-        const base = { ['orders/' + orderKey]: data };
+        const base = Object.assign({}, extra || {}, { ['orders/' + orderKey]: data });
         if (O && tracking && O.isRef(data.orderRef)) base['tracking/' + data.orderRef] = await O.buildTracking({ ref: data.orderRef, phone, ...tracking });
         // خانة 1 ثم خانة 2، ولو القواعد الجديدة لسه مش متطبقة على قاعدة البيانات نسجل الطلب زي الأول
         const attempts = [];

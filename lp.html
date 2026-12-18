@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لينكات | فكرة خشبة</title>
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+    <meta name="theme-color" content="#121214">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/brand/favicon-32.png">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/assets/css/site.css">
+    <link rel="stylesheet" href="/assets/css/lp.css?v=20261218qr">
+    <style>
+        html, body { min-height: 100%; }
+        body { margin: 0; background: #121214; font-family: Cairo, sans-serif; }
+        body.light { background: #F7F4EE; }
+        .lp-wrap { max-width: 520px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; }
+        .lp-wrap > .lp-page { min-height: 100vh; min-height: 100dvh; }
+        .lp-state { display: grid; place-items: center; align-content: center; gap: 14px; min-height: 100vh; min-height: 100dvh; padding: 24px; text-align: center; color: #F4F1EA; box-sizing: border-box; }
+        .lp-state i.big { font-size: 2.4rem; color: #D4AF37; }
+        .lp-state p { color: #A8A39A; margin: 0; line-height: 1.8; }
+        .lp-state a { color: #D4AF37; font-weight: 800; }
+        .lp-bar { position: sticky; top: 0; z-index: 5; background: #1B1A18; color: #F4F1EA; border-bottom: 1px solid #34343A; padding: 10px 14px; display: grid; gap: 8px; font-size: .85rem; }
+        .lp-bar b { color: #D4AF37; }
+        .lp-bar .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+        .lp-bar .btn { min-height: 38px; padding: 6px 14px; font-size: .85rem; }
+        .lp-edit { max-width: 520px; margin: 0 auto; padding: 16px; display: grid; gap: 14px; color: var(--text); }
+        .lp-card { background: #17171A; border: 1px solid #2C2C31; border-radius: 16px; padding: 16px; display: grid; gap: 12px; }
+        .lp-card h2 { font-size: 1rem; color: #D4AF37; margin: 0; }
+        .lp-card .field input { width: 100%; box-sizing: border-box; }
+        .opts { display: grid; gap: 8px; }
+        .opts.two { grid-template-columns: 1fr 1fr; }
+        .opt { position: relative; display: grid; gap: 2px; border: 1px solid var(--line); border-radius: var(--r-sm); padding: 10px; cursor: pointer; background: #0F0F12; text-align: center; }
+        .opt input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+        .opt:has(input:checked) { border-color: var(--gold); background: rgba(212,175,55,.08); }
+        .up-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+        .up-thumb { width: 48px; height: 48px; border-radius: 50%; background: #fff center / cover no-repeat; border: 2px solid #D4AF37; }
+        .save-row { position: sticky; bottom: 0; background: #121214; padding: 10px 0; border-top: 1px solid #2C2C31; display: grid; gap: 8px; }
+        .tabs { display: flex; gap: 8px; }
+        .tabs button { flex: 1; }
+    </style>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js" defer></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app-check.js" defer></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js" defer></script>
+    <script src="/assets/js/config.js?v=20261212b" defer></script>
+    <script src="/assets/js/vendor/qrcode.js?v=144" defer></script>
+    <script src="/assets/js/qr.js?v=20261218qr" defer></script>
+    <script src="/assets/js/lp-ui.js?v=20261218qr" defer></script>
+</head>
+<body class="surface-dark">
+    <main class="lp-wrap" id="app"><div class="lp-state"><i class="fa-solid fa-spinner fa-spin big"></i></div></main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', async function () {
+            const CFG = window.FK_CONFIG, Q = window.FK_QR, P = window.FK_LP, el = P.el;
+            const app = document.getElementById('app');
+            const params = new URLSearchParams(location.search);
+            // الاسم من العنوان: /l/<الاسم> (أو /lp?s=<الاسم>)
+            const m = location.pathname.match(/^\/l\/([^/]+)\/?$/);
+            const slug = String(m ? decodeURIComponent(m[1]) : (params.get('s') || '')).toLowerCase();
+            const pageUrl = Q.SLUG_RE.test(slug) ? Q.pageUrl(slug) : '';
+
+            const state = (icon, title, text, link) => {
+                app.textContent = '';
+                app.appendChild(el('div', { class: 'lp-state' }, [el('i', { class: 'fa-solid ' + icon + ' big', 'aria-hidden': 'true' }), el('h1', { class: 'h3', text: title }), text ? el('p', { text }) : null,
+                    link ? el('a', { href: link[0], text: link[1] }) : null]));
+            };
+            if (!pageUrl) { state('fa-circle-question', 'الصفحة دي مش موجودة', 'اتأكد من اللينك.', ['/qr', 'اعمل صفحة لينكات لمحلك']); return; }
+
+            // مفتاح التعديل: من آخر اللينك (#k=) أو من الجهاز ده. بنشيله من شريط العنوان عشان محدش ياخده لو العميل شارك اللينك
+            const keysOnDevice = () => { try { return JSON.parse(localStorage.getItem('fk_lp_keys') || '{}'); } catch (e) { return {}; } };
+            const rememberKey = k => { try { const all = keysOnDevice(); all[slug] = k; localStorage.setItem('fk_lp_keys', JSON.stringify(all)); } catch (e) { } };
+            let editKey = '';
+            const hk = (location.hash.match(/[#&]k=([A-Za-z0-9]{24})(&|$)/) || [])[1];
+            if (hk) { editKey = hk; history.replaceState(null, '', location.pathname + location.search); }
+            else if (Q.KEY_RE.test(keysOnDevice()[slug] || '')) editKey = keysOnDevice()[slug];
+            const wantAdmin = params.get('admin') === '1';
+
+            if (!firebase.apps.length) firebase.initializeApp(CFG.firebase);
+            CFG.startAppCheck && CFG.startAppCheck();
+            const db = firebase.database(), TS = firebase.database.ServerValue.TIMESTAMP;
+
+            let data = null;
+            async function load() {
+                try { const snap = await db.ref('lp/' + slug).once('value'); data = snap.val(); return true; }
+                catch (e) { return false; }
+            }
+            if (!(await load())) { state('fa-wifi', 'مش قادرين نفتح الصفحة دلوقتي', 'جرّب تاني بعد شوية.'); return; }
+
+            function showPublic() {
+                if (!data) { state('fa-circle-question', 'الصفحة دي مش موجودة', 'اتأكد من اللينك.', ['/qr', 'اعمل صفحة لينكات لمحلك']); return; }
+                if (data.status === 'pending') { state('fa-hourglass-half', 'الصفحة دي لسه بتتجهز', 'هتشتغل قريب جدًا.'); return; }
+                if (data.status !== 'active') { state('fa-circle-pause', 'الصفحة دي متوقفة دلوقتي', ''); return; }
+                document.title = (data.title || 'لينكات') + ' | لينكات';
+                document.body.classList.toggle('light', data.theme === 'light');
+                app.textContent = '';
+                const host = el('div'); app.appendChild(host);
+                P.renderPage(host, data);
+                if (editKey) host.appendChild(el('button', { type: 'button', class: 'btn btn-ghost btn-sm', style: 'justify-self:center', onclick: () => showEditor() }, [el('i', { class: 'fa-solid fa-pen', 'aria-hidden': 'true' }), ' عدّل صفحتك']));
+            }
+
+            // ---------- زرار الـNFC (كروم على أندرويد بس) ----------
+            function nfcBlock(msgHost) {
+                if (!P.nfcSupported()) return el('p', { class: 'small muted', text: 'برمجة شريحة NFC من الموبايل بتشتغل على كروم في موبايل أندرويد بس.' });
+                const b = el('button', { type: 'button', class: 'btn btn-ghost btn-sm' }, [el('i', { class: 'fa-solid fa-wifi', style: 'transform:rotate(90deg)', 'aria-hidden': 'true' }), ' اكتب لينك الصفحة على شريحة NFC']);
+                b.addEventListener('click', async () => {
+                    msgHost.textContent = 'قرّب الشريحة من ضهر الموبايل…';
+                    try { await P.writeNfc(pageUrl); msgHost.textContent = 'تمام، الشريحة اتبرمجت. جرّبها بموبايل تاني.'; }
+                    catch (e) { msgHost.textContent = e && e.name === 'NotAllowedError' ? 'لازم توافق على صلاحية الـNFC من المتصفح.' : 'ماكتبتش على الشريحة. قرّبها تاني وجرّب، أو اتأكد إن الـNFC شغال في الموبايل.'; }
+                });
+                return b;
+            }
+
+            // ---------- التعديل بمفتاح العميل ----------
+            function showEditor() {
+                if (!data) { showPublic(); return; }
+                const ed = P.fromPage(data);
+                document.body.classList.remove('light');
+                app.textContent = '';
+                const statusText = { pending: 'لسه بتتجهز (هتشتغل أول ما نأكد الطلب)', active: 'شغالة', off: 'متوقفة' }[data.status] || '';
+                const bar = el('div', { class: 'lp-bar' }, [
+                    el('div', {}, [el('b', { text: 'بتعدّل صفحتك' }), ' · ', el('span', { dir: 'ltr', text: pageUrl.replace('https://', '') })]),
+                    el('div', { class: 'small', text: 'حالة الصفحة: ' + statusText })
+                ]);
+                const wrap = el('div', { class: 'lp-edit' });
+                const tabs = el('div', { class: 'tabs' });
+                const tabEdit = el('button', { type: 'button', class: 'btn btn-gold btn-sm', text: 'التعديل' });
+                const tabView = el('button', { type: 'button', class: 'btn btn-ghost btn-sm', text: 'شكل الصفحة' });
+                tabs.append(tabEdit, tabView);
+                const editCard = el('div', { class: 'lp-card' });
+                const preview = el('div', { class: 'lp-phone' }, [el('div', { class: 'lp-phone-screen' })]); preview.hidden = true;
+                const screen = preview.firstChild;
+                const redraw = () => P.renderPage(screen, P.toPage(ed), { preview: true });
+                tabEdit.onclick = () => { editCard.hidden = false; preview.hidden = true; tabEdit.className = 'btn btn-gold btn-sm'; tabView.className = 'btn btn-ghost btn-sm'; };
+                tabView.onclick = () => { redraw(); editCard.hidden = true; preview.hidden = false; tabView.className = 'btn btn-gold btn-sm'; tabEdit.className = 'btn btn-ghost btn-sm'; };
+
+                // اللوجو
+                const thumb = el('span', { class: 'up-thumb' }); thumb.hidden = !ed.logo; if (ed.logo) thumb.style.backgroundImage = `url('${ed.logo}')`;
+                const fileIn = el('input', { type: 'file', accept: 'image/*', hidden: true, id: 'lpLogo' });
+                const rmLogo = el('button', { type: 'button', class: 'btn btn-ghost btn-sm', text: 'شيل اللوجو' }); rmLogo.hidden = !ed.logo;
+                const logoMsg = el('small', { class: 'lp-err' });
+                fileIn.addEventListener('change', async () => {
+                    const f = fileIn.files && fileIn.files[0]; fileIn.value = ''; if (!f) return;
+                    try { const r = await P.readLogo(f, 256); ed.logo = r.dataUrl; thumb.hidden = false; thumb.style.backgroundImage = `url('${r.dataUrl}')`; rmLogo.hidden = false; logoMsg.textContent = ''; dirty(); }
+                    catch (e) { logoMsg.textContent = 'مش قادرين نفتح الملف ده. ابعته JPG أو PNG.'; }
+                });
+                rmLogo.onclick = () => { ed.logo = ''; thumb.hidden = true; rmLogo.hidden = true; dirty(); };
+                editCard.append(el('h2', { text: 'اللوجو' }), el('div', { class: 'up-row' }, [thumb, el('label', { class: 'btn btn-ghost btn-sm', for: 'lpLogo' }, [el('i', { class: 'fa-solid fa-upload', 'aria-hidden': 'true' }), ' ارفع لوجو']), rmLogo, fileIn]), logoMsg);
+                const edHost = el('div', { style: 'display:grid;gap:12px' });
+                editCard.append(el('h2', { text: 'الصفحة' }), edHost);
+
+                const msg = el('div', { 'aria-live': 'polite' });
+                const saveBtn = el('button', { type: 'button', class: 'btn btn-gold btn-block', text: 'احفظ التعديلات' });
+                const nfcMsg = el('p', { class: 'small', 'aria-live': 'polite' });
+                let changed = false;
+                function dirty() { changed = true; msg.textContent = ''; }
+                P.mountEditor(edHost, ed, dirty);
+                saveBtn.onclick = async () => {
+                    const page = P.toPage(ed), errs = Q.pageProblems(page);
+                    const bad = ed.links.filter(l => (l.raw || '').trim() && !l.u).length;
+                    if (bad) errs.push('فيه لينك مش مظبوط، صلّحه أو امسحه');
+                    if (errs.length) { msg.innerHTML = ''; msg.appendChild(el('div', { class: 'notice error' }, [el('span', { text: errs.join(' · ') })])); return; }
+                    saveBtn.classList.add('is-loading');
+                    const node = Object.assign({}, page, { status: data.status, order: data.order, createdAt: data.createdAt, updatedAt: TS });
+                    try {
+                        await db.ref().update({ ['lp/' + slug]: node, ['lpProof/' + slug]: { k: editKey, at: TS } });
+                        rememberKey(editKey); changed = false;
+                        await load();
+                        msg.innerHTML = ''; msg.appendChild(el('div', { class: 'notice' }, [el('i', { class: 'fa-solid fa-check', 'aria-hidden': 'true' }), el('span', { text: 'اتحفظ. اللي بيمسح الكود هيشوف التعديل على طول.' })]));
+                    } catch (e) {
+                        msg.innerHTML = '';
+                        const denied = /permission/i.test(String(e && (e.code || e.message)));
+                        msg.appendChild(el('div', { class: 'notice error' }, [el('span', { text: denied ? 'لينك التعديل ده مش صح. افتح اللينك اللي جالك بعد الطلب، أو كلمنا واتساب.' : 'ماتحفظش بسبب النت. جرّب تاني.' })]));
+                    }
+                    saveBtn.classList.remove('is-loading');
+                };
+                window.addEventListener('beforeunload', e => { if (changed) { e.preventDefault(); e.returnValue = ''; } });
+                const viewBtn = data.status === 'active' ? el('button', { type: 'button', class: 'btn btn-ghost btn-sm', text: 'اقفل التعديل وشوف الصفحة', onclick: () => { if (!changed || confirm('فيه تعديلات ماتحفظتش. تخرج من غير حفظ؟')) { changed = false; showPublic(); } } }) : null;
+                wrap.append(tabs, editCard, preview, el('div', { class: 'lp-card' }, [el('h2', { text: 'شريحة الـNFC' }), el('p', { class: 'small muted', text: 'الستاند بيجيلك والشريحة متبرمجة على لينك صفحتك. لو عندك شريحة تانية تقدر تكتب عليها نفس اللينك من هنا.' }), nfcBlock(nfcMsg), nfcMsg]),
+                    el('div', { class: 'save-row' }, [msg, saveBtn, viewBtn]));
+                app.append(bar, wrap);
+            }
+
+            // ---------- الأدمن: تفعيل وإيقاف وعمل الصفحة من الطلب ----------
+            function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+            async function showAdmin() {
+                try { await loadScript('https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js'); } catch (e) { state('fa-wifi', 'مش قادرين نفتح وضع الإدارة', 'جرّب تاني.'); return; }
+                const user = await new Promise(res => { const off = firebase.auth().onAuthStateChanged(u => { off(); res(u); }); });
+                let isAdmin = false;
+                if (user) { try { isAdmin = (await db.ref('admins/' + user.uid).once('value')).val() === true; } catch (e) { } }
+                if (!isAdmin) { state('fa-lock', 'الصفحة دي للإدارة بس', 'سجّل دخول من لوحة الإدارة الأول وارجع افتح اللينك ده.', ['/admin', 'لوحة الإدارة']); return; }
+                const orderKey = (params.get('order') || '').match(/^[A-Za-z0-9_-]{20}$/) ? params.get('order') : '';
+                const msg = el('span', { 'aria-live': 'polite' }), nfcMsg = el('span', { 'aria-live': 'polite' });
+                const act = async (updates, okText) => {
+                    msg.textContent = 'ثواني…';
+                    try { await db.ref().update(updates); await load(); draw(); msg.textContent = okText; }
+                    catch (e) { msg.textContent = 'ماتحفظش: ' + (e && e.message ? e.message : 'مشكلة'); }
+                };
+                function draw() {
+                    app.textContent = '';
+                    const bar = el('div', { class: 'lp-bar' });
+                    const row = el('div', { class: 'row' });
+                    if (!data) {
+                        bar.append(el('div', {}, [el('b', { text: 'إدارة' }), ' · الصفحة مش موجودة']));
+                        if (orderKey) row.appendChild(el('button', { type: 'button', class: 'btn btn-gold', text: 'اعمل الصفحة من الطلب', onclick: async () => {
+                            msg.textContent = 'بنقرا الطلب…';
+                            let qs = null; try { qs = (await db.ref('orders/' + orderKey + '/qrStand').once('value')).val(); } catch (e) { }
+                            if (!qs || qs.slug !== slug || !qs.page || !Q.KEY_RE.test(qs.editKey || '')) { msg.textContent = 'الطلب ده مفيهوش بيانات الصفحة دي.'; return; }
+                            const page = Q.buildPage({ title: qs.page.title, bio: qs.page.bio, theme: qs.page.theme, logo: qs.page.logo, links: Q.linkList(qs.page.links) });
+                            act({ ['lp/' + slug]: Object.assign(page, { status: 'active', order: orderKey, createdAt: TS, updatedAt: TS }), ['lpKey/' + slug]: qs.editKey }, 'الصفحة اتعملت واتفعّلت. لينك التعديل اللي العميل خده شغال.');
+                        } }));
+                        else row.appendChild(el('span', { class: 'small', text: 'افتح اللينك اللي في ملاحظات الطلب عشان تعملها من هناك.' }));
+                    } else {
+                        const st = { pending: 'مستنية تفعيل', active: 'شغالة', off: 'متوقفة' }[data.status] || data.status;
+                        bar.append(el('div', {}, [el('b', { text: 'إدارة' }), ' · حالة الصفحة: ', el('b', { text: st })]));
+                        if (data.status !== 'active') row.appendChild(el('button', { type: 'button', class: 'btn btn-gold', text: 'فعّل الصفحة', onclick: () => act({ ['lp/' + slug + '/status']: 'active', ['lp/' + slug + '/updatedAt']: TS }, 'اتفعّلت.') }));
+                        if (data.status === 'active') row.appendChild(el('button', { type: 'button', class: 'btn btn-ghost', text: 'وقّف الصفحة', onclick: () => { if (confirm('توقف الصفحة دي؟ اللي هيمسح الكود هيشوف إنها متوقفة.')) act({ ['lp/' + slug + '/status']: 'off', ['lp/' + slug + '/updatedAt']: TS }, 'اتوقفت.'); } }));
+                    }
+                    row.appendChild(nfcBlock(nfcMsg));
+                    bar.append(row, msg, nfcMsg);
+                    app.appendChild(bar);
+                    if (data) { const host = el('div'); app.appendChild(host); P.renderPage(host, data); }
+                }
+                draw();
+            }
+
+            if (wantAdmin) showAdmin();
+            else if (editKey && data && !(data.status === 'active' && !hk)) showEditor();
+            else showPublic();
+        });
+    </script>
+</body>
+</html>

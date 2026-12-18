@@ -82,6 +82,10 @@
   ],
   "rewrites": [
     {
+      "source": "/l/:slug",
+      "destination": "/lp"
+    },
+    {
       "source": "/meta-catalog.csv",
       "destination": "/api/meta-catalog"
     },
@@ -102,6 +106,24 @@
     }
   ],
   "headers": [
+    {
+      "source": "/l/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/lp",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
     {
       "source": "/media/(.*)",
       "headers": [

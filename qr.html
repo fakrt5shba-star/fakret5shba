@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ستاند QR وNFC بلينكاتك | فكرة خشبة</title>
+    <meta name="description" content="حط لينكاتك وشوف ستاند الـQR الأكريليك قدامك قبل ما تطلب. الستاند فيه كود QR وشريحة NFC، ومعاه صفحة لينكات ليك ببلاش تقدر تعدّلها في أي وقت. 10×15 بـ500 و15×20 بـ600.">
+    <link rel="canonical" href="https://fakret5shba.com/qr">
+    <meta name="theme-color" content="#141312">
+    <meta property="og:title" content="ستاند QR وNFC بلينكاتك | فكرة خشبة">
+    <meta property="og:description" content="كل لينكاتك في كود واحد: واتساب وإنستجرام والمنيو والتقييم. وصفحة لينكات ببلاش تعدّلها وقت ما تحب.">
+    <meta property="og:url" content="https://fakret5shba.com/qr">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/brand/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/img/brand/logo-192.png">
+    <link rel="apple-touch-icon" href="/assets/img/brand/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/assets/css/site.css">
+    <link rel="stylesheet" href="/assets/css/storefront.css?v=20261213i">
+    <link rel="stylesheet" href="/assets/css/lp.css?v=20261218qr">
+    <style>
+        .studio { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: var(--s6); align-items: start; padding-block: var(--s5) var(--s7); }
+        .studio-stage { position: sticky; top: calc(var(--header-h) + var(--s4)); display: grid; gap: var(--s3); }
+        .stage-head { display: flex; justify-content: space-between; align-items: center; gap: var(--s3); flex-wrap: wrap; }
+        .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; }
+        .panel-section { padding: var(--s4) var(--s5); border-bottom: 1px solid var(--line); display: grid; gap: var(--s3); }
+        .panel-section:last-child { border-bottom: none; }
+        .panel-section h2 { font-size: 0.95rem; font-weight: 800; color: var(--gold); display: flex; align-items: center; gap: var(--s2); }
+        .panel-section[hidden] { display: none; }
+        .rule-note { font-size: .78rem; color: var(--muted); line-height: 1.7; }
+        .opts { display: grid; gap: var(--s2); }
+        .opts.two { grid-template-columns: 1fr 1fr; }
+        .opts.three { grid-template-columns: repeat(3, 1fr); }
+        .opt { position: relative; display: grid; gap: 2px; border: 1px solid var(--line); border-radius: var(--r-sm); padding: var(--s3); cursor: pointer; background: #0F0F12; transition: border-color .15s, background .15s; }
+        .opt input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+        .opt:has(input:checked) { border-color: var(--gold); background: rgba(212,175,55,.08); }
+        .opt:has(input:focus-visible) { outline: 3px dashed var(--gold); outline-offset: 2px; }
+        .opt b { font-size: .95rem; }
+        .opt small { color: var(--muted); font-size: .76rem; line-height: 1.5; }
+        .opt .p { color: var(--gold-2); font-weight: 800; font-size: .9rem; }
+        .opt.size { text-align: center; padding: var(--s3) var(--s2); }
+        .opt.size b.ltr { direction: ltr; }
+        .toggle { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); background: #0F0F12; border: 1px solid var(--line); border-radius: var(--r-sm); padding: var(--s3) var(--s4); cursor: pointer; font-weight: 700; }
+        .toggle input { width: 22px; height: 22px; accent-color: var(--gold); flex-shrink: 0; }
+        .toggle[hidden] { display: none; }
+        .up-row { display: flex; gap: var(--s3); align-items: center; }
+        .up-thumb { width: 52px; height: 52px; border-radius: 50%; background: #fff center / cover no-repeat; flex-shrink: 0; border: 2px solid var(--gold); }
+        .summary { font-size: 0.88rem; color: var(--muted); display: grid; gap: 4px; }
+        .summary b { color: var(--text); font-weight: 700; }
+        .st-price-box { display: grid; gap: 4px; background: #0F0F12; border: 1px solid var(--line); border-radius: var(--r-sm); padding: var(--s3) var(--s4); }
+        .st-price-new { font-size: 1.35rem; font-weight: 900; color: var(--gold); }
+        .st-price-note { font-size: 0.82rem; color: var(--muted); }
+        .studio-cta { display: grid; gap: var(--s2); }
+        .cta-row { display: flex; align-items: center; gap: var(--s3); }
+        .cta-row .btn { flex: 1; }
+        .cta-price { font-weight: 900; color: var(--gold); font-size: 1.05rem; white-space: nowrap; }
+        .stage-under { display: flex; justify-content: center; gap: var(--s2); flex-wrap: wrap; font-size: .8rem; color: var(--muted); text-align: center; }
+        .stage-under b { color: var(--text); }
+
+        .modal { display: none; position: fixed; inset: 0; z-index: 1700; background: rgba(0,0,0,0.6); align-items: center; justify-content: center; padding: var(--s4); }
+        .modal.is-open { display: flex; }
+        .modal-box { background: var(--light); color: var(--ink); width: 100%; max-width: 480px; max-height: 92vh; overflow-y: auto; border-radius: var(--r-lg); padding: var(--s5); display: grid; gap: var(--s4); }
+        .modal-box .field input, .modal-box .field select { background: var(--white); color: var(--ink); border-color: var(--line-light); }
+        .modal-box .summary { color: var(--ink-2); background: var(--white); border: 1px solid var(--line-light); border-radius: 8px; padding: 12px; }
+        .modal-box .summary b { color: var(--ink); }
+        .modal-box .st-price-box { background: var(--white); border-color: var(--line-light); color: var(--ink); }
+        .modal-box .st-price-note { color: var(--ink-2); }
+        .modal-head { display: flex; justify-content: space-between; align-items: center; }
+        .up-progress:not([hidden]) { display: grid; gap: 6px; }
+        .progress { height: 8px; background: var(--line-light); border-radius: 99px; overflow: hidden; }
+        .progress > i { display: block; height: 100%; width: 0; background: var(--gold); transition: width .2s; }
+
+        @media (max-width: 960px) {
+            .studio { grid-template-columns: 1fr; gap: var(--s4); padding-top: var(--s3); }
+            .studio-stage { position: sticky; top: var(--header-h); z-index: 5; background: var(--bg); padding-block: var(--s2); gap: var(--s2); }
+            .stage-head .eyebrow, .stage-under { display: none; }
+            .stage-head .h2 { font-size: 1rem; margin: 0; }
+            .wa-float { bottom: 84px; inset-block-end: 84px; }
+            .studio-cta-fixed { position: sticky; bottom: 0; background: var(--bg); padding-block: var(--s2); border-top: 1px solid var(--line); z-index: 6; }
+        }
+        @media (max-width: 380px) { .opts.two, .opts.three { grid-template-columns: 1fr; } }
+    </style>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js" defer></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app-check.js" defer></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js" defer></script>
+    <script src="/assets/js/config.js?v=20261212b" defer></script>
+    <script src="/assets/js/rush.js?v=20261218rt" defer></script>
+    <script src="/assets/js/vendor/qrcode.js?v=144" defer></script>
+    <script src="/assets/js/qr.js?v=20261218qr" defer></script>
+    <script src="/assets/js/lp-ui.js?v=20261218qr" defer></script>
+    <script src="/assets/js/orders.js?v=20261214pp" defer></script>
+    <script src="/assets/js/store.js?v=20261218qr" defer></script>
+    <link rel="stylesheet" href="/assets/css/theme.css?v=20261213i">
+    <script src="/assets/js/theme.js?v=20261213i"></script>
+    <link rel="stylesheet" href="/assets/css/studio-mobile.css?v=20261217sm">
+    <script src="/assets/js/studio-mobile.js?v=20261217sm" defer></script>
+</head>
+<body class="surface-dark">
+    <a class="skip-link" href="#main">تخطي للمحتوى</a>
+    <header id="site-header"></header>
+
+    <main id="main">
+        <div class="container studio" id="appBody">
+            <section class="studio-stage" aria-label="معاينة الستاند">
+                <div class="stage-head">
+                    <div><span class="eyebrow"><i class="fa-solid fa-qrcode"></i> استوديو ستاند الـQR</span><h1 class="h2">ستاند QR وNFC بلينكاتك</h1></div>
+                </div>
+                <div class="qr-scene" id="scene">
+                    <div class="qr-stage">
+                        <div class="qr-stand c-clear" id="stand">
+                            <div class="qr-face" id="face"><canvas id="faceCv" width="400" height="600" role="img" aria-label="شكل الستاند بكود الـQR"></canvas></div>
+                            <div class="qr-base"></div>
+                            <span class="qr-dim w" id="dimW">10 سم</span><span class="qr-dim h" id="dimH">15 سم</span>
+                        </div>
+                        <div class="qr-mini-phone" aria-hidden="true"><div id="miniScreen" style="height:100%"></div></div>
+                    </div>
+                    <span class="qr-tap"><i class="fa-solid fa-wifi" style="transform:rotate(90deg)"></i> امسح أو قرّب الموبايل</span>
+                </div>
+                <div class="stage-under"><span>الكود بيفتح: <b dir="ltr" id="targetShow"></b></span></div>
+            </section>
+
+            <section aria-label="اختيارات الستاند">
+                <div class="panel">
+                    <div class="panel-section">
+                        <h2><i class="fa-solid fa-link"></i> ١. الكود يفتح إيه؟</h2>
+                        <div class="opts two" role="radiogroup" aria-label="الكود يفتح إيه">
+                            <label class="opt"><input type="radio" name="mode" value="page" checked><b>صفحة لينكات ليك</b><small>كل لينكاتك في صفحة واحدة، وتقدر تغيّرها بعدين من غير ما تغيّر الستاند</small><span class="p">ببلاش</span></label>
+                            <label class="opt"><input type="radio" name="mode" value="link"><b>لينك واحد بس</b><small>مثلًا المنيو أو تقييم جوجل أو الواتساب</small></label>
+                        </div>
+                    </div>
+
+                    <div class="panel-section" id="linkBox" hidden>
+                        <h2><i class="fa-solid fa-link"></i> اللينك</h2>
+                        <div class="field"><label for="oneLink">اللينك أو رقم الواتساب</label><input id="oneLink" dir="ltr" inputmode="url" maxlength="300" placeholder="https://..."><small class="lp-err" id="oneLinkErr"></small></div>
+                        <p class="rule-note">انسخ اللينك من المتصفح أو من الأبلكيشن (زرار مشاركة ← نسخ اللينك) والزقه هنا. ولو كتبت رقم موبايل هيفتح الواتساب على طول.</p>
+                    </div>
+
+                    <div class="panel-section" id="pageBox">
+                        <h2><i class="fa-solid fa-list"></i> صفحة اللينكات</h2>
+                        <div id="editor" style="display:grid;gap:12px"></div>
+                        <div class="field">
+                            <label for="slug">لينك صفحتك</label>
+                            <div class="slug-row"><span>fakret5shba.com/l/</span><input id="slug" maxlength="30" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="esm-mahalak" dir="ltr"></div>
+                            <small class="slug-msg" id="slugMsg" aria-live="polite"></small>
+                        </div>
+                        <details>
+                            <summary class="small" style="cursor:pointer;font-weight:700">شوف الصفحة على الموبايل</summary>
+                            <div class="lp-phone" style="margin-top:12px"><div class="lp-phone-screen" id="phoneScreen"></div></div>
+                        </details>
+                    </div>
+
+                    <div class="panel-section">
+                        <h2><i class="fa-solid fa-pen"></i> ٢. الكلام اللي على الستاند</h2>
+                        <div class="up-row">
+                            <span class="up-thumb" id="logoThumb" hidden></span>
+                            <label class="btn btn-ghost btn-sm" for="logoFile"><i class="fa-solid fa-upload"></i> <span id="logoBtn">ارفع لوجو المحل (اختياري)</span></label>
+                            <input type="file" id="logoFile" accept="image/*" hidden>
+                        </div>
+                        <div id="logoMsg" aria-live="assertive"></div>
+                        <label class="toggle" id="showLogoRow" hidden><span>اللوجو يظهر على الستاند</span><input type="checkbox" id="showLogo" checked></label>
+                        <div class="field"><label for="headline">الجملة اللي فوق الكود</label><input id="headline" maxlength="34" value="امسح الكود وتابعنا"></div>
+                        <div class="field"><label for="subline">الجملة اللي تحت الكود</label><input id="subline" maxlength="40" value="أو قرّب موبايلك من الستاند"></div>
+                    </div>
+
+                    <div class="panel-section">
+                        <h2><i class="fa-solid fa-ruler-combined"></i> ٣. المقاس واللون</h2>
+                        <div class="opts two" id="sizes" role="radiogroup" aria-label="المقاس"></div>
+                        <div class="opts three" id="colors" role="radiogroup" aria-label="لون الأكريليك"></div>
+                        <p class="rule-note">الستاند أكريليك واقف، وفيه كود QR وشريحة NFC جوّاه: أي موبايل يقرّب منه يفتح نفس اللينك.</p>
+                    </div>
+
+                    <div class="panel-section" data-sm-label="الملخص">
+                        <h2><i class="fa-solid fa-list-check"></i> ملخص طلبك</h2>
+                        <div class="summary" id="summary"></div>
+                        <div class="st-price-box" id="priceBox" aria-live="polite"></div>
+                    </div>
+                </div>
+                <div class="studio-cta studio-cta-fixed" style="margin-top:16px">
+                    <div class="cta-row"><span class="cta-price" id="ctaPrice"></span><button class="btn btn-gold" type="button" id="openOrder"><i class="fa-solid fa-check"></i> اطلب الستاند ده</button></div>
+                </div>
+                <a class="btn btn-ghost btn-sm btn-block" id="studioWa" target="_blank" rel="noopener" href="https://wa.me/201094324500" style="margin-top:8px"><i class="fa-brands fa-whatsapp"></i> عندك سؤال؟ كلمنا واتساب</a>
+            </section>
+        </div>
+    </main>
+
+    <footer id="site-footer"></footer>
+
+    <div class="modal" id="orderModal" role="dialog" aria-modal="true" aria-labelledby="orderTitle">
+        <div class="modal-box" id="orderBox">
+            <div class="modal-head"><h2 class="h3" id="orderTitle">تأكيد بيانات الطلب</h2><button class="icon-btn" type="button" id="closeOrder" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button></div>
+            <div class="summary" id="modalSummary"></div>
+            <div class="st-price-box" id="modalPrice" aria-live="polite"></div>
+            <form id="orderForm" novalidate style="display:grid; gap:12px">
+                <div class="field"><label for="customerName">الاسم بالكامل</label><input id="customerName" autocomplete="name" required><span class="field-error">اكتب اسمك</span></div>
+                <div class="field"><label for="customerPhone">رقم الموبايل</label><input id="customerPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" dir="ltr" style="text-align:right" required><span class="field-error">اكتب رقم موبايل مصري صحيح</span></div>
+                <div class="field"><label for="customerGov">المحافظة</label><select id="customerGov" required></select><span class="field-error">اختار المحافظة</span></div>
+                <div class="field"><label for="customerArea">المنطقة / الحي</label><input id="customerArea" maxlength="120" placeholder="مثال: مدينة نصر، الحي السابع" required><span class="field-error">اكتب المنطقة أو الحي</span></div>
+                <div class="field"><label for="customerStreet">اسم الشارع</label><input id="customerStreet" maxlength="120" placeholder="مثال: شارع مكرم عبيد" required><span class="field-error">اكتب اسم الشارع بالحروف (مش أرقام بس)</span></div>
+                <div class="field"><label for="customerBuilding">رقم العمارة والدور أو علامة مميزة</label><input id="customerBuilding" maxlength="120" placeholder="مثال: عمارة 12 الدور 3، جنب صيدلية ..." required><span class="field-error">اكتب رقم العمارة أو علامة مميزة جنبك</span></div>
+                <div class="field"><label for="orderQuantity">عدد الستاندات</label><input id="orderQuantity" type="number" inputmode="numeric" value="1" min="1" max="500" required><span class="field-error">العدد لازم يكون 1 أو أكتر</span></div>
+                <div class="field"><label for="orderNotes">ملاحظات <span class="muted">(اختياري)</span></label><input id="orderNotes" placeholder="مثلًا: عايز ستاندين بنفس الشكل"></div>
+                <div id="orderMsg" aria-live="assertive"></div>
+                <div id="upProgress" class="up-progress" hidden><span class="small" id="upProgressText">بنرفع شكل الستاند…</span><div class="progress"><i id="upBar"></i></div></div>
+                <button class="btn btn-gold btn-block" type="submit" id="submitOrder">تأكيد وإرسال الطلب</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            FK.renderChrome('qr');
+            const $ = id => document.getElementById(id);
+            const Q = window.FK_QR, P = window.FK_LP;
+            FK.watermark($('scene')); FK.mountExtras($('orderForm'));
+            if (window.FK_RUSH) FK_RUSH.mountNote($('orderNotes').closest('.field'));
+            $('customerGov').innerHTML = FK.govOptions();
+            const money = n => Number(n).toLocaleString('en-US') + ' ج.م';
+            const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+            const SAMPLE_SLUG = 'esm-mahalak';
+
+            // حالة الاستوديو
+            const S = {
+                mode: 'page', size: '10x15', color: 'clear', headline: $('headline').value, subline: $('subline').value,
+                oneLink: '', logoImg: null, showLogo: true, slug: '', slugTouched: false, slugState: '',
+                page: { title: '', bio: '', theme: 'dark', logo: '', links: [{ t: 'واتساب', u: '', raw: '', ph: 'رقم الواتساب 01xxxxxxxxx', phone: true }, { t: 'إنستجرام', u: '', raw: '', ph: 'instagram.com/اسمك' }] }
+            };
+
+            // ---------- الكود بيفتح إيه ----------
+            const target = () => S.mode === 'link' ? (S.oneLink || '') : Q.pageUrl(S.slug && !Q.slugError(S.slug) ? S.slug : SAMPLE_SLUG);
+            const qrText = () => target() || 'https://fakret5shba.com/qr';
+
+            // ---------- وش الستاند (نفس الرسمة للمعاينة ولملف الطباعة) ----------
+            function fitFont(ctx, text, weight, start, maxW) {
+                let fs = start;
+                do { ctx.font = `${weight} ${fs}px Cairo, sans-serif`; if (ctx.measureText(text).width <= maxW) break; fs -= 1; } while (fs > 6);
+                return fs;
+            }
+            function rrect(ctx, x, y, w, h, r) {
+                ctx.beginPath();
+                if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
+                ctx.fill();
+            }
+            function nfcIcon(ctx, x, y, s, color) {
+                ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = Math.max(1.5, s * 0.11); ctx.lineCap = 'round';
+                [0.32, 0.6, 0.88].forEach(r => { ctx.beginPath(); ctx.arc(x, y, s * r, -Math.PI / 4, Math.PI / 4); ctx.stroke(); });
+                ctx.restore();
+            }
+            function drawFace(cv, pxPerCm) {
+                const sz = Q.sizeById(S.size), W = Math.round(sz.w * pxPerCm), H = Math.round(sz.h * pxPerCm);
+                cv.width = W; cv.height = H;
+                const ctx = cv.getContext('2d'), dark = S.color === 'black';
+                const fg = dark ? '#F4F1EA' : '#17171A', acc = dark ? '#D4AF37' : '#8A6A12';
+                ctx.fillStyle = dark ? '#141417' : '#FFFFFF'; ctx.fillRect(0, 0, W, H);
+                ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                const maxW = W * 0.86, logo = S.showLogo && S.logoImg;
+                const head = (S.headline || '').trim(), sub = (S.subline || '').trim();
+                const hfs = head ? fitFont(ctx, head, 900, Math.round(W * 0.1), maxW) : 0;
+                const sfs = sub ? fitFont(ctx, sub, 700, Math.round(W * 0.06), maxW - W * 0.08) : 0;
+                const gap = H * 0.035, logoH = logo ? H * 0.15 : 0;
+                const fixedH = logoH + (logo ? gap : 0) + (head ? hfs * 1.35 + gap : 0) + (sub ? gap + sfs * 1.4 : 0);
+                const qs = Math.min(W * 0.76, H * 0.9 - fixedH);
+                let y = (H - (fixedH + qs)) / 2;
+                if (logo) {
+                    const iw = S.logoImg.naturalWidth || S.logoImg.width, ih = S.logoImg.naturalHeight || S.logoImg.height;
+                    const lw = Math.min(W * 0.6, logoH * iw / ih), lh = lw * ih / iw;
+                    ctx.drawImage(S.logoImg, (W - lw) / 2, y + (logoH - lh) / 2, lw, lh);
+                    y += logoH + gap;
+                }
+                if (head) {
+                    ctx.fillStyle = fg; ctx.font = `900 ${hfs}px Cairo, sans-serif`;
+                    ctx.fillText(head, W / 2, y + hfs * 0.68); y += hfs * 1.35 + gap;
+                }
+                // مربع الكود
+                const pad = qs * 0.05;
+                ctx.fillStyle = acc; rrect(ctx, (W - qs) / 2 - 2, y - 2, qs + 4, qs + 4, qs * 0.07);
+                ctx.fillStyle = '#FFFFFF'; rrect(ctx, (W - qs) / 2, y, qs, qs, qs * 0.06);
+                P.drawQr(ctx, qrText(), (W - qs) / 2 + pad, y + pad, qs - pad * 2, '#111114');
+                y += qs;
+                if (sub) {
+                    y += gap;
+                    ctx.fillStyle = fg; ctx.font = `700 ${sfs}px Cairo, sans-serif`;
+                    const tw = ctx.measureText(sub).width;
+                    const cx = W / 2 - sfs * 0.45;
+                    ctx.fillText(sub, cx, y + sfs * 0.7);
+                    nfcIcon(ctx, cx + tw / 2 + sfs * 0.35, y + sfs * 0.7, sfs * 0.9, acc);
+                }
+            }
+
+            // ---------- المشهد ----------
+            const scene = $('scene'), stand = $('stand'), face = $('face');
+            function layout() {
+                const sz = Q.sizeById(S.size), cs = getComputedStyle(scene), r = scene.getBoundingClientRect();
+                const availH = r.height - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 20;
+                const availW = (r.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) * 0.6;
+                const scale = Math.min(availH / 20, availW / 15); // 20 سم (أكبر ارتفاع) يملا المساحة
+                face.style.width = Math.round(sz.w * scale) + 'px'; face.style.height = Math.round(sz.h * scale) + 'px';
+                $('dimW').textContent = sz.w + ' سم'; $('dimH').textContent = sz.h + ' سم';
+            }
+            window.addEventListener('resize', layout);
+
+            function drawPreviews() {
+                drawFace($('faceCv'), 50);
+                stand.className = 'qr-stand c-' + S.color;
+                const mini = $('miniScreen'), t = target();
+                if (S.mode === 'page') { P.renderPage(mini, P.toPage(S.page), { preview: true }); P.renderPage($('phoneScreen'), P.toPage(S.page), { preview: true }); }
+                else { mini.className = ''; mini.textContent = ''; mini.appendChild(P.el('div', { class: 'qr-mini-link', text: t ? t.replace(/^https?:\/\//, '') : 'لينكك هنا' })); }
+                $('targetShow').textContent = t ? t.replace(/^https?:\/\//, '') : 'لسه محطتش اللينك';
+            }
+
+            // ---------- الاختيارات ----------
+            function renderOptions() {
+                $('sizes').innerHTML = Q.SIZES.map(s => `<label class="opt size"><input type="radio" name="size" value="${s.id}" ${S.size === s.id ? 'checked' : ''}>
+                    <b class="ltr">${s.w} × ${s.h} سم</b><small>${s.desc}</small><span class="p">${money(s.price)}</span></label>`).join('');
+                const dot = { clear: 'background:linear-gradient(135deg,#fff,#cfe3ee)', black: 'background:#141417', white: 'background:#fff' };
+                $('colors').innerHTML = Q.COLORS.map(c => `<label class="opt size"><input type="radio" name="color" value="${c.id}" ${S.color === c.id ? 'checked' : ''}>
+                    <b><span class="color-dot" style="${dot[c.id]}"></span>${c.label}</b></label>`).join('');
+            }
+            document.addEventListener('change', e => {
+                const n = e.target.name;
+                if (n === 'size') S.size = e.target.value;
+                else if (n === 'color') S.color = e.target.value;
+                else if (n === 'mode') { S.mode = e.target.value; $('pageBox').hidden = S.mode !== 'page'; $('linkBox').hidden = S.mode !== 'link'; }
+                else if (e.target.id === 'showLogo') S.showLogo = e.target.checked;
+                else return;
+                update();
+            });
+            $('headline').addEventListener('input', () => { S.headline = $('headline').value; update(); });
+            $('subline').addEventListener('input', () => { S.subline = $('subline').value; update(); });
+            $('oneLink').addEventListener('input', () => {
+                const raw = $('oneLink').value;
+                S.oneLink = Q.whatsappUrl(raw) || Q.normalizeUrl(raw);
+                $('oneLinkErr').textContent = raw.trim() && !S.oneLink ? 'اللينك ده مش مظبوط، انسخه من المتصفح أو الأبلكيشن' : '';
+                update();
+            });
+
+            // ---------- المحرر واسم الصفحة ----------
+            let slugTimer = null, slugSeq = 0;
+            function setSlugMsg(text, cls) { $('slugMsg').textContent = text; $('slugMsg').className = 'slug-msg ' + (cls || ''); }
+            function checkSlug() {
+                const s = S.slug; clearTimeout(slugTimer); S.slugState = '';
+                if (!s) { setSlugMsg(''); return; }
+                const err = Q.slugError(s);
+                if (err) { S.slugState = 'bad'; setSlugMsg(err, 'bad'); return; }
+                setSlugMsg('بنشوف الاسم متاح…');
+                const my = ++slugSeq;
+                slugTimer = setTimeout(async () => {
+                    try {
+                        const snap = await FK.db().ref('lp/' + s).once('value');
+                        if (my !== slugSeq) return;
+                        if (snap.exists()) { S.slugState = 'taken'; setSlugMsg('الاسم ده محجوز لحد تاني، جرّب اسم تاني', 'bad'); }
+                        else { S.slugState = 'ok'; setSlugMsg('الاسم متاح', 'ok'); }
+                    } catch (e) { if (my === slugSeq) { S.slugState = 'unknown'; setSlugMsg(''); } }
+                }, 450);
+            }
+            $('slug').addEventListener('input', () => {
+                const v = $('slug').value.toLowerCase().replace(/[^a-z0-9-]/g, '');
+                if (v !== $('slug').value) $('slug').value = v;
+                S.slug = v; S.slugTouched = true; checkSlug(); update();
+            });
+            P.mountEditor($('editor'), S.page, () => {
+                if (!S.slugTouched) { const sg = Q.suggestSlug(S.page.title); if (sg !== S.slug) { S.slug = sg; $('slug').value = sg; checkSlug(); } }
+                update();
+            });
+
+            // ---------- اللوجو ----------
+            $('logoFile').addEventListener('change', async function () {
+                const file = this.files && this.files[0]; this.value = '';
+                if (!file) return;
+                $('logoMsg').innerHTML = '<p class="rule-note"><i class="fa-solid fa-spinner fa-spin"></i> بنجهز اللوجو…</p>';
+                try {
+                    const small = await P.readLogo(file, 256);
+                    S.page.logo = small.dataUrl; S.logoImg = small.img; // img = الصورة الأصلية بمقاسها الكامل (للطباعة)
+                    $('logoThumb').hidden = false; $('logoThumb').style.backgroundImage = `url('${small.dataUrl}')`;
+                    $('logoBtn').textContent = 'غيّر اللوجو'; $('showLogoRow').hidden = false; $('logoMsg').innerHTML = '';
+                    update();
+                } catch (e) {
+                    $('logoMsg').innerHTML = '<div class="notice error"><i class="fa-solid fa-triangle-exclamation"></i><span>مش قادرين نفتح الملف ده. ابعته JPG أو PNG.</span></div>';
+                }
+            });
+
+            // ---------- الملخص والسعر ----------
+            function problems() {
+                const errs = [];
+                if (S.mode === 'link') { if (!S.oneLink) errs.push('حط اللينك اللي الكود هيفتحه'); }
+                else {
+                    errs.push(...Q.pageProblems(P.toPage(S.page)));
+                    const bad = S.page.links.filter(l => (l.raw || '').trim() && !l.u).length;
+                    if (bad) errs.push('فيه لينك مش مظبوط، صلّحه أو امسحه');
+                    if (!S.slug) errs.push('اختار لينك لصفحتك'); else if (S.slugState === 'bad' || S.slugState === 'taken') errs.push('اختار اسم تاني للينك صفحتك');
+                }
+                return errs;
+            }
+            function summaryHTML() {
+                const sz = Q.sizeById(S.size), c = Q.colorById(S.color), page = P.toPage(S.page);
+                const n = Object.keys(page.links).length;
+                return `<div>الستاند: <b>أكريليك ${c.label} <span dir="ltr">${sz.w} × ${sz.h}</span> سم</b></div>
+                    <div>فيه: <b>كود QR + شريحة NFC</b></div>
+                    ${S.mode === 'page'
+                        ? `<div>الكود يفتح: <b>صفحة لينكات (${n} ${n === 1 ? 'لينك' : 'لينكات'})</b></div><div>لينك الصفحة: <b dir="ltr">${esc(S.slug ? Q.pageUrl(S.slug).replace('https://', '') : 'لسه مختارتش')}</b></div>`
+                        : `<div>الكود يفتح: <b dir="ltr">${esc(S.oneLink ? S.oneLink.replace(/^https?:\/\//, '') : 'لسه محطتش اللينك')}</b></div>`}
+                    ${S.headline.trim() ? `<div>فوق الكود: <b>${esc(S.headline.trim())}</b></div>` : ''}`;
+            }
+            function priceHTML(qty) {
+                const p = Q.price({ size: S.size, qty });
+                return `<div class="st-price-new">${p.qty > 1 ? `${money(p.unit)} × ${p.qty} = ${money(p.total)}` : money(p.total)}</div>
+                    <div class="st-price-note">${Q.NOTE}</div>`;
+            }
+            function waText() {
+                const sz = Q.sizeById(S.size);
+                return ['السلام عليكم، عندي سؤال عن ستاند الـQR:', `المقاس: ${sz.w} × ${sz.h} سم`, `السعر المعروض: ${money(sz.price)} (من غير الشحن)`].join('\n');
+            }
+            function update() {
+                renderOptions(); layout(); drawPreviews();
+                $('summary').innerHTML = summaryHTML();
+                $('priceBox').innerHTML = priceHTML(1);
+                $('ctaPrice').textContent = money(Q.price({ size: S.size, qty: 1 }).total);
+                try { $('studioWa').href = FK.waLink(waText()); } catch (e) { }
+            }
+
+            // ---------- الطلب ----------
+            const modal = $('orderModal');
+            const updateModalPrice = () => { $('modalPrice').innerHTML = priceHTML($('orderQuantity').value); };
+            $('orderQuantity').addEventListener('input', updateModalPrice);
+            $('openOrder').onclick = () => {
+                const errs = problems();
+                if (errs.length) {
+                    showPanelError(errs);
+                    return;
+                }
+                $('modalSummary').innerHTML = summaryHTML(); updateModalPrice(); modal.classList.add('is-open'); $('customerName').focus();
+                FK.track('begin_checkout', { item_id: 'qr-stand-' + S.size });
+            };
+            function showPanelError(errs) {
+                let box = $('panelErr');
+                if (!box) { box = document.createElement('div'); box.id = 'panelErr'; box.setAttribute('aria-live', 'assertive'); $('openOrder').closest('.studio-cta').prepend(box); }
+                box.innerHTML = `<div class="notice error"><i class="fa-solid fa-triangle-exclamation"></i><span>${errs.map(esc).join('<br>')}</span></div>`;
+                const first = S.mode === 'link' ? $('oneLink') : (!S.page.title.trim() ? $('editor').querySelector('input') : (!S.slug || /bad|taken/.test(S.slugState) ? $('slug') : $('editor')));
+                if (first) { first.scrollIntoView({ behavior: 'smooth', block: 'center' }); if (first.focus) setTimeout(() => first.focus(), 350); }
+            }
+            document.addEventListener('input', () => { const b = $('panelErr'); if (b && !problems().length) b.innerHTML = ''; });
+            const closeModal = () => { modal.classList.remove('is-open'); $('openOrder').focus(); };
+            $('closeOrder').onclick = closeModal;
+            modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+            document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('is-open')) closeModal(); });
+
+            // ملف الطباعة: وش الستاند بـ100 بيكسل للسنتي
+            function makeFiles() {
+                const full = document.createElement('canvas'); drawFace(full, 100);
+                const k = 320 / Math.max(full.width, full.height), th = document.createElement('canvas');
+                th.width = Math.round(full.width * k); th.height = Math.round(full.height * k);
+                th.getContext('2d').drawImage(full, 0, 0, th.width, th.height);
+                return { full: full.toDataURL('image/jpeg', 0.92), thumb: th.toDataURL('image/jpeg', 0.8), w: full.width, h: full.height };
+            }
+            const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
+            async function uploadPrint(key, ref, file) {
+                const b64 = file.full.split(',')[1], parts = [];
+                for (let i = 0; i < b64.length; i += 900000) parts.push(b64.slice(i, i + 900000));
+                if (parts.length > 24) throw new Error('too big');
+                const node = FK.db().ref('printFiles/' + key);
+                await withTimeout(node.child('meta').set({ orderRef: ref, chunks: parts.length, mime: 'image/jpeg', w: file.w, h: file.h, at: Date.now() }), 20000);
+                for (let i = 0; i < parts.length; i++) {
+                    await withTimeout(node.child('c/' + i).set(parts[i]), 90000);
+                    $('upBar').style.width = Math.round((i + 1) / parts.length * 100) + '%';
+                }
+                return parts.length;
+            }
+            // بنحفظ مفتاح التعديل على الجهاز ده كمان، عشان العميل ميضيّعهوش
+            function rememberKey(slug, k) { try { const all = JSON.parse(localStorage.getItem('fk_lp_keys') || '{}'); all[slug] = k; localStorage.setItem('fk_lp_keys', JSON.stringify(all)); } catch (e) { } }
+
+            $('orderForm').addEventListener('submit', async function (e) {
+                e.preventDefault();
+                if (FK.isBot()) return;
+                const v = id => $(id).value.trim();
+                const checks = [['customerName', !!v('customerName')], ['customerPhone', FK.isValidPhone(v('customerPhone'))], ['customerGov', !!v('customerGov')], ...FK.addressChecks('customer', v), ['orderQuantity', parseInt(v('orderQuantity')) >= 1]];
+                let first = null;
+                checks.forEach(([id, ok]) => { $(id).closest('.field').classList.toggle('has-error', !ok); if (!ok && !first) first = id; });
+                if (first) { $(first).focus(); return; }
+                const errs = problems();
+                if (errs.length) { $('orderMsg').innerHTML = `<div class="notice error"><i class="fa-solid fa-triangle-exclamation"></i><span>${errs.map(esc).join('<br>')}</span></div>`; return; }
+
+                const btn = $('submitOrder'); btn.classList.add('is-loading'); $('orderMsg').innerHTML = '';
+                const sz = Q.sizeById(S.size), col = Q.colorById(S.color), ref = FK.makeRef(), p = Q.price({ size: S.size, qty: v('orderQuantity') });
+                const isPage = S.mode === 'page', slug = isPage ? S.slug : '', page = isPage ? P.toPage(S.page) : null;
+                const url = isPage ? Q.pageUrl(slug) : S.oneLink, editKey = isPage ? Q.makeKey() : '';
+                let files = null, chunks = 0, printOk = false, key;
+                try {
+                    key = FK.db().ref('orders').push().key;
+                    files = makeFiles();
+                    $('upProgress').hidden = false; $('upProgressText').textContent = 'بنرفع شكل الستاند…';
+                    chunks = await uploadPrint(key, ref, files);
+                    printOk = true;
+                } catch (err) { printOk = false; }
+                $('upProgressText').textContent = 'بنسجل الطلب…';
+
+                const linksText = isPage ? Q.linkList(page.links).map(l => `${l.t}: ${l.u}`).join(' | ') : '';
+                const buildOrder = pageSaved => {
+                    const item = {
+                        id: 'qr-stand-' + S.size, name: `ستاند QR وNFC أكريليك ${col.label} ${sz.w}×${sz.h} سم`, image: files ? files.thumb : '', qty: p.qty,
+                        option: `${sz.w}×${sz.h} — ${col.label} — ${isPage ? 'صفحة لينكات' : 'لينك واحد'}`,
+                        imageLabel: 'شكل وش الستاند',
+                        specs: [
+                            { k: 'المقاس', v: `${sz.w}×${sz.h} سم (العرض × الارتفاع)` },
+                            { k: 'لون الأكريليك', v: col.label },
+                            { k: 'الكود والشريحة يفتحوا', v: url },
+                            { k: 'برمجة الـNFC', v: `اكتب على الشريحة نفس اللينك: ${url}` },
+                            isPage ? { k: 'صفحة اللينكات', v: pageSaved ? `اتعملت ومستنية تفعيل: ${url}?admin=1` : `⚠ ماتسجلتش أوتوماتيك — افتح ${url}?admin=1&order=${key} واعملها من هناك` } : null,
+                            isPage ? { k: 'اللينكات', v: linksText } : null,
+                            { k: 'ملف الطباعة', v: printOk ? `اتبعت مع الطلب (${files.w}×${files.h} بيكسل)` : '⚠ ماوصلش — اعمله من الاستوديو بنفس البيانات' }
+                        ].filter(Boolean).concat(p.qty > 1 ? [{ k: 'العدد', v: `${p.qty} ستاند` }] : []),
+                        note: [`ستاند QR وNFC ${sz.w}×${sz.h} ${col.label}`, `الكود يفتح ${url}`, isPage ? (pageSaved ? `فعّل الصفحة من ${url}?admin=1` : `⚠ الصفحة ماتسجلتش: اعملها من ${url}?admin=1&order=${key}`) : '', printOk ? 'ملف الطباعة اتبعت مع الطلب' : '⚠ ملف الطباعة ماوصلش'].filter(Boolean).join(' — '),
+                        isLink: false, priceText: String(p.total), finalPrice: p.total
+                    };
+                    return {
+                        orderRef: ref,
+                        customerName: v('customerName'), customerPhone: FK.normalizePhone(v('customerPhone')),
+                        governorate: v('customerGov'), address: `${v('customerGov')} — ${FK.addressText(FK.addressParts('customer', v))}`, addressParts: FK.addressParts('customer', v),
+                        cartItems: [item], note: [v('orderNotes') || 'لا توجد تفاصيل إضافية', FK.extraNote()].filter(Boolean).join(' — '),
+                        totalPrice: p.total, subTotal: p.total, shippingFee: null, quantity: p.qty,
+                        // لو الصفحة ماتسجلتش مع الطلب، بياناتها ومفتاحها هنا عشان الأدمن يعملها بنفس المفتاح اللي العميل خده
+                        qrStand: Object.assign({ mode: S.mode, size: S.size, color: S.color, headline: Q.cleanText(S.headline, 34), subline: Q.cleanText(S.subline, 40), target: url, slug: slug || null, pageSaved: !!pageSaved },
+                            isPage && !pageSaved ? { page, editKey } : {}),
+                        printFile: printOk ? { key, chunks, w: files.w, h: files.h, name: `${ref}-qr-${sz.w}x${sz.h}.jpg` } : null,
+                        timestamp: Date.now(), orderState: 'active', source: 'web-v2-qr'
+                    };
+                };
+                const tracking = { type: 'cart', items: [{ name: `ستاند QR ${sz.w}×${sz.h}`, qty: p.qty }], total: p.total, estimate: false, shippingFee: null, governorate: v('customerGov') };
+                const TS = firebase.database.ServerValue.TIMESTAMP;
+                let pageSaved = false;
+                try {
+                    if (isPage) {
+                        const extra = { ['lp/' + slug]: Object.assign({}, page, { status: 'pending', order: key, createdAt: TS, updatedAt: TS }), ['lpKey/' + slug]: editKey };
+                        try { await FK.submitOrder({ key, data: buildOrder(true), tracking, extra }); pageSaved = true; }
+                        // الصفحة اترفضت (الاسم اتاخد في نفس اللحظة أو القواعد لسه متطبقتش): الطلب يتسجل لوحده والصفحة تتعمل من عندنا
+                        catch (err) { await FK.submitOrder({ key, data: buildOrder(false), tracking }); }
+                    } else await FK.submitOrder({ key, data: buildOrder(false), tracking });
+                } catch (err) {
+                    btn.classList.remove('is-loading'); $('upProgress').hidden = true;
+                    $('orderMsg').innerHTML = FK.isOrderLimit(err) ? FK.orderLimitHTML() : '<div class="notice error"><i class="fa-solid fa-triangle-exclamation"></i><span>الطلب ماتسجلش بسبب مشكلة في الاتصال. جرّب تاني أو كلمنا واتساب.</span></div>';
+                    return;
+                }
+                FK.track('purchase_request', { item_id: 'qr-stand-' + S.size, value: p.total });
+                if (isPage) rememberKey(slug, editKey);
+                const editUrl = isPage ? `${url}#k=${editKey}` : '';
+                const waText = `السلام عليكم، عملت طلب ستاند QR من الموقع ورقمه ${ref}`;
+                $('orderBox').innerHTML = `
+                    <div class="success-box">
+                        <div class="check"><i class="fa-solid fa-check"></i></div>
+                        <h2 class="h3">طلبك اتسجل بنجاح</h2>
+                        <p class="muted">رقم طلبك</p>
+                        <div class="ref">${esc(ref)}</div>
+                        <p class="small"><b>${p.qty > 1 ? `${money(p.unit)} × ${p.qty} = ${money(p.total)}` : money(p.total)}</b> <span class="muted">(من غير الشحن)</span></p>
+                        ${isPage ? `<div class="lp-secret">
+                            <b><i class="fa-solid fa-key"></i> لينك تعديل صفحتك</b>
+                            <span class="small">احفظه عندك. ده اللي بيخليك تغيّر لينكاتك في أي وقت، فمتبعتهوش لحد.</span>
+                            <code id="editUrl"></code>
+                            <button class="btn btn-ghost btn-sm" type="button" id="copyEdit"><i class="fa-regular fa-copy"></i> انسخ لينك التعديل</button>
+                            <span class="small muted">صفحتك <b dir="ltr">${esc(url.replace('https://', ''))}</b> هتشتغل أول ما نأكد الطلب معاك.${pageSaved ? '' : ' هنجهزها من عندنا ونبعتلك لما تبقى جاهزة.'}</span>
+                        </div>` : ''}
+                        <p class="muted small">${printOk ? 'شكل الستاند وصلنا مع الطلب.' : 'شكل الستاند هنعمله من عندنا بنفس اختياراتك.'} هنكلمك قريب لتأكيد الطلب ومصاريف الشحن.</p>
+                        <a class="btn btn-gold btn-block" href="/track?ref=${encodeURIComponent(ref)}"><i class="fa-solid fa-location-crosshairs"></i> تابع طلبك</a>
+                        <a class="btn btn-wa btn-block" target="_blank" rel="noopener" href="${FK.waLink(waText)}"><i class="fa-brands fa-whatsapp"></i> ابعت رقم الطلب على واتساب (اختياري)</a>
+                        <button class="btn btn-ghost btn-sm" type="button" onclick="location.reload()">ستاند جديد</button>
+                    </div>`;
+                if (isPage) {
+                    $('editUrl').textContent = editUrl;
+                    $('copyEdit').onclick = async () => {
+                        try { await navigator.clipboard.writeText(editUrl); $('copyEdit').innerHTML = '<i class="fa-solid fa-check"></i> اتنسخ'; }
+                        catch (e) { const r = document.createRange(); r.selectNodeContents($('editUrl')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+                    };
+                }
+            });
+
+            // الخط العربي لازم يكون اتحمل قبل ما نرسم الكلام على الستاند
+            update();
+            if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('900 40px Cairo'), document.fonts.load('700 30px Cairo')]).then(() => drawPreviews()).catch(() => { });
+        });
+    </script>
+</body>
+</html>
