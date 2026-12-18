@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>صمّم يافطة بيتك أو فيلتك | فكرة خشبة</title>
+<meta name="description" content="يافطة بيت أو فيلا بأكريليك شفاف 8 مم درجة أولى، مقاس 40 × 40 سم وإضاءة خلفية دافئة. اختار الشكل واكتب الاسم أو الرقم.">
+<link rel="canonical" href="https://fakret5shba.com/villa-sign">
+<meta property="og:title" content="صمّم يافطة بيتك أو فيلتك | فكرة خشبة">
+<meta property="og:image" content="https://fakret5shba.com/assets/img/villa-sign.webp">
+<meta name="theme-color" content="#141312"><link rel="icon" href="/assets/img/brand/favicon-32.png">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="/assets/css/site.css"><link rel="stylesheet" href="/assets/css/storefront.css?v=20261213i">
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js" defer></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app-check.js" defer></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js" defer></script>
+<script src="/assets/js/config.js?v=20261212b" defer></script><script src="/assets/js/orders.js?v=20261214pp" defer></script><script src="/assets/js/store.js?v=20261214pp" defer></script><script src="/assets/js/theme.js?v=20261213i"></script>
+<style>
+.villa-main{max-width:1120px;margin:auto;padding:24px 16px 60px;font-family:Cairo,sans-serif;color:var(--text,#fff)}
+.villa-back{display:inline-block;margin-bottom:18px;color:var(--muted,#bdbab4);font-size:.9rem}
+.villa-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+.villa-photo,.villa-panel{border:1px solid var(--line,#353331);border-radius:20px;overflow:hidden;background:var(--surface,#1b1917)}
+.villa-photo img{display:block;width:100%;height:auto;aspect-ratio:650/740;object-fit:cover}
+.villa-caption{padding:10px 16px;font-size:.82rem;color:var(--muted,#aaa)}
+.villa-panel{padding:24px;display:grid;gap:14px}
+.villa-panel h1{font-size:clamp(1.65rem,3vw,2.4rem);line-height:1.45;margin:0;color:var(--text,#fff);font-weight:900}
+.villa-panel p{margin:0;line-height:1.8}
+.villa-spec{display:flex;gap:7px;flex-wrap:wrap;color:var(--text,#fff);font-size:.83rem;font-weight:700}
+.villa-spec span{border:1px solid #746043;padding:6px 10px;border-radius:9px}
+.villa-config{display:grid;gap:12px}.villa-config label,.villa-config legend{font-weight:800;font-size:.9rem}
+.villa-config fieldset{margin:0;padding:0;border:0;min-width:0}
+.villa-config input[type=text]{width:100%;box-sizing:border-box;border:1px solid var(--line,#62584c);border-radius:9px;background:var(--bg,#171513);color:var(--text,#fff);padding:10px 12px;font:inherit}
+.villa-config input:focus-visible,.v-option:focus-within{outline:2px solid #ffcf75;outline-offset:2px}
+.villa-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:7px}
+.v-option{position:relative;display:flex;align-items:center;gap:7px;background:var(--bg,#171513);border:1px solid var(--line,#534b40);border-radius:9px;padding:9px;cursor:pointer}
+.v-option:has(input:checked){border-color:#e8b85e;background:#49361f;color:#fff}
+.v-option input{accent-color:#e9bc69;margin:0}
+.villa-preview{overflow:hidden;min-height:240px;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 50%,#86715a,#302b25 75%);border-radius:14px;padding:18px;isolation:isolate}
+.v-preview-glow{filter:drop-shadow(0 0 13px #fbd090) drop-shadow(0 0 7px #ffd59b);width:min(100%,250px);display:grid;place-items:center}
+.v-plate{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;width:100%;height:180px;padding:16px 22px;color:#1b1209;background:linear-gradient(135deg,#f4d0a199,#f9e7c8ed 52%,#e7b57889);border:6px solid #27201a;box-shadow:inset 0 0 0 2px #fff3d3;text-align:center;overflow:hidden}
+.v-plate.house{clip-path:polygon(50% 0,72% 23%,72% 9%,85% 9%,85% 37%,100% 55%,91% 55%,91% 100%,9% 100%,9% 55%,0 55%);height:220px;padding:72px 29px 18px;border-radius:18px}
+.v-plate.round{width:195px;height:195px;border-radius:50%}.v-plate.modern{border-radius:12px;height:145px}.v-plate.classic{border-radius:45% 45% 12px 12px;height:185px;padding-top:30px}
+.v-plate::before,.v-plate::after{content:"";position:absolute;top:63%;height:9px;width:9px;border-radius:50%;background:linear-gradient(135deg,#fff,#555);box-shadow:1px 1px 3px #463b2c}
+.v-plate::before{right:12%}.v-plate::after{left:12%}
+.v-name{font-size:clamp(1rem,5vw,1.5rem);font-weight:800;line-height:1.25;max-width:100%;overflow-wrap:anywhere}
+.v-number{font-size:clamp(1.5rem,8vw,2.8rem);font-weight:900;line-height:1;max-width:100%;overflow-wrap:anywhere}
+.v-number[hidden],.v-name[hidden]{display:none}.villa-inputs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.villa-inputs label{display:grid;gap:5px;min-width:0}
+.villa-price{font-size:1.15rem;font-weight:800;color:var(--text,#fff)}
+.villa-order{width:100%;display:block;padding:13px 18px;background:#e8b85e;border:0;border-radius:9px;color:#1e170c;font:800 1rem Cairo,sans-serif;cursor:pointer}
+.villa-order:hover{background:#ffd688}.villa-order:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.villa-error{font-size:.85rem;color:#ffb8b8}.villa-muted{font-size:.8rem;color:var(--muted,#bfbab2)}
+@media(max-width:700px){.villa-grid{grid-template-columns:1fr}.villa-panel{padding:16px}.villa-photo img{aspect-ratio:1.25;object-position:center}.villa-main{padding-top:16px}.villa-inputs{grid-template-columns:1fr}}
+</style>
+</head>
+<body class="surface-dark"><a class="skip-link" href="#main">تخطي للمحتوى</a><header id="site-header"></header>
+<main id="main" class="villa-main">
+<a class="villa-back" href="/signs">‹ رجوع لصفحة اليافطات</a>
+<div class="villa-grid">
+<figure class="villa-photo"><img src="/assets/img/villa-sign.webp" alt="تصور توضيحي ليافطة فيلا بأكريليك شفاف وإضاءة دافئة ورقم 263" width="650" height="740"><figcaption class="villa-caption">صورة توضيحية لشكل البيت المضيء.</figcaption></figure>
+<section class="villa-panel" aria-labelledby="villa-title">
+<h1 id="villa-title">صمّم يافطة بيتك أو فيلتك</h1>
+<p>خلّي مدخل بيتك له طابع خاص. اختار الاستامبة واكتب اسم البيت أو رقم الفيلا، أو الاتنين مع بعض.</p>
+<div class="villa-spec"><span>أكريليك شفاف 8 مم</span><span>درجة أولى</span><span>40 × 40 سم</span><span>إضاءة Warm White</span></div>
+<form class="villa-config" id="villa-form">
+<fieldset><legend>اختار شكل اليافطة</legend><div class="villa-options">
+<label class="v-option"><input type="radio" name="villa-shape" value="house" checked> شكل البيت</label>
+<label class="v-option"><input type="radio" name="villa-shape" value="modern"> مستطيل مودرن</label>
+<label class="v-option"><input type="radio" name="villa-shape" value="round"> دائري</label>
+<label class="v-option"><input type="radio" name="villa-shape" value="classic"> كلاسيكي</label>
+</div></fieldset>
+<div class="villa-preview" role="img" aria-label="معاينة تقريبية لليافطة" id="villa-preview"><div class="v-preview-glow"><div class="v-plate house" id="villa-plate"><span class="v-name" id="villa-name" dir="auto">Villa</span><span class="v-number" id="villa-number" dir="auto">263</span></div></div></div>
+<div class="villa-inputs"><label>الاسم على اليافطة<input id="villa-name-input" type="text" dir="auto" placeholder="مثال: Villa أو بيت العائلة" maxlength="28"></label><label>رقم البيت أو الفيلا<input id="villa-num-input" type="text" dir="auto" placeholder="مثال: 263" maxlength="10"></label></div>
+<p class="villa-muted">المعاينة تقريبية؛ التصميم النهائي بيتراجع معاك قبل التنفيذ.</p>
+<div class="villa-price" id="villa-price">السعر في الخاص 👀</div>
+<p class="villa-error" id="villa-error" role="alert" hidden></p>
+<button class="villa-order" type="submit"><i class="fa-brands fa-whatsapp"></i> اطلب يافطتك على واتساب</button>
+</form></section></div></main><footer id="site-footer"></footer>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+ const product=Object.freeze({price:2000,hidePrice:true,size:'40 × 40 سم',material:'أكريليك شفاف 8 مم درجة أولى',lighting:'Warm White'});
+ const get=id=>document.getElementById(id);
+ const form=get('villa-form'), plate=get('villa-plate'), name=get('villa-name-input'), num=get('villa-num-input'), error=get('villa-error');
+ const names={house:'شكل البيت',modern:'مستطيل مودرن',round:'دائري',classic:'كلاسيكي'};
+ if(!product.hidePrice)get('villa-price').textContent=product.price.toLocaleString('ar-EG')+' جنيه';
+ function shape(){return form.querySelector('input[name="villa-shape"]:checked').value;}
+ function preview(){
+  const a=name.value.trim(),b=num.value.trim(),empty=!a&&!b;
+  plate.className='v-plate '+shape();get('villa-name').textContent=empty?'Villa':a;get('villa-number').textContent=empty?'263':b;
+  get('villa-name').hidden=!empty&&!a;get('villa-number').hidden=!empty&&!b;
+  get('villa-preview').setAttribute('aria-label','معاينة '+names[shape()]+' '+(empty?'Villa 263':[a,b].filter(Boolean).join(' ')));
+  error.hidden=true;
+ }
+ form.addEventListener('input',preview);form.addEventListener('change',preview);
+ form.addEventListener('submit',function(e){e.preventDefault();const a=name.value.trim(),b=num.value.trim();
+  if(!a&&!b){error.textContent='اكتب الاسم أو الرقم عشان نقدر نجهّز طلبك.';error.hidden=false;name.focus();return;}
+  const msg=['السلام عليكم، عايز أطلب يافطة بيت أو فيلا من فكرة خشبة.','الشكل: '+names[shape()], 'المقاس: '+product.size,'الخامة: '+product.material,'الإضاءة: '+product.lighting,a?'الاسم: '+a:'',b?'الرقم: '+b:'',!product.hidePrice?'السعر: '+product.price+' جنيه':''].filter(Boolean).join('\n');
+  const url=window.FK&&typeof FK.waLink==='function'?FK.waLink(msg):'https://wa.me/201094324500?text='+encodeURIComponent(msg);
+  window.location.href=url;
+ });
+ preview();
+ if(window.FK&&typeof FK.renderChrome==='function')FK.renderChrome('signs');
+});
+</script>
+</body></html>
