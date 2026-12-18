@@ -528,7 +528,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // تفاصيل زيادة بيكتبها العميل عشان نساعده أسرع (زي المواقع اللي برّه)
     const extra = () => ({
         place: (document.querySelector('input[name="place"]:checked') || {}).value || 'indoor',
-        when: $('needBy').value || '', install: $('wantInstall').checked, remote: $('wantRemote').checked, contact: $('contactTime').value || ''
+        when: $('needBy').value || '', install: $('wantInstall').checked, remote: $('wantRemote').checked, proof: !!($('wantProof') && $('wantProof').checked), contact: $('contactTime').value || ''
     });
     function specsNow() {
         const lines = linesNow(), f = N.fontById(S.font), col = N.colorById(S.color), b = N.backingById(backingId()), m = N.mountById(S.mount), p = priceNow(), x = extra();
@@ -545,7 +545,7 @@ document.addEventListener('DOMContentLoaded', function () {
             { k: 'التعليق', v: `${m.label} (${m.sub})` },
             { k: 'مكانها', v: x.place === 'outdoor' ? 'برّه (خارجي) — محتاجة حماية من المية، السعر بيتأكد' : 'جوّه (داخلي)' },
             { k: 'التركيب', v: x.install ? 'العميل عايز تركيب — نتفق على المكان والسعر' : 'من غير تركيب' }
-        ]).concat(x.remote ? [{ k: 'ريموت', v: 'العميل عايز ريموت للتحكم في الإضاءة — السعر بيتأكد' }] : []).concat(x.when ? [{ k: 'محتاجها قبل', v: x.when }] : []).concat(x.contact ? [{ k: 'أنسب وقت نكلمه', v: x.contact }] : []).concat([
+        ]).concat(x.remote ? [{ k: 'ريموت', v: 'العميل عايز ريموت للتحكم في الإضاءة — السعر بيتأكد' }] : []).concat(x.proof ? [{ k: 'مراجعة التصميم', v: 'العميل عايز يشوف صورة التصميم النهائي ويوافق قبل التنفيذ' }] : []).concat(x.when ? [{ k: 'محتاجها قبل', v: x.when }] : []).concat(x.contact ? [{ k: 'أنسب وقت نكلمه', v: x.contact }] : []).concat([
             { k: 'السعر', v: p.quote ? 'بيتأكد مع العميل' : `${money(p.total)} تقريبي — اتقال للعميل إنه سعر تقريبي ويتأكد قبل التنفيذ` }
         ]).concat(p.qty > 1 ? [{ k: 'العدد', v: `${p.qty} قطع` }] : []);
     }
@@ -610,7 +610,7 @@ document.addEventListener('DOMContentLoaded', function () {
             governorate: v('customerGov'), address: `${v('customerGov')} — ${FK.addressText(FK.addressParts('customer', v))}`, addressParts: FK.addressParts('customer', v),
             cartItems: [item], note: v('orderNotes') || 'لا توجد تفاصيل إضافية',
             totalPrice: p.quote ? 0 : p.total, subTotal: p.quote ? 0 : p.total, shippingFee: null, quantity: p.qty,
-            neon: { kind: M.kind, lines: M.kind === 'text' ? lines : null, font: M.kind === 'text' ? S.font : null, logoMode: M.kind === 'logo' ? S.logoMode : null, color: S.color, width: D.W, height: D.H, meters: D.meters, backing: backingId(), pricing: p.cost ? Object.assign({ formula: 'v2', factor: N.PRICING.factor }, p.cost) : null, mount: S.mount, rate: p.rate, place: x.place, install: x.install, remote: x.remote, needBy: x.when || null, contactTime: x.contact || null },
+            neon: { kind: M.kind, lines: M.kind === 'text' ? lines : null, font: M.kind === 'text' ? S.font : null, logoMode: M.kind === 'logo' ? S.logoMode : null, color: S.color, width: D.W, height: D.H, meters: D.meters, backing: backingId(), pricing: p.cost ? Object.assign({ formula: 'v2', factor: N.PRICING.factor }, p.cost) : null, mount: S.mount, rate: p.rate, place: x.place, install: x.install, remote: x.remote, proof: x.proof, needBy: x.when || null, contactTime: x.contact || null },
             printFile: logoOk ? { key, chunks, w: S.logo.fw, h: S.logo.fh, name: `${ref}-logo.jpg` } : null,
             timestamp: Date.now(), orderState: 'active', source: 'web-v2-neon'
         };
