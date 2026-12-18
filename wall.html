@@ -25,6 +25,7 @@
         .studio-stage { position: sticky; top: calc(var(--header-h) + var(--s4)); display: grid; gap: var(--s3); }
         .stage-head { display: flex; justify-content: space-between; align-items: center; gap: var(--s3); flex-wrap: wrap; }
         [hidden] { display: none !important; }
+        html.sm-on .sm-pin [role="radiogroup"][hidden] { display: none !important; }
         .studio > *, .panel-section > * { min-width: 0; }
 
         .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; }
