@@ -88,6 +88,8 @@
     <script src="/assets/js/fabric-ui.js?v=20261217up" defer></script>
     <link rel="stylesheet" href="/assets/css/theme.css?v=20261213i">
     <script src="/assets/js/theme.js?v=20261213i"></script>
+    <link rel="stylesheet" href="/assets/css/studio-mobile.css?v=20261217sm">
+    <script src="/assets/js/studio-mobile.js?v=20261217sm" defer></script>
 </head>
 <body class="surface-dark">
     <a class="skip-link" href="#main">تخطي للمحتوى</a>
@@ -117,7 +119,7 @@
 
             <section aria-label="اختيارات لوحة التكستايل">
                 <div class="panel">
-                    <div class="panel-section">
+                    <div class="panel-section" data-sm-label="المقاس">
                         <h2><i class="fa-solid fa-ruler-combined"></i> ١. المقاس (لحد 6 × 3 متر)</h2>
                         <div class="size-grid">
                             <div class="size-box">
@@ -134,7 +136,7 @@
                         <div class="chips" id="presets" role="group" aria-label="مقاسات جاهزة"></div>
                         <p class="area-line" id="areaLine"></p>
                     </div>
-                    <div class="panel-section">
+                    <div class="panel-section" data-sm-label="الفريم">
                         <h2><i class="fa-solid fa-border-all"></i> ٢. الفريم الألومنيوم</h2>
                         <div class="opts two" id="frames" role="radiogroup" aria-label="سُمك الفريم"></div>
                     </div>
@@ -171,7 +173,7 @@
                         <div id="upMsg" aria-live="assertive"></div>
                         <div id="aiBox"></div>
                     </div>
-                    <div class="panel-section">
+                    <div class="panel-section" data-sm-label="الملخص">
                         <h2><i class="fa-solid fa-list-check"></i> ملخص طلبك</h2>
                         <div class="summary" id="summary"></div>
                         <div class="st-price-box" id="priceBox" aria-live="polite"></div>

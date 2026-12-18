@@ -218,6 +218,8 @@
     <script src="/assets/js/store.js?v=20261214pp" defer></script>
     <link rel="stylesheet" href="/assets/css/theme.css?v=20261213i">
     <script src="/assets/js/theme.js?v=20261213i"></script>
+    <link rel="stylesheet" href="/assets/css/studio-mobile.css?v=20261217sm">
+    <script src="/assets/js/studio-mobile.js?v=20261217sm" defer></script>
 </head>
 <body class="surface-dark">
     <a class="skip-link" href="#main">تخطي للمحتوى</a>
@@ -321,7 +323,7 @@
                             <p class="rule-note" id="csNote" style="margin-top:8px"></p>
                         </div>
                     </div>
-                    <div class="panel-section">
+                    <div class="panel-section" data-sm-label="الألوان">
                         <h2 id="plateHead"><i class="fa-solid fa-palette"></i> ٣. لون اللوحة</h2>
                         <p class="rule-note" id="mmNote"><i class="fa-solid fa-layer-group"></i> كل اللوح أكريليك سُمك <b>2.5 ملي</b>، والأسعار محسوبة على السُمك ده.</p>
                         <div class="swatches" id="plateSw" role="radiogroup" aria-label="لون اللوحة"></div>
@@ -329,7 +331,7 @@
                         <div class="swatches" id="inkSw" role="radiogroup" aria-label="لون الكتابة"></div>
                         <p class="rule-note" id="colorNote"></p>
                     </div>
-                    <div class="panel-section">
+                    <div class="panel-section" data-sm-label="التركيب">
                         <h2><i class="fa-solid fa-screwdriver-wrench"></i> ٤. طريقة التركيب <small class="rule-note" style="font-weight:600">· إزاي اللوحة هتتعلق</small></h2>
                         <div class="opts two" id="mounts" role="radiogroup" aria-label="طريقة التركيب"></div>
                         <div class="opts" id="nailOpts" role="radiogroup" aria-label="نوع المسمار" hidden></div>
@@ -342,7 +344,7 @@
                             <div class="light-sw" id="lightSw" role="radiogroup" aria-label="لون الإضاءة" style="margin-top:6px"></div>
                         </div>
                     </div>
-                    <div class="panel-section">
+                    <div class="panel-section" data-sm-label="السعر" data-sm-icon="fa-solid fa-receipt">
                         <div class="qty-row">
                             <span class="stepper"><button type="button" id="qm" aria-label="أنقص">−</button><input id="qty" type="number" inputmode="numeric" min="1" value="1" aria-label="العدد"><button type="button" id="qp" aria-label="زوّد">+</button></span>
                             <span class="line-price" id="linePrice"></span>
