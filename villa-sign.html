@@ -82,6 +82,19 @@
 .villa-stage-title{margin:0;font-size:1.04rem;font-weight:800}
 .villa-scene-note{margin:0}
 @media(max-width:700px){.villa-stage{position:sticky;top:var(--header-h,64px);z-index:3;background:var(--bg,#141312);padding:4px 0 8px;gap:6px}.villa-stage .villa-photo,.villa-stage-title,.villa-scene-note{display:none}.villa-grid{gap:12px}.villa-preview{aspect-ratio:4/3;max-height:31vh}.villa-panel{padding:16px}.villa-scene-tools .btn{font-size:.78rem;padding:7px;min-width:0}}
+
+.villa-gallery{display:grid;grid-template-columns:1fr 1fr;gap:10px;min-width:0}
+.villa-gallery .villa-photo{display:block;cursor:pointer;text-align:right;padding:0;color:var(--text,#fff)}
+.villa-gallery .villa-photo img{width:100%;aspect-ratio:1.6;object-fit:cover;display:block}
+#villa-acrylic-card img{object-position:50% 35%}.villa-gallery .villa-photo[aria-pressed=true]{border-color:#d8ad62;box-shadow:0 0 0 1px #d8ad62}
+.villa-gallery .villa-caption{display:block;font-size:.79rem;font-family:Cairo,sans-serif;font-weight:700}
+.villa-type{display:grid;grid-template-columns:1fr 1fr;gap:8px}.villa-type .v-option{min-height:50px}
+.villa-stage .villa-gallery [hidden],.villa-config [hidden]{display:none!important}
+.v-plate.stainless{aspect-ratio:auto;background:none;clip-path:none;overflow:visible;padding:0;border-radius:0;box-shadow:none;display:block;text-align:center}
+.v-plate.stainless::before,.v-plate.stainless .v-screw,.v-plate.stainless .v-name{display:none}
+.v-plate.stainless .v-number{display:block;color:#c6c9c9;font-size:var(--steel-font,64cqw);font-weight:900;letter-spacing:.04em;line-height:1.05;white-space:nowrap;text-shadow:1px 2px 0 #575c5f,-1px -1px 0 #eef1f0,2px 3px 3px #252827;filter:drop-shadow(0 0 3px #ffe6bd) drop-shadow(0 0 6px #ffdc9b)}
+.villa-preview.day .v-plate.stainless .v-number{filter:none}
+@media(max-width:700px){.villa-gallery{grid-template-columns:1fr 1fr;gap:6px}.villa-stage .villa-gallery .villa-photo{display:block}.villa-gallery .villa-photo img{aspect-ratio:3/1;max-height:56px}.villa-gallery .villa-caption{padding:3px 7px;font-size:.73rem}.villa-stage .villa-gallery{display:none}.villa-panel .villa-gallery{margin-bottom:2px}.villa-panel .villa-gallery .villa-photo img{aspect-ratio:1.6;max-height:105px}}
 </style>
 </head>
 <body class="surface-dark"><a class="skip-link" href="#main">تخطي للمحتوى</a><header id="site-header"></header>
@@ -93,22 +106,23 @@
 <div class="villa-preview" role="img" aria-label="معاينة تقريبية لليافطة" id="villa-preview"><div class="v-preview-glow" id="villa-sign-move"><div class="v-plate house" id="villa-plate"><span class="v-name" id="villa-name" dir="auto">Villa</span><span class="v-number" id="villa-number" dir="auto">263</span><i class="v-screw r"></i><i class="v-screw l"></i></div></div></div>
 <div class="villa-scene-tools"><label class="btn btn-ghost btn-sm" for="villa-wall"><i class="fa-solid fa-camera"></i> صوّر مدخل بيتك</label><input type="file" accept="image/*" id="villa-wall" hidden><button class="btn btn-ghost btn-sm" type="button" id="villa-day" aria-pressed="false"><i class="fa-solid fa-sun"></i> إطفاء الإضاءة</button><button class="btn btn-ghost btn-sm" type="button" id="villa-reset" hidden>رجوع للصورة الأصلية</button></div>
 <p class="villa-muted villa-scene-note">اسحب اليافطة للمكان اللي تحبه. صورتك بتفضل على جهازك.</p>
-<figure class="villa-photo"><img src="/assets/img/villa-sign.webp" alt="نموذج شكل البيت المضيء" width="85" height="85"><figcaption class="villa-caption">نموذج توضيحي للأكريليك الشفاف والإضاءة الخلفية.</figcaption></figure></section>
+</section>
 <section class="villa-panel" aria-labelledby="villa-title">
 <h1 id="villa-title">صمّم يافطة بيتك أو فيلتك</h1>
-<p>خلّي مدخل بيتك له طابع خاص. اختار الاستامبة واكتب اسم البيت أو رقم الفيلا، أو الاتنين مع بعض.</p>
-<div class="villa-spec"><span>أكريليك شفاف 8 مم</span><span>درجة أولى</span><span id="villa-size-spec">25 × 25 سم</span><span>إضاءة Warm White</span></div>
+<p>اختار يافطة أكريليك مخصصة أو أرقام ستانلس مجسمة مضيئة، وشوفها على مدخل بيتك قبل الطلب.</p>
+<div class="villa-gallery" aria-label="أنواع يافطات الفلل"><button class="villa-photo" type="button" id="villa-acrylic-card" aria-pressed="true"><img src="/assets/img/villa-acrylic-door.webp" alt="يافطة أكريليك مضيئة مثبتة على باب فيلا"><span class="villa-caption">يافطة أكريليك مضيئة</span></button><button class="villa-photo" type="button" id="villa-steel-card" aria-pressed="false"><img src="/assets/img/villa-steel-door.webp" alt="رقمان ستانلس مضيئان بجانب باب فيلا"><span class="villa-caption">أرقام ستانلس مضيئة</span></button></div>
+<div class="villa-spec"><span id="villa-material-spec">أكريليك شفاف 8 مم</span><span id="villa-quality-spec">درجة أولى</span><span id="villa-size-spec">25 × 25 سم</span><span>إضاءة Warm White</span></div>
 <form class="villa-config" id="villa-form">
-<fieldset><legend>اختار شكل اليافطة</legend><div class="villa-options">
+<fieldset id="villa-shapes"><legend>اختار شكل اليافطة</legend><div class="villa-options">
 <label class="v-option"><input type="radio" name="villa-shape" value="house" checked> شكل البيت</label>
 <label class="v-option"><input type="radio" name="villa-shape" value="modern"> مستطيل مودرن</label>
 <label class="v-option"><input type="radio" name="villa-shape" value="round"> دائري</label>
 <label class="v-option"><input type="radio" name="villa-shape" value="classic"> كلاسيكي</label>
 </div></fieldset>
 
-<div class="villa-inputs"><label>الاسم على اليافطة<input id="villa-name-input" type="text" dir="auto" placeholder="مثال: Villa أو بيت العائلة" maxlength="28"></label><label>رقم البيت أو الفيلا<input id="villa-num-input" type="text" dir="auto" placeholder="مثال: 263" maxlength="10"></label></div>
-<div class="villa-inputs"><label>المقاس (سم)<input id="villa-size-input" type="number" inputmode="numeric" min="25" max="130" step="1" value="25" required></label><label>نوع الخط<select id="villa-font-input"><option value="bold">مودرن عريض</option><option value="serif">كلاسيكي</option><option value="script">ناعم</option></select></label></div>
-<p class="villa-muted">المقاس يبدأ من 25 سم. المقاسات الأكبر سعرها بيتحدد حسب المقاس.</p>
+<div class="villa-inputs"><label id="villa-name-field">الاسم على اليافطة<input id="villa-name-input" type="text" dir="auto" placeholder="مثال: Villa أو بيت العائلة" maxlength="28"></label><label>رقم البيت أو الفيلا<input id="villa-num-input" type="text" dir="auto" placeholder="مثال: 263" maxlength="10"></label></div>
+<div class="villa-inputs"><label><span id="villa-size-label">المقاس (سم)</span><input id="villa-size-input" type="number" inputmode="numeric" min="25" max="130" step="1" value="25" required></label><label id="villa-font-field">نوع الخط<select id="villa-font-input"><option value="bold">مودرن عريض</option><option value="serif">كلاسيكي</option><option value="script">ناعم</option></select></label></div>
+<p class="villa-muted" id="villa-size-note">المقاس يبدأ من 25 سم. المقاسات الأكبر سعرها بيتحدد حسب المقاس.</p>
 <p class="villa-muted">المعاينة تقريبية؛ التصميم النهائي بيتراجع معاك قبل التنفيذ.</p>
 <div class="villa-price" id="villa-price">السعر في الخاص 👀</div>
 <p class="villa-error" id="villa-error" role="alert" hidden></p>
@@ -117,26 +131,31 @@
 <script>
 document.addEventListener('DOMContentLoaded',function(){
  const product=Object.freeze({price:2000,hidePrice:true,size:'25 × 25 سم',material:'أكريليك شفاف 8 مم درجة أولى',lighting:'Warm White'});
+ // Fixed confirmed example, other stainless sizes require a quote.
+ const steel=Object.freeze({ratePerMeter:4000,exampleHeight:50,exampleDigits:2,examplePrice:2500,material:'ستانلس ستيل مجسم',lighting:'Warm White'});let mode='acrylic';
  const get=id=>document.getElementById(id);
  const form=get('villa-form'), plate=get('villa-plate'), name=get('villa-name-input'), num=get('villa-num-input'), error=get('villa-error');
- const names={house:'شكل البيت',modern:'مستطيل مودرن',round:'دائري',classic:'كلاسيكي'};
+ const names={stainless:'أرقام ستانلس مجسمة',house:'شكل البيت',modern:'مستطيل مودرن',round:'دائري',classic:'كلاسيكي'};
  if(!product.hidePrice)get('villa-price').textContent=product.price.toLocaleString('ar-EG')+' جنيه';
  const scene=get('villa-preview'), mover=get('villa-sign-move'), size=get('villa-size-input'), font=get('villa-font-input');
  let photoURL=null;
  function selectedSize(){return Math.max(25,Math.min(130,Math.round(Number(size.value)||25)));}
- function sizeText(){const n=selectedSize();return n+' × '+n+' سم';}
- function shape(){return form.querySelector('input[name="villa-shape"]:checked').value;}
+ function sizeText(){const n=selectedSize();return mode==='steel'?'ارتفاع الرقم '+n+' سم':n+' × '+n+' سم';}
+ function shape(){if(mode==='steel')return 'stainless';return form.querySelector('input[name="villa-shape"]:checked').value;}
  function preview(){
-  const a=name.value.trim(),b=num.value.trim(),empty=!a&&!b;
+  const a=mode==='steel'?'':name.value.trim(),b=num.value.trim(),empty=!a&&!b;
   plate.className='v-plate '+shape();
   get('villa-name').className='v-name '+font.value;get('villa-number').className='v-number '+font.value;
   get('villa-size-spec').textContent=sizeText();
   scene.style.setProperty('--villa-w',Math.min(65,29*Math.pow(selectedSize()/25,0.66))+'%');
-  get('villa-name').textContent=empty?'Villa':a;get('villa-number').textContent=empty?'263':b;
-  get('villa-name').hidden=!empty&&!a;get('villa-number').hidden=!empty&&!b;
-  get('villa-preview').setAttribute('aria-label','معاينة '+names[shape()]+' '+(empty?'Villa 263':[a,b].filter(Boolean).join(' ')));
+  get('villa-name').textContent=empty?'Villa':a;get('villa-number').textContent=empty?(mode==='steel'?'27':'263'):b;
+  if(mode==='steel')plate.style.setProperty('--steel-font',Math.min(64,125/Math.max(2,b.length||2))+'cqw');
+  get('villa-name').hidden=mode==='steel'||(!empty&&!a);get('villa-number').hidden=!empty&&!b;
+  get('villa-preview').setAttribute('aria-label','معاينة '+names[shape()]+' '+(empty?(mode==='steel'?'27':'Villa 263'):[a,b].filter(Boolean).join(' ')));
   error.hidden=true;
  }
+ function setMode(next){if(mode===next)return;mode=next;const s=next==='steel';get('villa-acrylic-card').setAttribute('aria-pressed',String(!s));get('villa-steel-card').setAttribute('aria-pressed',String(s));get('villa-shapes').hidden=s;get('villa-name-field').hidden=s;get('villa-font-field').hidden=s;size.value=s?'50':'25';num.value='';num.placeholder=s?'مثال: 27':'مثال: 263';num.maxLength=s?4:10;num.inputMode=s?'numeric':'text';get('villa-material-spec').textContent=s?'ستانلس ستيل مجسم':'أكريليك شفاف 8 مم';get('villa-quality-spec').textContent=s?'أرقام منفصلة':'درجة أولى';get('villa-size-label').textContent=s?'ارتفاع الرقم (سم)':'المقاس (سم)';get('villa-size-note').textContent=s?'اكتب الرقم وحدد ارتفاعه. تسعير باقي المقاسات حسب الطلب.':'المقاس يبدأ من 25 سم. المقاسات الأكبر سعرها بيتحدد حسب المقاس.';preview();}
+ get('villa-acrylic-card').addEventListener('click',()=>setMode('acrylic'));get('villa-steel-card').addEventListener('click',()=>setMode('steel'));
  get('villa-wall').addEventListener('change',function(){const file=this.files&&this.files[0];if(!file||!file.type.startsWith('image/'))return;if(photoURL)URL.revokeObjectURL(photoURL);photoURL=URL.createObjectURL(file);scene.style.backgroundImage='url("'+photoURL+'")';scene.style.setProperty('--villa-x','50%');scene.style.setProperty('--villa-y','50%');get('villa-reset').hidden=false;});
  get('villa-reset').addEventListener('click',function(){if(photoURL)URL.revokeObjectURL(photoURL);photoURL=null;scene.style.backgroundImage='';scene.style.setProperty('--villa-x','39%');scene.style.setProperty('--villa-y','47%');get('villa-wall').value='';this.hidden=true;});
  get('villa-day').addEventListener('click',function(){const off=scene.classList.toggle('day');this.setAttribute('aria-pressed',String(off));this.textContent=off?'تشغيل الإضاءة':'إطفاء الإضاءة';});
@@ -145,9 +164,11 @@ document.addEventListener('DOMContentLoaded',function(){
  mover.addEventListener('pointermove',function(e){if(!drag)return;const rect=scene.getBoundingClientRect();const x=100*(e.clientX-rect.left-drag.x)/rect.width,y=100*(e.clientY-rect.top-drag.y)/rect.height;scene.style.setProperty('--villa-x',Math.max(12,Math.min(88,x))+'%');scene.style.setProperty('--villa-y',Math.max(12,Math.min(88,y))+'%');});
  mover.addEventListener('pointerup',()=>drag=null);mover.addEventListener('pointercancel',()=>drag=null);
  form.addEventListener('input',preview);form.addEventListener('change',preview);
- form.addEventListener('submit',function(e){e.preventDefault();const a=name.value.trim(),b=num.value.trim();
+ form.addEventListener('submit',function(e){e.preventDefault();const a=mode==='steel'?'':name.value.trim(),b=num.value.trim();
+  if(mode==='steel'&&!/^[0-9٠-٩۰-۹]{1,4}$/.test(b)){error.textContent='اكتب رقم الفيلا (من رقم واحد إلى أربعة أرقام).';error.hidden=false;num.focus();return;}
   if(!a&&!b){error.textContent='اكتب الاسم أو الرقم عشان نقدر نجهّز طلبك.';error.hidden=false;name.focus();return;}
-  const msg=['السلام عليكم، عايز أطلب يافطة بيت أو فيلا من فكرة خشبة.','الشكل: '+names[shape()], 'المقاس: '+sizeText(),'الخط: '+font.options[font.selectedIndex].text,'الخامة: '+product.material,'الإضاءة: '+product.lighting,a?'الاسم: '+a:'',b?'الرقم: '+b:'',!product.hidePrice&&selectedSize()===25?'السعر: '+product.price+' جنيه':''].filter(Boolean).join('\n');
+  const active=mode==='steel'?steel:product;
+  const msg=['السلام عليكم، عايز أطلب '+(mode==='steel'?'أرقام ستانلس مضيئة':'يافطة بيت أو فيلا')+' من فكرة خشبة.','الشكل: '+names[shape()], 'المقاس: '+sizeText(),mode==='acrylic'?'الخط: '+font.options[font.selectedIndex].text:'','الخامة: '+active.material,'الإضاءة: '+active.lighting,a?'الاسم: '+a:'',b?'الرقم: '+b:'',!product.hidePrice&&mode==='acrylic'&&selectedSize()===25?'السعر: '+product.price+' جنيه':''].filter(Boolean).join('\n');
   const url=window.FK&&typeof FK.waLink==='function'?FK.waLink(msg):'https://wa.me/201094324500?text='+encodeURIComponent(msg);
   window.location.href=url;
  });
