@@ -124,6 +124,17 @@
 .v-power-options small{grid-column:2;color:inherit;font-weight:500}
 .v-plate.stainless .v-number{font-size:var(--steel-font,64cqw);font-weight:800;position:static}
 @media(max-width:700px){.v-layer-controls .villa-inputs{grid-template-columns:1fr 1fr}.v-layer-controls{padding:8px}.v-layer-controls label{font-size:.8rem}}
+
+/* Edge-lit clear acrylic: avoid a filled glow behind the transparent plate. */
+.villa-preview .v-preview-glow:has(.v-plate:not(.stainless)){filter:none!important;isolation:isolate}
+.villa-preview:not(.day) .v-preview-glow:has(.v-plate:not(.stainless))::before{content:"";position:absolute;inset:3%;background:transparent;border-radius:50%;box-shadow:0 0 16px 3px #ffbe4c55;filter:blur(8px);z-index:-1;pointer-events:none}
+.v-plate:not(.stainless),.v-plate.house:not(.stainless){background:transparent!important;box-shadow:none!important}
+.v-plate:not(.stainless)::before,.v-plate.house:not(.stainless)::before{inset:0!important;background:linear-gradient(125deg,#ffffff21 0%,#ffffff04 35%,#ffffff13 49%,#ffffff02 68%,#ffffff12 100%)!important;backdrop-filter:blur(.18px);box-shadow:none!important}
+.v-plate:not(.stainless)::after{display:block!important;content:"";position:absolute;inset:0;pointer-events:none;border:2px solid #f5dfb8c7;border-radius:inherit;box-shadow:inset 0 0 5px #ffd68e,0 0 4px #ffe0ae;z-index:0;width:auto;height:auto}
+.v-plate.house:not(.stainless)::after{border:0;box-shadow:none;background:#ffe0a0;clip-path:polygon(evenodd,50% 0,72% 23%,72% 9%,85% 9%,85% 37%,100% 55%,91% 55%,91% 100%,9% 100%,9% 55%,0 55%,50% 0,50% 3%,3% 54%,11% 54%,11% 98%,89% 98%,89% 54%,97% 54%,83% 38%,83% 11%,74% 11%,74% 27%,50% 3%);}
+.villa-preview.day .v-plate:not(.stainless)::after{box-shadow:none;border-color:#ffffffb8}
+.villa-preview.day .v-plate.house:not(.stainless)::after{background:#ffffffa9}
+.villa-preview.day .v-preview-glow:has(.v-plate:not(.stainless))::before{display:none}
 </style>
 </head>
 <body class="surface-dark"><a class="skip-link" href="#main">تخطي للمحتوى</a><header id="site-header"></header>
@@ -151,7 +162,7 @@
 
 <p class="villa-muted">اكتب الكلام واضبط فونت وحجم كل سطر. اسحب السطر نفسه علشان تحرّكه داخل اليافطة.</p>
 <fieldset class="v-layer-controls" id="villa-name-field"><legend>الاسم / Villa</legend><label>النص<input id="villa-name-input" type="text" dir="auto" placeholder="مثال: Villa أو بيت العائلة" maxlength="40"></label><div class="villa-inputs"><label>الفونت<select id="villa-name-font" aria-label="فونت الاسم / Villa"></select></label><label><span class="v-control-label">حجم الخط <output id="villa-name-size-out">13</output></span><input id="villa-name-textsize" type="range" min="7" max="26" value="13" aria-label="حجم خط الاسم / Villa"></label></div></fieldset>
-<fieldset class="v-layer-controls" id="villa-num-field"><legend>رقم البيت أو الفيلا</legend><label>النص<input id="villa-num-input" type="text" dir="auto" placeholder="مثال: 263" maxlength="10"></label><div class="villa-inputs"><label>الفونت<select id="villa-num-font" aria-label="فونت رقم البيت أو الفيلا"></select></label><label><span class="v-control-label">حجم الخط <output id="villa-num-size-out">24</output></span><input id="villa-num-textsize" type="range" min="9" max="38" value="24" aria-label="حجم خط رقم البيت أو الفيلا"></label></div></fieldset>
+<fieldset class="v-layer-controls" id="villa-num-field"><legend>رقم البيت أو الفيلا</legend><label>النص<input id="villa-num-input" type="text" dir="auto" placeholder="مثال: 263" maxlength="10"></label><div class="villa-inputs"><label>الفونت<select id="villa-num-font" aria-label="فونت رقم البيت أو الفيلا"></select></label><label><span class="v-control-label">حجم الخط <output id="villa-num-size-out">21</output></span><input id="villa-num-textsize" type="range" min="9" max="38" value="21" aria-label="حجم خط رقم البيت أو الفيلا"></label></div></fieldset>
 <fieldset class="v-layer-controls" id="villa-extra-field"><legend>سطر إضافي (اختياري)</legend><label>النص<input id="villa-extra-input" type="text" dir="auto" placeholder="مثال: Welcome Home أو اسم العائلة" maxlength="50"></label><div class="villa-inputs"><label>الفونت<select id="villa-extra-font" aria-label="فونت سطر إضافي (اختياري)"></select></label><label><span class="v-control-label">حجم الخط <output id="villa-extra-size-out">10</output></span><input id="villa-extra-textsize" type="range" min="6" max="22" value="10" aria-label="حجم خط سطر إضافي (اختياري)"></label></div></fieldset>
 <button class="btn btn-ghost btn-sm" type="button" id="villa-reset-text">إعادة ترتيب النصوص تلقائيًا</button>
 <div class="villa-inputs"><label><span id="villa-size-label">المقاس (سم)</span><input id="villa-size-input" type="number" inputmode="numeric" min="25" max="130" step="1" value="25" required></label></div>
@@ -181,7 +192,7 @@ document.addEventListener('DOMContentLoaded',function(){
  function power(){return form.querySelector('input[name="villa-power"]:checked').value;}
  function voltageExtra(){return power()==='12'?product.voltage12Extra:0;}
  function knownPrice(){const base=mode==='acrylic'&&selectedSize()===25?product.price:mode==='steel'&&selectedSize()===steel.exampleHeight&&num.value.trim().length===steel.exampleDigits?steel.examplePrice:null;return base===null?null:base+voltageExtra();}
- function layoutFor(key, visible){const house=shape()==='house';const slots=house?(visible.length===3?[51,69,85]:visible.length===2?[54,77]:[66]):(visible.length===3?[26,51,76]:visible.length===2?[34,66]:[50]);return {x:50,y:slots[Math.max(0,visible.indexOf(key))]||50};}
+ function layoutFor(key, visible){const house=shape()==='house';const slots=house?(visible.length===3?[48,67,86]:visible.length===2?[54,77]:[66]):(visible.length===3?[26,51,76]:visible.length===2?[34,66]:[50]);return {x:50,y:slots[Math.max(0,visible.indexOf(key))]||50};}
  let photoURL=null;
  function selectedSize(){return Math.max(25,Math.min(130,Math.round(Number(size.value)||25)));}
  function sizeText(){const n=selectedSize();return mode==='steel'?'ارتفاع الرقم '+n+' سم':n+' × '+n+' سم';}
@@ -192,7 +203,7 @@ document.addEventListener('DOMContentLoaded',function(){
   const texts={name:empty&&mode==='acrylic'?'Villa':a,num:empty?(mode==='steel'?'27':'263'):b,extra:d};
   const visible=layerDefs.filter(x=>texts[x.key]&&!(mode==='steel'&&x.key!=='num')).map(x=>x.key);
   layerDefs.forEach(({key,el})=>{const node=get(el),f=fontFor(key),fs=Number(get('villa-'+key+'-textsize').value),pos=positions[key]||layoutFor(key,visible);node.textContent=texts[key];node.hidden=!visible.includes(key);node.style.fontFamily=f.css;node.style.fontWeight=f.weight;node.style.setProperty('--fs',fs+'cqw');node.style.setProperty('--tx',pos.x+'%');node.style.setProperty('--ty',pos.y+'%');get('villa-'+key+'-size-out').textContent=String(fs);});
-  if(mode==='steel'){const fs=Number(get('villa-num-textsize').value);plate.style.setProperty('--steel-font',Math.min(84,(fs/24)*Math.min(64,125/Math.max(2,b.length||2)))+'cqw');}
+  if(mode==='steel'){const fs=Number(get('villa-num-textsize').value);plate.style.setProperty('--steel-font',Math.min(84,(fs/21)*Math.min(64,125/Math.max(2,b.length||2)))+'cqw');}
   get('villa-size-spec').textContent=sizeText();get('villa-power-spec').textContent=power()+' فولت';
   scene.style.setProperty('--villa-w',Math.min(65,29*Math.pow(selectedSize()/25,0.66))+'%');
   const acrylic=mode==='acrylic',four=get('villa-screw-count').value==='4';
