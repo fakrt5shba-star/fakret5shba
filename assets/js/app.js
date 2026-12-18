@@ -6,6 +6,7 @@
     'use strict';
     const CFG = window.FK_CONFIG, O = window.FK_ORDERS, AC = window.FK_AUTH_CHECK;
     if (!firebase.apps.length) firebase.initializeApp(CFG.firebase);
+    CFG.startAppCheck && CFG.startAppCheck();
     const auth = firebase.auth(), db = firebase.database();
     window.FK_APP_STARTED = true;
 
@@ -389,7 +390,7 @@
         const sh = O.orderSheet(o), st = sh.status, claim = claimFor(o), m = sh.money;
         const items = sh.items.map(i => esc(i.name) + (i.qty > 1 ? ` × ${i.qty}` : '')).join('، ');
         return `<div class="card" data-open-order="${esc(id)}">
-            <div class="row"><span class="ref">${esc(sh.ref || '—')}</span><span class="muted small grow">${esc(ago(orderTime(id, o)))}</span>${claim && O.statusIndex(st) < O.statusIndex('deposit_paid') ? '<span class="pill claim">قال إنه حوّل</span>' : ''}${statusPill(st)}</div>
+            <div class="row"><span class="ref">${esc(sh.ref || '—')}</span><span class="muted small grow">${esc(ago(orderTime(id, o)))}</span>${claim && O.statusIndex(st) < O.statusIndex('deposit_paid') ? `<span class="pill claim">${claim.proof ? '⏳ قيد المراجعة' : 'قال إنه حوّل'}</span>` : ''}${statusPill(st)}</div>
             <div class="name">${esc(sh.name || 'بدون اسم')}${sh.vip ? ' ⚡' : ''}</div>
             <div class="muted small">${esc(sh.governorate)}${S.work[id] && S.work[id].assigneeName ? ` · مع ${esc(S.work[id].assigneeName)}` : ''}</div>
             <div class="small">${items}</div>
@@ -566,7 +567,8 @@
         const methods = O.depositMethods();
         return `<div class="box" style="border-color:#1f7a45">
             <h3>تأكيد العربون</h3>
-            ${claim ? `<div class="note small">العميل كتب إنه حوّل ${esc(fmtDate(claim.at))}: «${esc(claim.note)}»</div>` : '<span class="muted small">العميل لسه مقالش إنه حوّل.</span>'}
+            ${claim ? `<div class="note small">${claim.proof ? '⏳ قيد المراجعة — ' : ''}العميل كتب إنه حوّل ${esc(fmtDate(claim.at))}: «${esc(claim.note)}»</div>` : '<span class="muted small">العميل لسه مقالش إنه حوّل.</span>'}
+            ${proofHTML(o)}
             <form data-form="deposit" style="display:grid; gap:8px">
                 <div class="grid2">
                     <div class="field"><label>المبلغ اللي وصل</label><input class="input" name="amount" inputmode="decimal" required value="${esc(due)}"></div>
@@ -576,7 +578,18 @@
                 <label class="check"><input type="checkbox" name="seen" required> شفت الفلوس دي بنفسي في تطبيق المحفظة أو البنك بتاعي، والمبلغ والرقم مطابقين (مش من صورة العميل)</label>
                 <button class="btn btn-green" type="submit">✔ العربون وصل — دخّله الورشة</button>
             </form>
+            ${claim || (o.paymentProof && !o.paymentProof.rejectedAt) ? '<button class="btn btn-sm btn-red" type="button" data-act="proof-reject">✖ مالقيتش التحويل ده</button>' : ''}
         </div>`;
+    }
+    // صورة التحويل اللي العميل رفعها مع الطلب (صاحب الشغل بس اللي بيشوفها — مش دليل لوحدها)
+    function proofHTML(o) {
+        const p = o.paymentProof;
+        if (!p || typeof p !== 'object') return '';
+        const img = imgOk(p.image) ? `<div class="gallery"><a href="${esc(p.image)}" target="_blank" rel="noopener" data-img><img src="${esc(p.image)}" alt="صورة التحويل اللي العميل بعتها"><span class="cap">صورة التحويل من العميل</span></a></div>` : '';
+        const line = [Number(p.amount) > 0 ? `قال إنه حوّل ${money(p.amount)}` : '', p.method ? `على ${esc(p.method)}` : '', p.from ? `من ${esc(p.from)}` : ''].filter(Boolean).join(' · ');
+        return `<div style="display:grid; gap:6px">${img}${line ? `<div class="small">${line}</div>` : ''}
+            ${p.rejectedAt ? `<div class="small" style="color:#ff8a80">✖ اتعلّم «مالقيتش التحويل» ${esc(fmtDate(p.rejectedAt))}</div>` : ''}
+            <div class="muted small">الصورة لوحدها مش دليل. افتح المحفظة أو البنك بتوعك واتأكد إن المبلغ وصل فعلًا.</div></div>`;
     }
 
     function workSheetHTML(id) {
@@ -760,6 +773,16 @@
             else if (act === 'install') {
                 if (installEvt) { installEvt.prompt(); const ch = await installEvt.userChoice.catch(() => null); installEvt = null; if (ch && ch.outcome === 'accepted') toast('بيتنزل ✔'); render(); }
                 else if (S.open) { S.open = { kind: 'install' }; renderSheet(); } else openSheet({ kind: 'install' });
+            }
+            else if (act === 'proof-reject') {
+                const o = S.orders[id]; if (!o) return;
+                if (!confirm('مالقيتش التحويل ده في المحفظة؟ العميل هيشوف إننا مالقيناش الفلوس ويكلمنا.')) return;
+                const msg = 'مالقيناش التحويل بالبيانات اللي بعتها. كلمنا واتساب ومعاك صورة التحويل ورقم الطلب.';
+                const up = { [`orders/${id}/customerMessage`]: msg };
+                if (o.paymentProof) up[`orders/${id}/paymentProof/rejectedAt`] = Date.now();
+                await db.ref().update(up);
+                await syncTracking(Object.assign({}, o, { customerMessage: msg }), { depositClaim: null, message: msg });
+                toast('اتعلّم إن التحويل ماوصلش، والعميل هيشوف رسالة يكلمك', 3500); renderSheet();
             }
             else if (act === 'photo-del') { if (confirm('تمسح صورة الورشة؟')) { await db.ref('work/' + id + '/photo').remove(); toast('اتمسحت'); } }
             else if (act === 'install-hide') { LS.set('fk_inst_hide', '1'); render(); }

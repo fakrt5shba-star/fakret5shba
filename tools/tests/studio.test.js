@@ -64,3 +64,15 @@ test('base words keep the old five and add Russian and Italian', () => {
   for (const w of ['مفتوح', 'مغلق', 'مغلق للصلاة', 'OPEN', 'CLOSED', 'ОТКРЫТО', 'ЗАКРЫТО', 'APERTO', 'CHIUSO']) assert.ok(v.includes(w), w);
   assert.deepEqual(v.slice(0, 5), ['مفتوح', 'مغلق', 'مغلق للصلاة', 'OPEN', 'CLOSED']);
 });
+test('door back face: opposite word by default, same text for custom, none stays none', () => {
+  assert.equal(S.backDefault('PULL'), 'PUSH'); assert.equal(S.backDefault('PUSH'), 'PULL');
+  assert.equal(S.backDefault('اسحب'), 'ادفع'); assert.equal(S.backDefault('ادفع'), 'اسحب');
+  assert.equal(S.backDefault('НА СЕБЯ'), 'ОТ СЕБЯ'); assert.equal(S.backDefault('TIRARE'), 'SPINGERE');
+  assert.equal(S.backDefault('CUSTOM'), S.DOOR_SAME); assert.equal(S.backDefault('NONE'), 'NONE');
+  for (const w of S.DOOR_WORDS) assert.ok(S.DOOR_PAIRS[w.value], 'pair for ' + w.value);
+});
+test('door back lines: same as front, a word, or nothing', () => {
+  assert.deepEqual(S.backLines('SAME', ['أحمد', '0101']), ['أحمد', '0101']);
+  assert.deepEqual(S.backLines('ادفع', ['ادفع']), ['ادفع']);
+  assert.deepEqual(S.backLines('NONE', ['PULL']), []);
+});

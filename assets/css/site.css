@@ -435,3 +435,8 @@ main { flex: 1; }
 .vip-opt span { display: grid; gap: 2px; }
 .vip-opt small { color: var(--muted, #777); font-size: .85em; }
 .vip-opt:has(input:checked) { border-style: solid; background: rgba(201,162,39,.14); }
+
+/* شارة reCAPTCHA بتغطي زرار واتساب، فبنخفيها وبنكتب جملة الحماية في الفوتر بدالها */
+.grecaptcha-badge { visibility: hidden; }
+.recaptcha-note { display: block; opacity: .7; font-size: .75rem; }
+.recaptcha-note a { text-decoration: underline; }

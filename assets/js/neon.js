@@ -8,53 +8,62 @@
     const N = {};
 
     // ---------- الأسعار (عدّلها من هنا) ----------
-    // السعر = التكلفة × N.COST.markup (ربح صاحب الشغل + الموقع + الإعلانات + الهالك)
-    // التكلفة = الأكبر بين:
-    //   (1) الخامات: النيون متقفل لأقرب متر كامل + سلك وترانس + قطعة الخلفية على قد اليافطة
-    //       (كل ضلع + الهامش متقفل لأقرب 25 سم، مثلًا 66×18 → 75×25)، محسوبة من سعر اللوح ومساحته
-    //   (2) تكلفة المتر الطولي الشاملة (مصنعية + تقطيع ليزر/CNC + كهرباء) × عدد المترات متقفلة
+    // نفس فكرة المواقع الأمريكية الكبيرة (Custom Neon): السعر = أساس ثابت + جزء على طول خرطوم النيون + جزء على مساحة الخلفية.
+    // كل خامة ليها «سعر مرجعي» لقطعة مرجعية: كلمة مقاسها متر × 50 سم فيها 5 متر نيون (أرقام صاحب الشغل).
+    // باقي المقاسات بتتحسب بالنسبة: share من الفرق على المترات، والباقي على المساحة.
+    //   السعر = base + (ref − base) × [ neonShare × (مترات النيون ÷ 5) + (1 − neonShare) × (مساحة الخلفية ÷ مساحة القطعة المرجعية) ]
+    // factor: 1 لو الأرقام المرجعية سعر للزبون، 2 لو هي تكلفة وعايزين ×2.
     N.LENGTH_FACTOR = 1.1;   // +10% للتنيات واللحامات بين الحروف
-    N.COST = {
-        neonPerM: 150,       // متر خرطوم النيون
-        wirePerM: 20, wireM: 20, // سلك الكهربا: حوالي 20 متر لليافطة
-        transformer: 500,    // الترانس
-        sheetW: 200,         // عرض اللوح (أكريليك أو خشب)
-        stepCm: 25,          // كل ضلع في قطعة الخلفية بيتقفل لأقرب 25 سم
-        markup: 1.5,         // ×1.5 على التكلفة
-        roundTo: 50          // السعر النهائي بيتقفل لأقرب 50 جنيه لفوق
+    N.PRICING = {
+        ref: { meters: 5, W: 100, H: 50 },
+        base: 300,           // ترانس + سلك + تشغيل (موجود في أي يافطة)
+        neonShare: 0.55,     // 55% من السعر على طول النيون، 45% على مساحة الخلفية
+        factor: 1,
+        minPrice: 900,       // أقل سعر للخشب و«خشب + أكريليك»؛ الأكريليك ليه min خاص 1500 (8 و10 ملي) وأصغر عرض 40 سم (minW)
+        roundTo: 50          // السعر بيتقفل لأقرب 50 جنيه لفوق
     };
-    // ألواح الخامات: price سعر اللوح، len طوله بالسنتي (اللوح 200 × len) — الأكريليك 200×130 والخشب 200×120
-    N.SHEETS = {
-        acr3: { label: 'أكريليك 3 ملي', price: 1800, len: 130 },
-        acr4: { label: 'أكريليك 4 ملي', price: 2600, len: 130 },
-        acr8: { label: 'أكريليك 8 ملي', price: 6000, len: 130 },
-        acr10: { label: 'أكريليك 10 ملي', price: 7500, len: 130 },
-        wood: { label: 'خشب', price: 750, len: 120 }
-    };
-    N.MIN_PRICE = 0;         // أقل سعر للقطعة (0 = مفيش حد أدنى)
-    N.ROUND_TO = 50;
+    N.COST = { markup: 1, roundTo: 50 }; // للتوافق مع بيانات الطلبات القديمة
+    N.MIN_PRICE = N.PRICING.minPrice;
+    N.ROUND_TO = N.PRICING.roundTo;
 
     // سعر متر النيون (المتر الطولي من الخرطوم نفسه، مش مقاس اليافطة)
     // الخلفية = خامة × شكل. الخامة اللي سعرها null: السعر بيتأكد مع العميل (لسه متحددش)
     N.ACRYLIC_MM = 8;
     N.MATERIALS = [
-        { id: 'clear', label: 'أكريليك شفاف', rate: 650, sheets: ['acr8'], mm: 8, clear: true, fill: 'rgba(255,255,255,.08)', edge: 'rgba(255,255,255,.32)', stroke: 'rgba(255,255,255,.17)', sw: 'linear-gradient(135deg,rgba(255,255,255,.35),rgba(255,255,255,.08))' },
-        { id: 'black', label: 'أكريليك أسود', rate: 500, sheets: ['acr8'], mm: 8, fill: '#0b0b0c', edge: '#262626', stroke: '#0b0b0c', sw: 'linear-gradient(135deg,#050505,#2a2a2e 50%,#050505)' },
-        { id: 'gold', label: 'أكريليك أسود + ذهبي مراية', rate: 650, sheets: ['acr8', 'acr3'], mm: 8, fill: '#0b0b0c', edge: '#d4ad5f', stroke: '#c9a45e', sw: 'linear-gradient(135deg,#050505 0 58%,#c9a45e 62%,#fff1c4 70%,#ae8336 80%,#0b0b0c 84%)' },
-        { id: 'woodacr', label: 'خشب + أكريليك', rate: 450, sheets: ['wood', 'acr4'], fill: 'repeating-linear-gradient(92deg,#8a5a32 0 7px,#7a4e2a 7px 9px,#946238 9px 17px,#6f4524 17px 18px)', edge: 'rgba(255,255,255,.55)', stroke: '#8a5a32', canvas: ['#6f4524', '#946238', '#8a5a32', '#7a4e2a'], sw: 'linear-gradient(135deg,rgba(255,255,255,.55),rgba(255,255,255,.12) 30%,transparent 31%),repeating-linear-gradient(92deg,#8a5a32 0 5px,#6f4524 5px 7px)' },
-        { id: 'wood', label: 'خشب', rate: 350, sheets: ['wood'], fill: 'repeating-linear-gradient(92deg,#8a5a32 0 7px,#7a4e2a 7px 9px,#946238 9px 17px,#6f4524 17px 18px)', edge: '#4e3018', stroke: '#8a5a32', canvas: ['#6f4524', '#946238', '#8a5a32', '#7a4e2a'], sw: 'repeating-linear-gradient(92deg,#8a5a32 0 5px,#6f4524 5px 7px)' }
+        { id: 'clear', label: 'أكريليك شفاف', ref: 6000, mm: 8, min: 1500, minW: 40, clear: true, fill: 'rgba(255,255,255,.08)', edge: 'rgba(255,255,255,.32)', stroke: 'rgba(255,255,255,.17)', sw: 'linear-gradient(135deg,rgba(255,255,255,.35),rgba(255,255,255,.08))' },
+        { id: 'clear10', label: 'أكريليك شفاف', ref: 7500, mm: 10, min: 1500, minW: 40, clear: true, fill: 'rgba(255,255,255,.08)', edge: 'rgba(255,255,255,.32)', stroke: 'rgba(255,255,255,.17)', sw: 'linear-gradient(135deg,rgba(255,255,255,.35),rgba(255,255,255,.08))' },
+        { id: 'black', label: 'أكريليك أسود', ref: 6000, mm: 8, min: 1500, minW: 40, gold: true, fill: '#0b0b0c', edge: '#262626', stroke: '#0b0b0c', sw: 'linear-gradient(135deg,#050505,#2a2a2e 50%,#050505)' },
+        { id: 'black10', label: 'أكريليك أسود', ref: 7500, mm: 10, min: 1500, minW: 40, gold: true, fill: '#0b0b0c', edge: '#262626', stroke: '#0b0b0c', sw: 'linear-gradient(135deg,#050505,#2a2a2e 50%,#050505)' },
+        { id: 'woodacr', label: 'خشب + أكريليك', ref: 2500, spec: 'خشب 6 ملي + أكريليك 2.5 ملي', fill: 'repeating-linear-gradient(92deg,#8a5a32 0 7px,#7a4e2a 7px 9px,#946238 9px 17px,#6f4524 17px 18px)', edge: 'rgba(255,255,255,.55)', stroke: '#8a5a32', canvas: ['#6f4524', '#946238', '#8a5a32', '#7a4e2a'], sw: 'linear-gradient(135deg,rgba(255,255,255,.55),rgba(255,255,255,.12) 30%,transparent 31%),repeating-linear-gradient(92deg,#8a5a32 0 5px,#6f4524 5px 7px)' },
+        { id: 'wood', label: 'خشب', ref: 1700, gold: true, fill: 'repeating-linear-gradient(92deg,#8a5a32 0 7px,#7a4e2a 7px 9px,#946238 9px 17px,#6f4524 17px 18px)', edge: '#4e3018', stroke: '#8a5a32', canvas: ['#6f4524', '#946238', '#8a5a32', '#7a4e2a'], sw: 'repeating-linear-gradient(92deg,#8a5a32 0 5px,#6f4524 5px 7px)' }
     ];
     N.SHAPES = [
         { id: 'shape', label: 'مقصوص على شكل الكلام', short: 'على شكل الكلام' },
         { id: 'rect', label: 'مستطيل', short: 'مستطيل' }
     ];
+    // خلفيات المعاينة: صور خاصة بينا (tools/scenes/make_scenes.py). tone بيحدد شكل الخامة والتوهج على الحيطة
+    // wallCm = عرض الصورة كلها بالسنتي (من مقاس الكنبة/السرير/الطوب)، و ax/ay مكان نص اليافطة في الصورة
+    N.SCENES = [
+        { id: 'brick', label: 'حيطة طوب', tone: 'dark', wallCm: 280, ax: .5, ay: .42 },
+        { id: 'living', label: 'ليفينج', tone: 'light', wallCm: 465, ax: .5, ay: .4, keepY: .78 },
+        { id: 'cafe', label: 'كافيه', tone: 'dark', wallCm: 275, ax: .5, ay: .48, keepY: .86 },
+        { id: 'bedroom', label: 'أوضة نوم', tone: 'light', wallCm: 455, ax: .5, ay: .38, keepY: .72 },
+        { id: 'leaves', label: 'حيطة ورق شجر', tone: 'dark' },
+        { id: 'blush', label: 'فرح وتصوير', tone: 'light', wallCm: 340, ax: .5, ay: .42, keepY: .8 },
+        { id: 'concrete', label: 'خرسانة', tone: 'dark' },
+        { id: 'black', label: 'أسود', tone: 'dark' }
+    ].map(x => Object.assign(x, { img: `/assets/img/neon-scenes/${x.id}.webp`, thumb: `/assets/img/neon-scenes/${x.id}-t.webp` }));
+    N.sceneById = id => N.SCENES.find(x => x.id === id) || N.SCENES[0];
     N.materialById = id => N.MATERIALS.find(m => m.id === id) || N.MATERIALS[0];
     N.shapeById = id => N.SHAPES.find(x => x.id === id) || N.SHAPES[0];
-    // الخلفية كاملة من الـ id (مثلًا clear-shape أو gold-rect)
+    // الخلفية كاملة من الـ id (مثلًا clear-shape أو black-rect)
+    // تطعيم ذهبي مراية: لوح رفيع بيتلزق على الأسود أو الخشب للزينة، ملوش سعر لوحده (السعر سعر الخلفية)
+    N.GOLD = { label: 'تطعيم ذهبي مراية', short: 'ذهبي', spec: 'أكريليك ذهبي مراية رفيع بيتلزق على الخلفية للزينة', edge: '#d4ad5f', stroke: '#c9a45e' };
     N.backingById = id => {
-        const [m, sh] = String(id || '').split('-'), mat = N.materialById(m), shp = N.shapeById(sh);
-        return { id: `${mat.id}-${shp.id}`, mat, rate: mat.rate, clear: !!mat.clear, shape: shp.id === 'shape',
-            label: `${mat.label}${mat.mm ? ` ${mat.mm} ملي` : ''} ${shp.label}`, short: `${mat.label.replace('أكريليك ', '')} ${shp.short}` };
+        const [m, sh, gd] = String(id || '').split('-'), base = N.materialById(m), shp = N.shapeById(sh), gold = gd === 'gold' && !!base.gold;
+        const mat = gold ? Object.assign({}, base, { edge: N.GOLD.edge, stroke: N.GOLD.stroke, goldTrim: true }) : base;
+        return { id: `${mat.id}-${shp.id}${gold ? '-gold' : ''}`, mat, gold, rate: mat.ref, clear: !!mat.clear, shape: shp.id === 'shape',
+            label: `${mat.label}${mat.mm ? ` ${mat.mm} ملي` : ''} ${shp.label}${gold ? ` + ${N.GOLD.label}` : ''}`, short: `${mat.label.replace('أكريليك ', '')}${mat.mm && mat.mm !== 8 ? ` ${mat.mm} ملي` : ''} ${shp.short}${gold ? ` + ${N.GOLD.short}` : ''}` };
     };
     N.BACKINGS = [].concat(...N.MATERIALS.map(m => N.SHAPES.map(sh => N.backingById(`${m.id}-${sh.id}`))));
     N.MARGIN_CM = 3; // هامش الأكريليك حوالين النيون
@@ -118,29 +127,29 @@
     // الكلام: سطور من غير فراغات زيادة، 3 سطور بالكتير
     N.cleanLines = text => String(text == null ? '' : text).replace(/\r/g, '').split('\n').map(s => s.replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, N.MAX_LINES);
     N.clampWidth = w => Math.min(N.SIZE.max, Math.max(N.SIZE.min, Math.round(Number(w) || N.SIZE.def)));
+    // أصغر عرض للخامة: الأكريليك مش بيتعمل أصغر من 40 سم (صاحب الشغل: مقاس 20×30 مش هنعمله)
+    N.minWidthMat = id => Math.max(N.SIZE.min, (N.materialById(id) || {}).minW || 0);
+    N.clampWidthFor = (w, id) => Math.max(N.minWidthMat(id), N.clampWidth(w));
 
     // ---------- التسعير ----------
-    // قطعة الخلفية: اليافطة + الهامش، وكل ضلع متقفل لأقرب 25 سم لفوق
-    N.pieceCm = (W, H) => {
-        const C = N.COST, up = x => Math.max(C.stepCm, Math.ceil(((Number(x) || 0) + N.MARGIN_CM * 2) / C.stepCm) * C.stepCm);
-        return { w: up(W), h: up(H) };
-    };
-    // تفاصيل التكلفة (للفريق) — مش بتظهر للعميل
+    // طول شريحة الخلفية: اليافطة + الهامش، الضلع الصغير على طول الشريحة (لو الكبير داخل في عرض اللوح)
+    // مساحة الخلفية بالمتر المربع (المقاس + هامش الأكريليك حوالين النيون)
+    N.areaM2 = (W, H) => ((Number(W) || 0) + N.MARGIN_CM * 2) * ((Number(H) || 0) + N.MARGIN_CM * 2) / 10000;
     N.cost = ({ meters, backing, W, H }) => {
-        const C = N.COST, b = N.backingById(backing), m = Math.max(0, Number(meters) || 0);
-        const neonM = Math.max(1, Math.ceil(m - 1e-9)), piece = N.pieceCm(W, H);
-        const neon = neonM * C.neonPerM, wiring = C.wirePerM * C.wireM + C.transformer;
-        const backingCost = (b.mat.sheets || []).reduce((sum, k) => { const sh = N.SHEETS[k]; return sum + sh.price * (piece.w * piece.h) / (C.sheetW * sh.len); }, 0);
-        const materials = Math.round(neon + wiring + backingCost);
-        const perMeter = b.rate != null ? b.rate * neonM : 0;
-        return { neonM, piece: `${piece.w}×${piece.h}`, neon, wiring, backing: Math.round(backingCost), materials, perMeter, cost: Math.max(materials, perMeter) };
+        const P = N.PRICING, b = N.backingById(backing), m = Math.max(0, Number(meters) || 0), area = N.areaM2(W, H);
+        const span = Math.max(0, b.mat.ref - P.base);
+        const neonPart = span * P.neonShare * m / P.ref.meters, boardPart = span * (1 - P.neonShare) * area / N.areaM2(P.ref.W, P.ref.H);
+        const raw = (P.base + neonPart + boardPart) * P.factor;
+        return { meters: Math.round(m * 100) / 100, area: Math.round(area * 1000) / 1000, base: P.base, neon: Math.round(neonPart), board: Math.round(boardPart), factor: P.factor, cost: Math.round(raw) };
     };
+    // أقل سعر: الخامة ممكن يبقى ليها أقل سعر خاص بيها (min)، وإلا أقل سعر العام
+    N.minFor = b => (b && b.mat && b.mat.min != null) ? b.mat.min : N.PRICING.minPrice;
     N.price = ({ meters, backing, qty = 1, W, H }) => {
         const b = N.backingById(backing), q = Math.max(1, parseInt(qty) || 1), mm = Math.round((Number(meters) || 0) * 100) / 100;
-        if (b.rate == null) return { unit: null, total: null, qty: q, rate: null, quote: true, meters: mm };
+        if (b.mat.ref == null) return { unit: null, total: null, qty: q, rate: null, quote: true, meters: mm };
         if (!(Number(meters) > 0)) return { unit: 0, total: 0, qty: q, rate: b.rate, meters: 0 };
-        const c = N.cost({ meters, backing, W, H });
-        const unit = Math.max(N.MIN_PRICE, Math.ceil(c.cost * N.COST.markup / N.COST.roundTo) * N.COST.roundTo);
+        const c = N.cost({ meters, backing, W, H }), P = N.PRICING;
+        const unit = Math.max(N.minFor(b), Math.ceil(c.cost / P.roundTo) * P.roundTo);
         return { unit, total: unit * q, qty: q, rate: b.rate, meters: mm, cost: c };
     };
     // من القياس على الشاشة (بالبيكسل) لمقاسات حقيقية بالسنتي وطول النيون بالمتر
@@ -292,13 +301,130 @@
         }
         return e;
     };
+    // شكل اللوجو من الصورة: بنفصل الرسمة نفسها (الكلام والأشكال) عن الخلفية، حتى لو الخلفية
+    // ملمس أو لوجو دايرة مقفولة فيها رسمة، وبنشيل النقط الصغيرة عشان النيون يمشي على الرسمة بس
+    const otsu = (vals, n) => {
+        const hist = new Float64Array(766); let tot = 0, sum = 0;
+        for (let i = 0; i < n; i++) { hist[vals[i]]++; tot++; sum += vals[i]; }
+        let wB = 0, sB = 0, best = -1, T = 0;
+        for (let t = 0; t < 766; t++) {
+            wB += hist[t]; if (!wB) continue; const wF = tot - wB; if (!wF) break;
+            sB += t * hist[t]; const mB = sB / wB, mF = (sum - sB) / wF, v = wB * wF * (mB - mF) * (mB - mF);
+            if (v > best) { best = v; T = t; }
+        }
+        return T;
+    };
+    const median = arr => { if (!arr.length) return 0; const a = Array.from(arr).sort((p, q) => p - q); return a[a.length >> 1]; };
+    // يشيل الحتت الصغيرة (من لون معيّن) اللي أصغر من minA، ولو edge=false مايلمسش الحتت اللي على حرف الصورة
+    const dropSmall = (m, w, h, val, minA, keepEdge) => {
+        const seen = new Uint8Array(w * h), st = new Int32Array(w * h);
+        for (let s0 = 0; s0 < w * h; s0++) {
+            if (seen[s0] || m[s0] !== val) continue;
+            let top = 0, n = 0, edge = false; st[top++] = s0; seen[s0] = 1; const comp = [];
+            while (top) {
+                const i = st[--top], x = i % w, y = (i - x) / w; comp.push(i); n++;
+                if (x === 0 || y === 0 || x === w - 1 || y === h - 1) edge = true;
+                for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+                    if (val === 0 && dx && dy) continue; // الفراغ 4 اتجاهات بس
+                    const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= w || Y >= h) continue;
+                    const j = Y * w + X; if (!seen[j] && m[j] === val) { seen[j] = 1; st[top++] = j; }
+                }
+            }
+            if (n < minA && !(keepEdge && edge)) for (const i of comp) m[i] = val ? 0 : 1;
+        }
+    };
+    // الحتت المتصلة في الرسمة، من الأكبر للأصغر (lastLabels: رقم الحتة لكل نقطة حسب الترتيب ده)
+    N.components = (m, w, h) => {
+        const lab = new Int32Array(w * h).fill(-1), st = new Int32Array(w * h), out = [];
+        for (let s0 = 0; s0 < w * h; s0++) {
+            if (!m[s0] || lab[s0] >= 0) continue;
+            const id = out.length; let top = 0, area = 0; st[top++] = s0; lab[s0] = id;
+            while (top) {
+                const i = st[--top], x = i % w, y = (i - x) / w; area++;
+                for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+                    const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= w || Y >= h) continue;
+                    const j = Y * w + X; if (m[j] && lab[j] < 0) { lab[j] = id; st[top++] = j; }
+                }
+            }
+            out.push({ id, area });
+        }
+        const order = out.map((c, k) => k).sort((a, b) => out[b].area - out[a].area), rank = new Int32Array(out.length);
+        order.forEach((k, r) => { rank[k] = r; });
+        for (let i = 0; i < w * h; i++) if (lab[i] >= 0) lab[i] = rank[lab[i]];
+        N.components.lastLabels = lab;
+        return order.map(k => ({ area: out[k].area }));
+    };
+    N.logoInk = (data, w, h, opt) => {
+        opt = opt || {};
+        const n = w * h, ink = new Uint8Array(n);
+        let transparent = 0; for (let i = 0; i < n; i++) if (data[i * 4 + 3] < 200) transparent++;
+        const alpha = opt.alpha != null ? opt.alpha : transparent > n * 0.05;
+        const solid = new Uint8Array(n); for (let i = 0; i < n; i++) solid[i] = alpha ? (data[i * 4 + 3] > 128 ? 1 : 0) : 1;
+        // اللون المرجعي = الخلفية: إطار الصورة لو مفيش شفافية، أو اللون الغالب جوه الشكل لو فيه
+        const R = [], G = [], B = [];
+        const take = i => { R.push(data[i * 4]); G.push(data[i * 4 + 1]); B.push(data[i * 4 + 2]); };
+        if (!alpha) { for (let x = 0; x < w; x++) { take(x); take((h - 1) * w + x); } for (let y = 0; y < h; y++) { take(y * w); take(y * w + w - 1); } }
+        else { const step = Math.max(1, Math.floor(n / 40000)); for (let i = 0; i < n; i += step) if (solid[i]) take(i); }
+        const r0 = median(R), g0 = median(G), b0 = median(B);
+        const idx = [], d = new Uint16Array(n);
+        for (let i = 0; i < n; i++) if (solid[i]) { d[i] = Math.abs(data[i * 4] - r0) + Math.abs(data[i * 4 + 1] - g0) + Math.abs(data[i * 4 + 2] - b0); idx.push(d[i]); }
+        if (!idx.length) return { bin: ink, w, h, alpha, mode: 'empty' };
+        const T = Math.min(110, Math.max(60, otsu(idx, idx.length)));
+        let far = 0, fs = 0, ns = 0; for (let i = 0; i < n; i++) if (solid[i]) { if (d[i] > T) { far++; fs += d[i]; } else ns += d[i]; }
+        const farMean = far ? fs / far : 0, nearMean = idx.length - far ? ns / (idx.length - far) : 0, share = far / idx.length;
+        // لو شفاف وجواه لونين واضحين (زي لوجو دايرة فيها رسمة) ناخد الرسمة؛ لو لون واحد ناخد الشكل كله
+        let mode;
+        if (alpha && !(share > 0.02 && share < 0.65 && farMean - nearMean > 80)) { mode = 'shape'; for (let i = 0; i < n; i++) ink[i] = solid[i]; }
+        else { mode = alpha ? 'inner' : 'drawing'; for (let i = 0; i < n; i++) ink[i] = solid[i] && d[i] > T ? 1 : 0; }
+        let on = 0; for (let i = 0; i < n; i++) on += ink[i];
+        if ((!!opt.invert) !== (on > n * 0.8)) for (let i = 0; i < n; i++) ink[i] = solid[i] && !ink[i] ? 1 : 0;
+        // تنعيم بسيط (أغلبية 3×3) يشيل تسنين الـ JPG
+        const sm = new Uint8Array(n);
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+            let c = 0, t = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; t++; c += ink[Y * w + X]; }
+            sm[y * w + x] = c * 2 > t ? 1 : 0;
+        }
+        const minA = Math.max(8, Math.round(n * 0.00012));
+        dropSmall(sm, w, h, 1, minA, false);   // نقط ملمس ودوشة
+        dropSmall(sm, w, h, 0, minA, true);    // خروم صغيرة جوه الرسمة
+        // صورة مليانة تفاصيل (حتت كتير صغيرة زي ورق شجر أو صورة فوتوغرافيا): نسيب الأشكال الأساسية بس
+        const comps = N.components(sm, w, h), pieces = comps.length;
+        // ألوان كتير متدرجة = صورة فوتوغرافيا أو رسمة مجسمة، مش لوجو بألوان سادة
+        const bins = new Uint32Array(4096); let nS = 0;
+        for (let i = 0; i < n; i++) if (solid[i]) { nS++; bins[(data[i * 4] >> 4) << 8 | (data[i * 4 + 1] >> 4) << 4 | (data[i * 4 + 2] >> 4)]++; }
+        let colors = 0; for (const b of bins) if (b > nS * 0.0005) colors++;
+        const simplified = pieces > 70, detailed = simplified || (colors > 45 && pieces > 30);
+        if (simplified) {
+            // نسيب الأشكال والكلام الأساسي بس ونشيل النمش والتفاصيل الصغيرة
+            const keep = new Set(), big = comps[0].area;
+            comps.slice(0, 40).forEach((c, k) => { if (c.area >= Math.max(minA * 3, big * 0.012)) keep.add(k); });
+            const lab = N.components.lastLabels;
+            for (let i = 0; i < n; i++) if (sm[i] && !keep.has(lab[i])) sm[i] = 0;
+        }
+        else if (detailed && mode !== 'inner') {
+            // صورة فوتوغرافيا: نشيل النقط والانعكاسات الصغيرة ونسيب الكلام والأشكال الواضحة
+            const keep = new Set(), lab = N.components.lastLabels;
+            comps.forEach((c, k) => { if (c.area >= Math.max(minA, n * 0.0007)) keep.add(k); });
+            for (let i = 0; i < n; i++) if (sm[i] && !keep.has(lab[i])) sm[i] = 0;
+        }
+        return { bin: sm, w, h, alpha, mode, threshold: T, pieces, colors, simplified, detailed };
+    };
+    // الشكل من غير خروم: أي فراغ مقفول جوه الرسمة بيتملي (عشان لوح الخلفية يبقى قطعة واحدة)
+    N.fillHoles = (bin, w, h) => {
+        const out = new Uint8Array(w * h).fill(1), st = new Int32Array(w * h); let top = 0;
+        const push = i => { if (out[i] && !bin[i]) { out[i] = 0; st[top++] = i; } };
+        for (let x = 0; x < w; x++) { push(x); push((h - 1) * w + x); }
+        for (let y = 0; y < h; y++) { push(y * w); push(y * w + w - 1); }
+        while (top) { const i = st[--top], x = i % w, y = (i - x) / w; if (x > 0) push(i - 1); if (x < w - 1) push(i + 1); if (y > 0) push(i - w); if (y < h - 1) push(i + w); }
+        return out;
+    };
     // مسار النيون على لوجو: على الحواف (للوجو المليان) أو على نص الخطوط (للرسم الخطي)
     N.logoPath = (mask, w, h, mode) => {
         if (mode === 'center') { const r = N.tubeLength(mask, w, h); return { path: r.skeleton, len: r.len, width: r.width }; }
         const sk = N.skeletonize(N.edges(mask, w, h), w, h);
         return { path: sk, len: N.traceLength(sk, w, h, null) };
     };
-    // اقتراح الطريقة: لو الخطوط رفيعة بالنسبة لمقاس اللوجو يبقى على نص الخط
-    N.suggestMode = (mask, w, h) => { const r = N.tubeLength(mask, w, h); return r.width && r.width < 0.035 * Math.max(w, h) ? 'center' : 'outline'; };
+    // اقتراح الطريقة: النيون على حواف الكلام والأشكال، إلا لو الرسمة خطوط رفيعة جدًا (توقيع أو رسم بقلم) فيبقى على نص الخط
+    N.suggestMode = (mask, w, h) => { const r = N.tubeLength(mask, w, h); return r.width && r.width < 0.005 * Math.max(w, h) ? 'center' : 'outline'; };
     return N;
 });

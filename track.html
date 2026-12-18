@@ -17,10 +17,11 @@
     <link rel="stylesheet" href="/assets/css/site.css">
     <link rel="stylesheet" href="/assets/css/storefront.css?v=20261213i">
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js" defer></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app-check.js" defer></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js" defer></script>
     <script src="/assets/js/config.js?v=20261212b" defer></script>
-    <script src="/assets/js/orders.js" defer></script>
-    <script src="/assets/js/store.js?v=20261213px" defer></script>
+    <script src="/assets/js/orders.js?v=20261214pp" defer></script>
+    <script src="/assets/js/store.js?v=20261214pp" defer></script>
     <style>
         .trk-head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--s4); flex-wrap: wrap; margin-bottom: var(--s4); }
         .trk-head .ref { font-size: 1.4rem; font-weight: 800; letter-spacing: .04em; direction: ltr; text-align: right; }
@@ -135,6 +136,8 @@
                 const methods = O.depositMethods();
                 const needsDeposit = !canceled && deposit > 0 && paid < deposit && idx < O.statusIndex('shipped');
                 const pillCls = canceled ? 'is-canceled' : (t.status === 'delivered' ? 'is-done' : '');
+                // العميل بعت صورة تحويل: «قيد المراجعة» لحد ما نشوف الفلوس بنفسنا
+                const review = O.inPayReview(t), shown = review ? O.PAY_REVIEW : st;
 
                 const steps = O.STATUSES.map((s, i) => {
                     const cls = canceled ? (hist[s.id] ? 'is-done' : '') : (i < idx ? 'is-done' : i === idx ? 'is-current' : '');
@@ -156,7 +159,10 @@
                 }
 
                 let depositBox = '';
-                if (needsDeposit) {
+                if (review) {
+                    const c = t.depositClaim || {};
+                    depositBox = `<div class="trk-section"><h2 class="h3" style="margin-bottom:12px">العربون</h2><div class="notice"><i class="fa-solid ${O.PAY_REVIEW.icon}"></i><span>${c.proof ? 'استلمنا صورة التحويل' : 'استلمنا بيانات التحويل'}${Number(c.amount) > 0 ? ` (${FK.money(c.amount)})` : ''}. بنراجع إن الفلوس وصلت المحفظة عندنا، وأول ما نأكدها الطلب يدخل التنفيذ.</span></div></div>`;
+                } else if (needsDeposit) {
                     const due = deposit - paid;
                     if (t.depositClaim) {
                         depositBox = `<div class="notice success"><i class="fa-solid fa-circle-check"></i><span>استلمنا بيانات التحويل بتاعتك، وهنأكد العربون ونحدّث حالة الطلب في أقرب وقت.</span></div>`;
@@ -181,9 +187,9 @@
                     <div class="form-card">
                         <div class="trk-head">
                             <div><span class="small muted">رقم الطلب</span><div class="ref">${esc(ref)}</div><span class="small muted">اتعمل يوم ${esc(fmtDate(t.createdAt))}</span></div>
-                            <span class="trk-pill ${pillCls}"><i class="fa-solid ${st.icon}"></i> ${esc(st.label)}</span>
+                            <span class="trk-pill ${pillCls}"><i class="fa-solid ${shown.icon}"></i> ${esc(shown.label)}</span>
                         </div>
-                        <p>${esc(st.customer)}</p>
+                        <p>${esc(shown.customer)}</p>
                         ${t.message ? `<div class="notice" style="margin-top:12px"><i class="fa-solid fa-message"></i><span>${esc(t.message)}</span></div>` : ''}
                         ${canceled ? '' : `<ol class="trk-steps">${steps}</ol>`}
                         <div class="trk-section" style="${canceled ? '' : 'margin-top:0; padding-top:0; border-top:0'}">
@@ -192,6 +198,7 @@
                             ${money}
                         </div>
                         ${depositBox}
+                        ${t.status === 'delivered' && O.REVIEW_URL ? `<div class="trk-section trk-review"><h2 class="h3" style="margin-bottom:6px">يهمنا رأيك</h2><p class="small muted" style="margin-bottom:12px">لو عندك دقيقة، اكتب رأيك في الشغل على صفحتنا في جوجل. ده بيساعد ناس تانية تعرفنا.</p><a class="btn btn-outline btn-block" target="_blank" rel="noopener" href="${esc(O.REVIEW_URL)}" data-review-link><i class="fa-brands fa-google"></i> اكتب رأيك على جوجل</a></div>` : ''}
                         <div class="trk-section" style="display:grid; gap:12px">
                             <a class="btn btn-wa btn-block" target="_blank" rel="noopener" href="${FK.waLink(`السلام عليكم، بخصوص طلبي رقم ${ref}`)}"><i class="fa-brands fa-whatsapp"></i> كلمنا عن الطلب ده</a>
                         </div>

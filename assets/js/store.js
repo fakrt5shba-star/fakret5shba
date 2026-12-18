@@ -405,26 +405,78 @@
         if (database) return database;
         if (!window.firebase) throw new Error('Firebase SDK not loaded');
         if (!firebase.apps.length) firebase.initializeApp(CFG.firebase);
+        CFG.startAppCheck && CFG.startAppCheck();
         database = firebase.database();
         return database;
     };
     const toArr = v => (Array.isArray(v) ? v : Object.values(v || {})).filter(x => x != null);
 
+    // حد الطلبات: طلبين بالكتير في اليوم لنفس الشخص (رقم الموبايل، والجهاز كمان)
+    const limitError = () => Object.assign(new Error('order-limit'), { code: 'order-limit' });
+    FK.isOrderLimit = err => !!(err && err.code === 'order-limit');
+    FK.orderLimitHTML = () => {
+        const O = window.FK_ORDERS || {};
+        return `<div class="notice error"><i class="fa-solid fa-circle-info"></i><span>${esc(O.LIMIT_MESSAGE || 'وصلنا طلبين منك النهارده. لو محتاج طلب تالت ابعتلنا على واتساب.')} <a style="text-decoration:underline" target="_blank" rel="noopener" href="${FK.waLink('السلام عليكم، عملت طلبين من الموقع النهارده ومحتاج أطلب حاجة كمان')}">كلّمنا على واتساب</a></span></div>`;
+    };
+    const isDenied = e => !!e && (e.code === 'PERMISSION_DENIED' || /permission[_ ]denied/i.test(String(e.message || e)));
+    const serverNow = async db => {
+        try {
+            const snap = await Promise.race([db.ref('.info/serverTimeOffset').once('value'), new Promise((_, rej) => setTimeout(() => rej(new Error('t')), 3000))]);
+            return Date.now() + (Number(snap.val()) || 0);
+        } catch (e) { return Date.now(); }
+    };
+
     // تسجيل أي طلب (سلة / عرض سعر / الاستوديو): الطلب الكامل في orders (للأدمن بس)
     // وسجل تتبع عام في tracking/<رقم الطلب> بدون بيانات شخصية — الاتنين في كتابة واحدة
+    // ومعاهم خانة من خانتين الحد اليومي (orderQuota) — قاعدة البيانات بترفض التالت لنفس الرقم في نفس اليوم
     FK.submitOrder = async ({ key, data, tracking }) => {
         const db = FK.db(), O = window.FK_ORDERS;
         const orderKey = key || db.ref('orders').push().key;
         const phone = data.customerPhone || data.phone || '';
+        if (O && O.todayCounts) {
+            const c = O.todayCounts(FK.myOrders(), phone, Date.now());
+            if (c.device >= O.ORDER_LIMIT || c.phone >= O.ORDER_LIMIT) throw limitError();
+        }
         const src = FK.getSource();
         data.trafficSource = src ? { source: src.source, medium: src.medium || null, campaign: src.campaign || null, landing: src.landing || null } : { source: 'direct' };
         // يظهر للأدمن في الملاحظات لحد ما لوحة الإدارة يبقى فيها عمود للمصدر
         if (typeof data.note === 'string') data.note += ` · المصدر: ${data.trafficSource.source}`;
         data.status = 'new';
         data.statusHistory = { new: data.timestamp || Date.now() };
-        const updates = { ['orders/' + orderKey]: data };
-        if (O && tracking && O.isRef(data.orderRef)) updates['tracking/' + data.orderRef] = await O.buildTracking({ ref: data.orderRef, phone, ...tracking });
-        await db.ref().update(updates);
+        // العميل رفع صورة التحويل: الطلب «قيد المراجعة» لحد ما صاحب الشغل يشوف الفلوس بنفسه (مفيش تأكيد تلقائي)
+        const proof = FK.PayProof && FK.PayProof.take ? FK.PayProof.take() : null;
+        if (proof) { data.paymentProof = proof; data.paymentReview = true; }
+        const base = { ['orders/' + orderKey]: data };
+        if (O && tracking && O.isRef(data.orderRef)) base['tracking/' + data.orderRef] = await O.buildTracking({ ref: data.orderRef, phone, ...tracking });
+        // خانة 1 ثم خانة 2، ولو القواعد الجديدة لسه مش متطبقة على قاعدة البيانات نسجل الطلب زي الأول
+        const attempts = [];
+        // استوديو Open/Closed بيبعت الرقم في phone؛ قواعد قاعدة البيانات بتقرا customerPhone
+        if (!data.customerPhone && data.phone) data.customerPhone = String(data.phone);
+        const qPhone = String(data.customerPhone || '');
+        if (O && O.QUOTA_SLOTS && /^01[0125]\d{8}$/.test(qPhone)) {
+            const day = O.cairoDay(await serverNow(db));
+            O.QUOTA_SLOTS.forEach(slot => attempts.push(Object.assign({}, base, {
+                ['orders/' + orderKey]: Object.assign({}, data, { quotaSlot: slot }),
+                [`orderQuota/${qPhone}/${slot}`]: O.quotaEntry(orderKey, day)
+            })));
+        }
+        attempts.push(base);
+        let saved = false;
+        for (const updates of attempts) {
+            try { await db.ref().update(updates); saved = true; break; }
+            catch (e) { if (!isDenied(e)) throw e; }
+        }
+        // الرفض بعد ما جربنا الخانتين = الحد اليومي؛ غير كده مشكلة تانية مش «طلبين النهارده»
+        if (!saved) { if (attempts.length > 1) throw limitError(); throw new Error('order-denied'); }
+        // بلاغ التحويل في سجل التتبع (من غير الصورة) — ده اللي بيخلي العميل يشوف «قيد المراجعة»
+        if (proof && base['tracking/' + data.orderRef]) {
+            try {
+                await db.ref('tracking/' + data.orderRef + '/depositClaim').set({
+                    at: firebase.database.ServerValue.TIMESTAMP, note: O.claimNote(proof),
+                    amount: proof.amount, method: proof.method || null, proof: true
+                });
+            } catch (e) { console.warn('depositClaim', e); }
+        }
         try {
             localStorage.setItem('fk_last_order', String(orderKey)); localStorage.setItem('fk_last_notif_time', Date.now());
             const mine = JSON.parse(localStorage.getItem('fk_my_orders') || '[]').filter(o => o.ref !== data.orderRef);
@@ -434,10 +486,12 @@
         // تنبيه لصاحب المتجر على واتساب بكل تفاصيل الطلب (لو اتظبط) — مش بيأثر على الطلب لو فشل
         try {
             const slim = Object.assign({}, data, { cartItems: Array.isArray(data.cartItems) ? data.cartItems.map(({ image, ...rest }) => rest) : data.cartItems });
+            if (proof) slim.paymentProof = { amount: proof.amount, method: proof.method, from: proof.from, image: 'مع الطلب في الأبلكيشن' };
             fetch('/api/notify-order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ref: data.orderRef, key: orderKey, order: slim }), keepalive: true }).catch(() => { });
         } catch (e) { }
         listenToMyOrder();
-        return { key: orderKey, ref: data.orderRef };
+        if (proof) setTimeout(() => FK.PayProof.markSuccess(data.orderRef), 0);
+        return { key: orderKey, ref: data.orderRef, review: !!proof };
     };
     FK.myOrders = () => { try { return JSON.parse(localStorage.getItem('fk_my_orders') || '[]'); } catch (e) { return []; } };
 
@@ -639,7 +693,7 @@
                         <div><h2>فكرة خشبة</h2><a href="/about">عن فكرة خشبة</a><a href="/business">حلول الشركات</a><a href="/index2">استوديو التصميم</a><a href="/lightbox">لايت بوكس بصورتك</a><a href="/neon">صمّم النيون</a><a href="/fabric">ستاند فابريك مضيء</a><a href="/textile">تكستايل بمقاسك</a><a href="/wall">حروف على حيطتك</a><a href="/signs">صفحة اللوحة الإرشادية</a><a href="/quote">اطلب عرض سعر</a></div>
                         <div><h2>مساعدة</h2><a href="/contact">تواصل معنا</a><a href="/track">تابع طلبك</a><a href="/privacy">سياسة الخصوصية</a><a href="${whatsapp}" target="_blank" rel="noopener" dir="ltr">${esc(CFG.phoneSalesDisplay)}</a></div>
                     </div>
-                    <div class="footer-bottom"><span>© ${new Date().getFullYear()} فكرة خشبة · صُنع في مصر</span><a href="/links">روابط فكرة خشبة ${icon('outward', 13)}</a></div>
+                    <div class="footer-bottom"><span>© ${new Date().getFullYear()} فكرة خشبة · صُنع في مصر</span>${CFG.appCheckSiteKey ? '<small class="recaptcha-note" dir="ltr">Protected by reCAPTCHA · <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Privacy</a> · <a href="https://policies.google.com/terms" target="_blank" rel="noopener">Terms</a></small>' : ''}<a href="/links">روابط فكرة خشبة ${icon('outward', 13)}</a></div>
                 </div>`;
         }
         document.querySelectorAll('[data-follow]').forEach(el => {
@@ -663,6 +717,20 @@
             h.src = '/assets/js/helper.js?v=20261213c';
             h.dataset.page = active || '';
             document.body.appendChild(h);
+        }
+        // عداد زيارات الموقع + آراء جوجل (proof.js)
+        if (!document.getElementById('fkProofJs')) {
+            const pj = document.createElement('script');
+            pj.id = 'fkProofJs';
+            pj.src = '/assets/js/proof.js?v=20261214b';
+            document.body.appendChild(pj);
+        }
+        // «حوّلت العربون؟ ارفع صورة التحويل» جوه فورم الطلب — كله في payproof.js
+        if (!document.getElementById('fkPayProofJs')) {
+            const pp = document.createElement('script');
+            pp.id = 'fkPayProofJs';
+            pp.src = '/assets/js/payproof.js?v=20261213pp';
+            document.body.appendChild(pp);
         }
         // أيقونة على الجنب لاستوديو اللوح الإرشادية (مش بتظهر في صفحة الاستوديو نفسها)
         if (!document.querySelector('.signs-float') && active !== 'signs') {
@@ -836,6 +904,7 @@
 
         if (step === 'review') {
             const t = totals();
+            if (FK.PayProof) FK.PayProof.hint = t.deposit || 0;
             body.innerHTML = `
                 <dl class="review-list">
                     <div><dt>الاسم</dt><dd>${esc(customer.name)}</dd></div>
@@ -928,9 +997,9 @@
             FK.track('purchase_request', { value: t.total, items: cartItems.length });
             cart = []; saveCart(); appliedPromo = null; customer.vip = false;
             drawer.dataset.lastRef = ref; step = 'done'; renderDrawer();
-        }).catch(() => {
+        }).catch(err => {
             btn.classList.remove('is-loading');
-            msg.innerHTML = `<div class="notice error"><i class="fa-solid fa-triangle-exclamation"></i><span>الطلب ماتسجلش بسبب مشكلة في الاتصال. جرّب تاني، أو ابعتلنا على واتساب.</span></div>`;
+            msg.innerHTML = FK.isOrderLimit(err) ? FK.orderLimitHTML() : `<div class="notice error"><i class="fa-solid fa-triangle-exclamation"></i><span>الطلب ماتسجلش بسبب مشكلة في الاتصال. جرّب تاني، أو ابعتلنا على واتساب.</span></div>`;
         });
     }
 

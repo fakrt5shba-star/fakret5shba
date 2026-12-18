@@ -6,7 +6,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const money = n => Number(n).toLocaleString('en-US') + ' ج.م';
     const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; };
-    const S = { mode: 'text', text: 'Successful', font: 'montserrat', color: W.DEFAULT_COLOR, multi: false, lineCols: [], inlay: false, mm: W.DEFAULT_MM, width: W.SIZE.def, wallM: W.WALL.def, kind: 'flat', on: true, wall: 'paint', photo: null, pos: { x: 0.5, y: 0.42 }, qty: 1, logo: null, vec: null, invert: false, tpl: null };
+    const S = { mode: 'text', text: 'Successful', font: 'montserrat', color: W.DEFAULT_COLOR, multi: false, lineCols: [], inlay: false, mm: W.DEFAULT_MM, width: W.SIZE.def, wallM: W.WALL.def, kind: 'flat', on: true, wall: 'paint', photo: null, pos: { x: 0.5, y: 0.42 }, qty: 1, logo: null, vec: null, invert: false, tpl: null, tplLang: 'all', tplCat: 'all', tplColors: true };
     let TPLS = [], ART = null, BG = null, building = 0;
     const cv = $('cv'), g = cv.getContext('2d');
     const isLit = () => S.kind === 'lit';
@@ -76,14 +76,15 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     async function readWall(file) {
         if (!file) return;
-        if (file.size > 30 * 1024 * 1024) return alertNote('الصورة كبيرة أوي. جرّب صورة أقل من 30 ميجا.');
+        if (window.FK_PHOTO) { const fx = await FK_PHOTO.improve(file, { maxLong: 1600, sharpen: false }); if (fx.error) return alertNote(fx.error); file = fx.file; }
+        else if (file.size > 30 * 1024 * 1024) return alertNote('الصورة كبيرة أوي. جرّب صورة أقل من 30 ميجا.');
         const url = URL.createObjectURL(file);
         try {
             const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
             const k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight));
             const c = mk(im.naturalWidth * k, im.naturalHeight * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
             S.photo = c; S.pos = { x: 0.5, y: 0.42 };
-            renderWalls(); setBg(); draw(); renderPrice();
+            renderWalls(); setBg(); draw(); renderPrice(); $('camHint').hidden = true;
             $('hint').textContent = 'اسحب التصميم بصباعك عشان تحطه في المكان اللي عايزه';
         } catch (e) { alertNote('مش قادرين نفتح الصورة دي. جرّب صورة JPG أو PNG.'); }
         URL.revokeObjectURL(url);
@@ -126,14 +127,36 @@ document.addEventListener('DOMContentLoaded', function () {
         Object.assign($('wRange'), { min: W.SIZE.min, max: W.SIZE.max, step: 1, value: S.width });
         Object.assign($('wNum'), { min: W.SIZE.min, max: W.SIZE.max, step: 1, value: S.width });
     }
+    // فئات التصميمات الجاهزة (العبارات الإيمانية مابتدخلش في «الكل» ولا في الاختيار العشوائي غير لو العميل اختارها)
+    const TPL_CATS = [['all', 'الكل'], ['success', 'النجاح والتحفيز'], ['team', 'فريق العمل'], ['time', 'العمل والإنتاجية'], ['creative', 'الإبداع والأفكار'], ['quality', 'الجودة'], ['welcome', 'ترحيب وشكر'], ['coffee', 'القهوة'], ['learn', 'العلم والتعلم'], ['faith', 'عبارات إيمانية']];
+    const TPL_LANGS = [['all', 'الكل'], ['ar', 'عربي'], ['en', 'English']];
+    const tplList = () => TPLS.filter(t => (S.tplCat === 'all' ? t.cat !== 'faith' : t.cat === S.tplCat) && (S.tplLang === 'all' || t.lang === S.tplLang));
+    const curTpl = () => TPLS.find(x => x.id === S.tpl) || null;
     function renderTpls() {
-        $('tabTpl').hidden = !TPLS.length;
-        $('tpls').innerHTML = TPLS.map(t => `<button type="button" data-tpl="${esc(t.id)}" aria-pressed="${S.tpl === t.id}"><img src="${esc(t.thumb || t.src)}" alt="" loading="lazy"><span>${esc(t.label)}</span></button>`).join('');
+        $('tabTpl').hidden = $('heroTpl').hidden = !TPLS.length; $('heroTplN').textContent = TPLS.length;
+        const hasCats = TPLS.some(t => t.cat);
+        const cats = TPL_CATS.filter(c => c[0] === 'all' || TPLS.some(t => t.cat === c[0]));
+        $('tplCats').hidden = $('tplLang').hidden = $('tplRandom').hidden = !hasCats;
+        $('tplLang').innerHTML = TPL_LANGS.map(c => `<button type="button" class="chip" data-tlang="${c[0]}" aria-pressed="${S.tplLang === c[0]}">${c[1]}</button>`).join('');
+        $('tplCats').innerHTML = cats.map(c => `<button type="button" class="chip" data-tcat="${c[0]}" aria-pressed="${S.tplCat === c[0]}">${c[1]}</button>`).join('');
+        const list = hasCats ? tplList() : TPLS;
+        $('tplCount').textContent = hasCats ? (list.length ? `${list.length} تصميم` : 'مافيش تصميمات بالاختيار ده، جرّب لغة أو نوع تاني') : '';
+        $('tpls').innerHTML = list.map(t => `<button type="button" data-tpl="${esc(t.id)}" aria-pressed="${S.tpl === t.id}"><img src="${esc(t.thumb || t.src)}" alt="${esc(t.label)}" loading="lazy" decoding="async"><span>${esc(t.label)}</span></button>`).join('');
+        const t = curTpl();
+        $('tplColorsRow').hidden = !(t && t.multi);
+        $('tplColors').checked = S.tplColors;
+        $('camHint').hidden = !!S.photo;
+    }
+    const tplUsesColors = () => { const t = curTpl(); return S.mode === 'tpl' && !!t && !!t.multi && S.tplColors; };
+    function pickTpl(id, show) {
+        S.tpl = id; renderTpls(); renderMode(); rebuild();
+        // على الموبايل الصورة فوق، فبنطلع لها عشان العميل يشوف التصميم على حيطته
+        if (show && window.matchMedia('(max-width: 900px)').matches) { const sc = $('scene'), r = sc.getBoundingClientRect(); if (r.bottom < 60 || r.top > innerHeight * .5) sc.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     }
     function renderMode() {
         document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.mode === S.mode)));
         $('modeText').hidden = S.mode !== 'text'; $('modeLogo').hidden = S.mode !== 'logo'; $('modeTpl').hidden = S.mode !== 'tpl';
-        $('fontSec').hidden = S.mode !== 'text'; $('colorSec').hidden = S.mode === 'logo'; $('logoBaseSec').hidden = S.mode !== 'logo';
+        $('fontSec').hidden = S.mode !== 'text'; $('colorSec').hidden = S.mode === 'logo' || tplUsesColors(); $('logoBaseSec').hidden = S.mode !== 'logo';
         const nums = S.mode === 'text' ? ['٣.', '٤.', '٥.', '٦.', '٧.'] : S.mode === 'tpl' ? ['', '٣.', '٤.', '٥.', '٦.'] : ['', '', '٣.', '٤.', '٥.'];
         document.querySelectorAll('.step-n').forEach((el, i) => { el.textContent = nums[i]; });
         $('logoOpts').hidden = !S.vec;
@@ -207,6 +230,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const k = Math.min(1, 1100 / Math.max(im.naturalWidth || im.width, im.naturalHeight || im.height));
         const c = mk((im.naturalWidth || im.width) * k, (im.naturalHeight || im.height) * k), x = c.getContext('2d');
         x.drawImage(im, 0, 0, c.width, c.height);
+        const orig = t.multi ? (() => { const o = mk(c.width, c.height); o.getContext('2d').drawImage(c, 0, 0); return o; })() : null;
         const d = x.getImageData(0, 0, c.width, c.height);
         let tr = 0; for (let i = 3; i < d.data.length; i += 4) if (d.data[i] < 200) tr++;
         const m = W.shapeMask(d.data, c.width, c.height, { alpha: tr > d.data.length / 4 * 0.05 });
@@ -215,7 +239,9 @@ document.addEventListener('DOMContentLoaded', function () {
         x.putImageData(o, 0, 0);
         const b = cropAlpha(c); if (!b) return null;
         const shape = cropTo(c, b);
-        return { kind: 'tpl', shape, face: null, w: shape.width, h: shape.height, rows: [{ x: 0, y: 0, w: shape.width, h: shape.height }], label: t.label };
+        let face = null;
+        if (orig && S.tplColors) { face = cropTo(orig, b); const fx = face.getContext('2d'); fx.globalCompositeOperation = 'destination-in'; fx.drawImage(shape, 0, 0); }
+        return { kind: 'tpl', shape, face, w: shape.width, h: shape.height, rows: [{ x: 0, y: 0, w: shape.width, h: shape.height }], label: t.label };
     }
     async function rebuild() {
         const my = ++building;
@@ -223,6 +249,8 @@ document.addEventListener('DOMContentLoaded', function () {
         try { a = S.mode === 'logo' ? buildLogo() : S.mode === 'tpl' ? await buildTpl() : await buildText(); } catch (e) { a = null; }
         if (my !== building) return;
         ART = a; cache = {};
+        // أول ما العميل يختار تصميم جاهز، نظبط العرض عشان التصميم كله يبان على الحيطة (الطويل مايتقصش)
+        if (S.mode === 'tpl' && ART && S.fitFor !== S.tpl) { S.fitFor = S.tpl; S.width = W.clampWidth(Math.min(W.SIZE.def, 100 * ART.w / ART.h)); renderSize(); }
         draw(); renderPrice();
     }
 
@@ -387,9 +415,11 @@ document.addEventListener('DOMContentLoaded', function () {
         const inlay = S.mode !== 'logo' && S.inlay && (multiNow() || S.color !== W.INLAY.id);
         const p = W.price({ wCm: S.width, hCm: heightCm(), mm: S.mm, inlay, lit: isLit(), multi: multiNow(), qty: S.qty });
         if (S.mode === 'logo' && !p.quote) return Object.assign({}, p, { quote: true, reason: 'print', acrylic: p.total });
-        return p;
+        const t = S.mode === 'tpl' ? curTpl() : null;
+        if (t && t.hidePrice) return { quote: true, reason: 'design', area: p.area, qty: S.qty };
+        return p.quote ? p : FK_RUSH.apply(p);
     }
-    const quoteWhy = p => p.reason === 'lit' ? 'سعر الأكريليك المضيء (بالخطين والسلك والترانس) بنأكده معاك.' : p.reason === 'multi' ? 'سعر الحروف بأكتر من لون بنأكده معاك.' : p.reason === 'thickness' ? `سعر تخانة ${S.mm} ملي بنأكده معاك.` : 'سعر طباعة اللوجو بنأكده معاك بعد ما نراجع الملف.';
+    const quoteWhy = p => p.reason === 'design' ? 'سعر التصميم ده بيتحسب حسب المقاس والخامة.' : p.reason === 'multi' ? 'سعر الحروف بأكتر من لون بنأكده معاك.' : p.reason === 'lit' ? 'سعر الأكريليك المضيء (بالخطين والسلك والترانس) بنأكده معاك.' : p.reason === 'thickness' ? `سعر تخانة ${S.mm} ملي بنأكده معاك.` : 'سعر طباعة اللوجو بنأكده معاك بعد ما نراجع الملف.';
     function canOrder() { return !!ART && (S.mode !== 'logo' || (!!S.logo && $('rights').checked)); }
     function renderPrice() {
         const p = priceNow(), hCm = heightCm();
@@ -401,8 +431,8 @@ document.addEventListener('DOMContentLoaded', function () {
             $('ctaPrice').textContent = ''; $('linePrice').textContent = ''; $('openOrder').disabled = true; return;
         }
         if (p.quote) {
-            $('priceBox').innerHTML = `<span class="st-price-new" style="font-size:1.05rem">السعر بنأكده معاك</span><span class="st-price-note">${esc(quoteWhy(p))} اطلب وهنبعتلك السعر قبل التنفيذ.</span>${EXCL_HTML}${APPROX_HTML}`;
-            $('ctaPrice').textContent = 'السعر بيتأكد'; $('linePrice').textContent = '';
+            $('priceBox').innerHTML = `<span class="st-price-new" style="font-size:1.05rem">${p.reason === 'design' ? 'السعر في الخاص 👀' : 'السعر بنأكده معاك'}</span><span class="st-price-note">${esc(quoteWhy(p))} اطلب وهنبعتلك السعر قبل التنفيذ.</span>${EXCL_HTML}${APPROX_HTML}`;
+            $('ctaPrice').textContent = p.reason === 'design' ? 'السعر في الخاص 👀' : 'السعر بيتأكد'; $('linePrice').textContent = '';
         } else {
             $('priceBox').innerHTML = `<span class="st-price-new">${money(p.total)} <small class="nn-approx">سعر تقريبي</small></span>
                 <span class="st-price-note">${S.width}×${hCm} سم · أكريليك ${S.mm} ملي${p.inlay ? ' · تطعيم ذهبي مراية' : ''} · دبل فيس${p.qty > 1 ? ` · ${money(p.unit)} للقطعة × ${p.qty}` : ''}</span>
@@ -420,13 +450,15 @@ document.addEventListener('DOMContentLoaded', function () {
     // ---------- اللوجو ----------
     async function readLogo(file) {
         $('logoMsg').innerHTML = '<p class="rule-note"><i class="fa-solid fa-spinner fa-spin"></i> بنحوّل اللوجو فيكتور…</p>';
+        // بنحسّن اللوجو ونكبّره لو صغير بدل ما نرفضه
+        if (window.FK_PHOTO) { const fx = await FK_PHOTO.improve(file, { minShort: 400, maxLong: 2400, keepAlpha: true, tone: false }); if (fx.error) { $('logoMsg').innerHTML = `<div class="notice error"><span>${esc(fx.error)}</span></div>`; return; } file = fx.file; }
         if (file.size > 25 * 1024 * 1024) { $('logoMsg').innerHTML = '<div class="notice error"><span>الملف كبير أوي. ابعت صورة أقل من 25 ميجا.</span></div>'; return; }
         const url = URL.createObjectURL(file);
         let im;
         try { im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; }); }
         catch (e) { URL.revokeObjectURL(url); $('logoMsg').innerHTML = '<div class="notice error"><span>مش قادرين نفتح الملف ده. ابعته PNG أو JPG.</span></div>'; return; }
         const W0 = im.naturalWidth, H0 = im.naturalHeight;
-        if (Math.min(W0, H0) < W.MIN_LOGO_SIDE) { URL.revokeObjectURL(url); $('logoMsg').innerHTML = '<div class="notice error"><span>الصورة صغيرة أوي. ابعت لوجو أوضح (أكبر من 120 بيكسل).</span></div>'; return; }
+        if (Math.min(W0, H0) < W.MIN_LOGO_SIDE) { URL.revokeObjectURL(url); $('logoMsg').innerHTML = '<div class="notice error"><span>الصورة صغيرة أوي. ابعت لوجو أوضح، أو ابعتهولنا واتساب ونرسمهولك.</span></div>'; return; }
         const k = Math.min(1, 520 / Math.max(W0, H0)), c = mk(W0 * k, H0 * k), x = c.getContext('2d'); x.drawImage(im, 0, 0, c.width, c.height);
         const data = x.getImageData(0, 0, c.width, c.height).data;
         let tr = 0; for (let i = 3; i < data.length; i += 4) if (data[i] < 200) tr++;
@@ -446,7 +478,7 @@ document.addEventListener('DOMContentLoaded', function () {
     $('wallM').addEventListener('change', e => { S.wallM = W.clampWall(e.target.value); e.target.value = S.wallM; cache = {}; draw(); renderPrice(); });
     document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => {
         S.mode = b.dataset.mode;
-        if (S.mode === 'tpl' && !S.tpl && TPLS[0]) S.tpl = TPLS[0].id;
+        if (S.mode === 'tpl' && !S.tpl && TPLS[0]) S.tpl = (tplList()[0] || TPLS[0]).id;
         renderMode(); renderTpls(); renderColors(); rebuild();
     }));
     let tt = 0;
@@ -482,7 +514,21 @@ document.addEventListener('DOMContentLoaded', function () {
     $('logoFile').addEventListener('change', function () { const f = this.files && this.files[0]; this.value = ''; if (f) readLogo(f); });
     $('logoInvert').addEventListener('change', e => { S.invert = e.target.checked; rebuild().then(renderMode); });
     $('rights').addEventListener('change', renderPrice);
-    $('tpls').addEventListener('click', e => { const b = e.target.closest('[data-tpl]'); if (!b) return; S.tpl = b.dataset.tpl; renderTpls(); rebuild(); });
+    $('tpls').addEventListener('click', e => { const b = e.target.closest('[data-tpl]'); if (!b) return; pickTpl(b.dataset.tpl, true); });
+    $('tplLang').addEventListener('click', e => { const b = e.target.closest('[data-tlang]'); if (!b) return; S.tplLang = b.dataset.tlang; renderTpls(); });
+    $('tplCats').addEventListener('click', e => { const b = e.target.closest('[data-tcat]'); if (!b) return; S.tplCat = b.dataset.tcat; renderTpls(); });
+    $('tplRandom').addEventListener('click', () => {
+        const list = tplList(); if (!list.length) return;
+        const others = list.length > 1 ? list.filter(t => t.id !== S.tpl) : list;
+        pickTpl(others[Math.floor(Math.random() * others.length)].id, true);
+        const b = $('tpls').querySelector(`[data-tpl="${S.tpl}"]`); if (b) b.scrollIntoView({ block: 'nearest' });
+    });
+    $('heroTpl').addEventListener('click', () => {
+        S.mode = 'tpl'; if (!S.tpl && TPLS[0]) S.tpl = (tplList()[0] || TPLS[0]).id;
+        renderMode(); renderTpls(); rebuild();
+        $('modeTpl').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    $('tplColors').addEventListener('change', e => { S.tplColors = e.target.checked; renderMode(); rebuild(); });
     const setQty = q => { S.qty = Math.max(1, Math.min(50, parseInt(q) || 1)); $('qty').value = S.qty; renderPrice(); };
     $('qm').addEventListener('click', () => setQty(S.qty - 1));
     $('qp').addEventListener('click', () => setQty(S.qty + 1));
@@ -530,7 +576,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const lines = linesNow(), f = W.fontById(S.font), col = W.materialById(S.color), p = priceNow(), x = extra();
         const inlay = S.mode !== 'logo' && S.inlay && (multiNow() || S.color !== W.INLAY.id), mc = multiNow(), cols = colsNow();
         const what = S.mode === 'logo' ? [{ k: 'التصميم', v: `لوجو العميل (${S.logo ? S.logo.name : ''}) — مطبوع بألوانه على أكريليك أبيض ومتقصوص على حدوده` }]
-            : S.mode === 'tpl' ? [{ k: 'التصميم', v: `تصميم جاهز: ${ART ? ART.label : ''}` }, { k: 'لون الأكريليك', v: col.label }]
+            : S.mode === 'tpl' ? [{ k: 'التصميم', v: `تصميم جاهز: ${ART ? ART.label : ''}${S.tpl ? ` (${S.tpl})` : ''}` }, tplUsesColors() ? { k: 'الألوان', v: 'بألوان التصميم زي المعاينة (نأكد الخامة مع العميل)' } : { k: 'لون الأكريليك', v: col.label }]
                 : lines.map((t, i) => ({ k: lines.length > 1 ? `الكلام — السطر ${i + 1}` : 'الكلام بالظبط', v: `«${t}»${mc ? ` — ${W.materialById(cols[i]).label}` : ''}` })).concat([{ k: 'الخط', v: f.label }, { k: 'لون الأكريليك', v: mc ? 'كل سطر بلونه (مكتوب جنب كل سطر)' : col.label }]);
         const rowsCm = S.mode === 'text' && ART ? ART.rows.map(r => Math.round(r.h * S.width / ART.w * 10) / 10) : [];
         return what.concat(inlay ? [{ k: 'التطعيم', v: W.INLAY.label }] : []).concat([
@@ -542,17 +588,18 @@ document.addEventListener('DOMContentLoaded', function () {
             { k: 'التركيب', v: x.install ? 'العميل عايز تركيب — نتفق على المكان والسعر' : 'من غير تركيب' }
         ]).concat(x.when ? [{ k: 'محتاجها قبل', v: x.when }] : []).concat(x.contact ? [{ k: 'أنسب وقت نكلمه', v: x.contact }] : []).concat([
             { k: 'السعر', v: p.quote ? `بيتأكد مع العميل (${quoteWhy(p)})${p.acrylic ? ` — الأكريليك لوحده تقريبًا ${money(p.acrylic)}` : ''}` : `${money(p.total)} تقريبي، من غير التوصيل والتوريد والتركيب — اتقال للعميل إنه سعر تقريبي ويتأكد قبل التنفيذ` }
-        ]).concat(p.qty > 1 ? [{ k: 'العدد', v: `${p.qty} قطع` }] : []);
+        ]).concat(p.qty > 1 ? [{ k: 'العدد', v: `${p.qty} قطع` }] : []).concat(FK_RUSH.spec());
     }
 
     // ---------- نافذة الطلب ----------
     const modal = $('orderModal');
     let shot = null;
+    FK_RUSH.mount($('wantInstall').closest('label'), () => { fillModal(); renderPrice(); });
     function fillModal() {
         shot = sceneImage(true);
         $('modalSummary').innerHTML = `<img src="${shot}" alt="شكل التصميم على الحيطة" style="width:100%;border-radius:8px;margin-bottom:8px">` + specsNow().filter(s => !/^(التركيب|محتاجها قبل|أنسب وقت|الحيطة)/.test(s.k)).map(s => `<div>${esc(s.k)}: <b>${esc(s.v)}</b></div>`).join('');
         const p = priceNow();
-        $('modalPrice').innerHTML = (p.quote ? `<span class="st-price-new" style="font-size:1.05rem">السعر بنأكده معاك</span><span class="st-price-note">${esc(quoteWhy(p))}</span>${EXCL_HTML}` : `<span class="st-price-new">${money(p.total)} <small class="nn-approx">سعر تقريبي</small></span>${p.qty > 1 ? `<span class="st-price-note">${money(p.unit)} للقطعة × ${p.qty}</span>` : ''}${EXCL_HTML}`) + APPROX_HTML;
+        $('modalPrice').innerHTML = (p.quote ? `<span class="st-price-new" style="font-size:1.05rem">السعر بنأكده معاك</span><span class="st-price-note">${esc(quoteWhy(p))}</span>${EXCL_HTML}` : `<span class="st-price-new">${money(p.total)} <small class="nn-approx">سعر تقريبي</small></span>${p.qty > 1 ? `<span class="st-price-note">${money(p.unit)} للقطعة × ${p.qty}</span>` : ''}${p.rush ? '<span class="st-price-note">شامل زيادة المستعجل 20%</span>' : ''}${EXCL_HTML}`) + APPROX_HTML;
     }
     const openModal = () => {
         if (!canOrder()) return;
@@ -610,13 +657,13 @@ document.addEventListener('DOMContentLoaded', function () {
         const orderData = {
             orderRef: ref, customerName: v('customerName'), customerPhone: FK.normalizePhone(v('customerPhone')),
             governorate: v('customerGov'), address: `${v('customerGov')} — ${FK.addressText(FK.addressParts('customer', v))}`, addressParts: FK.addressParts('customer', v),
-            cartItems: [item], note: v('orderNotes') || 'لا توجد تفاصيل إضافية',
+            cartItems: [item], note: [v('orderNotes') || 'لا توجد تفاصيل إضافية', FK_RUSH.noteText()].filter(Boolean).join(' — '),
             totalPrice: p.quote ? 0 : p.total, subTotal: p.quote ? 0 : p.total, shippingFee: null, quantity: p.qty,
             wall: {
                 mode: S.mode, lines: S.mode === 'text' ? linesNow() : null, font: S.mode === 'text' ? S.font : null, template: S.mode === 'tpl' ? S.tpl : null,
                 color: isLogo ? W.DEFAULT_LOGO_BASE : S.color, lineColors: multiNow() ? colsNow() : null, inlay: !isLogo && S.inlay && (multiNow() || S.color !== W.INLAY.id), mm: S.mm, width: S.width, height: hCm, lit: isLit(),
                 pricing: p.quote ? { quote: true, reason: p.reason, acrylic: p.acrylic || null } : { perM2: p.perM2, area: p.area, base: p.base, inlay: p.inlay, cost: p.cost, profit: W.COST.profit, unit: p.unit },
-                svg: svg && svg.length <= 150000 ? svg : null, offImage: off, install: x.install, needBy: x.when || null, contactTime: x.contact || null, wallPhoto: x.wallPhoto
+                svg: svg && svg.length <= 150000 ? svg : null, offImage: off, rush: FK_RUSH.on(), install: x.install, needBy: x.when || null, contactTime: x.contact || null, wallPhoto: x.wallPhoto
             },
             printFile: logoOk ? { key, chunks, w: S.logo.fw, h: S.logo.fh, name: `${ref}-logo.jpg` } : null,
             timestamp: Date.now(), orderState: 'active', source: 'web-v2-wall'
@@ -636,9 +683,9 @@ document.addEventListener('DOMContentLoaded', function () {
                     <a class="btn btn-wa btn-block" target="_blank" rel="noopener" href="${FK.waLink(waText)}"><i class="fa-brands fa-whatsapp"></i> ابعت رقم الطلب على واتساب${isLogo && !logoOk ? '' : ' (اختياري)'}</a>
                     <button class="btn btn-ghost btn-sm" type="button" onclick="location.reload()">تصميم جديد</button>
                 </div>`;
-        }).catch(() => {
+        }).catch(err => {
             btn.classList.remove('is-loading');
-            $('orderMsg').innerHTML = '<div class="notice error"><i class="fa-solid fa-triangle-exclamation"></i><span>الطلب ماتسجلش بسبب مشكلة في الاتصال. جرّب تاني أو كلمنا واتساب.</span></div>';
+            $('orderMsg').innerHTML = FK.isOrderLimit(err) ? FK.orderLimitHTML() : '<div class="notice error"><i class="fa-solid fa-triangle-exclamation"></i><span>الطلب ماتسجلش بسبب مشكلة في الاتصال. جرّب تاني أو كلمنا واتساب.</span></div>';
         });
     });
 
@@ -646,10 +693,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // التصميمات الجاهزة (آيات وغيرها): بتتضاف في /assets/img/wall-designs/designs.json
     fetch('/assets/img/wall-designs/designs.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : []).then(list => {
-        TPLS = (Array.isArray(list) ? list : []).filter(t => t && t.id && t.src && /^\/assets\/img\/wall-designs\//.test(t.src)).map(t => ({ id: String(t.id), label: String(t.label || t.id), src: t.src, thumb: t.thumb && /^\/assets\/img\/wall-designs\//.test(t.thumb) ? t.thumb : null }));
+        const seen = {};
+        TPLS = (Array.isArray(list) ? list : []).filter(t => t && t.id && t.src && /^\/assets\/img\/wall-designs\//.test(t.src) && !seen[t.id] && (seen[t.id] = 1)).map(t => ({ id: String(t.id), label: String(t.label || t.id), src: t.src, thumb: t.thumb && /^\/assets\/img\/wall-designs\//.test(t.thumb) ? t.thumb : null, cat: TPL_CATS.some(c => c[0] === t.cat) ? t.cat : '', lang: t.lang === 'ar' || t.lang === 'en' ? t.lang : '', multi: !!t.multi, hidePrice: t.hidePrice !== false }));
         renderTpls();
         const want = (location.search.match(/[?&]design=([\w-]+)/) || [])[1];
-        if (want && TPLS.some(t => t.id === want)) { S.mode = 'tpl'; S.tpl = want; renderMode(); renderTpls(); rebuild(); }
+        if (want && TPLS.some(t => t.id === want)) { S.mode = 'tpl'; S.tpl = want; const w = TPLS.find(t => t.id === want); if (w.cat === 'faith') S.tplCat = 'faith'; renderMode(); renderTpls(); rebuild(); }
+        else if (/[?&]tab=designs/.test(location.search) && TPLS.length) { S.mode = 'tpl'; S.tpl = (tplList()[0] || TPLS[0]).id; renderMode(); renderTpls(); rebuild(); }
     }).catch(() => { });
 
     // لينك مباشر: /wall?logo=1 يفتح على رفع اللوجو
