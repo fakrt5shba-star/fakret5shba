@@ -28,15 +28,15 @@ test('text box and nails stay inside each shape box', () => {
     });
   });
 });
-test('price follows the 20×30 reference (6 mm 800, 8 mm 1000) by area', () => {
-  assert.equal(H.platePrice(20, 30, 6), 800);
-  assert.equal(H.platePrice(20, 30, 8), 1000);
+test('price follows the 20×30 reference (6 mm 1000, 8 mm 1250) by area', () => {
+  assert.equal(H.platePrice(20, 30, 6), 1000);
+  assert.equal(H.platePrice(20, 30, 8), 1250);
   // 40 cm classic: 40×36 cm
   const p6 = H.price({ shape: 'classic', w: 40, mm: 6, nails: 2, nail: 'silver' });
   const p8 = H.price({ shape: 'classic', w: 40, mm: 8, nails: 2, nail: 'silver' });
   assert.equal(p6.h, 36);
-  assert.equal(p6.total, 1940);
-  assert.equal(p8.total, 2420);
+  assert.equal(p6.total, 2420);
+  assert.equal(p8.total, 3020);
   assert.ok(p8.plate > p6.plate);
   assert.equal(p6.total % 5, 0);
 });
@@ -45,7 +45,7 @@ test('nails, quantity and from price', () => {
   const gold4 = H.price({ shape: 'modern', w: 40, mm: 8, nails: 4, nail: 'gold', qty: 1 });
   assert.equal(gold4.total - base.total, 4 * 30 - 2 * 10);
   assert.equal(H.price({ shape: 'modern', w: 40, mm: 8, nails: 2, nail: 'silver', qty: 3 }).total, base.unit * 3);
-  assert.equal(H.fromPrice(), 780);
+  assert.equal(H.fromPrice(), 970);
 });
 test('width is clamped and height never passes the limit', () => {
   assert.equal(H.size('classic', 5).w, H.MIN_W);
