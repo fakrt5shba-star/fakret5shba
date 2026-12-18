@@ -89,23 +89,21 @@
     H.resolveInk = (plate, ink) => (H.PLATE_INKS[plate] || H.PLATE_INKS.clear).includes(ink) ? ink : 'gold-mirror';
 
     // ---------- السعر ----------
-    // نفس حسبة لوحة الشفاف للشركات (صاحب المحل، 13 ديسمبر):
-    // المساحة × (سعر لوح الأكريليك + لوح خامة الكتابة + 1000 تقطيع + 500 مصاريف) ÷ مساحة اللوح (2 م × 1.30 م)، وبعدين +20%.
+    // السعر (صاحب المحل، 18 ديسمبر): خد اللوحة 20 × 30 سم مرجع، 800 ج.م للـ 6 ملي و1000 ج.م للـ 8 ملي
+    // (نفس سعر لوحة الشفاف المضيئة 20 × 30)، والسعر بيمشي مع المساحة.
     // الأسود بنفس سعر الشفاف. المساحة = المستطيل اللي الشكل جواه (اللي بيتقص من اللوح).
     H.CALC = {
-        sheet: { long: 200, short: 130 },
-        inkSheet: 2000,
-        perSheet: 1000 + 500,
-        markup: 0.20,
-        thicknesses: [{ mm: 6, sheetPrice: 5000 }, { mm: 8, sheetPrice: 7000 }],
+        ref: { w: 20, h: 30 },
+        refPrice: { 6: 800, 8: 1000 },
+        thicknesses: [{ mm: 6 }, { mm: 8 }],
         defaultMm: 8
     };
     H.MIN_W = 25; H.MAX_W = 100; H.MAX_H = 120;   // العرض بالسنتي، والارتفاع بيطلع من الشكل
     H.QUICK_W = [30, 40, 50, 60];
     H.thickness = mm => H.CALC.thicknesses.find(t => t.mm === Number(mm)) || H.CALC.thicknesses.find(t => t.mm === H.CALC.defaultMm);
     H.rate = mm => {
-        const C = H.CALC, S = C.sheet;
-        return (H.thickness(mm).sheetPrice + C.inkSheet + C.perSheet) * (1 + C.markup) / (S.long * S.short);
+        const C = H.CALC;
+        return C.refPrice[H.thickness(mm).mm] / (C.ref.w * C.ref.h);
     };
     H.round5 = v => Math.round(v / 5) * 5;
     H.platePrice = (wCm, hCm, mm) => H.round5(wCm * hCm * H.rate(mm));
