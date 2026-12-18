@@ -5,7 +5,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const N = window.FK_NEON;
     const money = n => Number(n).toLocaleString('en-US') + ' ج.م';
     const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    const S = { mode: 'text', text: 'فكرة خشبة', font: 'lemonada', color: 'pink', width: N.SIZE.def, mat: 'clear', shape: 'shape', mount: 'wall', gold: false, on: true, scene: 'brick', qty: 1, logo: null, logoMode: 'outline', invert: false };
+    const S = { mode: 'text', text: 'فكرة خشبة', font: 'lemonada', color: 'pink', width: N.SIZE.def, mat: 'clear', shape: 'shape', mount: 'wall', gold: false, on: true, scene: 'brick', qty: 1, lineColors: [], logo: null, logoMode: 'outline', invert: false };
     // صورة حيطة العميل: بتفضل على جهازه، ومكان اليافطة وحجمها عليها
     const CAM = { url: '', x: 50, y: 45, k: .7, dim: .35 };
     const FS = 120; // مقاس الخط اللي بنقيس بيه (بيكسل)
@@ -18,6 +18,10 @@ document.addEventListener('DOMContentLoaded', function () {
     $('customerGov').innerHTML = FK.govOptions();
     $('txt').value = S.text;
     const linesNow = () => N.cleanLines(S.text);
+    // لون كل سطر لوحده (اختياري): لو السطر مالوش لون بياخد اللون الأساسي
+    const lineCol = i => N.colorById((S.mode === 'text' && S.lineColors[i]) || S.color);
+    const multiColor = () => S.mode === 'text' && linesNow().some((t, i) => S.lineColors[i] && S.lineColors[i] !== S.color);
+    const colorLabel = () => multiColor() ? linesNow().map((t, i) => `سطر ${i + 1}: ${lineCol(i).label}`).join(' · ') : N.colorById(S.color).label;
     const isAr = () => N.AR_RE.test(S.text);
     // علامة مائية بلوجو فكرة خشبة على المعاينة (عشان أي سكرين شوت أو تسجيل شاشة يبان إنه من عندنا)
     const mark = document.createElement('div'); mark.className = 'nn-mark'; mark.setAttribute('aria-hidden', 'true');
@@ -37,6 +41,15 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     function renderColors() {
         $('colors').innerHTML = N.COLORS.map(c => `<label class="nn-color" style="--c:${c.hex}"><input type="radio" name="color" value="${c.id}" ${S.color === c.id ? 'checked' : ''}><i></i>${esc(c.label)}</label>`).join('');
+        renderLineColors();
+    }
+    function renderLineColors() {
+        const box = $('lineColors'); if (!box) return;
+        const lines = S.mode === 'text' ? linesNow() : [];
+        S.lineColors = S.lineColors.slice(0, N.MAX_LINES);
+        box.hidden = lines.length < 2;
+        if (box.hidden) { box.innerHTML = ''; return; }
+        box.innerHTML = '<b>عايز كل سطر بلون؟ (اختياري)</b>' + lines.map((t, i) => `<label class="nn-line-color">سطر ${i + 1} «${esc(t.slice(0, 18))}»<select data-line-color="${i}"><option value="">زي اللون اللي فوق</option>${N.COLORS.map(c => `<option value="${c.id}" ${S.lineColors[i] === c.id ? 'selected' : ''}>${esc(c.label)}</option>`).join('')}</select></label>`).join('');
     }
     function renderBackings() {
         $('shapes').innerHTML = N.SHAPES.map(x => `<label class="opt start"><input type="radio" name="shape" value="${x.id}" ${S.shape === x.id ? 'checked' : ''}><b>${esc(x.label)}</b><small>${x.id === 'shape' ? `الخلفية بتتقص حوالين الكلام بهامش ${N.MARGIN_CM} سم` : 'لوح مستطيل ورا النيون'}</small></label>`).join('');
@@ -56,7 +69,7 @@ document.addEventListener('DOMContentLoaded', function () {
         // ترقيم الخطوات بيتظبط لما قسم الخط يستخبى
         const nums = S.mode === 'text' ? ['٣.', '٤.', '٥.', '٦.', '٧.'] : ['٢.', '٣.', '٤.', '٥.', '٦.'];
         document.querySelectorAll('.step-n').forEach((el, i) => { el.textContent = nums[i] || el.textContent; });
-        $('logoOpts').hidden = !S.logo;
+        $('logoOpts').hidden = !S.logo; renderLineColors();
         $('logoModes').innerHTML = [['outline', 'على حواف اللوجو', 'للوجو المليان (الشكل المقفول)'], ['center', 'على خطوط اللوجو', 'للرسم الخطي والتوقيع']]
             .map(([v, l, sub]) => `<label class="opt start"><input type="radio" name="logoMode" value="${v}" ${S.logoMode === v ? 'checked' : ''}><b>${l}</b><small>${sub}</small></label>`).join('');
     }
@@ -220,7 +233,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const k = Math.min(AW / (inkW0 * (1 + 2 * mr)), AH / (inkH0 + 2 * mr * inkW0));
         const fs = ref * k, lh = lh0 * k, inkW = inkW0 * k, inkH = inkH0 * k, m = mr * inkW;
         const cx = X + AW / 2, oy = Y + AH / 2 - inkH / 2 - top0 * k;
-        const P = lines.map((t, i) => { const mm = met[i]; return { t, rtl: N.AR_RE.test(t), x: cx + (left(mm) - right(mm)) * k / 2, y: oy + i * lh, l: cx - (left(mm) + right(mm)) * k / 2, r: cx + (left(mm) + right(mm)) * k / 2, a: asc(mm) * k, d: dsc(mm) * k }; });
+        const P = lines.map((t, i) => { const mm = met[i]; return { t, i, rtl: N.AR_RE.test(t), x: cx + (left(mm) - right(mm)) * k / 2, y: oy + i * lh, l: cx - (left(mm) + right(mm)) * k / 2, r: cx + (left(mm) + right(mm)) * k / 2, a: asc(mm) * k, d: dsc(mm) * k }; });
         g.restore();
         const each = (x, fn) => P.forEach(p => { x.direction = p.rtl ? 'rtl' : 'ltr'; fn(p); });
         const setFont = x => { x.font = fontAt(fs); x.textAlign = 'center'; x.textBaseline = 'alphabetic'; };
@@ -241,12 +254,12 @@ document.addEventListener('DOMContentLoaded', function () {
         setFont(g);
         if (opts.on) {
             const px = Math.max(6, fs * .12), alpha = light ? .55 : .9;
-            g.save(); g.fillStyle = col.hex; g.shadowColor = col.hex;
-            [[px * 4.2, alpha * .7], [px * 2, alpha], [px * .8, 1]].forEach(([bl, al]) => { g.globalAlpha = al; g.shadowBlur = bl; each(g, p => g.fillText(p.t, p.x, p.y)); });
+            g.save();
+            [[px * 4.2, alpha * .7], [px * 2, alpha], [px * .8, 1]].forEach(([bl, al]) => { g.globalAlpha = al; g.shadowBlur = bl; each(g, p => { const h = lineCol(p.i).hex; g.fillStyle = h; g.shadowColor = h; g.fillText(p.t, p.x, p.y); }); });
             g.restore();
-            g.save(); g.fillStyle = mix(col.hex, '#ffffff', .62); g.shadowColor = col.hex; g.shadowBlur = Math.max(2, px * .3); each(g, p => g.fillText(p.t, p.x, p.y)); g.restore();
+            g.save(); g.shadowBlur = Math.max(2, px * .3); each(g, p => { const h = lineCol(p.i).hex; g.fillStyle = mix(h, '#ffffff', .62); g.shadowColor = h; g.fillText(p.t, p.x, p.y); }); g.restore();
         } else {
-            g.save(); g.fillStyle = mix(col.hex, '#efebe3', .72); g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 3; g.shadowOffsetY = 2; each(g, p => g.fillText(p.t, p.x, p.y)); g.restore();
+            g.save(); g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 3; g.shadowOffsetY = 2; each(g, p => { g.fillStyle = mix(lineCol(p.i).hex, '#efebe3', .72); g.fillText(p.t, p.x, p.y); }); g.restore();
         }
         return box;
     }
@@ -405,7 +418,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (v !== e.target.value) e.target.value = v;
         const wasAr = isAr(); S.text = v;
         if (isAr() !== wasAr) { const f = N.fontById(S.font); if (isAr() && f.lang === 'en') S.font = 'lemonada'; if (!isAr() && f.lang === 'ar' && /[A-Za-z]/.test(v)) S.font = 'tilt-neon'; }
-        renderFonts(); later();
+        renderFonts(); renderLineColors(); later();
     });
     document.addEventListener('click', e => {
         const md = e.target.closest('[data-mode]');
@@ -425,6 +438,7 @@ document.addEventListener('DOMContentLoaded', function () {
         else if (n === 'logoMode') { S.logoMode = e.target.value; update(true); return; }
         else if (e.target.id === 'logoInvert') { S.invert = e.target.checked; update(true); return; }
         else if (e.target.id === 'rights') { renderPrice(); return; }
+        else if (e.target.dataset && e.target.dataset.lineColor != null) S.lineColors[+e.target.dataset.lineColor] = e.target.value || null;
         else return;
         update(false);
     });
@@ -500,7 +514,7 @@ document.addEventListener('DOMContentLoaded', function () {
             return c.toDataURL('image/jpeg', .84);
         }
         drawTextNeon(g, W * .08, 36, W * .84, H - 180, { on: true, wall: 'dark' });
-        labelsOn(g, W, H, `${col.label} · ${f.label} · ${b.short}`);
+        labelsOn(g, W, H, `${multiColor() ? 'ألوان مختلفة' : col.label} · ${f.label} · ${b.short}`);
         return c.toDataURL('image/jpeg', .82);
     }
     // ٢) مسار خرطوم النيون للورشة: الشكل فاتح، والمسار اللي الخرطوم هيمشي عليه أسود
@@ -536,7 +550,7 @@ document.addEventListener('DOMContentLoaded', function () {
             ? [{ k: 'التصميم', v: `لوجو العميل (${S.logo ? S.logo.name : ''}) — الملف اتبعت مع الطلب${S.logo && S.logo.detailed ? ' (محتاج إعادة رسم نيون)' : ''}` }, { k: 'النيون ماشي', v: S.logoMode === 'center' ? 'على خطوط اللوجو (نص الخط)' : 'على حواف اللوجو' }]
             : lines.map((t, i) => ({ k: lines.length > 1 ? `الكلام — السطر ${i + 1}` : 'الكلام بالظبط', v: `«${t}»` })).concat({ k: 'الخط', v: `${f.label} (${f.name})` });
         return what.concat([
-            { k: 'لون النيون', v: col.label },
+            { k: 'لون النيون', v: colorLabel() },
             { k: 'مقاس النيون', v: `${D.W}×${D.H} سم (العرض × الارتفاع)` }
         ]).concat(D.lines.length ? [{ k: 'ارتفاع السطور', v: D.lines.map((h, i) => `${D.lines.length > 1 ? `سطر ${i + 1}: ` : ''}${h} سم`).join(' · ') }] : []).concat([
             { k: 'طول النيون التقريبي', v: `${D.meters.toFixed(2)} متر` },
@@ -610,7 +624,7 @@ document.addEventListener('DOMContentLoaded', function () {
             governorate: v('customerGov'), address: `${v('customerGov')} — ${FK.addressText(FK.addressParts('customer', v))}`, addressParts: FK.addressParts('customer', v),
             cartItems: [item], note: v('orderNotes') || 'لا توجد تفاصيل إضافية',
             totalPrice: p.quote ? 0 : p.total, subTotal: p.quote ? 0 : p.total, shippingFee: null, quantity: p.qty,
-            neon: { kind: M.kind, lines: M.kind === 'text' ? lines : null, font: M.kind === 'text' ? S.font : null, logoMode: M.kind === 'logo' ? S.logoMode : null, color: S.color, width: D.W, height: D.H, meters: D.meters, backing: backingId(), pricing: p.cost ? Object.assign({ formula: 'v2', factor: N.PRICING.factor }, p.cost) : null, mount: S.mount, rate: p.rate, place: x.place, install: x.install, remote: x.remote, proof: x.proof, needBy: x.when || null, contactTime: x.contact || null },
+            neon: { kind: M.kind, lines: M.kind === 'text' ? lines : null, font: M.kind === 'text' ? S.font : null, logoMode: M.kind === 'logo' ? S.logoMode : null, color: S.color, lineColors: multiColor() ? linesNow().map((t, i) => lineCol(i).id) : null, width: D.W, height: D.H, meters: D.meters, backing: backingId(), pricing: p.cost ? Object.assign({ formula: 'v2', factor: N.PRICING.factor }, p.cost) : null, mount: S.mount, rate: p.rate, place: x.place, install: x.install, remote: x.remote, proof: x.proof, needBy: x.when || null, contactTime: x.contact || null },
             printFile: logoOk ? { key, chunks, w: S.logo.fw, h: S.logo.fh, name: `${ref}-logo.jpg` } : null,
             timestamp: Date.now(), orderState: 'active', source: 'web-v2-neon'
         };

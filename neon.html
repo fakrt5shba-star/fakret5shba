@@ -171,6 +171,9 @@
         .nn-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .84rem; color: var(--muted); }
         .nn-meta b { color: var(--text); }
         .nn-colors { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+        .nn-line-colors { display: grid; gap: 8px; margin-top: 12px; font-size: .9rem; }
+        .nn-line-color { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .nn-line-color select { min-width: 9.5em; }
         .nn-color { position: relative; display: grid; gap: 4px; justify-items: center; cursor: pointer; font-size: .7rem; font-weight: 700; text-align: center; line-height: 1.3; }
         .nn-color input { position: absolute; opacity: 0; width: 1px; height: 1px; }
         .nn-color i { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--line); background: var(--c); box-shadow: 0 0 10px var(--c), inset 0 0 6px rgba(255,255,255,.6); }
@@ -313,6 +316,7 @@
                     <div class="panel-section">
                         <h2><i class="fa-solid fa-palette"></i> <span class="step-n">٣.</span> اختار لون النيون</h2>
                         <div class="nn-colors" id="colors" role="radiogroup" aria-label="لون النيون"></div>
+                        <div class="nn-line-colors" id="lineColors" hidden></div>
                     </div>
                     <div class="panel-section" data-sm-label="المقاس">
                         <h2><i class="fa-solid fa-ruler-horizontal"></i> <span class="step-n">٤.</span> اختار المقاس (العرض)</h2>
@@ -430,6 +434,6 @@
     </div>
 
     <script src="/assets/js/photo-fix.js?v=20261217up" defer></script>
-    <script src="/assets/js/neon-studio.js?v=20261218pf" defer></script>
+    <script src="/assets/js/neon-studio.js?v=20261218mc" defer></script>
 </body>
 </html>
