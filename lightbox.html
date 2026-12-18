@@ -159,6 +159,7 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app-check.js" defer></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js" defer></script>
     <script src="/assets/js/config.js?v=20261212b" defer></script>
+    <script src="/assets/js/rush.js?v=20261218rt" defer></script>
     <script src="/assets/js/lightbox.js" defer></script>
     <script src="/assets/js/photo-fix.js?v=20261217up" defer></script>
     <script src="/assets/js/orders.js?v=20261214pp" defer></script>
@@ -278,6 +279,7 @@
             const $ = id => document.getElementById(id);
             const L = window.FK_LIGHTBOX, O = window.FK_ORDERS;
             FK.watermark($('scene')); FK.mountExtras($('orderForm'));
+            if (window.FK_RUSH) FK_RUSH.mountNote($('orderNotes').closest('.field'));
             const money = n => Number(n).toLocaleString('en-US') + ' ج.م';
             const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
             const ORIENTS = [{ id: 'portrait', label: 'طولي' }, { id: 'landscape', label: 'عرضي' }];

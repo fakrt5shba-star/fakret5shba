@@ -380,7 +380,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (S.mode === 'logo' && !p.quote) return Object.assign({}, p, { quote: true, reason: 'print', acrylic: p.total });
         const t = S.mode === 'tpl' ? curTpl() : null;
         if (t && t.hidePrice) return { quote: true, reason: 'design', area: p.area, qty: S.qty };
-        return p;
+        return p.quote ? p : FK_RUSH.apply(p);
     }
     const quoteWhy = p => p.reason === 'design' ? 'سعر التصميم ده بيتحسب حسب المقاس والخامة.' : p.reason === 'lit' ? 'سعر الأكريليك المضيء (بالخطين والسلك والترانس) بنأكده معاك.' : p.reason === 'thickness' ? `سعر تخانة ${S.mm} ملي بنأكده معاك.` : 'سعر طباعة اللوجو بنأكده معاك بعد ما نراجع الملف.';
     function canOrder() { return !!ART && (S.mode !== 'logo' || (!!S.logo && $('rights').checked)); }
@@ -531,17 +531,18 @@ document.addEventListener('DOMContentLoaded', function () {
             { k: 'التركيب', v: x.install ? 'العميل عايز تركيب — نتفق على المكان والسعر' : 'من غير تركيب' }
         ]).concat(x.when ? [{ k: 'محتاجها قبل', v: x.when }] : []).concat(x.contact ? [{ k: 'أنسب وقت نكلمه', v: x.contact }] : []).concat([
             { k: 'السعر', v: p.quote ? `بيتأكد مع العميل (${quoteWhy(p)})${p.acrylic ? ` — الأكريليك لوحده تقريبًا ${money(p.acrylic)}` : ''}` : `${money(p.total)} تقريبي، من غير التوصيل والتوريد والتركيب — اتقال للعميل إنه سعر تقريبي ويتأكد قبل التنفيذ` }
-        ]).concat(p.qty > 1 ? [{ k: 'العدد', v: `${p.qty} قطع` }] : []);
+        ]).concat(p.qty > 1 ? [{ k: 'العدد', v: `${p.qty} قطع` }] : []).concat(FK_RUSH.spec());
     }
 
     // ---------- نافذة الطلب ----------
     const modal = $('orderModal');
     let shot = null;
+    FK_RUSH.mount($('wantInstall').closest('label'), () => { fillModal(); renderPrice(); });
     function fillModal() {
         shot = sceneImage(true);
         $('modalSummary').innerHTML = `<img src="${shot}" alt="شكل التصميم على الحيطة" style="width:100%;border-radius:8px;margin-bottom:8px">` + specsNow().filter(s => !/^(التركيب|محتاجها قبل|أنسب وقت|الحيطة)/.test(s.k)).map(s => `<div>${esc(s.k)}: <b>${esc(s.v)}</b></div>`).join('');
         const p = priceNow();
-        $('modalPrice').innerHTML = (p.quote ? `<span class="st-price-new" style="font-size:1.05rem">السعر بنأكده معاك</span><span class="st-price-note">${esc(quoteWhy(p))}</span>${EXCL_HTML}` : `<span class="st-price-new">${money(p.total)} <small class="nn-approx">سعر تقريبي</small></span>${p.qty > 1 ? `<span class="st-price-note">${money(p.unit)} للقطعة × ${p.qty}</span>` : ''}${EXCL_HTML}`) + APPROX_HTML;
+        $('modalPrice').innerHTML = (p.quote ? `<span class="st-price-new" style="font-size:1.05rem">السعر بنأكده معاك</span><span class="st-price-note">${esc(quoteWhy(p))}</span>${EXCL_HTML}` : `<span class="st-price-new">${money(p.total)} <small class="nn-approx">سعر تقريبي</small></span>${p.qty > 1 ? `<span class="st-price-note">${money(p.unit)} للقطعة × ${p.qty}</span>` : ''}${p.rush ? '<span class="st-price-note">شامل زيادة المستعجل 20%</span>' : ''}${EXCL_HTML}`) + APPROX_HTML;
     }
     const openModal = () => {
         if (!canOrder()) return;
@@ -599,13 +600,13 @@ document.addEventListener('DOMContentLoaded', function () {
         const orderData = {
             orderRef: ref, customerName: v('customerName'), customerPhone: FK.normalizePhone(v('customerPhone')),
             governorate: v('customerGov'), address: `${v('customerGov')} — ${FK.addressText(FK.addressParts('customer', v))}`, addressParts: FK.addressParts('customer', v),
-            cartItems: [item], note: v('orderNotes') || 'لا توجد تفاصيل إضافية',
+            cartItems: [item], note: [v('orderNotes') || 'لا توجد تفاصيل إضافية', FK_RUSH.noteText()].filter(Boolean).join(' — '),
             totalPrice: p.quote ? 0 : p.total, subTotal: p.quote ? 0 : p.total, shippingFee: null, quantity: p.qty,
             wall: {
                 mode: S.mode, lines: S.mode === 'text' ? linesNow() : null, font: S.mode === 'text' ? S.font : null, template: S.mode === 'tpl' ? S.tpl : null,
                 color: isLogo ? W.DEFAULT_LOGO_BASE : S.color, inlay: !isLogo && S.inlay && S.color !== W.INLAY.id, mm: S.mm, width: S.width, height: hCm, lit: isLit(),
                 pricing: p.quote ? { quote: true, reason: p.reason, acrylic: p.acrylic || null } : { perM2: p.perM2, area: p.area, base: p.base, inlay: p.inlay, cost: p.cost, profit: W.COST.profit, unit: p.unit },
-                svg: svg && svg.length <= 150000 ? svg : null, offImage: off, install: x.install, needBy: x.when || null, contactTime: x.contact || null, wallPhoto: x.wallPhoto
+                svg: svg && svg.length <= 150000 ? svg : null, offImage: off, rush: FK_RUSH.on(), install: x.install, needBy: x.when || null, contactTime: x.contact || null, wallPhoto: x.wallPhoto
             },
             printFile: logoOk ? { key, chunks, w: S.logo.fw, h: S.logo.fh, name: `${ref}-logo.jpg` } : null,
             timestamp: Date.now(), orderState: 'active', source: 'web-v2-wall'

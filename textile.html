@@ -86,6 +86,7 @@
     <script src="/assets/js/store.js?v=20261214pp" defer></script>
     <script src="/assets/js/photo-fix.js?v=20261217up" defer></script>
     <script src="/assets/js/fabric-ui.js?v=20261217up" defer></script>
+    <script src="/assets/js/rush.js?v=20261218rt" defer></script>
     <link rel="stylesheet" href="/assets/css/theme.css?v=20261213i">
     <script src="/assets/js/theme.js?v=20261213i"></script>
     <link rel="stylesheet" href="/assets/css/studio-mobile.css?v=20261217sm">
@@ -468,9 +469,9 @@
                     ${S.mode === 'design' && (S.main || S.sub) ? `<div>الخط: <b>${FONTS[S.font][2]}</b></div>` : ''}`;
             }
             function priceHTML(qty) {
-                const p = F.wallPrice({ w: S.w, h: S.h, qty });
+                const p = FK_RUSH.apply(F.wallPrice({ w: S.w, h: S.h, qty }));
                 return `<div class="st-price-new">${p.qty > 1 ? `${money(p.unit)} × ${p.qty} = ${money(p.total)}` : money(p.total)}</div>
-                    <div class="st-price-note">${p.m2.toLocaleString('en-US')} م² × ${money(F.PER_M2)} · شامل الطباعة والفريم · <b>من غير الشحن والتوريد والتركيب</b></div>`;
+                    <div class="st-price-note">${p.m2.toLocaleString('en-US')} م² × ${money(F.PER_M2)} · شامل الطباعة والفريم · <b>من غير الشحن والتوريد والتركيب</b>${FK_RUSH.label()}</div>`;
             }
             function waText() {
                 const p = F.wallPrice({ w: S.w, h: S.h, qty: 1 });
@@ -496,6 +497,7 @@
             const modal = $('orderModal');
             const updateModalPrice = () => { $('modalPrice').innerHTML = priceHTML($('orderQuantity').value); };
             $('orderQuantity').addEventListener('input', updateModalPrice);
+            FK_RUSH.mount($('orderNotes').closest('.field'), () => { updateModalPrice(); update(); });
             $('openOrder').onclick = () => {
                 if (!hasDesign()) {
                     if (S.mode === 'upload') $('fileImg').click(); else showDesign();
@@ -538,7 +540,7 @@
                 if (first) { $(first).focus(); return; }
 
                 const btn = $('submitOrder'); btn.classList.add('is-loading'); $('orderMsg').innerHTML = '';
-                const ref = FK.makeRef(), p = F.wallPrice({ w: S.w, h: S.h, qty: v('orderQuantity') });
+                const ref = FK.makeRef(), p = FK_RUSH.apply(F.wallPrice({ w: S.w, h: S.h, qty: v('orderQuantity') }));
                 const key = FK.db().ref('orders').push().key;
                 const jobs = [{ id: 'design', label: 'التصميم', make: designFile }];
                 if (S.mode === 'design' && S.logo) jobs.push({ id: 'logo', label: 'اللوجو', make: () => U.wholeFile(S.logo.file, 4000) });
@@ -569,8 +571,8 @@
                 const item = {
                     id: 'textile', name: `لوحة تكستايل (فابريك) ${S.w}×${S.h} سم`, image: (ok[0] && ok[0].thumb) || '', qty: p.qty,
                     option: `${S.w}×${S.h} — ${p.m2} م² — فريم ${S.frame} سم`,
-                    imageLabel: 'شكل التصميم', specs,
-                    note: [`تكستايل ${S.w}×${S.h} سم (${p.m2} م²) فريم ${S.frame} سم`, S.mode === 'upload' ? 'تصميم جاهز من العميل' : `كلام: ${[S.main, S.sub].filter(Boolean).join(' / ') || '—'} · خط ${design.font}`, ...done.map(fileLine)].join(' — '),
+                    imageLabel: 'شكل التصميم', specs: specs.concat(FK_RUSH.spec()),
+                    note: [`تكستايل ${S.w}×${S.h} سم (${p.m2} م²) فريم ${S.frame} سم`, S.mode === 'upload' ? 'تصميم جاهز من العميل' : `كلام: ${[S.main, S.sub].filter(Boolean).join(' / ') || '—'} · خط ${design.font}`, FK_RUSH.noteText(), ...done.map(fileLine)].filter(Boolean).join(' — '),
                     isLink: false, priceText: String(p.total), finalPrice: p.total
                 };
                 const printFiles = ok.map(d => ({ key: d.key, chunks: d.chunks, w: d.w, h: d.h, label: d.label, name: d.name }));
@@ -580,7 +582,7 @@
                     governorate: v('customerGov'), address: `${v('customerGov')} — ${FK.addressText(FK.addressParts('customer', v))}`, addressParts: FK.addressParts('customer', v),
                     cartItems: [item], note: [v('orderNotes') || 'لا توجد تفاصيل إضافية', FK.extraNote()].filter(Boolean).join(' — '),
                     totalPrice: p.total, subTotal: p.total, shippingFee: null, quantity: p.qty,
-                    fabric: { kind: 'wall', w: S.w, h: S.h, m2: p.m2, frameCm: S.frame, design },
+                    fabric: { kind: 'wall', rush: FK_RUSH.on(), w: S.w, h: S.h, m2: p.m2, frameCm: S.frame, design },
                     printFile: printFiles[0] || null, printFiles,
                     timestamp: Date.now(), orderState: 'active', source: 'web-v2-textile'
                 };

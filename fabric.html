@@ -81,6 +81,7 @@
     <script src="/assets/js/store.js?v=20261214pp" defer></script>
     <script src="/assets/js/photo-fix.js?v=20261217up" defer></script>
     <script src="/assets/js/fabric-ui.js?v=20261217up" defer></script>
+    <script src="/assets/js/rush.js?v=20261218rt" defer></script>
     <script src="/assets/js/seg-fit.js?v=20261217fit" defer></script>
     <link rel="stylesheet" href="/assets/css/theme.css?v=20261213i">
     <script src="/assets/js/theme.js?v=20261213i"></script>
@@ -426,9 +427,9 @@
                     <div>الضهر: <b>${S.same ? 'نفس صورة الوش' : S.back ? 'صورتك' : 'لسه مرفعتش صورة'}</b></div>`;
             }
             function priceHTML(qty) {
-                const p = F.standPrice({ stand: S.stand, qty });
+                const p = FK_RUSH.apply(F.standPrice({ stand: S.stand, qty }));
                 return `<div class="st-price-new">${p.qty > 1 ? `${money(p.unit)} × ${p.qty} = ${money(p.total)}` : money(p.total)}</div>
-                    <div class="st-price-note">شامل الطباعة وش وظهر · <b>من غير الشحن والتوريد والتركيب</b></div>`;
+                    <div class="st-price-note">شامل الطباعة وش وظهر · <b>من غير الشحن والتوريد والتركيب</b>${FK_RUSH.label()}</div>`;
             }
             const ready = () => !!(S.front && backImg());
             function waText() {
@@ -456,6 +457,7 @@
             const modal = $('orderModal');
             const updateModalPrice = () => { $('modalPrice').innerHTML = priceHTML($('orderQuantity').value); };
             $('orderQuantity').addEventListener('input', updateModalPrice);
+            FK_RUSH.mount($('orderNotes').closest('.field'), () => { updateModalPrice(); update(); });
             $('openOrder').onclick = () => {
                 if (!S.front) { $('fileFront').click(); return; }
                 if (!backImg()) { $('fileBack').click(); return; }
@@ -478,7 +480,7 @@
 
                 const btn = $('submitOrder'); btn.classList.add('is-loading'); $('orderMsg').innerHTML = '';
                 const s = F.standById(S.stand), ref = FK.makeRef();
-                const p = F.standPrice({ stand: S.stand, qty: v('orderQuantity') });
+                const p = FK_RUSH.apply(F.standPrice({ stand: S.stand, qty: v('orderQuantity') }));
                 const key = FK.db().ref('orders').push().key;
                 // ملف طباعة للوش وواحد للضهر (لو الضهر نفس الوش بيترفع مرة واحدة)
                 const sides = [{ id: 'front', label: 'الوش', img: S.front }].concat(S.same ? [] : [{ id: 'back', label: 'الضهر', img: S.back }]);
@@ -506,8 +508,8 @@
                         { k: 'الضهر', v: S.same ? 'نفس صورة الوش' : 'صورة مختلفة' }
                     ].concat(done.map(d => ({ k: 'ملف ' + d.label, v: fileLine(d).replace(d.label + ': ', '') })),
                         [{ k: 'صور العميل الأصلية', v: `الوش ${S.front.origW || S.front.w}×${S.front.origH || S.front.h}` + (S.front.fixNote ? ` (${S.front.fixNote})` : '') + (S.same ? '' : ` · الضهر ${S.back.origW || S.back.w}×${S.back.origH || S.back.h}` + (S.back.fixNote ? ` (${S.back.fixNote})` : '')) }],
-                        p.qty > 1 ? [{ k: 'العدد', v: `${p.qty} ستاند` }] : []),
-                    note: [`ستاند فابريك مضيء ${s.h}×${s.w} سم ${s.foldable ? '(بيتطوي)' : '(ثابت)'} — شامل الطباعة وش وظهر`, S.same ? 'الضهر نفس صورة الوش' : '', ...done.map(fileLine)].filter(Boolean).join(' — '),
+                        p.qty > 1 ? [{ k: 'العدد', v: `${p.qty} ستاند` }] : [], FK_RUSH.spec()),
+                    note: [`ستاند فابريك مضيء ${s.h}×${s.w} سم ${s.foldable ? '(بيتطوي)' : '(ثابت)'} — شامل الطباعة وش وظهر`, S.same ? 'الضهر نفس صورة الوش' : '', FK_RUSH.noteText(), ...done.map(fileLine)].filter(Boolean).join(' — '),
                     isLink: false, priceText: String(p.total), finalPrice: p.total
                 };
                 const printFiles = ok.map(d => ({ key: d.key, chunks: d.chunks, w: d.w, h: d.h, label: d.label, name: d.name }));
@@ -517,7 +519,7 @@
                     governorate: v('customerGov'), address: `${v('customerGov')} — ${FK.addressText(FK.addressParts('customer', v))}`, addressParts: FK.addressParts('customer', v),
                     cartItems: [item], note: [v('orderNotes') || 'لا توجد تفاصيل إضافية', FK.extraNote()].filter(Boolean).join(' — '),
                     totalPrice: p.total, subTotal: p.total, shippingFee: null, quantity: p.qty,
-                    fabric: { kind: 'stand', stand: s.id, h: s.h, w: s.w, foldable: s.foldable, frameCm: F.STAND_DEPTH_CM, sameBack: S.same, front: { w: S.front.w, h: S.front.h }, back: S.same ? null : { w: S.back.w, h: S.back.h } },
+                    fabric: { kind: 'stand', rush: FK_RUSH.on(), stand: s.id, h: s.h, w: s.w, foldable: s.foldable, frameCm: F.STAND_DEPTH_CM, sameBack: S.same, front: { w: S.front.w, h: S.front.h }, back: S.same ? null : { w: S.back.w, h: S.back.h } },
                     printFile: printFiles[0] || null, printFiles,
                     timestamp: Date.now(), orderState: 'active', source: 'web-v2-fabric'
                 };
