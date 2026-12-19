@@ -667,3 +667,11 @@ html[dir="rtl"] .signs-float { inset-inline-start: auto; inset-inline-end: 0; bo
   .catalog-heading.has-photo p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
   .catalog-heading.has-photo img { height: 106px; }
 }
+/* الهيدر بيتكتب بالجافاسكريبت: بنحجز مكانه من الأول عشان الصفحة ماتتزحلقش وقت التحميل */
+#site-header:empty { min-height: 108px; background: #090909; }
+@media (max-width: 680px) { #site-header:empty { min-height: 96px; } }
+/* نفس الفكرة لعنوان صفحة المنتجات: مكان الصورة محجوز قبل ما توصل */
+.catalog-heading.has-photo { min-height: calc(clamp(165px, 21vw, 248px) + 2px); }
+@media (max-width: 760px) { .catalog-heading.has-photo { min-height: 108px; } }
+/* الفوتر يبدأ تحت الشاشة، فمايظهرش ويختفي لحد ما المحتوى يوصل */
+#main { min-height: 100vh; }

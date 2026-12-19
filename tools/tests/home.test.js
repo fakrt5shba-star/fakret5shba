@@ -46,3 +46,9 @@ test('shared styles: text sizes come from one scale, nothing under 12px', () => 
     assert.deepEqual(raw, [], f);
   }
 });
+
+test("the header space is reserved before it is drawn, so the page does not jump", () => {
+  const css = fs.readFileSync(path.join(root, "assets/css/storefront.css"), "utf8");
+  assert.match(css, /#site-header:empty \{ min-height: 108px;/);
+  assert.match(css, /#site-header:empty \{ min-height: 96px; \}/);
+});

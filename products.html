@@ -35,7 +35,7 @@
         <nav class="crumbs" id="catalogCrumbs" aria-label="مسار التصفح">
             <a href="/">الرئيسية</a><span aria-current="page">مجموعة ماركت</span>
         </nav>
-        <div class="catalog-heading" id="catalogHeading">
+        <div class="catalog-heading has-photo" id="catalogHeading">
             <div class="page-heading">
                 <span class="kicker"><i aria-hidden="true"></i>متجر فكرة خشبة</span>
                 <h1 id="pageTitle">مجموعة ماركت</h1>
@@ -163,7 +163,8 @@
                 const photoSrc = cat ? FK.catalogCategoryPhoto(cat.id, entries) : FK_CONFIG.productPhoto(entries[0]?.marketPhoto);
                 photo.hidden = !photoSrc;
                 if (photoSrc && photo.getAttribute('src') !== photoSrc) photo.src = photoSrc;
-                $('catalogHeading').classList.toggle('has-photo', !!photoSrc);
+                // قبل ما المنتجات توصل مكان الصورة محجوز، فالصفحة ماتتزحلقش
+                if (FK.store) $('catalogHeading').classList.toggle('has-photo', !!photoSrc);
                 const arrow = FK.icon('chevron', 13);
                 $('catalogCrumbs').innerHTML = '<a href="/">الرئيسية</a>' +
                     (cat ? `<span>${arrow}<a href="/products">المنتجات</a></span>` : '') +
