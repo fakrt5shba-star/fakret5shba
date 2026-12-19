@@ -63,7 +63,7 @@
 .qr-base { height: 14px; width: 112%; border-radius: 4px; margin-top: -2px; background: linear-gradient(180deg, rgba(255,255,255,.75), rgba(200,200,205,.55)); box-shadow: 0 8px 14px rgba(0,0,0,.25); }
 .qr-stand.c-black .qr-base { background: linear-gradient(180deg, #3a3a40, #111114); }
 .qr-stand.c-white .qr-base { background: linear-gradient(180deg, #ffffff, #dcdcdc); }
-.qr-dim { position: absolute; font-size: .74rem; font-weight: 800; color: #3a3226; white-space: nowrap; direction: ltr; }
+.qr-dim { position: absolute; font-size: .74rem; font-weight: 800; color: #3a3226; white-space: nowrap; }
 .qr-dim.w { bottom: -30px; left: 50%; transform: translateX(-50%); }
 .qr-dim.h { top: 50%; inset-inline-start: calc(100% + 8px); transform: translateY(-50%); }
 /* موبايل صغير جنب الستاند: بيوري إن الكود بيفتح الصفحة */
