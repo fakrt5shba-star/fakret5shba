@@ -102,3 +102,4 @@
 html[data-theme] .lp-row { background: var(--t-card); border-color: var(--t-line); }
 html[data-theme] .lp-row-in input, html[data-theme] .slug-row { background: var(--t-card-2, var(--t-card)); border-color: var(--t-line); color: var(--t-text); }
 html[data-theme] .slug-row span { color: var(--muted); }
+.up-row [hidden], .lp-card [hidden], .lp-edit [hidden], .lp-phone[hidden] { display: none !important; }
