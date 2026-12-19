@@ -70,7 +70,7 @@
     // ---------- اسم الصفحة (fakret5shba.com/l/<الاسم>) ----------
     Q.SLUG_RE = /^[a-z0-9](?:[a-z0-9-]{1,28}[a-z0-9])$/;
     // أسامي محجوزة عشان محدش يعمل صفحة شكلها رسمي باسمنا أو باسم بنك/دفع
-    const RESERVED = /(fakret|fekra|khashaba|5shba|admin|login|support|official|instapay|vodafone|cash|bank|paypal|google|facebook|meta|insta|tiktok|whatsapp|apple|amazon|edit|api)/;
+    const RESERVED = /(fakret|fekra|khashaba|5shba|admin|login|support|official|instapay|vodafone|cash|bank|paypal|google|facebook|meta|insta|tiktok|whatsapp|apple|amazon|edit|api|demo)/;
     Q.slugError = s => {
         s = String(s || '');
         if (!Q.SLUG_RE.test(s)) return 'اكتب من 3 لـ30 حرف إنجليزي صغير أو أرقام أو شرطة (-)، من غير مسافات';

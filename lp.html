@@ -12,7 +12,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/assets/css/site.css">
-    <link rel="stylesheet" href="/assets/css/lp.css?v=20261218qr">
+    <link rel="stylesheet" href="/assets/css/lp.css?v=20261219qr">
     <style>
         html, body { min-height: 100%; }
         body { margin: 0; background: #121214; font-family: Cairo, sans-serif; }
@@ -47,7 +47,7 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js" defer></script>
     <script src="/assets/js/config.js?v=20261212b" defer></script>
     <script src="/assets/js/vendor/qrcode.js?v=144" defer></script>
-    <script src="/assets/js/qr.js?v=20261218qr" defer></script>
+    <script src="/assets/js/qr.js?v=20261219qr" defer></script>
     <script src="/assets/js/lp-ui.js?v=20261218qr" defer></script>
 </head>
 <body class="surface-dark">
@@ -79,12 +79,21 @@
             else if (Q.KEY_RE.test(keysOnDevice()[slug] || '')) editKey = keysOnDevice()[slug];
             const wantAdmin = params.get('admin') === '1';
 
-            if (!firebase.apps.length) firebase.initializeApp(CFG.firebase);
-            CFG.startAppCheck && CFG.startAppCheck();
-            const db = firebase.database(), TS = firebase.database.ServerValue.TIMESTAMP;
+            // /l/demo: صفحة تجربة ثابتة (من غير قاعدة البيانات) عشان أي حد يشوف شكل الصفحة والتعديل. الحفظ مش شغال فيها
+            const isDemo = slug === 'demo';
+            if (isDemo && params.get('edit') === '1') editKey = 'DEMOdemoDEMOdemoDEMOdemo';
+            const DEMO = { title: 'كافيه نور', bio: 'أحلى قهوة في المعادي ☕', theme: 'dark', status: 'active', order: 'demo', createdAt: 0, updatedAt: 0,
+                links: { l00: { t: 'واتساب', u: 'https://wa.me/201094324500' }, l01: { t: 'إنستجرام', u: 'https://www.instagram.com/fakrt5shba' }, l02: { t: 'المنيو', u: 'https://fakret5shba.com/products' }, l03: { t: 'قيّمنا على جوجل', u: 'https://www.google.com/maps?cid=2075125352633000389' } } };
+            let db = null, TS = null;
+            if (!isDemo) {
+                if (!firebase.apps.length) firebase.initializeApp(CFG.firebase);
+                CFG.startAppCheck && CFG.startAppCheck();
+                db = firebase.database(); TS = firebase.database.ServerValue.TIMESTAMP;
+            }
 
             let data = null;
             async function load() {
+                if (isDemo) { data = JSON.parse(JSON.stringify(DEMO)); return true; }
                 try { const snap = await db.ref('lp/' + slug).once('value'); data = snap.val(); return true; }
                 catch (e) { return false; }
             }
@@ -163,6 +172,7 @@
                     const bad = ed.links.filter(l => (l.raw || '').trim() && !l.u).length;
                     if (bad) errs.push('فيه لينك مش مظبوط، صلّحه أو امسحه');
                     if (errs.length) { msg.innerHTML = ''; msg.appendChild(el('div', { class: 'notice error' }, [el('span', { text: errs.join(' · ') })])); return; }
+                    if (isDemo) { data = Object.assign({}, data, page); msg.innerHTML = ''; msg.appendChild(el('div', { class: 'notice' }, [el('span', { text: 'دي صفحة تجربة، فالتعديل مابيتحفظش. في صفحتك الحقيقية بيتحفظ على طول.' })])); changed = false; return; }
                     saveBtn.classList.add('is-loading');
                     const node = Object.assign({}, page, { status: data.status, order: data.order, createdAt: data.createdAt, updatedAt: TS });
                     try {
@@ -227,7 +237,7 @@
                 draw();
             }
 
-            if (wantAdmin) showAdmin();
+            if (wantAdmin && !isDemo) showAdmin();
             else if (editKey && data && !(data.status === 'active' && !hk)) showEditor();
             else showPublic();
         });

@@ -18,7 +18,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/assets/css/site.css">
     <link rel="stylesheet" href="/assets/css/storefront.css?v=20261213i">
-    <link rel="stylesheet" href="/assets/css/lp.css?v=20261218qr">
+    <link rel="stylesheet" href="/assets/css/lp.css?v=20261219qr">
     <style>
         .studio { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: var(--s6); align-items: start; padding-block: var(--s5) var(--s7); }
         .studio-stage { position: sticky; top: calc(var(--header-h) + var(--s4)); display: grid; gap: var(--s3); }
@@ -87,7 +87,7 @@
     <script src="/assets/js/config.js?v=20261212b" defer></script>
     <script src="/assets/js/rush.js?v=20261218rt" defer></script>
     <script src="/assets/js/vendor/qrcode.js?v=144" defer></script>
-    <script src="/assets/js/qr.js?v=20261218qr" defer></script>
+    <script src="/assets/js/qr.js?v=20261219qr" defer></script>
     <script src="/assets/js/lp-ui.js?v=20261218qr" defer></script>
     <script src="/assets/js/orders.js?v=20261214pp" defer></script>
     <script src="/assets/js/store.js?v=20261218qr" defer></script>
@@ -122,7 +122,7 @@
 
             <section aria-label="اختيارات الستاند">
                 <div class="panel">
-                    <div class="panel-section">
+                    <div class="panel-section" data-sm-label="الكود يفتح">
                         <h2><i class="fa-solid fa-link"></i> ١. الكود يفتح إيه؟</h2>
                         <div class="opts two" role="radiogroup" aria-label="الكود يفتح إيه">
                             <label class="opt"><input type="radio" name="mode" value="page" checked><b>صفحة لينكات ليك</b><small>كل لينكاتك في صفحة واحدة، وتقدر تغيّرها بعدين من غير ما تغيّر الستاند</small><span class="p">ببلاش</span></label>
@@ -130,13 +130,13 @@
                         </div>
                     </div>
 
-                    <div class="panel-section" id="linkBox" hidden>
+                    <div class="panel-section" id="linkBox" data-sm-label="اللينك" hidden>
                         <h2><i class="fa-solid fa-link"></i> اللينك</h2>
                         <div class="field"><label for="oneLink">اللينك أو رقم الواتساب</label><input id="oneLink" dir="ltr" inputmode="url" maxlength="300" placeholder="https://..."><small class="lp-err" id="oneLinkErr"></small></div>
                         <p class="rule-note">انسخ اللينك من المتصفح أو من الأبلكيشن (زرار مشاركة ← نسخ اللينك) والزقه هنا. ولو كتبت رقم موبايل هيفتح الواتساب على طول.</p>
                     </div>
 
-                    <div class="panel-section" id="pageBox">
+                    <div class="panel-section" id="pageBox" data-sm-label="صفحة اللينكات">
                         <h2><i class="fa-solid fa-list"></i> صفحة اللينكات</h2>
                         <div id="editor" style="display:grid;gap:12px"></div>
                         <div class="field">
@@ -150,7 +150,7 @@
                         </details>
                     </div>
 
-                    <div class="panel-section">
+                    <div class="panel-section" data-sm-label="كلام الستاند">
                         <h2><i class="fa-solid fa-pen"></i> ٢. الكلام اللي على الستاند</h2>
                         <div class="up-row">
                             <span class="up-thumb" id="logoThumb" hidden></span>
@@ -300,7 +300,7 @@
             window.addEventListener('resize', layout);
 
             function drawPreviews() {
-                drawFace($('faceCv'), 50);
+                drawFace($('faceCv'), 50 * Math.min(2, window.devicePixelRatio || 1));
                 stand.className = 'qr-stand c-' + S.color;
                 const mini = $('miniScreen'), t = target();
                 if (S.mode === 'page') { P.renderPage(mini, P.toPage(S.page), { preview: true }); P.renderPage($('phoneScreen'), P.toPage(S.page), { preview: true }); }
@@ -393,11 +393,11 @@
             }
             function summaryHTML() {
                 const sz = Q.sizeById(S.size), c = Q.colorById(S.color), page = P.toPage(S.page);
-                const n = Object.keys(page.links).length;
+                const n = Object.keys(page.links).length, nText = n === 1 ? 'لينك واحد' : n === 2 ? 'لينكين' : n + ' لينكات';
                 return `<div>الستاند: <b>أكريليك ${c.label} <span dir="ltr">${sz.w} × ${sz.h}</span> سم</b></div>
                     <div>فيه: <b>كود QR + شريحة NFC</b></div>
                     ${S.mode === 'page'
-                        ? `<div>الكود يفتح: <b>صفحة لينكات (${n} ${n === 1 ? 'لينك' : 'لينكات'})</b></div><div>لينك الصفحة: <b dir="ltr">${esc(S.slug ? Q.pageUrl(S.slug).replace('https://', '') : 'لسه مختارتش')}</b></div>`
+                        ? `<div>الكود يفتح: <b>صفحة لينكات (${nText})</b></div><div>لينك الصفحة: <b dir="ltr">${esc(S.slug ? Q.pageUrl(S.slug).replace('https://', '') : 'لسه مختارتش')}</b></div>`
                         : `<div>الكود يفتح: <b dir="ltr">${esc(S.oneLink ? S.oneLink.replace(/^https?:\/\//, '') : 'لسه محطتش اللينك')}</b></div>`}
                     ${S.headline.trim() ? `<div>فوق الكود: <b>${esc(S.headline.trim())}</b></div>` : ''}`;
             }
