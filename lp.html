@@ -15,9 +15,9 @@
     <link rel="stylesheet" href="/assets/css/lp.css?v=20261219qr">
     <style>
         html, body { min-height: 100%; }
-        body { margin: 0; background: #121214; font-family: Cairo, sans-serif; }
-        body.light { background: #F7F4EE; }
-        .lp-wrap { max-width: 520px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; }
+        body, body.surface-dark { margin: 0; background: #121214; font-family: Cairo, sans-serif; }
+        body.surface-dark.light { background: #F7F4EE; }
+        .lp-wrap { width: 100%; max-width: 520px; margin: 0 auto; box-sizing: border-box; min-height: 100vh; min-height: 100dvh; }
         .lp-wrap > .lp-page { min-height: 100vh; min-height: 100dvh; }
         .lp-state { display: grid; place-items: center; align-content: center; gap: 14px; min-height: 100vh; min-height: 100dvh; padding: 24px; text-align: center; color: #F4F1EA; box-sizing: border-box; }
         .lp-state i.big { font-size: 2.4rem; color: #D4AF37; }
@@ -27,7 +27,7 @@
         .lp-bar b { color: #D4AF37; }
         .lp-bar .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
         .lp-bar .btn { min-height: 38px; padding: 6px 14px; font-size: .85rem; }
-        .lp-edit { max-width: 520px; margin: 0 auto; padding: 16px; display: grid; gap: 14px; color: var(--text); }
+        .lp-edit { width: 100%; box-sizing: border-box; max-width: 520px; margin: 0 auto; padding: 16px; display: grid; gap: 14px; color: var(--text); }
         .lp-card { background: #17171A; border: 1px solid #2C2C31; border-radius: 16px; padding: 16px; display: grid; gap: 12px; }
         .lp-card h2 { font-size: 1rem; color: #D4AF37; margin: 0; }
         .lp-card .field input { width: 100%; box-sizing: border-box; }
