@@ -436,6 +436,9 @@
                 if (!box) { box = document.createElement('div'); box.id = 'panelErr'; box.setAttribute('aria-live', 'assertive'); $('openOrder').closest('.studio-cta').prepend(box); }
                 box.innerHTML = `<div class="notice error"><i class="fa-solid fa-triangle-exclamation"></i><span>${errs.map(esc).join('<br>')}</span></div>`;
                 const first = S.mode === 'link' ? $('oneLink') : (!S.page.title.trim() ? $('editor').querySelector('input') : (!S.slug || /bad|taken/.test(S.slugState) ? $('slug') : $('editor')));
+                // على الموبايل الأقسام في تابات: نفتح التاب اللي فيه الخانة الأول
+                const sec = first && first.closest('.panel-section');
+                if (sec && sec.classList.contains('sm-hide')) for (const t of document.querySelectorAll('.sm-rail .sm-tab:not([hidden])')) { t.click(); if (!sec.classList.contains('sm-hide')) break; }
                 if (first) { first.scrollIntoView({ behavior: 'smooth', block: 'center' }); if (first.focus) setTimeout(() => first.focus(), 350); }
             }
             document.addEventListener('input', () => { const b = $('panelErr'); if (b && !problems().length) b.innerHTML = ''; });
