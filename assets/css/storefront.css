@@ -483,7 +483,7 @@ body:has(dialog[open]) { overflow: hidden; }
 .oc-promo-price { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: 8px; }
 .oc-promo-price s { color: #a39c90; font-size: var(--fs-md); }
 .oc-promo-price strong { color: #f1d9a6; font-size: var(--fs-xl); font-weight: 900; }
-.oc-promo-price em { font-style: normal; align-self: center; padding: 2px 10px; border-radius: 999px; background: #1E8E3E; color: #fff; font-size: var(--fs-xs); font-weight: 800; }
+.oc-promo-price em { font-style: normal; align-self: center; padding: 2px 10px; border-radius: 999px; background: #187a35; color: #fff; font-size: var(--fs-xs); font-weight: 800; }
 .oc-promo-cta { min-height: 50px; padding-inline: 24px; font-size: var(--fs-md); }
 @media (max-width: 680px) {
   .oc-promo-inner { grid-template-columns: minmax(0, 1fr); gap: 14px; padding-block: 16px 20px; }
@@ -553,7 +553,7 @@ html[dir="rtl"] .signs-float { inset-inline-start: auto; inset-inline-end: 0; bo
 .sc-price s { color: #a39c90; }
 .sc-excl { flex-basis: 100%; color: #a39c90; font-size: var(--fs-xs); }
 .sc-price strong { color: #f1d9a6; font-size: var(--fs-lg); font-weight: 900; }
-.sc-price em { align-self: center; padding: 1px 8px; border-radius: 999px; background: #1E8E3E; color: #fff; font-size: var(--fs-xs); font-style: normal; font-weight: 800; }
+.sc-price em { align-self: center; padding: 1px 8px; border-radius: 999px; background: #187a35; color: #fff; font-size: var(--fs-xs); font-style: normal; font-weight: 800; }
 .sc-cta { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-block-start: auto; padding-inline: 16px; border-radius: 999px; background: #c6a66b; color: #1a1408; font-size: var(--fs-sm); font-weight: 800; }
 @media (max-width: 760px) {
   .studios { padding-block: 14px 16px; }

@@ -342,3 +342,13 @@ html[data-theme="light"] .chip:not([aria-pressed="true"]) { background: var(--t-
 /* Font tiles stay dark in light mode, the chosen one too, so the bright font sample stays readable */
 html[data-theme="light"] .ft { --muted: #a39a89; }
 html[data-theme="light"] .ft[aria-pressed="true"] { background: #1e190c; }
+
+/* ===== Readable text: light-mode gold headings and prices in the studios, and page intros ===== */
+html[data-theme] .lead { color: var(--t-text-2); }
+html[data-theme="light"] :is(.panel-section h2, .panel-section h2 *, .st-price-new, #ctaPrice, #ctaPrice *, #accentTitle, .step-n, .ft-group b, .size-tags button[aria-pressed="true"]) { color: var(--t-gold-text); }
+html[data-theme="light"] .cta-excl { color: var(--t-text-2); }
+html[data-theme="light"] .chips button[aria-pressed="true"]:not(.catalog-chip) { color: var(--t-gold-text); }
+/* مربعات القوالب غامقة في الوضعين، فاسمها لازم يفضل فاتح */
+html[data-theme="light"] .tpl span { color: #c9c0b0; }
+html[data-theme] .st-price-badge { background: #187a35; }
+html[data-theme="light"] .ic-slot { background: var(--t-card-2); }
