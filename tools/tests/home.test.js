@@ -35,3 +35,14 @@ test('home: the title promises what every studio does, and questions come before
   assert.ok(html.indexOf('class="store-section faq-section"') < html.indexOf('class="store-section follow-section"'));
   assert.match(html, /LIMIT = 6;/);
 });
+
+// مقاسات الخط من سلّم واحد، وأصغر كلام 12px (اللوجو مستثنى)
+test('shared styles: text sizes come from one scale, nothing under 12px', () => {
+  const css = fs.readFileSync(path.join(root, 'assets/css/storefront.css'), 'utf8').replace(/\r\n/g, '\n');
+  for (const t of ['--fs-xs: 12px', '--fs-sm: 14px', '--fs-md: 16px', '--fs-lg: 20px', '--fs-xl:', '--fs-2xl:']) assert.ok(css.includes(t), t);
+  for (const f of ['storefront', 'proof']) {
+    const text = fs.readFileSync(path.join(root, `assets/css/${f}.css`), 'utf8');
+    const raw = text.split('\n').filter(l => !/\.brand |\.studio-sign|--h\)/.test(l)).join('\n').match(/font-size: ?[\d.]+px/g) || [];
+    assert.deepEqual(raw, [], f);
+  }
+});

@@ -106,6 +106,11 @@ html[data-theme] .store-mobile-nav > a:not(.action) { color: var(--t-head-text);
 html[data-theme] .store-mobile-nav > a[aria-current="page"] { color: var(--t-head-gold); }
 .theme-toggle svg { transition: transform .35s ease; }
 .theme-toggle:hover svg { transform: rotate(18deg); }
+/* انتقال ناعم بين الصفحات، وإحساس بالضغطة. اللي قافل الحركة في جهازه مش هيشوفهم */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; }
+    :is(.sp-tile, .studio-card, .product-card, .action, .btn):active { transform: scale(.98); }
+}
 @media (max-width: 340px) {
     html[data-theme] .site-header .header-actions .icon-button { width: 40px; }
 }
