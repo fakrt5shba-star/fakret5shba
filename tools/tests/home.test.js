@@ -1,0 +1,32 @@
+// الصفحة الرئيسية: صور خفيفة، والاستوديوهات كلها ظاهرة فوق
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const path = require('path');
+const root = path.join(__dirname, '..', '..');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const src = tag => tag.match(/src="([^"]+)"/)[1];
+const kb = s => fs.statSync(path.join(root, s.split('?')[0])).size / 1024;
+const tags = re => [...html.matchAll(re)].map(m => m[1]);
+const tiles = tags(/<a class="sp-tile"[\s\S]*?(<img [^>]+>)/g);
+const cards = tags(/<a class="studio-card"[\s\S]*?(<img [^>]+>)/g);
+const work = tags(/<figure class="pf[\s\S]*?(<img [^>]+>)/g);
+
+test('home: nine studio tiles with small pictures', () => {
+  assert.equal(tiles.length, 9);
+  tiles.forEach(t => assert.ok(kb(src(t)) <= 15, src(t)));
+});
+test('home: card and work pictures are light', () => {
+  assert.ok(cards.length >= 8 && work.length >= 9);
+  cards.forEach(t => assert.ok(kb(src(t)) <= 90, src(t)));
+  work.forEach(t => assert.ok(kb(src(t)) <= 140, src(t)));
+});
+test('home: only the first card loads early, and nothing unused is preloaded', () => {
+  assert.match(cards[0], /fetchpriority="high"/);
+  cards.slice(1).concat(work).forEach(t => assert.match(t, /loading="lazy"/));
+  const pre = html.match(/rel="preload" as="image" href="([^"]+)"/);
+  assert.ok(!pre || pre[1] === src(cards[0]));
+});
+test('home: studios stay first', () => {
+  assert.ok(html.indexOf('class="studio-picker"') < html.indexOf('class="studios-grid"'));
+});

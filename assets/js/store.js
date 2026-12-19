@@ -592,7 +592,7 @@
         { href: '/villa-sign', label: 'يافطة بيتك أو فيلتك', key: 'villa', mobileOnly: true }
     ];
     const brand = `<a class="brand" href="/" aria-label="فكرة خشبة — الرئيسية">
-        <img src="/assets/img/brand/logo-192.png" alt="" width="44" height="44">
+        <img src="/assets/img/brand/logo-132.webp" alt="" width="44" height="44">
         <span><strong>فكرة خشبة</strong><small dir="ltr">FAKRET KHASHABA</small></span>
     </a>`;
     // روابط السوشيال والواتساب — مصدر واحد من config.js (socials + whatsappSales)

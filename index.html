@@ -24,7 +24,6 @@
     <link rel="stylesheet" href="/assets/css/site.css">
     <link rel="stylesheet" href="/assets/css/storefront.css?v=20261219a">
     <link rel="stylesheet" href="/assets/css/sign-font.css">
-    <link rel="preload" as="image" href="/assets/img/studios/open-closed-shop.jpg">
     <script type="application/ld+json">
     {"@context":"https://schema.org","@type":"Store","name":"فكرة خشبة","url":"https://fakret5shba.com/","image":"https://fakret5shba.com/assets/img/studios/open-closed-shop.jpg","telephone":"+201094324500","currenciesAccepted":"EGP","areaServed":"EG","sameAs":["https://www.facebook.com/fkrt.khshbh","https://www.instagram.com/fakrt5shba","https://www.tiktok.com/@fkret.khshba"]}
     </script>
@@ -37,7 +36,7 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js" defer></script>
     <script src="/assets/js/config.js?v=20261212b" defer></script>
     <script src="/assets/js/orders.js?v=20261219a" defer></script>
-    <script src="/assets/js/store.js?v=20261219a" defer></script>
+    <script src="/assets/js/store.js?v=20261219b" defer></script>
     <link rel="stylesheet" href="/assets/css/theme.css?v=20261213i">
     <script src="/assets/js/theme.js?v=20261213i"></script>
 </head>
@@ -55,19 +54,19 @@
                 </div>
                 <!-- كل الاستوديوهات في سطر واحد فوق، علشان العميل يشوفهم كلهم من غير ما ينزل -->
                 <nav class="studio-picker" aria-label="اختار اللي عايز تصممه">
-                    <a class="sp-tile" href="/signs" data-promo="signs-studio"><span class="sp-img"><img src="/assets/img/work/room-2-gold.jpg" alt="" width="120" height="120"></span><b>اللوحة الإرشادية</b></a>
-                    <a class="sp-tile" href="/index2" data-promo="open-closed-studio"><span class="sp-img"><img src="/assets/img/studios/open-closed-shop.jpg" alt="" width="120" height="120" style="object-position:100% 50%"></span><b>Open / Closed</b></a>
-                    <a class="sp-tile" href="/neon" data-promo="neon-studio"><span class="sp-img"><img src="/assets/img/work/neon-moka.jpg" alt="" width="120" height="120"></span><b>يافطة نيون</b></a>
-                    <a class="sp-tile" href="/lightbox" data-promo="lightbox-studio"><span class="sp-img"><img src="/assets/img/studios/lightbox-logo.jpg" alt="" width="120" height="120"></span><b>لايت بوكس</b></a>
-                    <a class="sp-tile" href="/wall" data-promo="wall-studio"><span class="sp-img"><img src="/assets/img/work/letters-together.jpg" alt="" width="120" height="120"></span><b>حروف على الحيطة</b></a>
-                    <a class="sp-tile" href="/wall?tab=designs" data-promo="wall-designs"><span class="sp-img" style="background:#f6f6ee"><img src="/assets/img/wall-designs/art/wallart-E12.webp" alt="" width="120" height="120" style="object-fit:contain;padding:6px"></span><b>رسومات وعبارات للحيطة</b></a>
-                    <a class="sp-tile" href="/fabric" data-promo="fabric-studio"><span class="sp-img"><img src="/assets/img/work/fabric-stand-lit.jpg" alt="" width="120" height="120" style="object-position:center 30%"></span><b>ستاند فابريك</b></a>
-                    <a class="sp-tile" href="/textile" data-promo="textile-studio"><span class="sp-img"><img src="/assets/img/work/lightbox-coc-storefront.jpg" alt="" width="120" height="120"></span><b>تكستايل</b></a>
-                    <a class="sp-tile" href="/villa-sign" data-promo="villa-studio"><span class="sp-img"><img src="/assets/img/villa-acrylic-door.webp" alt="" width="120" height="120" style="object-position:50% 35%"></span><b>يافطة بيتك</b></a>
+                    <a class="sp-tile" href="/signs" data-promo="signs-studio"><span class="sp-img"><img src="/assets/img/web/room-2-gold-240.webp" alt="" width="120" height="120"></span><b>اللوحة الإرشادية</b></a>
+                    <a class="sp-tile" href="/index2" data-promo="open-closed-studio"><span class="sp-img"><img src="/assets/img/web/open-closed-shop-240.webp" alt="" width="120" height="120" style="object-position:100% 50%"></span><b>Open / Closed</b></a>
+                    <a class="sp-tile" href="/neon" data-promo="neon-studio"><span class="sp-img"><img src="/assets/img/web/neon-moka-240.webp" alt="" width="120" height="120"></span><b>يافطة نيون</b></a>
+                    <a class="sp-tile" href="/lightbox" data-promo="lightbox-studio"><span class="sp-img"><img src="/assets/img/web/lightbox-logo-240.webp" alt="" width="120" height="120"></span><b>لايت بوكس</b></a>
+                    <a class="sp-tile" href="/wall" data-promo="wall-studio"><span class="sp-img"><img src="/assets/img/web/letters-together-240.webp" alt="" width="120" height="120"></span><b>حروف على الحيطة</b></a>
+                    <a class="sp-tile" href="/wall?tab=designs" data-promo="wall-designs"><span class="sp-img" style="background:#f6f6ee"><img src="/assets/img/web/wallart-E12-240.webp" alt="" width="120" height="120" style="object-fit:contain;padding:6px"></span><b>رسومات وعبارات للحيطة</b></a>
+                    <a class="sp-tile" href="/fabric" data-promo="fabric-studio"><span class="sp-img"><img src="/assets/img/web/fabric-stand-lit-240.webp" alt="" width="120" height="120" style="object-position:center 30%"></span><b>ستاند فابريك</b></a>
+                    <a class="sp-tile" href="/textile" data-promo="textile-studio"><span class="sp-img"><img src="/assets/img/web/lightbox-coc-storefront-240.webp" alt="" width="120" height="120"></span><b>تكستايل</b></a>
+                    <a class="sp-tile" href="/villa-sign" data-promo="villa-studio"><span class="sp-img"><img src="/assets/img/web/villa-acrylic-door-240.webp" alt="" width="120" height="120" style="object-position:50% 35%"></span><b>يافطة بيتك</b></a>
                 </nav>
                 <div class="studios-grid">
                     <a class="studio-card" href="/signs" data-promo="signs-studio">
-                        <span class="sc-img"><img src="/assets/img/work/room-2-gold.jpg" alt="لوحة غرفة من أكليريك أسود وكتابة ذهبي مراية على باب" width="1100" height="735"></span>
+                        <span class="sc-img"><img src="/assets/img/web/room-2-gold-800.webp" alt="لوحة غرفة من أكليريك أسود وكتابة ذهبي مراية على باب" width="1100" height="735" fetchpriority="high"></span>
                         <span class="sc-body">
                             <b class="sc-title">اللوحة <bdi>الإرشادية</bdi></b>
                             <span class="sc-text">حمام، مكاتب، عيادات… أو كلامك ومقاسك إنت</span>
@@ -76,7 +75,7 @@
                         </span>
                     </a>
                     <a class="studio-card" href="/index2" data-promo="open-closed-studio">
-                        <span class="sc-img"><img src="/assets/img/studios/open-closed-shop.jpg" alt="لوحة Open / Closed متركّبة على باب محل عطور: «مفتوح» واسم المحل" width="1200" height="900" fetchpriority="high"></span>
+                        <span class="sc-img"><img src="/assets/img/web/open-closed-shop-800.webp" alt="لوحة Open / Closed متركّبة على باب محل عطور: «مفتوح» واسم المحل" width="1200" height="900" loading="lazy"></span>
                         <span class="sc-body">
                             <b class="sc-title">لوحة <bdi>Open / Closed</bdi></b>
                             <span class="sc-text">كلمات محلك وألوانك، ومضيئة لو تحب</span>
@@ -85,7 +84,7 @@
                         </span>
                     </a>
                     <a class="studio-card" href="/lightbox" data-promo="lightbox-studio">
-                        <span class="sc-img"><img src="/assets/img/studios/lightbox-logo.jpg" alt="لايت بوكس بإطار ألومنيوم فضي منوّر بلوجو فكرة خشبة" width="1200" height="900"></span>
+                        <span class="sc-img"><img src="/assets/img/web/lightbox-logo-800.webp" alt="لايت بوكس بإطار ألومنيوم فضي منوّر بلوجو فكرة خشبة" width="1200" height="900" loading="lazy"></span>
                         <span class="sc-body">
                             <b class="sc-title">لايت بوكس <bdi>بصورتك</bdi></b>
                             <span class="sc-text">ارفع صورتك أو لوجو محلك وشوفه منوّر</span>
@@ -94,7 +93,7 @@
                         </span>
                     </a>
                     <a class="studio-card" href="/neon" data-promo="neon-studio">
-                        <span class="sc-img"><img src="/assets/img/work/neon-moka.jpg" alt="نيون واجهة كافيه من شغل فكرة خشبة" width="1400" height="632" loading="lazy"></span>
+                        <span class="sc-img"><img src="/assets/img/web/neon-moka-800.webp" alt="نيون واجهة كافيه من شغل فكرة خشبة" width="1400" height="632" loading="lazy"></span>
                         <span class="sc-body">
                             <b class="sc-title">يافطة <bdi>نيون</bdi></b>
                             <span class="sc-text">اكتب كلامك أو ارفع اللوجو وشوفه نيون منوّر</span>
@@ -103,7 +102,7 @@
                         </span>
                     </a>
                     <a class="studio-card" href="/fabric" data-promo="fabric-studio">
-                        <span class="sc-img"><img src="/assets/img/work/fabric-stand-lit.jpg" alt="ستاند فابريك مضيء وش وظهر بفريم ألومنيوم" width="1050" height="1400" loading="lazy" style="object-position:center 30%"></span>
+                        <span class="sc-img"><img src="/assets/img/web/fabric-stand-lit-800.webp" alt="ستاند فابريك مضيء وش وظهر بفريم ألومنيوم" width="1050" height="1400" style="object-position:center 30%" loading="lazy"></span>
                         <span class="sc-body">
                             <b class="sc-title">ستاند <bdi>فابريك</bdi> مضيء</b>
                             <span class="sc-text">صورة على الوش وصورة على الضهر، وشوفه 3D منوّر</span>
@@ -112,7 +111,7 @@
                         </span>
                     </a>
                     <a class="studio-card" href="/textile" data-promo="textile-studio">
-                        <span class="sc-img"><img src="/assets/img/work/lightbox-coc-storefront.jpg" alt="لوحة قماش مطبوعة على فريم ألومنيوم في واجهة محل" width="1400" height="1050" loading="lazy"></span>
+                        <span class="sc-img"><img src="/assets/img/web/lightbox-coc-storefront-800.webp" alt="لوحة قماش مطبوعة على فريم ألومنيوم في واجهة محل" width="1400" height="1050" loading="lazy"></span>
                         <span class="sc-body">
                             <b class="sc-title">تكستايل <bdi>بمقاسك</bdi></b>
                             <span class="sc-text">لحد 6 × 3 متر، لوجوك وكلامك أو تصميمك</span>
@@ -121,7 +120,7 @@
                         </span>
                     </a>
                     <a class="studio-card" href="/wall" data-promo="wall-studio">
-                        <span class="sc-img"><img src="/assets/img/work/letters-together.jpg" alt="حروف أكريليك على حيطة من شغل فكرة خشبة" width="1200" height="1200" loading="lazy"></span>
+                        <span class="sc-img"><img src="/assets/img/web/letters-together-800.webp" alt="حروف أكريليك على حيطة من شغل فكرة خشبة" width="1200" height="1200" loading="lazy"></span>
                         <span class="sc-body">
                             <b class="sc-title">حروف على <bdi>حيطتك</bdi></b>
                             <span class="sc-text">صوّر حيطتك واكتب جملتك أو ارفع اللوجو، وشوفه أكريليك عليها</span>
@@ -130,7 +129,7 @@
                         </span>
                     </a>
                     <a class="studio-card" href="/villa-sign" data-promo="villa-studio">
-                        <span class="sc-img"><img src="/assets/img/villa-acrylic-door.webp" alt="تصوّر ليافطة أكريليك مضيئة مثبتة على باب فيلا" width="650" height="740" loading="lazy" style="object-position:50% 35%"></span>
+                        <span class="sc-img"><img src="/assets/img/web/villa-acrylic-door-800.webp" alt="تصوّر ليافطة أكريليك مضيئة مثبتة على باب فيلا" width="650" height="740" style="object-position:50% 35%" loading="lazy"></span>
                         <span class="sc-body">
                             <b class="sc-title">يافطة <bdi>بيتك أو فيلتك</bdi></b>
                             <span class="sc-text">أكريليك منوّر باسم العيلة، أو أرقام ستانلس مضيئة</span>
@@ -174,7 +173,7 @@
         <section class="portfolio" aria-labelledby="pfTitle"><div class="wrap">
             <div class="pf-head"><span class="kicker"><i aria-hidden="true"></i>من شغلنا</span><h2 id="pfTitle">شغل اتنفّذ في الورشة واتركّب</h2><p>نيون، لايت بوكس، لوجوهات 3D، وحروف وعبارات للمحلات والشركات والعيادات.</p></div>
             <div class="pf-chips" id="pfChips" role="group" aria-label="نوع الشغل"><button type="button" data-cat="all" aria-pressed="true">الكل</button><button type="button" data-cat="oc" aria-pressed="false">Open / Closed</button><button type="button" data-cat="neon" aria-pressed="false">نيون</button><button type="button" data-cat="lightbox" aria-pressed="false">لايت بوكس</button><button type="button" data-cat="logo" aria-pressed="false">لوجوهات 3D</button><button type="button" data-cat="letters" aria-pressed="false">حروف وعبارات</button><button type="button" data-cat="signs" aria-pressed="false">لوحات إرشادية</button></div>
-            <div class="pf-grid" id="pfGrid"><figure class="pf wide" data-cat="neon"><img src="/assets/img/work/neon-moka.jpg" alt="نيون واجهة كافيه" width="1400" height="632" loading="lazy"><figcaption>نيون واجهة كافيه</figcaption></figure><figure class="pf" data-cat="oc"><img src="/assets/img/work/oc-shop-open.jpg" alt="لوحة Open / Closed على باب محل عطور: «مفتوح»" width="1050" height="1400" loading="lazy"><figcaption>Open / Closed · «مفتوح»</figcaption></figure><figure class="pf" data-cat="oc"><img src="/assets/img/work/oc-shop-prayer.jpg" alt="نفس اللوحة والباب مقفول: «مغلق للصلاة»" width="1050" height="1400" loading="lazy"><figcaption>نفس اللوحة · «مغلق للصلاة»</figcaption></figure><figure class="pf top" data-cat="lightbox"><img src="/assets/img/work/lightbox-vegas.jpg" alt="لايت بوكس إعلاني منوّر" width="960" height="1280" loading="lazy"><figcaption>لايت بوكس إعلاني منوّر</figcaption></figure><figure class="pf " data-cat="logo"><img src="/assets/img/work/logo-clinic-3d.jpg" alt="لوجو 3D أكليريك لعيادة" width="1050" height="1400" loading="lazy"><figcaption>لوجو 3D أكليريك لعيادة</figcaption></figure><figure class="pf wide" data-cat="lightbox"><img src="/assets/img/work/lightbox-coc-storefront.jpg" alt="لايت بوكس واجهة محل · متركّب" width="1400" height="1050" loading="lazy"><figcaption>لايت بوكس واجهة محل · متركّب</figcaption></figure><figure class="pf " data-cat="letters"><img src="/assets/img/work/letters-together.jpg" alt="حروف حائط أسود وذهبي مراية" width="1200" height="1200" loading="lazy"><figcaption>حروف حائط أسود وذهبي مراية</figcaption></figure><figure class="pf " data-cat="neon"><img src="/assets/img/work/neon-salman.jpg" alt="نيون واجهة مطعم" width="1280" height="960" loading="lazy"><figcaption>نيون واجهة مطعم</figcaption></figure><figure class="pf wide" data-cat="neon"><img src="/assets/img/work/neon-ramadan.jpg" alt="حروف مضيئة لزينة رمضان" width="1400" height="632" loading="lazy"><figcaption>حروف مضيئة لزينة رمضان</figcaption></figure><figure class="pf " data-cat="logo"><img src="/assets/img/work/logo-planty.jpg" alt="لوجو أكليريك على رخام" width="540" height="720" loading="lazy"><figcaption>لوجو أكليريك على رخام</figcaption></figure><figure class="pf " data-cat="lightbox"><img src="/assets/img/work/lightbox-kazyon.jpg" alt="لايت بوكس لسوبر ماركت" width="1050" height="1400" loading="lazy"><figcaption>لايت بوكس لسوبر ماركت</figcaption></figure><figure class="pf " data-cat="letters"><img src="/assets/img/work/letters-believe-gold.jpg" alt="عبارة حائط بحروف 3D" width="1280" height="960" loading="lazy"><figcaption>عبارة حائط بحروف 3D</figcaption></figure><figure class="pf top" data-cat="neon"><img src="/assets/img/work/neon-beauty-window.jpg" alt="نيون على زجاج صالون" width="853" height="1280" loading="lazy"><figcaption>نيون على زجاج صالون</figcaption></figure><figure class="pf " data-cat="signs"><img src="/assets/img/work/exit-sign.jpg" alt="لوحة مخرج طوارئ مضيئة" width="1247" height="1261" loading="lazy"><figcaption>لوحة مخرج طوارئ مضيئة</figcaption></figure><figure class="pf " data-cat="lightbox"><img src="/assets/img/work/lightbox-clinic-reception.jpg" alt="لايت بوكس استقبال عيادة" width="1050" height="1400" loading="lazy"><figcaption>لايت بوكس استقبال عيادة</figcaption></figure><figure class="pf " data-cat="logo"><img src="/assets/img/work/logo-logy.jpg" alt="لوجو أكليريك أسود ومراية" width="1050" height="1400" loading="lazy"><figcaption>لوجو أكليريك أسود ومراية</figcaption></figure><figure class="pf wide" data-cat="neon"><img src="/assets/img/work/neon-oassis.jpg" alt="يافطة نيون وحروف مضيئة" width="1400" height="631" loading="lazy"><figcaption>يافطة نيون وحروف مضيئة</figcaption></figure><figure class="pf " data-cat="letters"><img src="/assets/img/work/letters-push.jpg" alt="عبارة تحفيزية لمكتب" width="1280" height="963" loading="lazy"><figcaption>عبارة تحفيزية لمكتب</figcaption></figure><figure class="pf " data-cat="letters"><img src="/assets/img/work/letters-love.jpg" alt="عبارة حائط قص ليزر" width="1280" height="963" loading="lazy"><figcaption>عبارة حائط قص ليزر</figcaption></figure><figure class="pf " data-cat="signs"><img src="/assets/img/work/room-2-gold.jpg" alt="لوحة غرفة ذهبي مراية" width="1100" height="735" loading="lazy"><figcaption>لوحة غرفة ذهبي مراية</figcaption></figure><figure class="pf " data-cat="signs"><img src="/assets/img/work/toilet-gold.jpg" alt="لوحة حمام ذهبي مراية" width="1100" height="794" loading="lazy"><figcaption>لوحة حمام ذهبي مراية</figcaption></figure><figure class="pf " data-cat="signs"><img src="/assets/img/work/doors-corridor.jpg" alt="لوحات أبواب مكاتب" width="1100" height="825" loading="lazy"><figcaption>لوحات أبواب مكاتب</figcaption></figure></div>
+            <div class="pf-grid" id="pfGrid"><figure class="pf wide" data-cat="neon"><img src="/assets/img/web/neon-moka-1400.webp" alt="نيون واجهة كافيه" width="1400" height="632" loading="lazy"><figcaption>نيون واجهة كافيه</figcaption></figure><figure class="pf" data-cat="oc"><img src="/assets/img/web/oc-shop-open-800.webp" alt="لوحة Open / Closed على باب محل عطور: «مفتوح»" width="1050" height="1400" loading="lazy"><figcaption>Open / Closed · «مفتوح»</figcaption></figure><figure class="pf" data-cat="oc"><img src="/assets/img/web/oc-shop-prayer-800.webp" alt="نفس اللوحة والباب مقفول: «مغلق للصلاة»" width="1050" height="1400" loading="lazy"><figcaption>نفس اللوحة · «مغلق للصلاة»</figcaption></figure><figure class="pf top" data-cat="lightbox"><img src="/assets/img/web/lightbox-vegas-800.webp" alt="لايت بوكس إعلاني منوّر" width="960" height="1280" loading="lazy"><figcaption>لايت بوكس إعلاني منوّر</figcaption></figure><figure class="pf " data-cat="logo"><img src="/assets/img/web/logo-clinic-3d-800.webp" alt="لوجو 3D أكليريك لعيادة" width="1050" height="1400" loading="lazy"><figcaption>لوجو 3D أكليريك لعيادة</figcaption></figure><figure class="pf wide" data-cat="lightbox"><img src="/assets/img/web/lightbox-coc-storefront-1400.webp" alt="لايت بوكس واجهة محل · متركّب" width="1400" height="1050" loading="lazy"><figcaption>لايت بوكس واجهة محل · متركّب</figcaption></figure><figure class="pf " data-cat="letters"><img src="/assets/img/web/letters-together-800.webp" alt="حروف حائط أسود وذهبي مراية" width="1200" height="1200" loading="lazy"><figcaption>حروف حائط أسود وذهبي مراية</figcaption></figure><figure class="pf " data-cat="neon"><img src="/assets/img/web/neon-salman-800.webp" alt="نيون واجهة مطعم" width="1280" height="960" loading="lazy"><figcaption>نيون واجهة مطعم</figcaption></figure><figure class="pf wide" data-cat="neon"><img src="/assets/img/web/neon-ramadan-1400.webp" alt="حروف مضيئة لزينة رمضان" width="1400" height="632" loading="lazy"><figcaption>حروف مضيئة لزينة رمضان</figcaption></figure><figure class="pf " data-cat="logo"><img src="/assets/img/web/logo-planty-800.webp" alt="لوجو أكليريك على رخام" width="540" height="720" loading="lazy"><figcaption>لوجو أكليريك على رخام</figcaption></figure><figure class="pf " data-cat="lightbox"><img src="/assets/img/web/lightbox-kazyon-800.webp" alt="لايت بوكس لسوبر ماركت" width="1050" height="1400" loading="lazy"><figcaption>لايت بوكس لسوبر ماركت</figcaption></figure><figure class="pf " data-cat="letters"><img src="/assets/img/web/letters-believe-gold-800.webp" alt="عبارة حائط بحروف 3D" width="1280" height="960" loading="lazy"><figcaption>عبارة حائط بحروف 3D</figcaption></figure><figure class="pf top" data-cat="neon"><img src="/assets/img/web/neon-beauty-window-800.webp" alt="نيون على زجاج صالون" width="853" height="1280" loading="lazy"><figcaption>نيون على زجاج صالون</figcaption></figure><figure class="pf " data-cat="signs"><img src="/assets/img/web/exit-sign-800.webp" alt="لوحة مخرج طوارئ مضيئة" width="1247" height="1261" loading="lazy"><figcaption>لوحة مخرج طوارئ مضيئة</figcaption></figure><figure class="pf " data-cat="lightbox"><img src="/assets/img/web/lightbox-clinic-reception-800.webp" alt="لايت بوكس استقبال عيادة" width="1050" height="1400" loading="lazy"><figcaption>لايت بوكس استقبال عيادة</figcaption></figure><figure class="pf " data-cat="logo"><img src="/assets/img/web/logo-logy-800.webp" alt="لوجو أكليريك أسود ومراية" width="1050" height="1400" loading="lazy"><figcaption>لوجو أكليريك أسود ومراية</figcaption></figure><figure class="pf wide" data-cat="neon"><img src="/assets/img/web/neon-oassis-1400.webp" alt="يافطة نيون وحروف مضيئة" width="1400" height="631" loading="lazy"><figcaption>يافطة نيون وحروف مضيئة</figcaption></figure><figure class="pf " data-cat="letters"><img src="/assets/img/web/letters-push-800.webp" alt="عبارة تحفيزية لمكتب" width="1280" height="963" loading="lazy"><figcaption>عبارة تحفيزية لمكتب</figcaption></figure><figure class="pf " data-cat="letters"><img src="/assets/img/web/letters-love-800.webp" alt="عبارة حائط قص ليزر" width="1280" height="963" loading="lazy"><figcaption>عبارة حائط قص ليزر</figcaption></figure><figure class="pf " data-cat="signs"><img src="/assets/img/web/room-2-gold-800.webp" alt="لوحة غرفة ذهبي مراية" width="1100" height="735" loading="lazy"><figcaption>لوحة غرفة ذهبي مراية</figcaption></figure><figure class="pf " data-cat="signs"><img src="/assets/img/web/toilet-gold-800.webp" alt="لوحة حمام ذهبي مراية" width="1100" height="794" loading="lazy"><figcaption>لوحة حمام ذهبي مراية</figcaption></figure><figure class="pf " data-cat="signs"><img src="/assets/img/web/doors-corridor-800.webp" alt="لوحات أبواب مكاتب" width="1100" height="825" loading="lazy"><figcaption>لوحات أبواب مكاتب</figcaption></figure></div>
             <button type="button" class="pf-more" id="pfMore">اعرض شغل أكتر</button>
             <div class="pf-cta"><a class="action action--primary" href="/quote"><span>اطلب عرض سعر</span></a><a class="action action--outline" href="/neon"><span>صمّم يافطة نيون</span></a><a class="action action--outline" href="/lightbox"><span>صمّم اللايت بوكس بصورتك</span></a></div>
         </div></section>
