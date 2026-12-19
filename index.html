@@ -50,7 +50,8 @@
             <div class="wrap">
                 <div class="studios-head">
                     <span class="oc-promo-tag">جديد · صمّم بنفسك</span>
-                    <h1 id="studiosTitle">صمّم قطعتك بنفسك، وشوف السعر قبل ما تطلب</h1>
+                    <h1 id="studiosTitle">صمّمها بنفسك. وشوفها قبل ما تتنفّذ.</h1>
+                    <p class="studios-lead">نيون ولايت بوكس ويفط وحروف، من ورشتنا لباب مكانك.</p>
                 </div>
                 <!-- كل الاستوديوهات في سطر واحد فوق، علشان العميل يشوفهم كلهم من غير ما ينزل -->
                 <nav class="studio-picker" aria-label="اختار اللي عايز تصممه">
@@ -180,7 +181,7 @@
         <section class="store-section reviews-section" id="reviews" aria-labelledby="reviewsTitle" data-google-reviews hidden></section>
         <script>
             (function () {
-                var grid = document.getElementById('pfGrid'), chips = document.getElementById('pfChips'), more = document.getElementById('pfMore'), cat = 'all', open = false, LIMIT = 9;
+                var grid = document.getElementById('pfGrid'), chips = document.getElementById('pfChips'), more = document.getElementById('pfMore'), cat = 'all', open = false, LIMIT = 6;
                 function apply() {
                     var n = 0;
                     grid.querySelectorAll('.pf').forEach(function (f) { var ok = cat === 'all' || f.dataset.cat === cat; f.hidden = !(ok && (open || cat !== 'all' || n < LIMIT)); if (ok) n++; });
@@ -205,10 +206,6 @@
             <img src="/assets/img/work/brand-sign.jpg" alt="لوجو فكرة خشبة بحروف خشب بارزة وإضاءة مخفية على حيطة" width="1254" height="1254" loading="lazy">
             <div><span class="kicker"><i aria-hidden="true"></i>حلول الشركات والمحلات</span><h2 id="corporateTitle">خلّي هوية مكانك<br>تبان من أول نظرة.</h2><p>من لوحة الاستقبال لحد واجهة المحل. تصميمات مخصصة وتنفيذ للقطعة الواحدة أو للكميات.</p><a class="action action--dark" href="/business"><span>اكتشف حلول الشركات</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"/></svg></a></div>
         </div></section>
-        <section class="store-section follow-section" aria-labelledby="followTitle"><div class="wrap">
-            <div class="section-title"><div><span class="kicker"><i aria-hidden="true"></i>تابعنا</span><h2 id="followTitle">شوف شغلنا الجديد أول بأول</h2><p class="follow-lead">فيديوهات الورشة والتصميمات الجديدة على حساباتنا، ولو عندك سؤال كلمنا واتساب.</p></div></div>
-            <div data-follow="home"></div>
-        </div></section>
         <section class="store-section faq-section" id="faq" aria-labelledby="faqTitle"><div class="wrap faq-grid">
             <div><span class="kicker"><i aria-hidden="true"></i>معلومات قبل الطلب</span><h2 id="faqTitle">عندك سؤال؟</h2><p>إجابات عن التصميم والتسعير وتأكيد الطلب.</p><a class="action action--link" href="/contact"><span>تواصل معنا</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"/></svg></a></div>
             <div class="faq-list">
@@ -218,6 +215,10 @@
                 <details><summary>إزاي أعرف تكلفة الشحن؟<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>الشحن بيتحدد حسب المحافظة، وبنأكد التكلفة معاك قبل التنفيذ.</p></details>
                 <details><summary>إزاي أتابع طلبي؟<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>بعد تسجيل الطلب هتستلم رقم مرجعي. استخدمه مع رقم موبايلك في صفحة «تابع طلبك» لمراجعة حالة الطلب.</p></details>
             </div>
+        </div></section>
+        <section class="store-section follow-section" aria-labelledby="followTitle"><div class="wrap">
+            <div class="section-title"><div><span class="kicker"><i aria-hidden="true"></i>تابعنا</span><h2 id="followTitle">شوف شغلنا الجديد أول بأول</h2><p class="follow-lead">فيديوهات الورشة والتصميمات الجديدة على حساباتنا، ولو عندك سؤال كلمنا واتساب.</p></div></div>
+            <div data-follow="home"></div>
         </div></section>
     </main>
 

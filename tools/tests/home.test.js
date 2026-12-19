@@ -30,3 +30,8 @@ test('home: only the first card loads early, and nothing unused is preloaded', (
 test('home: studios stay first', () => {
   assert.ok(html.indexOf('class="studio-picker"') < html.indexOf('class="studios-grid"'));
 });
+test('home: the title promises what every studio does, and questions come before follow', () => {
+  assert.match(html, /<h1 id="studiosTitle">صمّمها بنفسك\. وشوفها قبل ما تتنفّذ\.<\/h1>/);
+  assert.ok(html.indexOf('class="store-section faq-section"') < html.indexOf('class="store-section follow-section"'));
+  assert.match(html, /LIMIT = 6;/);
+});
