@@ -2,9 +2,10 @@
 // (Vercel مش بيستخدم الملف ده؛ هو بيقرا vercel.json زي ما هو)
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { headersFile } from './adapter.mjs';
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'dist');
 // حاجات داخلية مش للزوار
 const SKIP = new Set(['.git', '.github', '.vercel', '.wrangler', 'node_modules', 'dist', 'tools', 'functions', 'cf', 'api', 'docs', 'data',

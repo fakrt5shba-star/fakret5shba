@@ -249,7 +249,8 @@
             }];
         } else if (Array.isArray(o.cartItems) || (o.cartItems && typeof o.cartItems === 'object')) {
             items = (Array.isArray(o.cartItems) ? o.cartItems : Object.values(o.cartItems)).filter(Boolean).slice(0, 30).map((i, n, all) => {
-                const specs = specList(i.specs);
+                // نسخة الورشة من غير أسعار، حتى لو الاستوديو كاتب السعر وسط المواصفات
+                const specs = specList(i.specs).filter(s => prices || !/^السعر/.test(s));
                 const images = picList([[i.image, str(i.imageLabel, 60) || (all.length > 1 ? `القطعة ${n + 1}` : 'شكل القطعة')], [i.imageBack, str(i.imageBackLabel, 60) || 'الظهر']]);
                 const price = prices && i.priceText ? `السعر: ${/^\d+(\.\d+)?$/.test(String(i.priceText)) ? money(i.priceText) : str(i.priceText, 40)}` : '';
                 return {

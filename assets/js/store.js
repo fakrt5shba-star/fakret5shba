@@ -25,7 +25,8 @@
         '/signs': ['signs', 'استوديو اللوحة الإرشادية'], '/neon': ['neon', 'استوديو النيون'],
         '/fabric': ['fabric-stand', 'استوديو ستاند الفابريك'], '/textile': ['textile-wall', 'استوديو التكستايل'],
         '/wall': ['wall-letters', 'استوديو الحروف على الحيطة'], '/house': ['house-plate', 'استوديو لوحة بيتك'],
-        '/print': ['print', 'استوديو الطباعة'], '/clock': ['clock', 'استوديو الساعات']
+        '/print': ['print', 'استوديو الطباعة'], '/clock': ['clock', 'استوديو الساعات'],
+        '/villa-sign': ['villa-sign', 'استوديو يافطة البيت والفيلا']
     };
     FK.pagePath = () => (location.pathname.replace(/\.html$/, '').replace(/\/+$/, '') || '/');
     FK.studioInfo = () => { const s = FK.STUDIOS[FK.pagePath()]; return s ? { id: s[0], name: s[1] } : null; };
@@ -429,6 +430,7 @@
     // تسجيل أي طلب (سلة / عرض سعر / الاستوديو): الطلب الكامل في orders (للأدمن بس)
     // وسجل تتبع عام في tracking/<رقم الطلب> بدون بيانات شخصية — الاتنين في كتابة واحدة
     // ومعاهم خانة من خانتين الحد اليومي (orderQuota) — قاعدة البيانات بترفض التالت لنفس الرقم في نفس اليوم
+    FK.FIELD_MAX = { customerName: 200, name: 200, address: 1000, governorate: 100, note: 4000, notes: 4000 };
     FK.submitOrder = async ({ key, data, tracking }) => {
         const db = FK.db(), O = window.FK_ORDERS;
         const orderKey = key || db.ref('orders').push().key;
@@ -441,6 +443,8 @@
         data.trafficSource = src ? { source: src.source, medium: src.medium || null, campaign: src.campaign || null, landing: src.landing || null } : { source: 'direct' };
         // يظهر للأدمن في الملاحظات لحد ما لوحة الإدارة يبقى فيها عمود للمصدر
         if (typeof data.note === 'string') data.note += ` · المصدر: ${data.trafficSource.source}`;
+        // قاعدة البيانات بترفض الاسم أو الملاحظة الأطول من حدودها (database.rules.json)، والرفض كان بيظهر للعميل «طلبين النهارده» بالغلط
+        Object.entries(FK.FIELD_MAX).forEach(([k, max]) => { if (typeof data[k] === 'string' && data[k].length > max) data[k] = data[k].slice(0, max); });
         data.status = 'new';
         data.statusHistory = { new: data.timestamp || Date.now() };
         // العميل رفع صورة التحويل: الطلب «قيد المراجعة» لحد ما صاحب الشغل يشوف الفلوس بنفسه (مفيش تأكيد تلقائي)
@@ -584,7 +588,8 @@
         { href: '/fabric', label: 'ستاند فابريك مضيء', key: 'fabric', mobileOnly: true },
         { href: '/textile', label: 'تكستايل بمقاسك', key: 'textile', mobileOnly: true },
         { href: '/wall', label: 'حروف على حيطتك', key: 'wall', mobileOnly: true },
-        { href: '/clock', label: 'ساعات حيطة', key: 'clock', mobileOnly: true }
+        { href: '/clock', label: 'ساعات حيطة', key: 'clock', mobileOnly: true },
+        { href: '/villa-sign', label: 'يافطة بيتك أو فيلتك', key: 'villa', mobileOnly: true }
     ];
     const brand = `<a class="brand" href="/" aria-label="فكرة خشبة — الرئيسية">
         <img src="/assets/img/brand/logo-192.png" alt="" width="44" height="44">
@@ -715,7 +720,7 @@
         if (!document.getElementById('fkHelperJs')) {
             const h = document.createElement('script');
             h.id = 'fkHelperJs';
-            h.src = '/assets/js/helper.js?v=20261213c';
+            h.src = '/assets/js/helper.js?v=20261219a';
             h.dataset.page = active || '';
             document.body.appendChild(h);
         }
@@ -737,7 +742,7 @@
         if (!document.querySelector('.signs-float') && active !== 'signs') {
             const sg = document.createElement('a');
             // في صفحات التصميم على الموبايل بتغطي أزرار الاستوديو، فبتستخبى هناك
-            sg.className = 'signs-float' + (['studio', 'lightbox', 'neon', 'fabric', 'textile', 'wall', 'clock'].includes(active) ? ' signs-float--studio' : '');
+            sg.className = 'signs-float' + (['studio', 'lightbox', 'neon', 'fabric', 'textile', 'wall', 'clock', 'villa'].includes(active) ? ' signs-float--studio' : '');
             sg.href = '/signs';
             sg.setAttribute('aria-label', 'صفحة اللوحة الإرشادية');
             sg.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M5 6h11l3 3-3 3H5zM19 15H8l-3 3 3 3h11z"/></svg><span>اللوحة الإرشادية</span>';

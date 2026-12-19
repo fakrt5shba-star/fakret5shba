@@ -481,9 +481,9 @@ document.addEventListener('DOMContentLoaded', function () {
                     <a class="btn btn-wa btn-block" target="_blank" rel="noopener" href="${FK.waLink(waText)}"><i class="fa-brands fa-whatsapp"></i> ابعت رقم الطلب على واتساب (اختياري)</a>
                     <button class="btn btn-ghost btn-sm" type="button" onclick="location.reload()">تصميم جديد</button>
                 </div>`;
-        }).catch(() => {
+        }).catch(err => {
             btn.classList.remove('is-loading');
-            $('orderMsg').innerHTML = '<div class="notice error"><i class="fa-solid fa-triangle-exclamation"></i><span>الطلب ماتسجلش بسبب مشكلة في الاتصال. جرّب تاني أو كلمنا واتساب.</span></div>';
+            $('orderMsg').innerHTML = FK.isOrderLimit(err) ? FK.orderLimitHTML() : '<div class="notice error"><i class="fa-solid fa-triangle-exclamation"></i><span>الطلب ماتسجلش بسبب مشكلة في الاتصال. جرّب تاني أو كلمنا واتساب.</span></div>';
         });
     });
 

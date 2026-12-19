@@ -12,11 +12,13 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="stylesheet" href="/assets/css/site.css"><link rel="stylesheet" href="/assets/css/storefront.css?v=20261213i">
 <link rel="stylesheet" href="/assets/css/sign-fonts.css?v=20261211c">
+<link rel="stylesheet" href="/assets/css/theme.css?v=20261213i">
 <script src="/assets/js/signs.js?v=20261214t" defer></script>
+<script src="/assets/js/villa.js?v=20261219a" defer></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js" defer></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app-check.js" defer></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js" defer></script>
-<script src="/assets/js/config.js?v=20261212b" defer></script><script src="/assets/js/orders.js?v=20261214pp" defer></script><script src="/assets/js/store.js?v=20261214pp" defer></script><script src="/assets/js/theme.js?v=20261213i"></script>
+<script src="/assets/js/config.js?v=20261212b" defer></script><script src="/assets/js/orders.js?v=20261219a" defer></script><script src="/assets/js/store.js?v=20261219a" defer></script><script src="/assets/js/theme.js?v=20261213i"></script>
 <style>
 .villa-main{max-width:1120px;margin:auto;padding:24px 16px 60px;font-family:Cairo,sans-serif;color:var(--text,#fff)}
 .villa-back{display:inline-block;margin-bottom:18px;color:var(--muted,#bdbab4);font-size:.9rem}
@@ -135,6 +137,24 @@
 .villa-preview.day .v-plate:not(.stainless)::after{box-shadow:none;border-color:#ffffffb8}
 .villa-preview.day .v-plate.house:not(.stainless)::after{background:#ffffffa9}
 .villa-preview.day .v-preview-glow:has(.v-plate:not(.stainless))::before{display:none}
+
+/* الوضع الفاتح: اللوحة والخانات بألوان الموقع بدل الغامق الثابت */
+html[data-theme="light"] .villa-main{--surface:var(--t-card);--bg:var(--t-card-2);--line:var(--t-line-2);--text:var(--t-text);--muted:var(--t-text-2)}
+html[data-theme="light"] .villa-error{color:#a3261c}
+
+/* نافذة الطلب (نفس شكل باقي الاستوديوهات) */
+.villa-wa{display:block;text-align:center;font-size:.85rem;font-weight:700;color:var(--muted,#bdbab4);text-decoration:underline;text-underline-offset:4px;padding:6px}
+.modal{display:none;position:fixed;inset:0;z-index:1700;background:rgba(0,0,0,.6);align-items:center;justify-content:center;padding:var(--s4)}
+.modal.is-open{display:flex}
+.modal-box{background:var(--light);color:var(--ink);width:100%;max-width:480px;max-height:92vh;overflow-y:auto;border-radius:var(--r-lg);padding:var(--s5);display:grid;gap:var(--s4);font-family:Cairo,sans-serif}
+.modal-head{display:flex;justify-content:space-between;align-items:center}
+.modal-box .field input,.modal-box .field select{background:var(--white);color:var(--ink);border-color:var(--line-light)}
+.modal-box .summary{display:grid;gap:4px;font-size:.88rem;color:var(--ink-2);background:var(--white);border:1px solid var(--line-light);border-radius:8px;padding:12px}
+.modal-box .summary b{color:var(--ink)}
+.modal-box .summary img{width:100%;border-radius:8px;margin-bottom:8px;display:block}
+.modal-box .st-price-box{display:grid;gap:4px;background:var(--white);border:1px solid var(--line-light);border-radius:var(--r-sm);padding:var(--s3) var(--s4);color:var(--ink)}
+.st-price-new{font-size:1.1rem;font-weight:900}.st-price-note{font-size:.82rem;color:var(--ink-2)}
+.modal-box .check:not(div){display:flex;gap:8px;align-items:flex-start;font-size:.85rem;line-height:1.6;cursor:pointer}
 </style>
 </head>
 <body class="surface-dark"><a class="skip-link" href="#main">تخطي للمحتوى</a><header id="site-header"></header>
@@ -172,16 +192,35 @@
 <p class="villa-muted">المعاينة تقريبية؛ التصميم النهائي بيتراجع معاك قبل التنفيذ.</p>
 <div class="villa-price" id="villa-price">السعر في الخاص 👀</div>
 <p class="villa-error" id="villa-error" role="alert" hidden></p>
-<button class="villa-order" type="submit"><i class="fa-brands fa-whatsapp"></i> اطلب يافطتك على واتساب</button>
+<button class="villa-order" type="submit" id="openOrder">اطلب يافطتك</button>
+<a class="villa-wa" id="villa-wa" href="#" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> عندك سؤال؟ ابعتلنا التصميم على واتساب</a>
 </form></section></div></main><footer id="site-footer"></footer>
+
+<div class="modal" id="orderModal" role="dialog" aria-modal="true" aria-labelledby="orderTitle">
+    <div class="modal-box" id="orderBox">
+        <div class="modal-head"><h2 class="h3" id="orderTitle">تأكيد بيانات الطلب</h2><button class="icon-btn" type="button" id="closeOrder" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button></div>
+        <div class="summary" id="modalSummary"></div>
+        <div class="st-price-box" id="modalPrice" aria-live="polite"></div>
+        <form id="orderForm" novalidate style="display:grid; gap:12px">
+            <div class="field"><label for="customerName">الاسم بالكامل</label><input id="customerName" autocomplete="name" maxlength="80" required><span class="field-error">اكتب اسمك</span></div>
+            <div class="field"><label for="customerPhone">رقم الموبايل</label><input id="customerPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" dir="ltr" style="text-align:right" required><span class="field-error">اكتب رقم موبايل صح</span></div>
+            <div class="field"><label for="customerGov">المحافظة</label><select id="customerGov" required></select><span class="field-error">اختار المحافظة</span></div>
+            <div class="field"><label for="customerArea">المنطقة / الحي</label><input id="customerArea" maxlength="120" placeholder="مثال: مدينة نصر، الحي السابع" required><span class="field-error">اكتب المنطقة أو الحي</span></div>
+            <div class="field"><label for="customerStreet">اسم الشارع</label><input id="customerStreet" maxlength="120" placeholder="مثال: شارع مكرم عبيد" required><span class="field-error">اكتب اسم الشارع بالحروف (مش أرقام بس)</span></div>
+            <div class="field"><label for="customerBuilding">رقم العمارة والدور أو علامة مميزة</label><input id="customerBuilding" maxlength="120" placeholder="مثال: عمارة 12 الدور 3، جنب صيدلية ..." required><span class="field-error">اكتب رقم العمارة أو علامة مميزة جنبك</span></div>
+            <div class="field"><label for="orderNotes">ملاحظات <span class="muted">(اختياري)</span></label><input id="orderNotes" maxlength="400" placeholder="مثلًا: هتتركب على سور الفيلا برّه"></div>
+            <div id="orderMsg" aria-live="assertive"></div>
+            <button class="btn btn-gold btn-block" type="submit" id="submitOrder">تأكيد وإرسال الطلب</button>
+        </form>
+    </div>
+</div>
 <script>
 document.addEventListener('DOMContentLoaded',function(){
- const product=Object.freeze({price:2000,voltage12Extra:200,hidePrice:true,size:'25 × 25 سم',material:'أكريليك شفاف 8 مم درجة أولى',lighting:'Warm White'});
- // Fixed confirmed example, other stainless sizes require a quote.
- const steel=Object.freeze({ratePerMeter:4000,exampleHeight:50,exampleDigits:2,examplePrice:2500,material:'ستانلس ستيل مجسم',lighting:'Warm White'});let mode='acrylic';
+ // الأسعار ومواصفات الطلب كلها في /assets/js/villa.js
+ const VL=window.FK_VILLA,product=VL.product;let mode='acrylic';
  const get=id=>document.getElementById(id);
  const form=get('villa-form'), plate=get('villa-plate'), name=get('villa-name-input'), num=get('villa-num-input'), extra=get('villa-extra-input'), error=get('villa-error');
- const names={stainless:'أرقام ستانلس مجسمة',house:'شكل البيت',modern:'مستطيل مودرن',round:'دائري',classic:'كلاسيكي'};
+ const names=VL.SHAPES;
  if(!product.hidePrice)get('villa-price').textContent=product.price.toLocaleString('ar-EG')+' جنيه';
  const scene=get('villa-preview'), mover=get('villa-sign-move'), size=get('villa-size-input');
  const fonts=window.FK_SIGNS&&FK_SIGNS.FONTS?FK_SIGNS.FONTS:[];
@@ -190,8 +229,7 @@ document.addEventListener('DOMContentLoaded',function(){
  function fontFor(key){return fonts.find(f=>f.id===get('villa-'+key+'-font').value)||{id:'cairo',label:'Cairo',css:'Cairo,sans-serif',weight:800};}
  layerDefs.forEach(({key,defaultFont})=>{const select=get('villa-'+key+'-font');for(const lang of ['ar','en']){const group=document.createElement('optgroup');group.label=lang==='ar'?'عربي — Arabic':'English';fonts.filter(f=>f.lang===lang).forEach(f=>{const o=document.createElement('option');o.value=f.id;o.textContent=f.label;o.style.fontFamily=f.css;group.appendChild(o)});select.appendChild(group)}select.value=defaultFont;if(!select.value){const o=document.createElement('option');o.value='cairo';o.textContent='Cairo';select.appendChild(o);select.value='cairo';}});
  function power(){return form.querySelector('input[name="villa-power"]:checked').value;}
- function voltageExtra(){return power()==='12'?product.voltage12Extra:0;}
- function knownPrice(){const base=mode==='acrylic'&&selectedSize()===25?product.price:mode==='steel'&&selectedSize()===steel.exampleHeight&&num.value.trim().length===steel.exampleDigits?steel.examplePrice:null;return base===null?null:base+voltageExtra();}
+ function knownPrice(){return VL.price({mode,shape:shape(),size:selectedSize(),power:power(),num:num.value.trim()});}
  function layoutFor(key, visible){const house=shape()==='house';const slots=house?(visible.length===3?[48,67,86]:visible.length===2?[54,77]:[66]):(visible.length===3?[26,51,76]:visible.length===2?[34,66]:[50]);return {x:50,y:slots[Math.max(0,visible.indexOf(key))]||50};}
  let photoURL=null;
  function selectedSize(){return Math.max(25,Math.min(130,Math.round(Number(size.value)||25)));}
@@ -227,20 +265,69 @@ document.addEventListener('DOMContentLoaded',function(){
  node.addEventListener('pointermove',e=>{if(!lineDrag)return;e.stopPropagation();const r=plate.getBoundingClientRect(), x=(e.clientX-r.left-lineDrag.dx)/r.width*100,y=(e.clientY-r.top-lineDrag.dy)/r.height*100;positions[key]={x:Math.max(24,Math.min(76,x)),y:Math.max(shape()==='house'?42:13,Math.min(87,y))};preview();});
  const release=()=>{lineDrag=null;node.classList.remove('is-selected');};node.addEventListener('pointerup',release);node.addEventListener('pointercancel',release);});
  form.addEventListener('input',preview);form.addEventListener('change',preview);
- form.addEventListener('submit',function(e){e.preventDefault();const a=mode==='steel'?'':name.value.trim(),b=num.value.trim(),d=mode==='steel'?'':extra.value.trim();
-  if(mode==='steel'&&!/^[0-9٠-٩۰-۹]{1,4}$/.test(b)){error.textContent='اكتب رقم الفيلا (من رقم واحد إلى أربعة أرقام).';error.hidden=false;num.focus();return;}
-  if(!a&&!b&&!d){error.textContent='اكتب الاسم أو الرقم عشان نقدر نجهّز طلبك.';error.hidden=false;name.focus();return;}
-  const active=mode==='steel'?steel:product;
-  const values={name:a,num:b,extra:d},visible=layerDefs.filter(x=>values[x.key]).map(x=>x.key);
-  const lineDetails=visible.map(key=>{const pos=positions[key]||layoutFor(key,visible),label={name:'الاسم',num:'الرقم',extra:'السطر الثالث'}[key];return label+': '+values[key]+' | فونت: '+fontFor(key).label+' | حجم: '+get('villa-'+key+'-textsize').value+' | مكان: '+Math.round(pos.x)+'%، '+Math.round(pos.y)+'%';});
-  const screws=mode==='acrylic'?'مسامير البصمة: '+get('villa-screw-count').value+' — '+get('villa-screw-color').selectedOptions[0].textContent:'';
-  const quote=knownPrice();
-  const msg=['السلام عليكم، عايز أطلب '+(mode==='steel'?'أرقام ستانلس مضيئة':'يافطة بيت أو فيلا')+' من فكرة خشبة.','الشكل: '+names[shape()],'المقاس: '+sizeText(),'الخامة: '+active.material,'الإضاءة: '+active.lighting,'مصدر التشغيل: '+power()+' فولت',screws,...lineDetails,!product.hidePrice&&quote!==null?'السعر: '+quote+' جنيه':''].filter(Boolean).join('\n');
-  const url=window.FK&&typeof FK.waLink==='function'?FK.waLink(msg):'https://wa.me/201094324500?text='+encodeURIComponent(msg);
-  window.location.href=url;
+ // ---------- الطلب ----------
+ function state(){
+  const v={name:mode==='steel'?'':name.value.trim(),num:num.value.trim(),extra:mode==='steel'?'':extra.value.trim()},visible=layerDefs.filter(x=>v[x.key]).map(x=>x.key);
+  return {mode,shape:shape(),size:selectedSize(),power:power(),name:v.name,num:v.num,extra:v.extra,screwCount:get('villa-screw-count').value,screwColor:get('villa-screw-color').value,
+   layers:visible.map(key=>{const f=fontFor(key),pos=positions[key]||layoutFor(key,visible);return {key,text:v[key],font:f.label,css:f.css,weight:f.weight,size:Number(get('villa-'+key+'-textsize').value),x:pos.x,y:pos.y};})};
+ }
+ const modal=get('orderModal'),esc=FK.esc,money=FK.money;
+ get('customerGov').innerHTML=FK.govOptions();FK.mountExtras(get('orderForm'));
+ const fit=url=>url&&url.length<=250000?url:'';
+ function shot(S,lit){try{return fit(VL.draw(document.createElement('canvas'),S,lit).toDataURL('image/jpeg',.85));}catch(e){return '';}}
+ function checkDesign(S){const msg=VL.error(S);error.textContent=msg;error.hidden=!msg;if(msg)(S.mode==='steel'?num:name).focus();return !msg;}
+ const priceText=S=>{const n=VL.shownPrice(S);return n===null?'السعر هنبعتهولك في الخاص 👀':money(n);};
+ async function openModal(){
+  const S=state();if(!checkDesign(S))return;
+  if(document.fonts)await Promise.race([Promise.all(S.layers.map(l=>document.fonts.load(l.weight+' 40px '+l.css.split(',')[0],l.text).catch(()=>{}))),new Promise(r=>setTimeout(r,2500))]);
+  const img=shot(S,true);
+  get('modalSummary').innerHTML=(img?'<img src="'+img+'" alt="شكل اليافطة">':'')+VL.designSpecs(S).map(s=>'<div>'+esc(s.k)+': <b>'+esc(s.v)+'</b></div>').join('');
+  get('modalPrice').innerHTML='<span class="st-price-new">'+esc(priceText(S))+'</span><span class="st-price-note">هنكلمك نأكد الشكل والسعر النهائي ومصاريف الشحن قبل التنفيذ.</span>';
+  modal.classList.add('is-open');get('customerName').focus();FK.track('begin_checkout',{item_id:'villa-sign'});
+ }
+ const closeModal=()=>{modal.classList.remove('is-open');get('openOrder').focus();};
+ form.addEventListener('submit',e=>{e.preventDefault();openModal();});
+ get('closeOrder').addEventListener('click',closeModal);
+ modal.addEventListener('click',e=>{if(e.target===modal)closeModal();});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('is-open'))closeModal();});
+ get('villa-wa').addEventListener('click',function(e){const S=state();if(!checkDesign(S)){e.preventDefault();return;}this.href=FK.waLink(VL.waText(S));});
+
+ get('orderForm').addEventListener('submit',function(e){
+  e.preventDefault();if(FK.isBot())return;
+  const v=id=>get(id).value.trim();
+  const checks=[['customerName',!!v('customerName')],['customerPhone',FK.isValidPhone(v('customerPhone'))],['customerGov',!!v('customerGov')],...FK.addressChecks('customer',v)];
+  let first=null;checks.forEach(([id,ok])=>{get(id).closest('.field').classList.toggle('has-error',!ok);if(!ok&&!first)first=id;});
+  if(first){get(first).focus();return;}
+  const btn=get('submitOrder');if(btn.classList.contains('is-loading'))return;btn.classList.add('is-loading');get('orderMsg').innerHTML='';
+  const S=state(),ref=FK.makeRef(),item=VL.item(S,{image:shot(S,true),imageDay:shot(S,false)}),total=item.finalPrice;
+  const parts=FK.addressParts('customer',v);
+  const data={
+   orderRef:ref,customerName:v('customerName'),customerPhone:FK.normalizePhone(v('customerPhone')),
+   governorate:v('customerGov'),address:v('customerGov')+' — '+FK.addressText(parts),addressParts:parts,
+   cartItems:[item],note:[v('orderNotes')||'لا توجد تفاصيل إضافية',FK.extraNote()].filter(Boolean).join(' — '),
+   totalPrice:total,subTotal:total,shippingFee:null,quantity:1,villa:VL.record(S),
+   timestamp:Date.now(),orderState:'active',source:'web-v2-villa'
+  };
+  FK.submitOrder({data,tracking:{type:'cart',items:[{name:item.name,qty:1}],total,estimate:true,shippingFee:null,governorate:v('customerGov')}}).then(()=>{
+   FK.track('purchase_request',{item_id:'villa-sign',value:total});
+   get('orderBox').innerHTML=`
+    <div class="success-box">
+     <div class="check"><i class="fa-solid fa-check"></i></div>
+     <h2 class="h3">طلبك اتسجل بنجاح</h2>
+     <p class="muted">رقم طلبك</p><div class="ref">${esc(ref)}</div>
+     <p class="small"><b>${esc(priceText(S))}</b></p>
+     <p class="muted small">هنكلمك قريب نأكد الشكل والسعر النهائي ومصاريف الشحن قبل التنفيذ.</p>
+     <a class="btn btn-gold btn-block" href="/track?ref=${encodeURIComponent(ref)}"><i class="fa-solid fa-location-crosshairs"></i> تابع طلبك</a>
+     <a class="btn btn-wa btn-block" target="_blank" rel="noopener" href="${FK.waLink(VL.waText(S,ref))}"><i class="fa-brands fa-whatsapp"></i> ابعت طلبك على واتساب (اختياري)</a>
+     <button class="btn btn-ghost btn-sm" type="button" onclick="location.reload()">تصميم جديد</button>
+    </div>`;
+  }).catch(err=>{
+   btn.classList.remove('is-loading');
+   get('orderMsg').innerHTML=FK.isOrderLimit(err)?FK.orderLimitHTML():'<div class="notice error"><i class="fa-solid fa-triangle-exclamation"></i><span>الطلب ماتسجلش بسبب مشكلة في الاتصال. جرّب تاني أو كلمنا واتساب.</span></div>';
+  });
  });
  preview();
- if(window.FK&&typeof FK.renderChrome==='function')FK.renderChrome('signs');
+ FK.renderChrome('villa');
 });
 </script>
 </body></html>

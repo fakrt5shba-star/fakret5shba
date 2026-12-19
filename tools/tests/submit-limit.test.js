@@ -114,3 +114,34 @@ test('Open/Closed studio orders (phone field, time-number id) go in under the li
   await assert.rejects(FK.submitOrder(ocOrder('01094324500', 3)), e => FK.isOrderLimit(e));
   assert.equal(Object.keys(state.db.root.$value().orders || {}).length, 2);
 });
+
+// اسم أو ملاحظة أطول من حدود القواعد: كان الطلب بيترفض ويظهر للعميل إنه عمل طلبين النهارده
+test('very long name, address or notes are trimmed, not refused as the daily limit', async () => {
+  const shared = { newDb: true };
+  const { FK, state } = loadSite(NEW_RULES, shared);
+  const o = order('01094324500', 1);
+  Object.assign(o.data, { customerName: 'س'.repeat(400), address: 'ع'.repeat(3000), note: 'ن'.repeat(9000) });
+  const r = await FK.submitOrder(o);
+  const saved = state.db.root.$value().orders[r.key];
+  assert.equal(saved.customerName.length, 200);
+  assert.equal(saved.address.length, 1000);
+  assert.equal(saved.note.length, 4000);
+  const oc = ocOrder('01012345678', 2);
+  Object.assign(oc.data, { name: 'س'.repeat(400), notes: 'ن'.repeat(9000) });
+  const other = loadSite(NEW_RULES, { state, firebase: shared.firebase, storage: {} }).FK;
+  await other.submitOrder(oc);
+  assert.equal(state.db.root.$value().orders['1797550000002'].notes.length, 4000);
+});
+
+test('a villa sign order goes in under the live rules', async () => {
+  const V = require('../../assets/js/villa.js');
+  const S = { mode: 'acrylic', shape: 'round', size: 25, power: '12', name: 'Villa', num: '263', extra: '', screwCount: '4', screwColor: 'black', layers: [{ key: 'name', text: 'Villa', font: 'Cairo', css: 'Cairo', weight: 800, size: 13, x: 50, y: 34 }] };
+  const shared = { newDb: true };
+  const { FK, state } = loadSite(NEW_RULES, shared);
+  const item = V.item(S, { image: 'data:image/jpeg;base64,' + 'A'.repeat(200000) });
+  const r = await FK.submitOrder({ data: { orderRef: 'FK-VLLA01', customerName: 'تجربة', customerPhone: '01094324500', governorate: 'القاهرة', address: 'القاهرة — شارع', cartItems: [item], note: 'x', totalPrice: 0, villa: V.record(S), timestamp: Date.now(), source: 'web-v2-villa' }, tracking: { type: 'cart', items: [{ name: item.name, qty: 1 }], total: 0, estimate: true, governorate: 'القاهرة' } });
+  const db = state.db.root.$value();
+  assert.equal(db.orders[r.key].villa.listPrice, 2200);
+  assert.equal(db.tracking['FK-VLLA01'].items[0].name, item.name);
+  assert.doesNotMatch(JSON.stringify(db.tracking), /2,?200/, 'the hidden price never reaches the public tracking record');
+});
