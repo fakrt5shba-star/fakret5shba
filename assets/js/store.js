@@ -728,7 +728,7 @@
         if (!document.getElementById('fkProofJs')) {
             const pj = document.createElement('script');
             pj.id = 'fkProofJs';
-            pj.src = '/assets/js/proof.js?v=20261214b';
+            pj.src = '/assets/js/proof.js?v=20261219b';
             document.body.appendChild(pj);
         }
         // «حوّلت العربون؟ ارفع صورة التحويل» جوه فورم الطلب — كله في payproof.js
@@ -738,8 +738,8 @@
             pp.src = '/assets/js/payproof.js?v=20261213pp';
             document.body.appendChild(pp);
         }
-        // أيقونة على الجنب لاستوديو اللوح الإرشادية (مش بتظهر في صفحة الاستوديو نفسها)
-        if (!document.querySelector('.signs-float') && active !== 'signs') {
+        // أيقونة على الجنب لاستوديو اللوح الإرشادية. مش بتظهر في صفحته ولا في الرئيسية (أول مربع فيها)، ولا على الموبايل لأنها كانت بتغطي أزرار الطلب
+        if (!document.querySelector('.signs-float') && active !== 'signs' && active !== 'home') {
             const sg = document.createElement('a');
             // في صفحات التصميم على الموبايل بتغطي أزرار الاستوديو، فبتستخبى هناك
             sg.className = 'signs-float' + (['studio', 'lightbox', 'neon', 'fabric', 'textile', 'wall', 'clock', 'villa'].includes(active) ? ' signs-float--studio' : '');

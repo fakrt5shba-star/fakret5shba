@@ -117,3 +117,9 @@ test('after delivery the thank-you WhatsApp gently offers the Google review link
   assert.match(msg, /رأيك على جوجل/);
   assert.equal(P.REVIEWS.writeUrl, P.REVIEWS.url);
 });
+
+test('visit count stays hidden until it helps', () => {
+  assert.equal(P.VISITS_MIN_SHOW, 1000);
+  for (const n of [0, 82, 999, null, undefined]) assert.equal(P.shouldShowVisits(n), false);
+  assert.equal(P.shouldShowVisits(1000), true);
+});

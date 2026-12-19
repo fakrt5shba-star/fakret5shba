@@ -106,8 +106,10 @@ html[data-theme] .store-mobile-nav > a:not(.action) { color: var(--t-head-text);
 html[data-theme] .store-mobile-nav > a[aria-current="page"] { color: var(--t-head-gold); }
 .theme-toggle svg { transition: transform .35s ease; }
 .theme-toggle:hover svg { transform: rotate(18deg); }
+@media (max-width: 340px) {
+    html[data-theme] .site-header .header-actions .icon-button { width: 40px; }
+}
 @media (max-width: 380px) {
-    html[data-theme] .site-header .header-actions .icon-button { width: 36px; }
     html[data-theme] .brand strong { font-size: 17px; }
 }
 
@@ -286,7 +288,6 @@ html[data-theme] .studio-sign i { color: #0a0805; background: var(--t-gold-grad)
   html[data-theme] .nav-main { gap: clamp(10px, 1.05vw, 18px); }
   html[data-theme] .nav-main a { font-size: 12.5px; }
   html[data-theme] .header-actions { gap: 2px; }
-  html[data-theme] .header-actions .icon-button { width: 38px; }
   html[data-theme] .header-quote { padding-inline: 12px; gap: 8px; font-size: 12.5px; }
   html[data-theme] .brand strong { font-size: 20px; }
 }

@@ -12,6 +12,9 @@
 
     const MAPS_URL = 'https://www.google.com/maps?cid=2075125352633000389';
     const VISITS_SINCE = 'ديسمبر 2026';
+    // رقم زيارات صغير بيقلل الثقة، فالعدد بيستخبى لحد ما يوصل للرقم ده (العد نفسه شغال على طول)
+    const VISITS_MIN_SHOW = 1000;
+    const shouldShowVisits = n => typeof n === 'number' && n >= VISITS_MIN_SHOW;
     const MIN_STARS = 4; // بنعرض آراء 4 و5 نجوم بس، والتقييم الكلي والعدد بيتعرضوا زي ما هما على جوجل
 
     // اتنقلت من صفحة «فكرة خشبه» على خرايط جوجل يوم 13 ديسمبر 2026 (اللي ظاهر للزوار من غير تسجيل دخول).
@@ -120,7 +123,7 @@
             .slice(0, max || 8);
     }
 
-    const API = { REVIEWS, MAPS_URL, VISITS_SINCE, MIN_STARS, shouldCount, visitsLabel, ratingsLabel, fmtNum, ago, fromPlaces, merge, pick };
+    const API = { REVIEWS, MAPS_URL, VISITS_SINCE, VISITS_MIN_SHOW, MIN_STARS, shouldCount, shouldShowVisits, visitsLabel, ratingsLabel, fmtNum, ago, fromPlaces, merge, pick };
     if (typeof module !== 'undefined' && module.exports) { module.exports = API; return; }
     root.FK_PROOF = API;
 
@@ -149,7 +152,7 @@
     let lastVisits = null;
     function showVisits(n) {
         lastVisits = n;
-        const ok = typeof n === 'number' && n > 0;
+        const ok = shouldShowVisits(n);
         doc.querySelectorAll('[data-fk-visits]').forEach(el => {
             el.hidden = !ok;
             if (!ok) return;
