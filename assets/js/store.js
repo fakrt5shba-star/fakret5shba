@@ -720,7 +720,7 @@
         if (!document.getElementById('fkHelperJs')) {
             const h = document.createElement('script');
             h.id = 'fkHelperJs';
-            h.src = '/assets/js/helper.js?v=20261219a';
+            h.src = '/assets/js/helper.js?v=20261219b';
             h.dataset.page = active || '';
             document.body.appendChild(h);
         }

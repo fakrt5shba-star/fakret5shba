@@ -145,21 +145,21 @@
                         ${isQuote ? '' : `<div class="field"><label for="note">ملاحظات التصميم <span class="muted">(اختياري)</span></label><textarea id="note" rows="2" placeholder="${needsName ? 'مثال: اللون، نوع الخط، المقاس…' : 'مثال: الاسم المطلوب، اللون، المقاس…'}"></textarea></div>
                             <div class="purchase-total"><span>الإجمالي المبدئي</span><strong id="purchaseAmount" aria-live="polite"></strong></div>`}
                         ${FK.vipHTML('vipChk', false)}
-                        ${isLightbox ? `<a class="btn btn-gold btn-block" href="/lightbox"><i class="fa-solid fa-image"></i> ارفع صورتك وشوفها جوه اللايت بوكس</a>` : ''}
-                        ${isLightbox ? `<a class="btn btn-wa btn-block" target="_blank" rel="noopener" href="${FK.waLink(photoText)}"><i class="fa-brands fa-whatsapp"></i> ابعت صورة الحيطة أو المنيو على واتساب</a>` : ''}
-                        <div class="sticky-buy${isQuote ? ' is-quote' : ''}">
-                            ${isQuote ? `
-                                <a class="btn btn-dark btn-block" href="${quoteUrl}">اطلب عرض سعر ${FK.icon('arrow', 18)}</a>
-                                <a class="btn btn-outline btn-block" target="_blank" rel="noopener" href="${FK.waLink(waText)}">${FK.icon('whatsapp')} اسأل على واتساب</a>
-                            ` : `
-                                <div class="pd-actions">
-                                    <div class="qty" role="group" aria-label="الكمية"><button type="button" id="qMinus" aria-label="تقليل الكمية" disabled>−</button><span id="qVal">1</span><button type="button" id="qPlus" aria-label="زيادة الكمية">+</button></div>
-                                    <button class="btn btn-dark btn-block" type="button" id="addBtn">${FK.icon('bag')} أضف للسلة</button>
-                                    <a class="wa-mini" target="_blank" rel="noopener" href="${FK.waLink(waText)}" aria-label="اسأل على واتساب">${FK.icon('whatsapp', 22)}</a>
-                                </div>
-                                <a class="btn btn-outline btn-block pd-wa-full" target="_blank" rel="noopener" href="${FK.waLink(waText)}">${FK.icon('whatsapp')} عندك سؤال؟ كلمنا واتساب</a>
-                            `}
-                        </div>
+                        ${isQuote || isLightbox ? `<div class="sticky-buy${isLightbox ? '' : ' is-quote'}">
+                            ${isLightbox ? `<a class="btn btn-gold btn-block" href="/lightbox"><i class="fa-solid fa-image"></i> ارفع صورتك وشوفها جوه اللايت بوكس</a>`
+                                : `<a class="btn btn-gold btn-block" href="${quoteUrl}">اطلب عرض سعر ${FK.icon('arrow', 18)}</a>
+                                <a class="btn btn-outline btn-block" target="_blank" rel="noopener" href="${FK.waLink(waText)}">${FK.icon('whatsapp')} اسأل على واتساب</a>`}
+                        </div>` : ''}
+                        ${isQuote ? '' : `<div class="${isLightbox ? 'buy-second' : 'sticky-buy'}">
+                            <div class="pd-actions">
+                                <div class="qty" role="group" aria-label="الكمية"><button type="button" id="qMinus" aria-label="تقليل الكمية" disabled>−</button><span id="qVal">1</span><button type="button" id="qPlus" aria-label="زيادة الكمية">+</button></div>
+                                <button class="btn ${isLightbox ? 'btn-outline' : 'btn-gold'} btn-block" type="button" id="addBtn">${FK.icon('bag')} أضف للسلة</button>
+                                <a class="wa-mini" target="_blank" rel="noopener" href="${FK.waLink(waText)}" aria-label="اسأل على واتساب">${FK.icon('whatsapp', 22)}</a>
+                            </div>
+                        </div>`}
+                        ${isLightbox && isQuote ? `<a class="btn btn-outline btn-block" href="${quoteUrl}">اطلب عرض سعر</a>` : ''}
+                        ${isLightbox ? `<a class="text-button" target="_blank" rel="noopener" href="${FK.waLink(photoText)}">أو ابعت صورة الحيطة أو المنيو على واتساب</a>` : ''}
+                        ${!isQuote && !isLightbox ? `<a class="text-button" target="_blank" rel="noopener" href="${FK.waLink(waText)}">عندك سؤال؟ كلمنا واتساب</a>` : ''}
                         ${isQuote ? '' : `<a class="text-button" href="${quoteUrl}">محتاج تصميم أو مقاس خاص؟ اطلب عرض سعر</a>`}
                         <div class="notice">${FK.icon('shield')}<span>مفيش دفع دلوقتي. بنراجع التفاصيل والسعر معاك قبل التنفيذ.</span></div>
                         ${p.materials.length ? `<div class="specifications"><h2>الخامات والمواصفات</h2><ul>${p.materials.map(m => `<li>${FK.esc(m)}</li>`).join('')}</ul></div>` : ''}

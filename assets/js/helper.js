@@ -102,12 +102,12 @@
 .wa-float.fkh-wa:focus-visible,.fkh-help:focus-visible,.fkh-x:focus-visible,.fkh-btn:focus-visible,.fkh-item:focus-visible{outline:3px dashed #e0bf81;outline-offset:3px}
 .fkh-wa .fkh-wa-label{display:none}
 @media (min-width:961px){.wa-float.fkh-wa{width:auto!important;padding-inline:16px 18px}.fkh-wa .fkh-wa-label{display:inline}}
-/* شريط الشراء في صفحة المنتج مش ثابت على الموبايل، فالزرار يفضل تحت ومايغطيش تاب «اللوحة الإرشادية» */
-@media (max-width:960px){.has-sticky-buy .wa-float.fkh-wa{bottom:13px;inset-block-end:13px}}
-.fkh-help{position:fixed;z-index:820;display:inline-flex;align-items:center;gap:6px;height:40px;padding-inline:12px;border-radius:999px;border:1px solid #826840;background:#252019;color:#f8e2b3;font:800 13px/1 'Cairo',system-ui,sans-serif;box-shadow:0 6px 18px #231a1330;cursor:pointer}
+/* صفحة المنتج على الموبايل: شريط الشراء ثابت تحت وفيه واتساب، فالأزرار العايمة بتستخبى */
+@media (max-width:860px){.has-sticky-buy :is(.wa-float.fkh-wa,.fkh-help,.fkh-bubble){display:none!important}}
+.fkh-help{position:fixed;z-index:820;display:inline-flex;align-items:center;gap:6px;height:44px;padding-inline:12px;border-radius:999px;border:1px solid #826840;background:#252019;color:#f8e2b3;font:800 13px/1 'Cairo',system-ui,sans-serif;box-shadow:0 6px 18px #231a1330;cursor:pointer}
 .fkh-help:hover{background:#483928}
 .fkh-help b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#c6a66b;color:#211913;font-size:13px}
-@media (max-width:420px){.fkh-help span{display:none}.fkh-help{width:40px;padding:0;justify-content:center}}
+@media (max-width:420px){.fkh-help span{display:none}.fkh-help{width:44px;padding:0;justify-content:center}}
 .fkh-bubble{position:fixed;z-index:830;width:min(310px,calc(100vw - 22px));padding:13px 14px 12px;border-radius:14px;background:#fffdf8;color:#211913;border:1px solid #ded8ce;box-shadow:0 14px 34px #1d140c33;font:600 14px/1.65 'Cairo',system-ui,sans-serif;direction:rtl;text-align:right}
 .fkh-bubble p{margin:0 0 10px;padding-inline-end:22px}
 .fkh-bubble strong{display:block;font-weight:900;font-size:13px;color:#765324;margin-bottom:2px}
@@ -162,7 +162,7 @@
         const place = () => {
             const r = wa.getBoundingClientRect();
             if (!r.width) return;
-            const bottom = Math.max(8, innerHeight - r.bottom + (r.height - 40) / 2);
+            const bottom = Math.max(8, innerHeight - r.bottom + (r.height - 44) / 2);
             help.style.bottom = bottom + 'px';
             const leftSide = r.left + r.width / 2 < innerWidth / 2;
             help.style.left = leftSide ? (r.right + 8) + 'px' : 'auto';
@@ -219,7 +219,7 @@
         // ---------- التذكير ----------
         let bubble = null, hideTimer = 0;
         function hideBubble() { if (bubble) { bubble.remove(); bubble = null; } clearTimeout(hideTimer); }
-        const busy = () => doc.hidden || guide ||
+        const busy = () => doc.hidden || guide || !wa.offsetWidth ||
             doc.querySelector('dialog[open]') ||
             [...doc.querySelectorAll('.modal')].some(m => getComputedStyle(m).display !== 'none') ||
             (doc.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(doc.activeElement.tagName)) ||

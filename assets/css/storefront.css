@@ -256,7 +256,11 @@ img:is([data-original-src], [data-original-photo]) { filter: none; }
 .pd-caption strong { font-weight: 800; }
 .pd-caption span { color: var(--ink-2); font-size: .875rem; }
 .pd-info { grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; background: var(--white); border: 1px solid var(--line-light); border-radius: var(--radius); padding: clamp(12px, 2vw, 28px); }
-.pd-info > .btn-wa { white-space: normal; text-align: center; }
+.pd-info > .text-button { min-height: 44px; justify-self: start; }
+.pd-actions .wa-mini { display: grid; }
+/* لما الاستوديو هو الطريق الرئيسي، «أضف للسلة» بيبقى بإطار */
+html[data-theme] #addBtn.btn-outline { background: transparent; color: var(--t-text); border: 1px solid var(--t-line-2); box-shadow: none; }
+html[data-theme] #addBtn.btn-outline:hover { background: rgba(212, 175, 55, 0.08); color: var(--t-text); }
 .pd-info h1 { font-size: clamp(27px, 3.1vw, 47px); font-weight: 900; text-wrap: pretty; overflow-wrap: anywhere; }
 .pd-price { margin-block: 0 2px; font-size: 25px; }
 .pd-desc { color: var(--ink-2); font-size: clamp(14px, 1.25vw, 16px); line-height: 1.85; overflow-wrap: anywhere; }
@@ -362,12 +366,13 @@ body:has(dialog[open]) { overflow: hidden; }
 @media (max-width: 860px) {
   .footer-brand { grid-column: auto; }
   .pd-grid { grid-template-columns: minmax(0, 1fr); }
-  .sticky-buy { background: transparent; margin: 0; padding-inline: 0; box-shadow: none; position: static; border: 0; }
+  /* شريط الشراء ثابت تحت طول ما بيانات المنتج على الشاشة */
+  .sticky-buy { position: sticky; inset-block-end: 0; z-index: 6; margin-inline: calc(clamp(12px, 2vw, 28px) * -1); padding: 10px clamp(12px, 2vw, 28px) calc(10px + env(safe-area-inset-bottom)); }
+  .sticky-buy .btn { padding-inline: 12px; font-size: 14px; white-space: normal; text-align: center; }
   .sticky-buy.is-quote { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .sticky-buy.is-quote .btn { white-space: normal; text-align: center; }
   .pd-actions { grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; }
   .pd-actions .btn { padding-inline: 10px; gap: 6px; font-size: 14px; }
-  .pd-actions .qty button { width: 36px; }
+  .pd-actions .qty button { width: 44px; }
   .pd-actions .wa-mini { width: 44px; }
 }
 
