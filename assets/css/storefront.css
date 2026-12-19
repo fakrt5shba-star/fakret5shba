@@ -648,3 +648,15 @@ html[dir="rtl"] .signs-float { inset-inline-start: auto; inset-inline-end: 0; bo
   /* أيقونات «تابعنا» فوق الفوتر على طول، فماتتكررش جواه */
   main:has(.follow-section) ~ .site-footer .socials, main:has(.follow-section) ~ footer .socials { display: none; }
 }
+/* صفحة المنتجات على الموبايل: المنتجات تبان أسرع */
+@media (max-width: 760px) {
+  .store-chips { flex-wrap: nowrap; gap: 8px; margin-inline: -16px; padding-inline: 16px; overflow-x: auto; scrollbar-width: none; }
+  .store-chips::-webkit-scrollbar { display: none; }
+  .catalog-chip { flex: none; min-height: 44px; padding-inline: 12px; }
+  .catalog-heading.has-photo { margin-block: 12px; }
+  .catalog-heading.has-photo .page-heading { padding: 8px 12px; }
+  .catalog-heading.has-photo .kicker { display: none; }
+  .catalog-heading.has-photo h1 { margin-block: 0 4px; }
+  .catalog-heading.has-photo p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .catalog-heading.has-photo img { height: 106px; }
+}
