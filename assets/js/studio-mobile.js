@@ -4,6 +4,8 @@
 //   data-sm-canvas  على الجزء اللي يفضل ثابت فوق (لو مش المعاينة كلها)
 //   data-sm-label / data-sm-icon  على .panel-section عشان اسم وأيقونة الزرار
 //   data-sm-pin  على القسم اللي يفضل ظاهر فوق على طول (الألوان)، data-sm-pin="no" يلغيه
+//   data-sm-first  على القسم اللي يفتح أول ما الصفحة تتحمّل (لو مش أول قسم)
+//   data-sm-skip  على قسم متاح في مكان تاني على المعاينة، فبيتشال من الأدوات الجانبية في وضع المحرر
 //   data-sm-join  على قسم من غير عنوان عشان يتضم للقسم اللي قبله
 //   data-sm-move="#id"  على حاجة تحت المعاينة تتنقل جوه قسم (بعد عنوانه) في وضع المحرر، وترجع مكانها بعده
 (function () {
@@ -52,6 +54,7 @@
         groups = [];
         let pending = [];   // أقسام من غير عنوان في الأول: بتنضم لأول قسم بعدها
         secs.forEach(sec => {
+            if (sec.hasAttribute('data-sm-skip')) { sec.classList.add('sm-skip'); return; }
             if (isColorSec(sec)) { sec.classList.add('sm-pin'); return; }
             const label = labelOf(sec);
             if (!label || sec.hasAttribute('data-sm-join')) {
@@ -82,6 +85,8 @@
             });
             g.btn = b; rail.appendChild(b);
         });
+        const first = groups.findIndex(g => g.secs.some(s => s.hasAttribute('data-sm-first')));
+        if (first > 0) active = first;
         tools.insertBefore(rail, panel);
         syncTabs();
         if (window.MutationObserver) new MutationObserver(syncTabs).observe(panel, { attributes: true, attributeFilter: ['hidden'], subtree: true });

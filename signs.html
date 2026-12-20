@@ -204,6 +204,58 @@
         .cam-row .btn { flex: 1; }
         .cam-ctl { display: grid; gap: 6px; font-size: .78rem; color: var(--muted); }
         .cam-ctl input[type=range] { width: 100%; accent-color: var(--gold); }
+
+        /* ===== تجربة المصمّم: مقاس بالقرصة، خطوط مقاس على الحيطة، ألوان على المعاينة ===== */
+        .stage-sub { margin: 4px 0 0; font-size: .82rem; color: var(--muted); line-height: 1.7; max-width: 52ch; }
+        .sg-scene { padding: 30px 46px 48px; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+        .sg-scene.photo { padding: 0; }
+        .sg-scene.pinching { cursor: grabbing; }
+        .sg-scene.pinching .sg-plate { transition: none; }
+        /* المقاس مكتوب على الحيطة بخط قياس بسهمين، زي لوحة المهندس */
+        .sg-dim { font-weight: 800; color: #2a2823; pointer-events: none; }
+        .sg-dim.w { left: 0; top: calc(100% + 14px); width: 100%; height: 0; transform: none; border-top: 1.5px solid rgba(42,40,35,.5); }
+        .sg-dim.h { top: 0; right: calc(100% + 14px); width: 0; height: 100%; transform: none; writing-mode: horizontal-tb; border-right: 1.5px solid rgba(42,40,35,.5); }
+        .sg-dim.w::before, .sg-dim.w::after { content: ""; position: absolute; top: -6px; height: 11px; border-left: 1.5px solid rgba(42,40,35,.5); }
+        .sg-dim.w::before { left: 0; } .sg-dim.w::after { right: 0; }
+        .sg-dim.h::before, .sg-dim.h::after { content: ""; position: absolute; right: -6px; width: 11px; border-top: 1.5px solid rgba(42,40,35,.5); }
+        .sg-dim.h::before { top: 0; } .sg-dim.h::after { bottom: 0; }
+        .sg-dim b { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: #2a2823; color: #f4f1e8; font-size: .72rem; line-height: 1; padding: 4px 9px; border-radius: 99px; white-space: nowrap; direction: ltr; transition: background .2s; }
+        .sg-dim.h b { writing-mode: vertical-rl; padding: 9px 4px; }
+        .sg-scene.pinching .sg-dim b { background: var(--gold); color: #1a1408; }
+        /* زرار الكاميرا فوق المعاينة، وتلميح القرصة بيظهر مرة واحدة */
+        .cv-ui { position: absolute; z-index: 40; }
+        .cv-cam { display: none; top: 8px; left: 8px; width: 38px; height: 38px; border-radius: 50%; place-items: center; background: rgba(20,19,18,.78); color: var(--gold-2, #e8c15a); cursor: pointer; font-size: 1rem; -webkit-tap-highlight-color: transparent; }
+        .cv-cam:focus-visible { outline: 3px dashed var(--gold); outline-offset: 2px; }
+        .sg-scene.photo .cv-cam { display: none !important; }
+        .cv-hint { position: absolute; z-index: 41; left: 50%; bottom: 10px; transform: translateX(-50%); background: rgba(20,19,18,.82); color: #f4f1e8; border-radius: 99px; padding: 6px 14px; font-size: .78rem; font-weight: 800; white-space: nowrap; pointer-events: none; animation: cvHint 5.5s ease forwards; }
+        .cv-hint i { color: var(--gold-2, #e8c15a); margin-inline-end: 4px; }
+        @keyframes cvHint { 0%, 8% { opacity: 0; transform: translate(-50%, 8px); } 14%, 84% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; } }
+        /* شريط تحت المعاينة: المقاس (- +) وبعده الألوان */
+        .qk { display: flex; align-items: center; gap: 10px; min-width: 0; }
+        .cv-size { flex: none; display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 999px; background: #0F0F12; overflow: hidden; }
+        .cv-size button { width: 42px; height: 40px; border: 0; background: transparent; color: var(--gold-2, #e8c15a); font-size: .9rem; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+        .cv-size button:active { background: rgba(212,175,55,.2); }
+        .cv-size button:disabled { opacity: .3; cursor: not-allowed; }
+        .cv-val { min-width: 96px; text-align: center; font-weight: 900; font-size: .92rem; direction: ltr; color: var(--text); white-space: nowrap; }
+        .cv-val small { font-weight: 700; color: var(--muted); font-size: .68rem; margin-inline-start: 3px; }
+        .qk-scroll { display: none; }
+        .qk-g { display: flex; align-items: center; gap: 8px; flex: none; }
+        .qk-g + .qk-g { padding-inline-start: 12px; border-inline-start: 1px solid var(--line); }
+        .qk-l { font-size: .66rem; font-weight: 800; color: var(--muted); }
+        .qk-d { flex: none; position: relative; width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--line); padding: 0; cursor: pointer; overflow: hidden; background: #0F0F12; -webkit-tap-highlight-color: transparent; }
+        .qk-d i { position: absolute; inset: 0; display: block; }
+        .qk-d[aria-checked="true"] { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); }
+        .qk-d:focus-visible { outline: 3px dashed var(--gold); outline-offset: 2px; }
+        @media (max-width: 760px) { .sg-scene { padding: 18px 38px 44px; } }
+        html.sm-on .sg-scene { height: clamp(190px, 27vh, 240px); }
+        html.sm-on .cv-cam { display: grid; }
+        html.sm-on .qk-scroll { display: flex; flex: 1; min-width: 0; gap: 12px; overflow-x: auto; scrollbar-width: none; align-items: center; padding: 3px 2px; }
+        html.sm-on .qk-scroll::-webkit-scrollbar { display: none; }
+        html.sm-on .studio-stage:not(:has(.sg-scene.photo)) .cam-row { display: none; }
+        html.sm-on #sizes { grid-template-columns: 1fr 1fr; }
+        html.sm-on .sg-under { flex-wrap: nowrap; font-size: .72rem; }
+        html.sm-on #matNote { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        @media (prefers-reduced-motion: reduce) { .cv-hint { animation: none; } }
     </style>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js" defer></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app-check.js" defer></script>
@@ -218,8 +270,8 @@
     <script src="/assets/js/store.js?v=20261219a" defer></script>
     <link rel="stylesheet" href="/assets/css/theme.css?v=20261213i">
     <script src="/assets/js/theme.js?v=20261213i"></script>
-    <link rel="stylesheet" href="/assets/css/studio-mobile.css?v=20261217sm">
-    <script src="/assets/js/studio-mobile.js?v=20261217sm" defer></script>
+    <link rel="stylesheet" href="/assets/css/studio-mobile.css?v=20261221sm">
+    <script src="/assets/js/studio-mobile.js?v=20261221sm" defer></script>
 </head>
 <body class="surface-dark">
     <a class="skip-link" href="#main">تخطي للمحتوى</a>
@@ -229,14 +281,24 @@
         <div class="container studio" id="appBody">
             <section class="studio-stage" aria-label="معاينة اللوحة">
                 <div class="stage-head">
-                    <div><span class="eyebrow"><i class="fa-solid fa-signs-post"></i> استوديو اللوحة الإرشادية</span><h1 class="h2">صفحة اللوحة الإرشادية</h1></div>
+                    <div><span class="eyebrow"><i class="fa-solid fa-signs-post"></i> استوديو اللوحة الإرشادية</span><h1 class="h2">صفحة اللوحة الإرشادية</h1><p class="stage-sub">إنت المصمّم هنا. اقرص اللوحة بإصبعين تكبّرها أو تصغّرها، وغيّر أي حاجة وهتشوفها قدامك على طول.</p></div>
                 </div>
                 <div class="sg-scene" id="scene">
+                    <label class="cv-ui cv-cam" for="camFile" title="صوّر بابك وشوف اللوحة عليه"><i class="fa-solid fa-camera" aria-hidden="true"></i><span class="sr-only">صوّر بابك وشوف اللوحة عليه</span></label>
+                    <div class="cv-hint" id="cvHint" hidden><i class="fa-solid fa-hand-pointer" aria-hidden="true"></i> اقرص بإصبعين تكبّر أو تصغّر</div>
                     <div class="sg-wrap" id="wrap">
                         <span class="sg-glow" id="glow" hidden></span>
                         <div class="sg-plate" id="plate"><div id="artHost"></div><span class="sg-nail" data-n="0"></span><span class="sg-nail" data-n="1"></span><span class="sg-nail" data-n="2"></span><span class="sg-nail" data-n="3"></span></div>
                         <span class="sg-dim w" id="dimW"></span><span class="sg-dim h" id="dimH"></span>
                     </div>
+                </div>
+                <div class="qk">
+                    <div class="cv-size" id="cvSize" role="group" aria-label="مقاس اللوحة">
+                        <button type="button" id="cvMinus" aria-label="صغّر اللوحة"><i class="fa-solid fa-minus" aria-hidden="true"></i></button>
+                        <span class="cv-val" id="cvVal" aria-live="polite"></span>
+                        <button type="button" id="cvPlus" aria-label="كبّر اللوحة"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+                    </div>
+                    <div class="qk-scroll" id="quick" aria-label="غيّر الألوان بسرعة"></div>
                 </div>
                 <div class="cam-row">
                     <label class="btn btn-ghost btn-sm" for="camFile"><i class="fa-solid fa-camera"></i> <span id="camBtnText">صوّر بابك وشوف اللوحة عليه</span></label>
@@ -257,7 +319,7 @@
                         <a href="/villa-sign" class="btn btn-gold btn-block" style="margin-bottom:8px"><i class="fa-solid fa-house"></i> صمّم يافطة بيتك أو فيلتك</a><p class="rule-note" style="margin:0 0 14px;text-align:center">أكريليك شفاف 8 مم درجة أولى · أرقام ستانلس مضيئة · صمّمها بنفسك</p>
                         <button type="button" class="btn btn-gold btn-block" id="companyBtn"><i class="fa-solid fa-building"></i> لوح إرشادية للشركات</button>
                         <p class="rule-note" style="margin-top:-4px;text-align:center">لوحة شفاف 6 ملي فخمة بمسمارين بصمة، وتقدر تنوّرها.</p>
-                        <h2><i class="fa-solid fa-layer-group"></i> نوع اللوحة <small class="rule-note" style="font-weight:600">· الخامة اللي اللوحة هتتعمل منها</small></h2>
+                        <h2><i class="fa-solid fa-layer-group"></i> نوع اللوحة <small class="rule-note" style="font-weight:600">· ابدأ بالخامة، وتقدر تغيّرها في أي وقت</small></h2>
                         <div class="opts two" id="kinds" role="radiogroup" aria-label="نوع اللوحة">
                             <label class="opt start"><input type="radio" name="kind" value="color" checked><b>لوحة ملوّنة</b><small>أكريليك 2.5 ملي، ألوان وذهبي وفضي مراية</small></label>
                             <label class="opt start"><input type="radio" name="kind" value="clear"><b>شفاف أو أبيض سميك</b><small>من 3 لـ10 ملي، بمسمارين بصمة، وإضاءة لو تحب</small></label>
@@ -267,8 +329,8 @@
                             <div class="opts three" id="mms" role="radiogroup" aria-label="سمك الشفاف" style="margin-top:6px"></div>
                         </div>
                     </div>
-                    <div class="panel-section">
-                        <h2><i class="fa-solid fa-signs-post"></i> ١. التصميم <small class="rule-note" style="font-weight:600">· اختار لوحة، أو اكتب كلامك، أو ارفع شكلك</small></h2>
+                    <div class="panel-section" data-sm-first>
+                        <h2><i class="fa-solid fa-signs-post"></i> ١. التصميم <small class="rule-note" style="font-weight:600">· ابدأ بلوحة جاهزة، أو اكتب كلامك بنفسك</small></h2>
                         <div class="tabs" role="tablist" aria-label="مصدر التصميم">
                             <button class="tab" role="tab" type="button" data-tab="ready" aria-selected="true">لوحة جاهزة</button>
                             <button class="tab" role="tab" type="button" data-tab="text" aria-selected="false">اكتب نصك</button>
@@ -281,7 +343,7 @@
                         </div>
                         <div id="tabText" hidden>
                             <div class="field-row"><label for="txt" class="rule-note">اكتب اللي عايزه على اللوحة (سطرين حد أقصى)</label>
-                                <textarea id="txt" rows="2" maxlength="60" placeholder="مثلًا: مكتب المحاسبة" style="background:#0F0F12;border:1px solid var(--line);border-radius:var(--r-sm);color:var(--text);padding:11px 12px;font-family:inherit;font-size:1rem;width:100%;resize:none"></textarea>
+                                <textarea id="txt" rows="2" maxlength="60" placeholder="اكتب اسم المكتب أو أي كلام تحب، مثلًا: مكتب المحاسبة" style="background:#0F0F12;border:1px solid var(--line);border-radius:var(--r-sm);color:var(--text);padding:11px 12px;font-family:inherit;font-size:1rem;width:100%;resize:none"></textarea>
                                 <span class="rule-note" id="fontLbl">اختار الخط (اكتب بالعربي واختار خط عربي، أو بالإنجليزي واختار خط إنجليزي)</span>
                                 <div class="ft-group"><b>خطوط عربي</b><div class="ft-grid" id="ftAr" role="group" aria-label="خطوط عربي"></div></div>
                                 <div class="ft-group"><b>خطوط إنجليزي</b><div class="ft-grid" id="ftEn" role="group" aria-label="خطوط إنجليزي"></div></div>
@@ -311,7 +373,7 @@
                         </div>
                     </div>
                     <div class="panel-section">
-                        <h2><i class="fa-solid fa-ruler-combined"></i> ٢. المقاس <small class="rule-note" style="font-weight:600">· والسعر بيتغير قدامك</small></h2>
+                        <h2><i class="fa-solid fa-ruler-combined"></i> ٢. المقاس <small class="rule-note" style="font-weight:600">· كبّر وصغّر براحتك، والسعر بيتحسب قدامك</small></h2>
                         <div class="opts two" id="orients" role="radiogroup" aria-label="اتجاه اللوحة"></div>
                         <div class="opts three" id="sizes" role="radiogroup" aria-label="المقاس"></div>
                         <div id="customSize" hidden>
@@ -324,8 +386,8 @@
                             <p class="rule-note" id="csNote" style="margin-top:8px"></p>
                         </div>
                     </div>
-                    <div class="panel-section" data-sm-label="الألوان">
-                        <h2 id="plateHead"><i class="fa-solid fa-palette"></i> ٣. لون اللوحة</h2>
+                    <div class="panel-section" data-sm-label="الألوان" data-sm-skip>
+                        <h2 id="plateHead"><i class="fa-solid fa-palette"></i> ٣. لون اللوحة <small class="rule-note" style="font-weight:600">· جرّب لحد ما تعجبك</small></h2>
                         <p class="rule-note" id="mmNote"><i class="fa-solid fa-layer-group"></i> كل اللوح أكريليك سُمك <b>2.5 ملي</b>، والأسعار محسوبة على السُمك ده.</p>
                         <div class="swatches" id="plateSw" role="radiogroup" aria-label="لون اللوحة"></div>
                         <h2 style="margin-top:6px" id="inkHead"><i class="fa-solid fa-font"></i> لون الكتابة والرسمة</h2>
@@ -333,7 +395,7 @@
                         <p class="rule-note" id="colorNote"></p>
                     </div>
                     <div class="panel-section" data-sm-label="التركيب">
-                        <h2><i class="fa-solid fa-screwdriver-wrench"></i> ٤. طريقة التركيب <small class="rule-note" style="font-weight:600">· إزاي اللوحة هتتعلق</small></h2>
+                        <h2><i class="fa-solid fa-screwdriver-wrench"></i> ٤. طريقة التركيب <small class="rule-note" style="font-weight:600">· اختار الأسهل ليك، وبتتغير في أي وقت</small></h2>
                         <div class="opts two" id="mounts" role="radiogroup" aria-label="طريقة التركيب"></div>
                         <div class="opts" id="nailOpts" role="radiogroup" aria-label="نوع المسمار" hidden></div>
                     </div>
@@ -405,7 +467,9 @@
             const G = window.FK_SIGNS;
             const money = n => Number(n).toLocaleString('en-US') + ' ج.م';
             const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-            const S = { orient: 'landscape', cw: 40, ch: 15, tab: 'ready', tpl: 'wc', text: '', font: 'cairo', size: '20x10', plate: 'acrylic-black', ink: 'gold-mirror', mount: 'tape', nail: 'silver', nailCount: 4, qty: 1, cat: 'all', q: '', up: null, iconR: null, iconL: null, icSide: null, icCat: 'all', icQ: '',
+            // أول ما العميل يدخل يلاقي لوحة مكتب حلوة (مش دورة مياه): مكتب أو مدير أو مدير عام، ومعاها قسم «مكاتب» مفتوح
+            const OPENERS = ['administration-office', 'manager-office', 'general-manager'].filter(id => G.templateById(id));
+            const S = { orient: 'landscape', cw: 40, ch: 15, tab: 'ready', tpl: OPENERS.length ? OPENERS[Math.floor(Math.random() * OPENERS.length)] : 'wc', text: '', font: 'cairo', size: '20x10', plate: 'acrylic-black', ink: 'gold-mirror', mount: 'tape', nail: 'silver', nailCount: 4, qty: 1, cat: OPENERS.length ? 'مكاتب' : 'all', q: '', up: null, iconR: null, iconL: null, icSide: null, icCat: 'all', icQ: '',
                 kind: 'color', mm: G.CLEAR.defaultMm, cplate: 'clear', light: false, lightColor: 'white', night: false, stash: null };
             if (/[?&]type=(company|clear)\b/.test(location.search) || /^#(company|clear)$/.test(location.hash)) { S.kind = 'clear'; S.mm = G.CLEAR.companyMm; S.size = 'custom'; S.cw = 30; S.ch = 20; S.ink = 'gold-mirror'; }
             const isC = () => S.kind === 'clear';
@@ -436,7 +500,7 @@
                 const availW = scene.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
                 const availH = scene.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
                 // المقاس الأكبر يملا المساحة، والأصغر بيصغر بس مش لحد ما يختفي
-                const maxSide = Math.max(sz.w, sz.h), k = 0.34 + 0.66 * Math.pow(maxSide / 100, 0.55);
+                const maxSide = Math.max(sz.w, sz.h), ref = isC() ? 100 : 60, k = 0.25 + 0.75 * Math.pow(Math.min(1, maxSide / ref), 0.9);
                 const scale = Math.min(availW / sz.w, availH / sz.h) * k;
                 const w = Math.round(sz.w * scale), h = Math.round(sz.h * scale);
                 $('tplGrid').style.setProperty('--tile-bg', isC() ? (S.cplate === 'white' ? '#f4f3ee' : 'linear-gradient(135deg,#b9b4aa,#d6d1c7)') : plate.css); $('tplGrid').style.setProperty('--tile-ink', ink.css);
@@ -465,7 +529,9 @@
                 } else { pl.style.background = plate.css; pl.style.boxShadow = ''; pl.style.borderColor = ''; glow.hidden = true; }
                 $('nightBtn').hidden = !lit;
                 $('nightBtn').innerHTML = night ? '<i class="fa-solid fa-sun"></i> شوفها بالنهار' : '<i class="fa-solid fa-moon"></i> شوفها منوّرة';
-                $('dimW').textContent = sz.w + ' سم'; $('dimH').textContent = sz.h + ' سم';
+                $('dimW').innerHTML = `<b>${sz.w} سم</b>`; $('dimH').innerHTML = `<b>${sz.h} سم</b>`;
+                $('cvVal').innerHTML = `${sz.w} × ${sz.h}<small>سم</small>`;
+                $('cvMinus').disabled = !canStep(-1); $('cvPlus').disabled = !canStep(1);
                 // الرسمة
                 const host = $('artHost'); host.innerHTML = '';
                 const side = S.tab === 'upload' ? null : { r: S.iconR, l: S.iconL }, LY = G.artLayout(w, h, side);
@@ -600,7 +666,7 @@
                 $('customSize').hidden = S.size !== 'custom' && !isC();
                 $('quickSizes').hidden = !isC();
                 $('quickSizes').innerHTML = G.CLEAR.quickSizes.map(([a, b]) => { const ok = G.clearOk(a, b, S.mm), on = (S.cw === a && S.ch === b) || (S.cw === b && S.ch === a); return `<button type="button" class="chip" data-qs="${a}x${b}" aria-pressed="${on}" ${ok ? '' : 'disabled title="أكبر من المسموح للسُمك ده"'}>${a}×${b}</button>`; }).join('');
-                $('plateHead').innerHTML = isC() ? '<i class="fa-solid fa-palette"></i> ٣. لون اللوحة' : '<i class="fa-solid fa-palette"></i> ٣. لون اللوحة';
+                $('plateHead').innerHTML = '<i class="fa-solid fa-palette"></i> ٣. لون اللوحة <small class="rule-note" style="font-weight:600">· جرّب لحد ما تعجبك</small>';
                 $('mmNote').innerHTML = isC() ? `<i class="fa-solid fa-layer-group"></i> اللوحة ${G.clearPlate(S.cplate).label} سُمك <b>${S.mm} ملي</b>، والكتابة أسود أو ذهبي مراية أو فضي مراية.` : '<i class="fa-solid fa-layer-group"></i> كل اللوح أكريليك سُمك <b>2.5 ملي</b>، والأسعار محسوبة على السُمك ده.';
                 $('plateSw').innerHTML = isC()
                     ? G.CLEAR.plates.map(p => `<label class="sw" title="${p.label}"><input type="radio" name="cplate" value="${p.id}" ${S.cplate === p.id ? 'checked' : ''}><i style="background:${p.id === 'clear' ? 'linear-gradient(125deg,rgba(255,255,255,.7),rgba(255,255,255,.15) 45%,rgba(255,255,255,.45)),#9fb3ae' : '#f4f3ee'}"></i>${p.short}</label>`).join('')
@@ -626,6 +692,7 @@
                     `<div class="sg-sub" style="width:100%;font-weight:800;margin:6px 0 2px">نوع المسمار</div>` +
                     G.NAILS.map(n => `<label class="opt start"><input type="radio" name="nail" value="${n.id}" ${S.nail === n.id ? 'checked' : ''}><b>${n.label}</b><small>${money(n.unit)} للمسمار · ${money(n.unit * nc)} لـ ${nc === 2 ? '2 مسمار' : '4 مسامير'}</small></label>`).join('');
                 }
+                renderQuick();
             }
             function currentLine() {
                 if (isC()) return { kind: 'clear', tpl: S.tab === 'ready' ? S.tpl : S.tab, size: 'custom', cw: S.cw, ch: S.ch, mm: S.mm, cplate: S.cplate, plate: 'acrylic-white', ink: G.clearInk(S.ink), mount: 'standoff', nail: S.nail, nailCount: 2, light: !!S.light, lightColor: S.light ? S.lightColor : null, qty: S.qty, text: S.text, font: S.font, ...sideOf() };
@@ -991,6 +1058,81 @@
                     $('orderMsg').innerHTML = FK.isOrderLimit(err) ? FK.orderLimitHTML() : '<div class="notice error"><i class="fa-solid fa-triangle-exclamation"></i><span>الطلب ماتسجلش بسبب مشكلة في الاتصال. جرّب تاني أو كلمنا واتساب.</span></div>';
                 });
             });
+
+            // ---------- ألوان سريعة على المعاينة (بتستعمل نفس اختيارات اللوحة، فمفيش منطق مكرر) ----------
+            function renderQuick() {
+                const box = $('quick'); if (!box) return;
+                const grp = (sel, name, label) => `<div class="qk-g" role="radiogroup" aria-label="${label}"><span class="qk-l">${label}</span>${[...document.querySelectorAll('#' + sel + ' label.sw')].map(l => { const inp = l.querySelector('input'), sw = l.querySelector('i'); return `<button type="button" class="qk-d" role="radio" aria-checked="${inp.checked}" data-n="${name}" data-v="${esc(inp.value)}" title="${esc(l.title)}" aria-label="${esc(l.title)}"><i style="${esc(sw.getAttribute('style') || '')}"></i></button>`; }).join('')}</div>`;
+                box.innerHTML = grp('plateSw', isC() ? 'cplate' : 'plate', 'اللوحة') + grp('inkSw', 'ink', 'الكتابة');
+            }
+            $('quick').addEventListener('click', e => {
+                const b = e.target.closest('.qk-d'); if (!b) return;
+                const inp = document.querySelector(`input[name="${b.dataset.n}"][value="${b.dataset.v}"]`);
+                if (inp) { inp.checked = true; inp.dispatchEvent(new Event('change', { bubbles: true })); }
+            });
+
+            // ---------- المقاس بإصبعين: اقرص اللوحة تكبر وتصغر، والمقاس بيتكتب على الحيطة وانت بتحرك ----------
+            const sizeLimits = () => isC() ? Object.assign({ min: G.CLEAR.min }, G.clearMax(S.mm)) : { min: G.CUSTOM.min, long: G.CUSTOM.maxLong, short: G.CUSTOM.maxShort };
+            // بيكبّر أو يصغّر المقاس بنفس النسبة وجوه الحدود، ومقرّب لنص سنتي
+            function scaled(w0, h0, k) {
+                const L = sizeLimits(), mx = Math.max(w0, h0), mn = Math.min(w0, h0);
+                const hi = Math.min(L.long / mx, L.short / mn), lo = Math.min(hi, L.min / mn);
+                k = Math.max(lo, Math.min(hi, k));
+                let w = Math.round(w0 * k * 2) / 2, h = Math.round(h0 * k * 2) / 2;
+                const ok = (a, b) => isC() ? G.clearOk(a, b, S.mm) : G.customOk(a, b);
+                if (!ok(w, h)) { w = Math.round(w0 * k * 10) / 10; h = Math.round(h0 * k * 10) / 10; }
+                return ok(w, h) ? [w, h] : [w0, h0];
+            }
+            function stepSize(dir) {
+                const sz = G.lineSize(currentLine()); let k = 1 + dir * 0.12, r = scaled(sz.w, sz.h, k);
+                for (let i = 0; i < 6 && r[0] === sz.w && r[1] === sz.h && (dir > 0 ? scaled(sz.w, sz.h, 1.5)[0] > sz.w : scaled(sz.w, sz.h, .5)[0] < sz.w); i++) { k *= 1 + dir * 0.12; r = scaled(sz.w, sz.h, k); }
+                return r;
+            }
+            function canStep(dir) { const sz = G.lineSize(currentLine()), r = stepSize(dir); return r[0] !== sz.w || r[1] !== sz.h; }
+            // بيحط المقاس الجديد. live = وانت لسه بتقرص (تحديث خفيف)، من غير live = تحديث كامل للصفحة
+            function setSizeCm(w, h, live) {
+                S.size = 'custom'; S.cw = w; S.ch = h; $('cw').value = w; $('ch').value = h;
+                if (live) { renderPlate(); updateLinePrice(); renderCart(); }
+                else { update(); readCustom(); }
+            }
+            $('cvMinus').addEventListener('click', () => { const sz = G.lineSize(currentLine()), r = stepSize(-1); if (r[0] !== sz.w || r[1] !== sz.h) setSizeCm(r[0], r[1]); });
+            $('cvPlus').addEventListener('click', () => { const sz = G.lineSize(currentLine()), r = stepSize(1); if (r[0] !== sz.w || r[1] !== sz.h) setSizeCm(r[0], r[1]); });
+            (function pinch() {
+                const sc = $('scene'), pts = new Map(); let g = null, raf = 0, last = null, wheelT = 0;
+                const dist = () => { const [a, b] = [...pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y) || 1; };
+                const begin = () => { const sz = G.lineSize(currentLine()); g = { d0: dist(), w0: sz.w, h0: sz.h, k0: CAM.k }; sc.classList.add('pinching'); hint(false); };
+                const paint = k => {
+                    if (CAM.on) { CAM.k = Math.max(.2, Math.min(2.5, g.k0 * k)); $('camSize').value = Math.round(CAM.k * 100); camApply(); return; }
+                    const r = scaled(g.w0, g.h0, k); if (last && last[0] === r[0] && last[1] === r[1]) return;
+                    last = r; setSizeCm(r[0], r[1], true);
+                };
+                const end = () => { if (!g) return; const moved = last; g = null; last = null; sc.classList.remove('pinching'); if (moved && !CAM.on) { update(); readCustom(); } };
+                sc.addEventListener('pointerdown', e => {
+                    if (e.target.closest('.cv-ui')) return;
+                    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+                    if (pts.size === 2 && !g) begin();
+                });
+                sc.addEventListener('pointermove', e => {
+                    if (!pts.has(e.pointerId)) return;
+                    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+                    if (!g || pts.size < 2) return;
+                    const k = dist() / g.d0; cancelAnimationFrame(raf); raf = requestAnimationFrame(() => paint(k));
+                });
+                const up = e => { pts.delete(e.pointerId); if (pts.size < 2) end(); };
+                sc.addEventListener('pointerup', up); sc.addEventListener('pointercancel', up); sc.addEventListener('lostpointercapture', up);
+                // لابتوب: قرصة التراك باد بتيجي ctrl + عجلة
+                sc.addEventListener('wheel', e => {
+                    if (!e.ctrlKey || CAM.on) return; e.preventDefault();
+                    if (!g) { const sz = G.lineSize(currentLine()); g = { d0: 1, w0: sz.w, h0: sz.h, k0: CAM.k, wk: 1 }; sc.classList.add('pinching'); }
+                    g.wk = Math.max(.1, Math.min(10, g.wk * Math.exp(-e.deltaY * .004))); paint(g.wk);
+                    clearTimeout(wheelT); wheelT = setTimeout(end, 220);
+                }, { passive: false });
+                // تلميح القرصة مرة واحدة بس، على الموبايل
+                function hint(on) { const h = $('cvHint'); if (h) h.hidden = !on; if (!on) return; setTimeout(() => { h.hidden = true; }, 5800); }
+                try {
+                    if (window.matchMedia('(pointer: coarse)').matches && !localStorage.getItem('fk_pinch_hint')) { localStorage.setItem('fk_pinch_hint', '1'); setTimeout(() => hint(true), 900); }
+                } catch (e) { }
+            })();
 
             renderTemplates(); renderIcons(); update();
         });

@@ -73,3 +73,6 @@ html.sm-on .lb-under .btn { min-height: 34px; padding-block: 4px; font-size: .82
 /* حاجات بتتنقل جوه قسم في وضع المحرر */
 html.sm-on .sm-off-only { display: none; }
 html.sm-on .nn-scenes-wrap.sm-moved { margin: 4px 0 10px; }
+
+/* قسم متاح على المعاينة نفسها (زي الألوان): مش بيظهر في الأدوات الجانبية */
+html.sm-on .sm-tools .panel-section.sm-skip { display: none !important; }
